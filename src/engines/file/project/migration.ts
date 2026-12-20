@@ -1,6 +1,15 @@
+import type { Layer } from '../../../core/layer/model'
+import { isIdentity } from '../../../core/layer/blend'
 import { FORMAT } from '../../../core/document/model'
 import { check, MAGIC, REQUIRED, type Entries } from './limits'
 
+const supported = [...REQUIRED, 'blendModes', 'affine']
+export function requiredFeatures(layers: Layer[]) {
+  const features = [...REQUIRED]
+  if (layers.some((l) => l.blendMode !== 'normal')) features.push('blendModes')
+  if (layers.some((l) => !isIdentity(l.transform))) features.push('affine')
+  return features
+}
 export interface Migration {
   from: string
   to: string
@@ -15,7 +24,7 @@ export function checkVersion(manifest: {
   check(manifest.format === MAGIC)
   check(manifest.formatVersion === FORMAT, 'unsupportedVersion')
   check(
-    manifest.requiredFeatures.every((feature) => REQUIRED.includes(feature)),
+    manifest.requiredFeatures.every((feature) => supported.includes(feature)),
     'unsupportedFeature',
   )
   check(REQUIRED.every((feature) => manifest.requiredFeatures.includes(feature)))

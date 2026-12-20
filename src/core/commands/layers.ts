@@ -1,16 +1,38 @@
 import type { Layer } from '../layer/model'
 import type { RasterDocument } from '../document/model'
 
-type Change<K extends 'name' | 'visible'> = {
+import type { BlendMode } from '../layer/blend'
+export type LayerValue = string | boolean | number | { blendMode: BlendMode }
+type Change<K extends 'name' | 'visible' | 'blendMode' | 'opacity'> = {
   key: K
   id: string
   before: Layer[K]
   after: Layer[K]
 }
 export type Command =
-  Change<'name'> | Change<'visible'> | { key: 'insert'; layer: Layer; previous: string }
+  | Change<'name'>
+  | Change<'visible'>
+  | Change<'opacity'>
+  | Change<'blendMode'>
+  | { key: 'insert'; layer: Layer; previous: string }
 
-export function layerCommand(layer: Layer, value: string | boolean): Command | undefined {
+export function layerCommand(layer: Layer, value: LayerValue): Command | undefined {
+  if (typeof value === 'number') {
+    if (
+      !layer.locked &&
+      Number.isFinite(value) &&
+      value >= 0 &&
+      value <= 1 &&
+      value !== layer.opacity
+    )
+      return { key: 'opacity', id: layer.id, before: layer.opacity, after: value }
+    return
+  }
+  if (typeof value === 'object') {
+    if (!layer.locked && value.blendMode !== layer.blendMode)
+      return { key: 'blendMode', id: layer.id, before: layer.blendMode, after: value.blendMode }
+    return
+  }
   if (typeof value === 'boolean') {
     if (value !== layer.visible)
       return { key: 'visible', id: layer.id, before: layer.visible, after: value }

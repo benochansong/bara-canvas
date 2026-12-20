@@ -2,19 +2,29 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import type { RasterDocument } from '../../core/document/model'
 import type { Layer } from '../../core/layer/model'
 import type { Point } from '../../core/types/geometry'
-import { canvasRenderer } from '../../engines/render/canvas'
-import { documentPoint, fit, origin, type View } from '../../engines/render/coordinates'
+import { Canvas2DRenderer } from '../../engines/render/canvas'
+import { RenderEngine } from '../../engines/render/engine'
+import { useDisplay } from '../../stores/display'
+import {
+  documentPoint,
+  previewView,
+  origin,
+  screenToViewport,
+  getVisibleDocumentBounds,
+  type View,
+} from '../../engines/render/coordinates'
 import { useSize } from '../../hooks/useSize'
 import { useWorkspace } from '../../stores/workspace'
 import { useText } from '../../i18n'
 
 interface Props {
+  session: string
   doc: RasterDocument
   view?: View
   layer?: Layer
   navigatorView?: View
 }
-export function Canvas({ doc, view, layer, navigatorView }: Props) {
+export function Canvas({ session, doc, view, layer, navigatorView }: Props) {
   const ref = useRef<HTMLCanvasElement>(null)
   const area = useSize(ref)
   const { resize, zoom, pan, temporaryHand, tool, area: viewport } = useWorkspace()
@@ -22,34 +32,52 @@ export function Canvas({ doc, view, layer, navigatorView }: Props) {
   const [error, setError] = useState(false)
   const t = useText()
   const hand = temporaryHand || tool === 'hand'
-  const preview = fit(doc, area, 0)
+  const settings = useDisplay()
+  const preview = previewView(doc, area)
+  const engine = useRef<RenderEngine | null>(null)
+  const [epoch, retry] = useState(0)
+  const navDrag = useRef<Point | null>(null)
   const isStage = !!view
   useLayoutEffect(() => {
     if (isStage && area.width && area.height) resize(area)
   }, [area, resize, isStage])
   useLayoutEffect(() => {
     const canvas = ref.current!
-    const draw = () => {
-      try {
-        canvasRenderer.draw(canvas, doc, view ?? fit(doc, area, 0), area, area.dpr, layer)
-        setError(false)
-      } catch {
-        setError(true)
-      }
-    }
-    const frame = requestAnimationFrame(draw)
-    const lost = (event: Event) => {
-      event.preventDefault()
+    const instance = new RenderEngine(new Canvas2DRenderer(), canvas)
+    engine.current = instance
+    function lost(e: Event) {
+      e.preventDefault()
       setError(true)
     }
-    canvas.addEventListener('contextlost', lost)
-    canvas.addEventListener('contextrestored', draw)
-    return () => {
-      cancelAnimationFrame(frame)
-      canvas.removeEventListener('contextlost', lost)
-      canvas.removeEventListener('contextrestored', draw)
+    function restore() {
+      instance.reset()
+      retry((v) => v + 1)
     }
-  }, [area, doc, view, layer])
+    canvas.addEventListener('contextlost', lost)
+    canvas.addEventListener('contextrestored', restore)
+    return () => {
+      instance.dispose()
+      engine.current = null
+      canvas.removeEventListener('contextlost', lost)
+      canvas.removeEventListener('contextrestored', restore)
+    }
+  }, [session])
+  useLayoutEffect(() => {
+    if (!area.width || !area.height) return
+    engine.current?.request(
+      {
+        session,
+        doc,
+        view: view ?? previewView(doc, area),
+        area,
+        dpr: area.dpr,
+        layer,
+        settings,
+        target: view ? 'stage' : layer ? 'thumbnail' : 'navigator',
+      },
+      (error) => setError(!!error),
+    )
+  }, [area, doc, view, layer, settings, epoch, session])
   useLayoutEffect(() => {
     const canvas = ref.current!
     if (!isStage) return
@@ -60,24 +88,39 @@ export function Canvas({ doc, view, layer, navigatorView }: Props) {
       const current = useWorkspace.getState()
       const z = current.tabs.find((tab) => tab.doc.id === current.activeId)?.view.zoom
       if (z)
-        zoom(z * Math.exp(-Math.max(-400, Math.min(400, delta)) * 0.002), {
-          x: e.clientX - rect.left,
-          y: e.clientY - rect.top,
-        })
+        zoom(
+          z * Math.exp(-Math.max(-400, Math.min(400, delta)) * 0.002),
+          useDisplay.getState().wheel === 'center'
+            ? undefined
+            : screenToViewport({ x: e.clientX, y: e.clientY }, rect, area),
+        )
     }
     canvas.addEventListener('wheel', wheel, { passive: false })
     return () => canvas.removeEventListener('wheel', wheel)
   }, [zoom, isStage, area])
-  function navigate(x: number, y: number) {
+  function navigate(x: number, y: number, down = false) {
     if (!navigatorView) return
     const point = documentPoint({ x, y }, doc, area, preview)
+    if (down) {
+      const r = getVisibleDocumentBounds(doc, viewport, navigatorView)
+      const inside =
+        point.x >= r.x && point.y >= r.y && point.x <= r.x + r.width && point.y <= r.y + r.height
+      navDrag.current = inside
+        ? {
+            x: point.x - doc.width / 2 + navigatorView.pan.x / navigatorView.zoom,
+            y: point.y - doc.height / 2 + navigatorView.pan.y / navigatorView.zoom,
+          }
+        : null
+    }
+    point.x -= navDrag.current?.x ?? 0
+    point.y -= navDrag.current?.y ?? 0
     pan({
       x: (doc.width / 2 - point.x) * navigatorView.zoom,
       y: (doc.height / 2 - point.y) * navigatorView.zoom,
     })
   }
   const offset = origin(doc, area, preview)
-  const corner = navigatorView && documentPoint({ x: 0, y: 0 }, doc, viewport, navigatorView)
+  const corner = navigatorView && getVisibleDocumentBounds(doc, viewport, navigatorView)
   return (
     <>
       <canvas
@@ -88,7 +131,7 @@ export function Canvas({ doc, view, layer, navigatorView }: Props) {
           if (e.button !== 0) return
           if (navigatorView) {
             e.currentTarget.setPointerCapture(e.pointerId)
-            navigate(e.nativeEvent.offsetX, e.nativeEvent.offsetY)
+            navigate(e.nativeEvent.offsetX, e.nativeEvent.offsetY, true)
           }
           if (!view) return
           if (hand) {
@@ -99,7 +142,7 @@ export function Canvas({ doc, view, layer, navigatorView }: Props) {
               pan: view.pan,
             }
           } else
-            zoom(view.zoom * (e.altKey ? 0.8 : 1.25), {
+            zoom(e.altKey ? 'out' : 'in', {
               x: e.nativeEvent.offsetX,
               y: e.nativeEvent.offsetY,
             })
@@ -132,8 +175,8 @@ export function Canvas({ doc, view, layer, navigatorView }: Props) {
             style={{
               left: corner.x * preview.zoom,
               top: corner.y * preview.zoom,
-              width: (viewport.width * preview.zoom) / navigatorView.zoom,
-              height: (viewport.height * preview.zoom) / navigatorView.zoom,
+              width: corner.width * preview.zoom,
+              height: corner.height * preview.zoom,
             }}
           />
         </div>

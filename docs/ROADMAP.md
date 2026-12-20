@@ -4,9 +4,9 @@ The sequence is a development proposal. Check CHANGELOG for shipped behavior. Ea
 
 1. Desktop browser workspace · shipped in 0.1.0-alpha
 2. Native projects and recovery · shipped in 0.2.0-alpha
-3. Blank layers, deletion and safe layer duplication
-4. Layer reordering
-5. Opacity and locking
+3. BARA Render Engine · shipped in 0.3.0-alpha
+4. Professional Layer Management System
+5. Advanced Command and History Engine
 6. Layer groups
 7. Layer masks
 8. Blend modes

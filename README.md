@@ -2,7 +2,7 @@
 
 **DIGITAL IMAGE STUDIO** · Imagine. Create. Transform.
 
-Desktop browser raster editor · 0.2.0-alpha. The app processes images locally.
+Desktop browser raster editor · 0.3.0-alpha. The app processes images locally.
 
 ## Run locally
 
@@ -25,6 +25,10 @@ Open the localhost URL printed by Vite. Use a current desktop Chrome browser for
 - Auto saves run every minute by default in this browser. Preferences controls the interval, recovery prompt and recent list. Recovery copies do not update your manual project. Recent entries may need you to select the original file again.
 - File → Document Information shows dimensions, resolution metadata, revision and a preview. Browser export flattens visible pixels. Save keeps layers and workspace navigation.
 - Painting, advanced layers, other color modes, filters, native file associations, AI and desktop installers remain planned. The wordmark is temporary.
+
+## BARA Render Engine
+
+Use View to change preview quality, center the document, show the Navigator or inspect Render Diagnostics. Preferences → Display & Performance controls the grid, canvas color, wheel behavior, tile policy and cache budget. The active renderer is Canvas 2D. See [renderer](docs/RENDER_ENGINE.md), [measurements](docs/PERFORMANCE.md) and [Phase 003](docs/PHASE_003_REPORT.md).
 
 ## Project documentation
 

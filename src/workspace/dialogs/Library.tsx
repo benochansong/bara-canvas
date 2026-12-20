@@ -186,6 +186,7 @@ export function RecoveryCenter({ dismiss }: Props) {
   )
 }
 
+import { DisplayPreferences } from './Display'
 export function Preferences({ dismiss, manage }: Props & { manage: () => void }) {
   const t = useText()
   const settings = useSettings()
@@ -203,6 +204,7 @@ export function Preferences({ dismiss, manage }: Props & { manage: () => void })
         {t.language}
         <Language />
       </div>
+      <DisplayPreferences />
       <h3>{t.handling}</h3>
       <div className="setting">
         {t.defaultFormat}
@@ -302,9 +304,17 @@ export function Information({ tab, dismiss }: Props & { tab: Tab }) {
   const { doc } = tab
   const [preview, set] = useState<Blob>()
   useEffect(() => {
+    let valid = true
     void makePreview(doc)
-      .then(set)
-      .catch(() => notice(t.canvasError))
+      .then((blob) => {
+        if (valid) set(blob)
+      })
+      .catch(() => {
+        if (valid) notice(t.canvasError)
+      })
+    return () => {
+      valid = false
+    }
   }, [doc, t])
   const rows = [
     [t.projectName, doc.name],

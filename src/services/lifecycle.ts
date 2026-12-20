@@ -217,11 +217,13 @@ export function openSources(sources: Source[], insert = false) {
           if (!backup) await remember(doc, preview, file.size, source.name, handle)
         } else {
           failure = 'decodeError'
+          progressFor(source.name, controller)('decoding')
           const doc = await loadImage(
             file as File,
             (size) =>
               estimatedMiB(size) < 128 ||
               confirm(messages().memory + ' ' + estimatedMiB(size) + ' MiB'),
+            controller.signal,
           )
           if (doc) {
             if (insert) insertLayer(doc, session)

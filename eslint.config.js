@@ -7,6 +7,7 @@ import globals from 'globals'
 export default defineConfig(
   globalIgnores(['dist/**', 'playwright-report/**', 'test-results/**', 'coverage/**', '.tmp/**']),
   js.configs.recommended,
+  { files: ['e2e/*.mjs'], languageOptions: { globals: { ...globals.node, ...globals.browser } } },
   ts.configs.recommended,
   {
     files: ['src/**/*.{ts,tsx}'],

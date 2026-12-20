@@ -8,3 +8,4 @@
 6. Pin compatible packages in the lockfile, review licenses and preserve notices. Update documentation and the changelog with behavior changes. Keep generated build output, tests' artifacts and local secrets out of Git.
 7. For format changes, update the schema and compatibility tests together. Exercise corrupt and over-limit inputs. Check pixel and alpha round trips, cancellation, save-during-edit races, retained resources, manual baselines and recovery. Keep the 1.0.0 reader until a documented migration is tested.
 8. Keep project commands and staging scoped to tracked source directories and explicit new files. Exclude unrelated nested workspaces. Run the performance suite with one worker to avoid competing raster allocations.
+9. Keep previews, GPU resources and overlays out of project payloads. Compare tile seams at fractional scale and validate native exports independently of viewport state. Report benchmark inputs and regressions as well as improvements.

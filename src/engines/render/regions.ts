@@ -1,0 +1,95 @@
+import type { Bounds, Size } from '../../core/types/geometry'
+import type { Layer } from '../../core/layer/model'
+import type { RasterDocument } from '../../core/document/model'
+import type { Damage } from './types'
+
+export function bounds(size: Size): Bounds {
+  return { x: 0, y: 0, width: size.width, height: size.height }
+}
+export function intersection(a: Bounds, b: Bounds): Bounds {
+  const x = Math.max(a.x, b.x),
+    y = Math.max(a.y, b.y)
+  return {
+    x,
+    y,
+    width: Math.max(0, Math.min(a.x + a.width, b.x + b.width) - x),
+    height: Math.max(0, Math.min(a.y + a.height, b.y + b.height) - y),
+  }
+}
+export const nonempty = (r: Bounds) => r.width > 0 && r.height > 0
+export const intersects = (a: Bounds, b: Bounds) =>
+  a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
+export function expand(b: Bounds, n: number): Bounds {
+  return { x: b.x - n, y: b.y - n, width: b.width + 2 * n, height: b.height + 2 * n }
+}
+export function layerBounds(l: Layer): Bounds {
+  const [a, b, c, d, e, f] = l.transform
+  const w = a * l.width,
+    h = c * l.height,
+    u = b * l.width,
+    v = d * l.height
+  return {
+    x: l.x + e + Math.min(0, w) + Math.min(0, h),
+    y: l.y + f + Math.min(0, u) + Math.min(0, v),
+    width: Math.abs(w) + Math.abs(h),
+    height: Math.abs(u) + Math.abs(v),
+  }
+}
+function samePaint(a: Layer, b: Layer) {
+  return (
+    a === b ||
+    (a.id === b.id &&
+      a.type === b.type &&
+      a.resourceId === b.resourceId &&
+      a.opacity === b.opacity &&
+      a.blendMode === b.blendMode &&
+      a.x === b.x &&
+      a.y === b.y &&
+      a.width === b.width &&
+      a.height === b.height &&
+      a.transform.every((v, i) => v === b.transform[i]) &&
+      (a.type !== 'background' || (b.type === 'background' && a.color === b.color)))
+  )
+}
+export function documentDamage(
+  previous: RasterDocument | undefined,
+  doc: RasterDocument,
+): Damage | null {
+  if (
+    !previous ||
+    previous.id !== doc.id ||
+    previous.width !== doc.width ||
+    previous.height !== doc.height
+  )
+    return { kind: 'document' }
+  if (previous.layers === doc.layers) return null
+  const rects: Bounds[] = [],
+    layers = new Set<string>()
+  const max = Math.max(previous.layers.length, doc.layers.length)
+  for (let i = 0; i < max; i++) {
+    const a = previous.layers[i],
+      b = doc.layers[i]
+    if (a && b && samePaint(a, b) && a.visible === b.visible) continue
+    for (const layer of [a, b]) {
+      if (!layer?.visible) continue
+      const rect = intersection(bounds(doc), layerBounds(layer))
+      if (!Object.values(rect).every(Number.isFinite)) return { kind: 'document' }
+      if (nonempty(rect)) {
+        rects.push(rect)
+        layers.add(layer.id)
+      }
+    }
+  }
+  return rects.length ? { kind: 'region', rects, layers: [...layers] } : null
+}
+export function sameThumbnail(a: Layer, b: Layer) {
+  return samePaint(a, b)
+}
+export function covers(rect: Bounds, area: Bounds) {
+  return (
+    rect.x <= area.x &&
+    rect.y <= area.y &&
+    rect.x + rect.width >= area.x + area.width &&
+    rect.y + rect.height >= area.y + area.height
+  )
+}

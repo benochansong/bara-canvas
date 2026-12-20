@@ -15,13 +15,18 @@ import {
 import { current, useWorkspace, type Tab } from '../../stores/workspace'
 import { useText } from '../../i18n'
 import { Canvas } from '../viewport/Canvas'
-import { percent, MAX_ZOOM, MIN_ZOOM } from '../../engines/render/coordinates'
+import { panelOrder } from '../../engines/render/compositor'
+import { display, useDisplay } from '../../stores/display'
+import { modes, type BlendMode } from '../../core/layer/blend'
+import { INTERACTIVE_MAX as MAX_ZOOM } from '../../engines/render/viewport'
+import { percent, MIN_ZOOM } from '../../engines/render/coordinates'
 
 function Navigator({ tab }: { tab?: Tab }) {
   const t = useText()
   const zoom = useWorkspace((s) => s.zoom)
   const z = tab?.view.zoom ?? 1
-  const [expanded, toggle] = useState(true)
+  const expanded = useDisplay((s) => s.navigator)
+  const toggle = (navigator: boolean) => display({ navigator })
   const Chevron = expanded ? ChevronDown : ChevronRight
   return (
     <section>
@@ -35,7 +40,7 @@ function Navigator({ tab }: { tab?: Tab }) {
         <div className="navigator">
           <div className="preview">
             {tab ? (
-              <Canvas doc={tab.doc} navigatorView={tab.view} />
+              <Canvas session={tab.session} doc={tab.doc} navigatorView={tab.view} />
             ) : (
               <>
                 <ImageIcon />
@@ -45,7 +50,7 @@ function Navigator({ tab }: { tab?: Tab }) {
           </div>
           <div className="range">
             <span>{percent(z)}</span>
-            <button disabled={!tab} aria-label={t.zoomOut} onClick={() => zoom(z / 1.25)}>
+            <button disabled={!tab} aria-label={t.zoomOut} onClick={() => zoom('out')}>
               <Minus />
             </button>
             <input
@@ -58,8 +63,11 @@ function Navigator({ tab }: { tab?: Tab }) {
               disabled={!tab}
               onChange={(e) => zoom(Math.exp(Number(e.target.value)))}
             />
-            <button disabled={!tab} aria-label={t.zoomIn} onClick={() => zoom(z * 1.25)}>
+            <button disabled={!tab} aria-label={t.zoomIn} onClick={() => zoom('in')}>
               <Plus />
+            </button>
+            <button disabled={!tab} title={t.fit} aria-label={t.fit} onClick={() => zoom('fit')}>
+              <Scan />
             </button>
           </div>
         </div>
@@ -95,44 +103,70 @@ export function LayerList({ tab, rename }: { tab: Tab; rename: (id: string) => v
   return (
     <>
       <div className="layer-mode">
-        <span>{t.normal}</span>
-        {t.opacity} {Math.round(active.opacity * 100)}%
+        <select
+          aria-label={t.blend}
+          disabled={active.locked}
+          value={active.blendMode}
+          onChange={(e) => edit(active.id, { blendMode: e.target.value as BlendMode })}
+        >
+          {modes.map((mode) => (
+            <option key={mode} value={mode}>
+              {t[mode]}
+            </option>
+          ))}
+        </select>
+        {t.opacity}
+        <input
+          aria-label={t.opacity}
+          disabled={active.locked}
+          type="number"
+          min="0"
+          max="100"
+          key={active.id + active.opacity}
+          defaultValue={Math.round(active.opacity * 100)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') e.currentTarget.blur()
+          }}
+          onBlur={(e) => {
+            const value = e.currentTarget.valueAsNumber
+            if (Number.isFinite(value)) edit(active.id, Math.max(0, Math.min(100, value)) / 100)
+            e.target.value = String(Math.round(active.opacity * 100))
+          }}
+        />{' '}
+        %
       </div>
       <div className="layer-list">
-        {doc.layers
-          .slice()
-          .reverse()
-          .map((layer) => (
-            <div className={'layer ' + (active === layer ? 'chosen' : '')} key={layer.id}>
-              <button
-                aria-label={layer.visible ? t.hide : t.show}
-                title={layer.visible ? t.hide : t.show}
-                onClick={() => edit(layer.id, !layer.visible)}
-              >
-                {layer.visible ? <Eye /> : <EyeOff />}
-              </button>
-              <button
-                className="select-layer"
-                onClick={() => selectLayer(layer.id)}
-                onDoubleClick={() => rename(layer.id)}
-              >
-                <span className="thumbnail">
-                  <Canvas doc={doc} layer={layer} />
-                </span>
-                <span>{layer.name}</span>
-              </button>
-              <button
-                title={t.rename}
-                aria-label={t.rename}
-                onClick={() => {
-                  selectLayer(layer.id)
-                  rename(layer.id)
-                }}
-              >
-                <PenLine />
-              </button>
-            </div>
-          ))}
+        {panelOrder(doc.layers).map((layer) => (
+          <div className={'layer ' + (active === layer ? 'chosen' : '')} key={layer.id}>
+            <button
+              aria-label={layer.visible ? t.hide : t.show}
+              title={layer.visible ? t.hide : t.show}
+              onClick={() => edit(layer.id, !layer.visible)}
+            >
+              {layer.visible ? <Eye /> : <EyeOff />}
+            </button>
+            <button
+              className="select-layer"
+              onClick={() => selectLayer(layer.id)}
+              onDoubleClick={() => rename(layer.id)}
+            >
+              <span className="thumbnail">
+                <Canvas session={tab.session} doc={doc} layer={layer} />
+              </span>
+              <span>{layer.name}</span>
+            </button>
+            <button
+              title={t.rename}
+              aria-label={t.rename}
+              onClick={() => {
+                selectLayer(layer.id)
+                rename(layer.id)
+              }}
+            >
+              <PenLine />
+            </button>
+          </div>
+        ))}
       </div>
     </>
   )

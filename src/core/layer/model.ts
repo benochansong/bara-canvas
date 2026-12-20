@@ -1,13 +1,14 @@
 import type { Bounds } from '../types/geometry'
+import type { Affine, BlendMode } from './blend'
 interface LayerBase extends Bounds {
   id: string
   name: string
   visible: boolean
   opacity: number
   locked: boolean
-  transform: [1, 0, 0, 1, 0, 0]
+  transform: Affine
   metadata: Record<string, string>
-  blendMode: 'normal'
+  blendMode: BlendMode
 }
 export type Layer = LayerBase &
   (

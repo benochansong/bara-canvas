@@ -548,3 +548,65 @@ canvas {
     display: none;
   }
 }
+.layer-mode select,
+.layer-mode input {
+  height: 26px;
+  font-size: 11px;
+  padding: 1px 4px;
+}
+.layer-mode select {
+  flex: 1;
+  min-width: 0;
+}
+.layer-mode input {
+  width: 51px;
+}
+.display-prefs {
+  border-block: 1px solid var(--border);
+  margin: 10px 0;
+  padding: 9px 0;
+}
+.display-prefs summary {
+  color: var(--accent);
+  cursor: pointer;
+  font-weight: 600;
+}
+.metrics {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  min-width: 240px;
+  pointer-events: none;
+  background: #12161df2;
+  color: var(--sub);
+  padding: 9px 14px 13px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 6px 20px #0003;
+}
+.metrics header,
+.metrics div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  line-height: 1.85;
+  gap: 12px;
+}
+.metrics header {
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--text);
+}
+.metrics button {
+  pointer-events: auto;
+  --icon: 14px;
+}
+.metrics b {
+  color: #c0e5ff;
+  font-weight: 550;
+}
+.metrics p {
+  color: #ffbf85;
+}

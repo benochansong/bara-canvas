@@ -1,10 +1,12 @@
 import { create } from 'zustand'
 import type { Layer } from '../core/layer/model'
 import type { RasterDocument } from '../core/document/model'
-import { layerCommand } from '../core/commands/layers'
+import { layerCommand, type LayerValue } from '../core/commands/layers'
 import { begin, execute, travel, type Timeline } from '../core/history/timeline'
 import type { Size, Point } from '../core/types/geometry'
-import { centered, fit, zoomAt, type View } from '../engines/render/coordinates'
+import { centered, type View } from '../engines/render/coordinates'
+import { constrain, changeView, type ZoomAction } from '../engines/render/viewport'
+import { releaseRenderSession } from '../engines/render/engine'
 import { resources, ownedIds, imageIds } from '../services/resources'
 
 export interface Tab extends Timeline {
@@ -38,10 +40,10 @@ interface Workspace {
   close: (id: string) => void
   selectTool: (tool: Tool) => void
   resize: (area: Size) => void
-  zoom: (value: number | 'fit' | 'actual', anchor?: Point) => void
+  zoom: (value: ZoomAction, anchor?: Point) => void
   pan: (point: Point) => void
   selectLayer: (id: string) => void
-  edit: (id: string, value: string | boolean) => void
+  edit: (id: string, value: LayerValue) => void
   history: (direction: 'undo' | 'redo') => void
 }
 
@@ -75,7 +77,7 @@ export const useWorkspace = create<Workspace>((set) => {
             {
               ...begin(opened),
               session: crypto.randomUUID(),
-              view: fit(opened, s.area),
+              view: changeView(opened, s.area, centered(), 'fit'),
               ...options,
             },
           ],
@@ -115,6 +117,7 @@ export const useWorkspace = create<Workspace>((set) => {
       set((s) => {
         const index = s.tabs.findIndex((tab) => tab.doc.id === id)
         if (index === -1) return s
+        releaseRenderSession(s.tabs[index]!.session)
         const tabs = s.tabs.filter((tab) => tab.doc.id !== id)
         for (const resource of ownedIds(s.tabs[index]!)) resources.release(resource)
         return {
@@ -126,19 +129,20 @@ export const useWorkspace = create<Workspace>((set) => {
     resize: (area) =>
       set((s) => ({
         area,
-        tabs: s.tabs.map((tab) => (tab.view.autoFit ? { ...tab, view: fit(tab.doc, area) } : tab)),
+        tabs: s.tabs.map((tab) => ({
+          ...tab,
+          view: tab.view.autoFit
+            ? changeView(tab.doc, area, tab.view, 'fit')
+            : constrain(tab.view, tab.doc, area),
+        })),
       })),
     zoom: (value, point) =>
+      update((tab, area) => ({ ...tab, view: changeView(tab.doc, area, tab.view, value, point) })),
+    pan: (pan) =>
       update((tab, area) => ({
         ...tab,
-        view:
-          value === 'fit'
-            ? fit(tab.doc, area)
-            : value === 'actual'
-              ? centered()
-              : zoomAt(tab.view, area, value, point),
+        view: constrain({ ...tab.view, autoFit: false, pan }, tab.doc, area),
       })),
-    pan: (pan) => update((tab) => ({ ...tab, view: { ...tab.view, autoFit: false, pan } })),
     selectLayer: (id) =>
       update((tab) =>
         tab.doc.layers.some((l) => l.id === id)

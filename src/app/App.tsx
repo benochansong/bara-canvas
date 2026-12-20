@@ -23,6 +23,8 @@ import { Toolbar } from '../workspace/tools/Toolbar'
 import { Canvas } from '../workspace/viewport/Canvas'
 import { Tabs } from '../workspace/viewport/Tabs'
 import { Dock } from '../workspace/panels/Dock'
+import { Monitor } from '../workspace/dialogs/Display'
+import { useDisplay, display } from '../stores/display'
 import { Start } from '../workspace/viewport/Start'
 
 type Modal =
@@ -38,6 +40,7 @@ export function App() {
   useEffect(() => {
     document.documentElement.lang = language
   }, [language])
+  const settings = useDisplay()
   const state = useWorkspace()
   const { zoom, history, dock, tabs } = state
   const tab = current(state)
@@ -118,18 +121,55 @@ export function App() {
     view: [
       {
         key: 'zoomIn',
-        run: () => tab && zoom(tab.view.zoom * 1.25),
+        run: () => tab && zoom('in'),
         disabled: !doc,
         shortcut: 'Ctrl++',
       },
       {
         key: 'zoomOut',
-        run: () => tab && zoom(tab.view.zoom / 1.25),
+        run: () => tab && zoom('out'),
         disabled: !doc,
         shortcut: 'Ctrl+-',
       },
       { key: 'fit', run: () => zoom('fit'), disabled: !doc, shortcut: 'Ctrl+0', divider: true },
       { key: 'actual', run: () => zoom('actual'), disabled: !doc, shortcut: 'Ctrl+1' },
+      { key: 'reset', run: () => zoom('reset'), disabled: !doc },
+      { key: 'centerView', run: () => zoom('centerView'), disabled: !doc },
+      {
+        key: 'automatic',
+        divider: true,
+        checked: settings.quality === 'automatic',
+        run: () => display({ quality: 'automatic' }),
+      },
+      {
+        key: 'pixelated',
+        checked: settings.quality === 'pixelated',
+        run: () => display({ quality: 'pixelated' }),
+      },
+      {
+        key: 'smooth',
+        checked: settings.quality === 'smooth',
+        run: () => display({ quality: 'smooth' }),
+      },
+      {
+        key: 'grid',
+        checked: settings.grid !== 'solid',
+        run: () => display({ grid: settings.grid === 'solid' ? 'light' : 'solid' }),
+      },
+      {
+        key: 'navigator',
+        checked: settings.navigator && dock,
+        run: () => {
+          display({ navigator: !settings.navigator || !dock })
+          useWorkspace.setState({ dock: true })
+        },
+      },
+      {
+        key: 'diagnostics',
+        checked: settings.diagnostics,
+        run: () => display({ diagnostics: !settings.diagnostics }),
+        divider: true,
+      },
     ],
     window: [{ key: 'panels', checked: dock, run: () => useWorkspace.setState({ dock: !dock }) }],
     help: [
@@ -165,8 +205,9 @@ export function App() {
           {tab ? (
             <>
               <Tabs create={() => create()} close={close} />
-              <div className="stage">
-                <Canvas key={tab.doc.id} doc={tab.doc} view={tab.view} />
+              <div className="stage" style={{ background: settings.background }}>
+                <Canvas key={tab.session} session={tab.session} doc={tab.doc} view={tab.view} />
+                {settings.diagnostics && <Monitor tab={tab} />}
               </div>
             </>
           ) : (

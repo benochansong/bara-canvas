@@ -1,7 +1,7 @@
 {
   "name": "bara-canvas",
   "private": true,
-  "version": "0.2.0-alpha",
+  "version": "0.3.0-alpha",
   "type": "module",
   "packageManager": "pnpm@11.25.0",
   "engines": {
@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "bench:render": "node e2e/render.bench.mjs",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview",

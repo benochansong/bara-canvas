@@ -1,5 +1,6 @@
 import { Maximize, Minus, Plus, Scan, PanelRight, Undo2, Redo2 } from 'lucide-react'
 import { current, useWorkspace } from '../../stores/workspace'
+import { parseZoom } from '../../engines/render/viewport'
 import { percent } from '../../engines/render/coordinates'
 import { useText } from '../../i18n'
 import { tools } from './Toolbar'
@@ -21,12 +22,7 @@ export function Options() {
         {t[active]}
       </span>
       <span className="rule" />
-      <button
-        disabled={!tab}
-        aria-label={t.zoomOut}
-        title={t.zoomOut}
-        onClick={() => zoom(value / 1.25)}
-      >
+      <button disabled={!tab} aria-label={t.zoomOut} title={t.zoomOut} onClick={() => zoom('out')}>
         <Minus />
       </button>
       <input
@@ -44,17 +40,12 @@ export function Options() {
         }}
         onFocus={(e) => e.target.select()}
         onBlur={(e) => {
-          const n = Number(e.target.value.replace('%', ''))
-          if (n > 0 && Number.isFinite(n) && n !== parseFloat(percent(value))) zoom(n / 100)
+          const n = parseZoom(e.target.value)
+          if (n && percent(n) !== percent(value)) zoom(n)
           e.target.value = percent(value)
         }}
       />
-      <button
-        disabled={!tab}
-        title={t.zoomIn}
-        aria-label={t.zoomIn}
-        onClick={() => zoom(value * 1.25)}
-      >
+      <button disabled={!tab} title={t.zoomIn} aria-label={t.zoomIn} onClick={() => zoom('in')}>
         <Plus />
       </button>
       <span className="rule" />

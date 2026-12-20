@@ -2,7 +2,8 @@ import { z } from 'zod'
 import { FORMAT, MAX_SIDE } from '../../../core/document/model'
 import { MAX_ZOOM, MIN_ZOOM } from '../../render/coordinates'
 import { APP_NAME, assetPath, check, MAX_DECODED, MAX_LAYERS, type Entries } from './limits'
-import { checkVersion } from './migration'
+import { modes } from '../../../core/layer/blend'
+import { checkVersion, requiredFeatures } from './migration'
 
 const id = z.uuid()
 const name = z
@@ -75,21 +76,14 @@ const base = {
   visible: z.boolean(),
   opacity: z.number().min(0).max(1),
   locked: z.boolean(),
-  blendMode: z.literal('normal'),
+  blendMode: z.enum(modes),
   x: pan,
   y: pan,
   width: side,
   height: side,
   metadata,
   order: z.int().nonnegative(),
-  transform: z.tuple([
-    z.literal(1),
-    z.literal(0),
-    z.literal(0),
-    z.literal(1),
-    z.literal(0),
-    z.literal(0),
-  ]),
+  transform: z.tuple([pan, pan, pan, pan, pan, pan]),
 }
 const layersSchema = z
   .array(
@@ -138,6 +132,7 @@ export async function validate(files: Entries, limit: number) {
   const manifest = manifestSchema.parse(raw)
   const data = documentSchema.parse(read(files, 'document.json'))
   const layers = layersSchema.parse(read(files, 'layers.json'))
+  check(requiredFeatures(layers).every((feature) => manifest.requiredFeatures.includes(feature)))
   const view = workspaceSchema.parse(read(files, 'workspace.json'))
   check(
     data.projectId === manifest.projectId &&

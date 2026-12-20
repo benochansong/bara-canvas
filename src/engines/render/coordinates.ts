@@ -1,5 +1,6 @@
-import type { Size, Point } from '../../core/types/geometry'
+import type { Size, Point, Bounds } from '../../core/types/geometry'
 
+import { bounds, intersection } from './regions'
 // Pan is the offset of the document center from the viewport center, in CSS pixels.
 export interface View {
   zoom: number
@@ -7,6 +8,7 @@ export interface View {
   autoFit: boolean
 }
 export const MIN_ZOOM = 0.01
+// Keep the 1.0.0 reader compatible with 6400% views saved by Phase 002.
 export const MAX_ZOOM = 64
 export const clampZoom = (z: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z))
 export const centered = (zoom = 1, autoFit = false): View => ({
@@ -48,5 +50,43 @@ export function zoomAt(view: View, area: Size, requested: number, anchor = cente
   }
 }
 export function percent(z: number) {
-  return Number((z * 100).toFixed(1)) + '%'
+  return Number((z * 100).toFixed(2)) + '%'
+}
+export const getDocumentCenter = center
+export const getViewportCenter = center
+export const documentToViewport = screenPoint
+export const viewportToDocument = documentPoint
+// Screen input uses client coordinates, relative to the browser's visible viewport.
+export function screenToViewport(p: Point, rect: Bounds, area: Size): Point {
+  if (rect.width <= 0 || rect.height <= 0) throw new RangeError('Invalid canvas rectangle')
+  return {
+    x: ((p.x - rect.x) * area.width) / rect.width,
+    y: ((p.y - rect.y) * area.height) / rect.height,
+  }
+}
+export function screenToDocument(p: Point, rect: Bounds, doc: Size, area: Size, view: View) {
+  return viewportToDocument(screenToViewport(p, rect, area), doc, area, view)
+}
+export function documentToScreen(p: Point, rect: Bounds, doc: Size, area: Size, view: View) {
+  const q = documentToViewport(p, doc, area, view)
+  return {
+    x: rect.x + (q.x * rect.width) / area.width,
+    y: rect.y + (q.y * rect.height) / area.height,
+  }
+}
+export const viewportToDevice = (p: Point, dpr: number): Point => ({ x: p.x * dpr, y: p.y * dpr })
+export const deviceToViewport = (p: Point, dpr: number): Point => ({ x: p.x / dpr, y: p.y / dpr })
+export function getVisibleDocumentBounds(doc: Size, area: Size, view: View): Bounds {
+  const start = viewportToDocument({ x: 0, y: 0 }, doc, area, view)
+  return intersection(
+    { ...start, width: area.width / view.zoom, height: area.height / view.zoom },
+    bounds(doc),
+  )
+}
+export function previewView(doc: Size, area: Size): View {
+  return {
+    pan: { x: 0, y: 0 },
+    autoFit: true,
+    zoom: Math.min(area.width / doc.width, area.height / doc.height),
+  }
 }

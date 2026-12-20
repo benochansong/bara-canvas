@@ -55,11 +55,17 @@ export async function inspectImage(file: File): Promise<Size> {
 export async function loadImage(
   file: File,
   confirmLarge: (size: Size) => boolean,
+  signal?: AbortSignal,
 ): Promise<RasterDocument | undefined> {
   const size = await inspectImage(file)
   if (!validSize(size, sideLimit())) throw new Error('invalidSize')
   if (!confirmLarge(size)) return
+  signal?.throwIfAborted()
   const bitmap = await createImageBitmap(file)
+  if (signal?.aborted) {
+    bitmap.close()
+    signal.throwIfAborted()
+  }
   if (!validSize(bitmap, sideLimit())) {
     bitmap.close()
     throw new Error('invalidSize')
@@ -88,11 +94,12 @@ export async function exportImage(doc: RasterDocument, format: Format, quality: 
     canvas.width = doc.width
     canvas.height = doc.height
     const ctx = context(canvas)
+    composite(ctx, doc)
     if (format === 'jpeg') {
-      ctx.fillStyle = '#ffffff'
+      ctx.globalCompositeOperation = 'destination-over'
+      ctx.fillStyle = '#fff'
       ctx.fillRect(0, 0, doc.width, doc.height)
     }
-    composite(ctx, doc.layers)
     if (ctx.isContextLost()) throw new Error('canvasError')
     const blob = await new Promise<Blob | null>((resolve) =>
       canvas.toBlob(resolve, 'image/' + format, quality),

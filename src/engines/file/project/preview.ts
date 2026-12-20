@@ -26,7 +26,7 @@ export function makePreview(doc: RasterDocument) {
   return png(w, h, (ctx) => {
     ctx.scale(w / doc.width, h / doc.height)
     ctx.imageSmoothingQuality = 'high'
-    composite(ctx, doc.layers)
+    composite(ctx, doc)
   })
 }
 export async function lossless(id: string, signal: AbortSignal) {

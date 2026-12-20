@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0-alpha · PHASE 003
+
+- Added a Canvas 2D backend contract, demand-driven frame scheduling, dirty areas, tiles, bounded cache and render diagnostics.
+- Added display controls, eight blend operations, layer opacity and Navigator viewport navigation. Preserved the .bcanvas 1.0.0 container.
+
 ## 0.2.0-alpha · PHASE 002
 
 - Added .bcanvas format 1.0.0, ZIP workers, schema validation, checksums, previews and lossless assets.

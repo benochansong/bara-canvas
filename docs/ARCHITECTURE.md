@@ -8,9 +8,11 @@ Each tab owns a RasterDocument, command timeline and View. Documents have IDs, t
 
 ## Drawing
 
+See [render engine](RENDER_ENGINE.md), [coordinate conventions](COORDINATE_SYSTEM.md) and [tile policy](TILE_RENDERING.md). RenderEngine owns presentation and schedules Canvas2DRenderer work. The store holds per-session navigation. Shared bounded caches are released at session close.
+
 The viewport maps the document center to the CSS viewport center plus pan. Pointer zoom preserves the document point under the cursor. ResizeObserver measures the canvas. A resolution media query refreshes device-pixel scaling. A scheduled frame redraws changed views and cancels superseded work. The Renderer contract accepts document, view, viewport, scale and an optional isolated layer for thumbnails. Future GPU adapters should preserve this mapping.
 
-The Canvas 2D compositor draws visible layers bottom to top. Transparency checks are display-only. Export uses the same compositor on a separate native-size canvas and discards that backing store after encoding. JPEG starts on white. Files are checked for raster signatures and dimensions before decode and again after decode. JPEG headers beyond the first MiB may be rejected. Browser decoding determines orientation, color conversion and the still frame of animated images.
+The Canvas 2D compositor draws visible layers bottom to top. Transparency checks are display-only. Export uses the same compositor on a separate native-size canvas and discards that backing store after encoding. JPEG places a white matte behind the composed result. Files are checked for raster signatures and dimensions before decode and again after decode. JPEG headers beyond the first MiB may be rejected. Browser decoding determines orientation, color conversion and the still frame of animated images.
 
 ## Projects and persistence
 

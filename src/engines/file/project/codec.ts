@@ -1,6 +1,7 @@
 import type { RasterDocument } from '../../../core/document/model'
 import type { View } from '../../render/coordinates'
-import { APP_NAME, MAGIC, REQUIRED, assetPath, check, MAX_ARCHIVE, type Entries } from './limits'
+import { APP_NAME, MAGIC, assetPath, check, MAX_ARCHIVE, type Entries } from './limits'
+import { requiredFeatures } from './migration'
 import { checksums, json, validate } from './validation'
 import { directory, pack, unpack } from './compression'
 
@@ -25,7 +26,7 @@ export async function encode(snapshot: Snapshot) {
       projectName: data.name,
       createdAt: data.createdAt,
       modifiedAt: data.modifiedAt,
-      requiredFeatures: REQUIRED,
+      requiredFeatures: requiredFeatures(layers),
       optionalFeatures: ['workspace'],
       assetCount: Object.keys(assets).length,
       documentEntry: 'document.json',

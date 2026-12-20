@@ -1,0 +1,5 @@
+# Resolution and physical units
+
+Square pixels use identical X and Y resolution. Store a single PPI value. The accepted interval is greater than zero and at most 100,000. PPCM = PPI / 2.54. Divide pixels by PPI to get inches, then multiply by 2.54 for centimeters, 25.4 for millimeters or 72 for points. Percent uses the initial pixel dimension. Unit changes keep internal pixel values. Round at final sizing. Density changes in physical units with Resample enabled hold physical dimensions fixed. With Resample disabled only the intended print size changes. Printer DPI and viewport zoom are independent.
+
+Project density is a floating value. Missing legacy density defaults to 72 PPI. For document export, density.ts replaces or inserts PNG pHYs in rounded pixels per meter and writes JFIF density in whole pixels per inch if representable from 1 to 65535. The canvas encoder default remains outside representable ranges. Resolution can be ignored by viewers. Incoming raster density and other EXIF fields are not imported. The batch workflow uses browser encoder defaults.

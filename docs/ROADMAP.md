@@ -110,3 +110,7 @@ Docking, profile exchange and interface customization are available. The next mi
 ## 007 · Move and transform
 
 Canvas selection and source-preserving affine and perspective transforms delivered. Next are document sizing, resampling and crop.
+
+## 008 · Image processing and crop
+
+Document sizing, print units, resampling, crop, straightening, perspective correction, trim and batch resizing delivered. Phase 009 should extend file import, export, metadata and validated format support.

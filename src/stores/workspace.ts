@@ -26,7 +26,7 @@ export interface Tab extends Timeline {
   failed?: boolean
   view: View
 }
-type Tool = 'hand' | 'zoom' | 'move'
+type Tool = 'hand' | 'zoom' | 'move' | 'crop'
 interface Workspace {
   tabs: Tab[]
   activeId?: string
@@ -87,8 +87,21 @@ export function displayDoc(tab: Tab) {
 }
 export const current = (s: Workspace) => s.tabs.find((tab) => tab.doc.id === s.activeId)
 export const useWorkspace = create<Workspace>((set, get) => {
+  function reflow(old: Tab, next: Tab, area: Size) {
+    if (old.doc.width === next.doc.width && old.doc.height === next.doc.height) return next
+    return {
+      ...next,
+      view: next.view.autoFit
+        ? changeView(next.doc, area, next.view, 'fit')
+        : constrain(next.view, next.doc, area),
+    }
+  }
   function update(fn: (tab: Tab, area: Size) => Tab) {
-    set((s) => ({ tabs: s.tabs.map((tab) => (tab.doc.id === s.activeId ? fn(tab, s.area) : tab)) }))
+    set((s) => ({
+      tabs: s.tabs.map((tab) =>
+        tab.doc.id === s.activeId ? reflow(tab, fn(tab, s.area), s.area) : tab,
+      ),
+    }))
   }
   return {
     tabs: [],
@@ -97,7 +110,9 @@ export const useWorkspace = create<Workspace>((set, get) => {
     temporaryHand: false,
     dock: true,
     patch: (session, fn) =>
-      set((s) => ({ tabs: s.tabs.map((t) => (t.session === session ? fn(t) : t)) })),
+      set((s) => ({
+        tabs: s.tabs.map((t) => (t.session === session ? reflow(t, fn(t), s.area) : t)),
+      })),
     add: (doc, options) =>
       set((s) => {
         const opened = s.tabs.some((t) => t.doc.id === doc.id)

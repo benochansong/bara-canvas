@@ -35,3 +35,7 @@ Baseline required features are raster, rgb8 and normal. Non-normal modes add ble
 ## 007 · Move and transform
 
 The 1.0.0 envelope adds required capability transformV1 when a layer carries transformVersion 1, transformRevision, projection [g,h], document-space pivot or interpolation. Earlier readers reject this capability. Legacy affine position and coefficients remain readable. Width and height are original asset dimensions. See [matrix](TRANSFORM_MATRIX.md).
+
+## 008 · Image processing and crop
+
+Version 1.0.0 retains the original source dimensions. canvasGeometry is required for transformed solid backgrounds whose extents can differ from document bounds. Their projected outlines are filled in document coordinates. The visible origin is always (0,0). Each leaf already includes the change of origin. Metadata geometryVersion, lastMapping, lastCrop and displayUnit annotate edits only. Never reapply these values. Missing resolution and unit default to 72 and ppi. Pending crop and resampling jobs stay outside project data.

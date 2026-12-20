@@ -1,3 +1,5 @@
+import { CropOptions } from './Crop'
+import { useImage } from '../../engines/image/controller'
 import { MoveOptions } from './Transform'
 import { Maximize, Minus, Plus, Scan, PanelRight, Undo2, Redo2 } from 'lucide-react'
 import { current, useWorkspace } from '../../stores/workspace'
@@ -14,6 +16,8 @@ export function Options() {
   const { tool, temporaryHand, zoom, dock, history } = state
   const tab = current(state)
   const active = temporaryHand ? 'hand' : tool
+  const crop = useImage((s) => s.crop)
+  if (crop && active === 'crop') return <CropOptions s={crop} />
   if (active === 'move') return <MoveOptions tab={tab} />
   const Icon = tools[active]
   const value = tab?.view.zoom ?? 1
@@ -108,7 +112,7 @@ export function Status() {
             {tab.doc.width} × {tab.doc.height} px
           </span>
           <span>
-            {tab.doc.colorMode} / {tab.doc.bitDepth}
+            {tab.doc.colorMode} / {tab.doc.bitDepth} · {+tab.doc.resolution.toFixed(2)} PPI
           </span>
         </>
       )}
@@ -117,7 +121,15 @@ export function Status() {
         {t[tool]}
       </span>
       {tab && (
-        <small>{tool === 'hand' ? t.handHint : tool === 'move' ? t.moveHint : t.zoomHint}</small>
+        <small>
+          {tool === 'hand'
+            ? t.handHint
+            : tool === 'move'
+              ? t.moveHint
+              : tool === 'crop'
+                ? t.cropHint
+                : t.zoomHint}
+        </small>
       )}
       <div className="spacer" />
       BARA CANVAS v{VERSION}

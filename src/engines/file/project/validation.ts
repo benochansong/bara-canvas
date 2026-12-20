@@ -53,8 +53,8 @@ const documentSchema = z.strictObject({
   name,
   width: side,
   height: side,
-  resolution: z.number().positive().max(100000),
-  resolutionUnit: z.literal('ppi'),
+  resolution: z.number().positive().max(100000).default(72),
+  resolutionUnit: z.literal('ppi').default('ppi'),
   colorMode: z.literal('RGB'),
   bitDepth: z.literal(8),
   background: z.enum(['transparent', 'white', 'black', 'customColor']),
@@ -185,9 +185,9 @@ export async function validate(files: Entries, limit: number) {
           (layer.type === 'image' || (layer.type === 'background' && index === 0)),
       )
     normalized(matrix(layer), layer)
-    if (layer.projection) check(layer.transformVersion === 1 && !!layer.resourceId)
+    if (layer.projection) check(layer.transformVersion === 1 && layer.type !== 'group')
     if (layer.type === 'group') check(isIdentity(layer.transform) && layer.x === 0 && layer.y === 0)
-    if (layer.type === 'background' || layer.type === 'group')
+    if ((layer.type === 'background' && !layer.transformVersion) || layer.type === 'group')
       check(layer.width === data.width && layer.height === data.height)
     if (layer.resourceId) {
       const { width, height } = png(files[assetPath(layer.resourceId)], limit)

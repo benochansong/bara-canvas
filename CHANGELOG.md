@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0-alpha · PHASE 008
+
+- Use Image for image and canvas dimensions, resolution, rotation, Trim and Reveal All. C starts a non-destructive crop with straightening and perspective correction. File → Batch Resize processes local files sequentially.
+
 ## 0.7.0-alpha · PHASE 007
 
 - Use V for canvas selection, drag, duplication, snapping and alignment. Edit → Free Transform edits geometry, pivot, interpolation and perspective. Press Enter to apply or Escape to cancel.

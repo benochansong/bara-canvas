@@ -2,7 +2,7 @@
 
 **DIGITAL IMAGE STUDIO** · Imagine. Create. Transform.
 
-Desktop browser raster editor · 0.7.0-alpha. The app processes images locally.
+Desktop browser raster editor · 0.8.0-alpha. The app processes images locally.
 
 ## Run locally
 
@@ -43,6 +43,10 @@ Use the title bar to switch profiles. Drag a panel tab to the center for a float
 ## Move and transform
 
 Use V for canvas selection, drag, duplication, snapping and alignment. Edit → Free Transform edits geometry, pivot, interpolation and perspective. Press Enter to apply or Escape to cancel. [Phase 007](docs/PHASE_007_REPORT.md).
+
+## Image processing and crop
+
+Use Image for image and canvas dimensions, resolution, rotation, Trim and Reveal All. C starts a non-destructive crop with straightening and perspective correction. File → Batch Resize processes local files sequentially. [Phase 008](docs/PHASE_008_REPORT.md).
 
 ## Verification
 

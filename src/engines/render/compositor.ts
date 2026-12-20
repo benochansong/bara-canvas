@@ -1,3 +1,4 @@
+import { corners } from '../transform/matrix'
 import { drawMapped } from '../transform/sampling'
 import type { RasterDocument } from '../../core/document/model'
 import type { Layer } from '../../core/layer/model'
@@ -99,6 +100,14 @@ export function composite(
         if (l.interpolation === 'highQuality') {
           out.imageSmoothingEnabled = true
           out.imageSmoothingQuality = 'high'
+        }
+        if (l.type === 'background' && l.color && l.projection) {
+          out.beginPath()
+          for (const p of corners(l)) out.lineTo(p.x, p.y)
+          out.closePath()
+          out.fillStyle = l.color
+          out.fill()
+          return
         }
         out.translate(l.x, l.y)
         if (!isIdentity(l.transform)) out.transform(...l.transform)

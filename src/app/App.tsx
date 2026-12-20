@@ -1,6 +1,9 @@
 import { MoveOverlay } from '../workspace/tools/MoveOverlay'
 import { MoveDialog, moveMenus } from '../workspace/tools/Transform'
-import { useMove, requestNext } from '../engines/transform/session'
+import { ImageDialogs, imageMenus } from '../workspace/dialogs/Image'
+import { CropOverlay } from '../workspace/tools/Crop'
+import { useImage, openImage, requestEdit } from '../engines/image/controller'
+import { useMove } from '../engines/transform/session'
 import { useEffect, useState } from 'react'
 import { ImageUp } from 'lucide-react'
 import { VERSION, SLOGAN, SUBTITLE } from './identity'
@@ -68,6 +71,8 @@ export function App() {
   const doc = tab?.doc
   const moving = useMove()
   const transform = moving.active
+  const imaging = useImage(),
+    editing = !!transform || !!imaging.crop
   const screen =
     tab &&
     displayDoc(
@@ -110,6 +115,7 @@ export function App() {
         run: () => void saveAll(),
         disabled: !tabs.some((t) => t.doc.dirty) || busy,
       },
+      { key: 'batchResize', run: () => openImage('batchResize'), disabled: busy },
       { key: 'export', run: () => show({ type: 'export' }), disabled: !doc },
       { key: 'duplicate', run: () => state.duplicate(t.copy), disabled: !doc, divider: true },
       { key: 'info', run: () => show({ type: 'info' }), disabled: !doc },
@@ -137,7 +143,7 @@ export function App() {
         run: () => historyDialog('documentProperties'),
         disabled: !tab || !!tab.pending,
       },
-      { key: 'size' },
+      ...imageMenus(tab),
     ],
     layer: layers.menu,
     select: layers.select,
@@ -208,13 +214,13 @@ export function App() {
     ],
   }
   const registered = { ...menus, tools: layout.tools }
-  if (transform) {
-    const allowed = new Set(moveMenus(tab).map((i) => i.key))
+  if (editing) {
+    const allowed = new Set(transform ? moveMenus(tab).map((i) => i.key) : [])
     for (const [id, items] of Object.entries(registered)) {
       if (id === 'view' || id === 'window' || id === 'help') continue
       for (const item of items) {
         const run = item.run
-        if (run && !allowed.has(item.key)) item.run = (g) => requestNext(() => run(g))
+        if (run && !allowed.has(item.key)) item.run = (g) => requestEdit(() => run(g))
       }
     }
   }
@@ -228,8 +234,10 @@ export function App() {
       !!historyModal ||
       !!tab?.pending ||
       !!moving.next ||
-      !!moving.panel,
-    tabs.some((t) => t.doc.dirty) || !!transform,
+      !!moving.panel ||
+      !!imaging.modal ||
+      !!imaging.next,
+    tabs.some((t) => t.doc.dirty) || editing,
   )
   return (
     <>
@@ -240,12 +248,12 @@ export function App() {
           {t.standard} · Esc
         </button>
       )}
-      {(transform || (bars && space.chrome.optionsBar)) && <Options />}
+      {(editing || (bars && space.chrome.optionsBar)) && <Options />}
       <div
         className="workspace"
         onClickCapture={(e) => {
           if (
-            transform &&
+            editing &&
             e.target instanceof Element &&
             e.target.closest(
               '.tabs,.layer,.history-panel,.lock-strip,.layer-tools,.selected-props>button',
@@ -255,7 +263,7 @@ export function App() {
             e.preventDefault()
             e.stopPropagation()
             const element = e.target.closest('button') ?? e.target
-            requestNext(() =>
+            requestEdit(() =>
               setTimeout(() => {
                 if (element instanceof HTMLElement && element.isConnected) element.click()
               }, 0),
@@ -263,12 +271,12 @@ export function App() {
           }
         }}
         onDragStartCapture={(e) => {
-          if (transform) e.preventDefault()
+          if (editing) e.preventDefault()
         }}
       >
         {bars && space.chrome.tools && <Toolbar />}
         <Studio
-          tab={tab && transform ? { ...tab, pending: 'transform' } : tab}
+          tab={tab && editing ? { ...tab, pending: 'transform' } : tab}
           menu={bound.layer!}
           screen={screen}
         >
@@ -283,7 +291,7 @@ export function App() {
             onDrop={(e) => {
               e.preventDefault()
               setDrag(false)
-              if (!busy && !transform)
+              if (!busy && !editing)
                 void openSources(Array.from(e.dataTransfer.files), !!tab && e.shiftKey)
             }}
           >
@@ -296,6 +304,9 @@ export function App() {
                   <Canvas key={tab.session} session={tab.session} doc={screen!} view={tab.view} />
                   {state.tool === 'move' && !state.temporaryHand && (
                     <MoveOverlay key={tab.session} tab={tab} menu={bound.layer!} />
+                  )}
+                  {imaging.crop && !state.temporaryHand && (
+                    <CropOverlay s={imaging.crop} tab={tab} />
                   )}
                   {settings.diagnostics && <Monitor tab={tab} />}
                 </div>
@@ -316,6 +327,7 @@ export function App() {
       <WorkspaceDialogs menus={registered} />
       <WorkspaceNotice />
       <MoveDialog />
+      <ImageDialogs tab={tab} />
       <input
         hidden
         ref={input}

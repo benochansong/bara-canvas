@@ -21,3 +21,7 @@ Use stable IDs for bindings, tools and panels. Validate a complete candidate bef
 ## 007 · Move and transform
 
 Validate the full projected quad before preview and file acceptance. Keep edits relative to the gesture origin. Preserve bitmap identity and check composite pixels after export.
+
+## 008 · Image processing and crop
+
+Separate document bounds from source dimensions. Validate size, memory and geometry before committing. Sample alpha-weighted pixels from original sources, release staged resources on error and never transfer an active bitmap. Test nearest blocks, hidden RGB, density fields, cancellation and reopen.

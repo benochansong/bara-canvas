@@ -7,3 +7,7 @@ From the canvas use Tab for interface visibility, Shift+Tab for panels, F for sc
 ## 007 · Move and transform
 
 V selects Move. Ctrl+Alt+T opens Free Transform. Ctrl+T also works if the browser delivers it. Enter applies, Escape cancels. Ctrl temporarily selects a leaf and suppresses snapping. Shift constrains motion or toggles the resize ratio. Alt duplicates or uses the pivot. Space pans. See [Move](MOVE_TOOL.md).
+
+## 008 · Image processing and crop
+
+C enters Crop. Ctrl+Alt+I opens Image Size. Ctrl+Alt+C opens Canvas Size. Crop uses X to swap, O to cycle guides, Shift+O to turn them, arrows for 1 px or Shift for 10 px, Alt-drag for centered sizing and Space to pan. Enter applies, Escape cancels. The Shortcut Editor remaps the three entry points.

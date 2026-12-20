@@ -1,3 +1,6 @@
+import { useImage } from '../../engines/image/controller'
+import { CropFields } from '../tools/Crop'
+import { singleMB } from '../../engines/image/units'
 import { TransformProperties } from '../tools/Transform'
 import {
   Image as ImageIcon,
@@ -157,13 +160,25 @@ export function Colors({ swatches = false }: { swatches?: boolean }) {
 }
 export type PanelProps = { tab?: Tab; screen?: RasterDocument; menu: MenuItem[] }
 function Properties({ tab, menu }: PanelProps) {
+  const crop = useImage((s) => s.crop)
   const t = useText()
   if (!tab) return <div className="empty">{t.noDoc}</div>
   const { doc } = tab,
     l = doc.layers.find((l) => l.id === doc.activeLayerId)!
   return (
     <div className="selected-props">
-      <TransformProperties tab={tab} />
+      <span>
+        {doc.width} × {doc.height} · {+doc.resolution.toFixed(3)} PPI ·{' '}
+        {(doc.width / doc.resolution).toFixed(2)} × {(doc.height / doc.resolution).toFixed(2)} in ·
+        RGB/8 · ≈{singleMB(doc).toFixed(2)} MiB
+      </span>
+      {crop ? (
+        <div className="transform-props">
+          <CropFields s={crop} />
+        </div>
+      ) : (
+        <TransformProperties tab={tab} />
+      )}
       <strong>{l.name}</strong>
       <div>
         {t[l.type]} · {l.width} × {l.height} px

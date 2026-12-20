@@ -37,3 +37,7 @@ The [command registry and transactions](COMMAND_ENGINE.md) stage edits before [t
 ## 007 · Move and transform
 
 The [transform engine](TRANSFORM_ENGINE.md) previews immutable geometry separately from committed history. Projective rendering uses the shared compositor.
+
+## 008 · Image processing and crop
+
+[Image processing](IMAGE_SIZE_ENGINE.md) uses pure geometry and explicit transactional worker jobs. The [crop](CROP_ENGINE.md) and transform sessions share matrix, viewport and history infrastructure. Raster batch work is isolated from open documents.

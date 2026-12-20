@@ -1,4 +1,4 @@
-import { requestNext } from '../../engines/transform/session'
+import { requestEdit, selectEditorTool } from '../../engines/image/controller'
 import {
   Fullscreen,
   Move,
@@ -26,7 +26,7 @@ import { useStudio, cycleScreen } from '../layout/store'
 import { useInk } from '../panels/Dock'
 import { useWorkspace } from '../../stores/workspace'
 
-export const tools = { hand: Hand, zoom: ZoomIn, move: Move }
+export const tools = { hand: Hand, zoom: ZoomIn, move: Move, crop: Crop }
 const groups: [TextKey, LucideIcon][][] = [
   [
     ['move', Move],
@@ -66,27 +66,28 @@ export function Toolbar() {
     if (!order.length || tool.breakBefore) order.push([])
     order.at(-1)!.push(groups.flat().find(([key]) => key === tool.id)!)
   }
-  const { tool, selectTool, temporaryHand } = useWorkspace()
+  const { tool, activeId, temporaryHand } = useWorkspace()
   return (
     <aside className={'toolbar ' + active.columns} aria-label={t.tools}>
       {order.map((group, i) => (
         <div key={i}>
           {group.map(([key, Icon]) => {
-            const enabled = key === 'hand' || key === 'zoom' || key === 'move'
+            const enabled = key === 'hand' || key === 'zoom' || key === 'move' || key === 'crop'
             const tip =
               t[key] +
               ' · ' +
               (enabled
-                ? (bindings[key] ?? (key === 'hand' ? 'H' : key === 'move' ? 'V' : 'Z'))
+                ? (bindings[key] ??
+                  (key === 'hand' ? 'H' : key === 'move' ? 'V' : key === 'crop' ? 'C' : 'Z'))
                 : t.planned)
             return (
               <button
                 key={key}
                 aria-label={t[key]}
                 title={tip}
-                disabled={!enabled}
+                disabled={!enabled || (key === 'crop' && !activeId)}
                 aria-pressed={(temporaryHand ? 'hand' : tool) === key}
-                onClick={() => enabled && requestNext(() => selectTool(key))}
+                onClick={() => enabled && requestEdit(() => selectEditorTool(key))}
               >
                 <Icon />
                 <span className="tip">{tip}</span>

@@ -1,0 +1,249 @@
+dialog:has(.image-form) {
+  width: 740px;
+}
+.image-form,
+.image-fields {
+  display: grid;
+  align-items: start;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.image-form {
+  grid-template-columns: 1fr 1.15fr;
+  gap: 22px;
+}
+.image-fields,
+.image-preview {
+  min-width: 0;
+  display: flex;
+  align-items: stretch;
+  flex-direction: column;
+  gap: 9px;
+}
+.image-fields label,
+.image-inline {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+.image-fields label:not(:has([type='checkbox'])) {
+  justify-content: space-between;
+}
+.image-fields input:not([type='checkbox']),
+.image-fields select,
+.image-fields .image-inline input[type='number'] {
+  min-width: 0;
+  width: 51%;
+  height: 29px;
+  padding: 3px 6px;
+}
+.image-fields select {
+  max-width: 190px;
+}
+.image-fields label:has([type='checkbox']) {
+  cursor: pointer;
+}
+.image-fields summary {
+  cursor: pointer;
+  color: var(--accent);
+  padding: 4px 0;
+}
+.image-inline.wrap {
+  flex-wrap: wrap;
+}
+.image-inline.wrap button,
+.image-fields > button {
+  background: var(--edge);
+}
+.image-preview small,
+.image-form small {
+  display: block;
+  color: var(--sub);
+  line-height: 1.45;
+}
+.image-form .warning {
+  color: #ffb949;
+}
+.image-preview strong {
+  color: var(--accent);
+}
+dialog:has(.image-form) footer {
+  position: sticky;
+  bottom: -22px;
+  background: var(--panel);
+  z-index: 1;
+  flex-wrap: wrap;
+  padding: 12px 0;
+  margin-top: 12px;
+}
+.size-preview,
+.crop-mini {
+  background: #16191d;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  height: 172px;
+  overflow: hidden;
+  position: relative;
+}
+.size-preview canvas,
+.crop-mini canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.reference.anchors {
+  grid-template-columns: repeat(3, 30px);
+  align-self: center;
+}
+.reference.anchors button {
+  background: var(--edge);
+  width: 30px;
+  height: 30px;
+}
+.reference.anchors button[aria-pressed='true'] {
+  background: var(--accent);
+  color: #08131f;
+}
+.image-form.batch {
+  grid-template-columns: 1fr 1.3fr;
+}
+.batch-list {
+  max-height: 315px;
+  overflow: auto;
+  margin-top: 8px;
+}
+.batch-job {
+  padding: 6px;
+  border-top: 1px solid var(--edge);
+}
+.batch-job progress {
+  height: 7px;
+  width: 45%;
+  margin-right: 10px;
+}
+.crop-surface {
+  cursor: crosshair;
+}
+.crop-outline,
+.crop-lines {
+  filter: drop-shadow(0 1px 1px #0009);
+}
+.crop-outline {
+  cursor: move;
+}
+.crop-surface [data-crop] {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  width: 21px;
+  height: 21px;
+  background: none;
+  touch-action: none;
+  border: none;
+}
+.crop-surface [data-crop]::before {
+  content: '';
+  height: 12px;
+  width: 12px;
+  border: 4px solid white;
+  box-shadow: 0 0 3px black;
+}
+.crop-surface :is([data-crop='1'], [data-crop='7'])::before {
+  width: 20px;
+  height: 5px;
+  border-width: 2px;
+  background: white;
+}
+.crop-surface :is([data-crop='3'], [data-crop='5'])::before {
+  height: 20px;
+  width: 5px;
+  border-width: 2px;
+  background: white;
+}
+.crop-surface [data-crop='9']::before {
+  border-radius: 50%;
+}
+.crop-surface [data-crop]:hover::before {
+  border-color: var(--accent);
+}
+.crop-mini {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  width: 150px;
+  height: 108px;
+  pointer-events: none;
+}
+.crop-options select {
+  max-width: 114px;
+}
+.crop-options .number-strip {
+  overflow-y: hidden;
+}
+.crop-options .number-strip > label {
+  gap: 4px;
+}
+@media (max-width: 850px) {
+  .image-form {
+    grid-template-columns: 1fr;
+  }
+  .size-preview {
+    height: 120px;
+  }
+}
+
+dialog :is(.image-form, .transform-form) label:not(.language) {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  min-height: 24px;
+  min-width: 0;
+}
+dialog :is(.image-form, .transform-form) input[type='checkbox'] {
+  height: 15px;
+  width: 15px;
+  min-width: 15px;
+  margin: 0;
+}
+.image-fields .image-inline label {
+  min-width: 0;
+}
+.image-fields .image-inline > select {
+  width: auto;
+  max-width: 88px;
+}
+.image-fields .image-inline input[type='number'] {
+  max-width: 80px;
+}
+.image-form label {
+  font-variant-numeric: tabular-nums;
+}
+.image-form .batch-job button {
+  min-height: 20px;
+  padding: 2px 5px;
+}
+.image-form .batch-job {
+  font-size: 12px;
+}
+.image-form .size-preview {
+  background: #10131c;
+}
+.image-preview small {
+  line-height: 1.5;
+}
+.crop-options input[type='checkbox'] {
+  height: 15px;
+}
+.image-fields label:has(input[type='color']) input {
+  padding: 0;
+  max-width: 80px;
+}
+.image-fields select:focus,
+.image-fields input:focus {
+  outline: 1px solid var(--accent);
+}

@@ -46,7 +46,11 @@ export function dialog(modal?: WorkspaceModal) {
 export function commitLayout(data: Collection) {
   const l = data.active
   const state = useWorkspace.getState()
-  if (state.tool !== 'move' && !l.toolbar.some((v) => v.visible && v.id === state.tool))
+  if (
+    state.tool !== 'move' &&
+    state.tool !== 'crop' &&
+    !l.toolbar.some((v) => v.visible && v.id === state.tool)
+  )
     state.selectTool(state.tool === 'hand' ? 'zoom' : 'hand')
   setStudio({ data })
   try {

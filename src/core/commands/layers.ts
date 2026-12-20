@@ -16,6 +16,18 @@ export interface Reversible<T> {
   dispose(): void
 }
 export type Action =
+  | 'size'
+  | 'canvasSize'
+  | 'changePPI'
+  | 'cropImage'
+  | 'perspectiveCrop'
+  | 'straighten'
+  | 'rotateImage'
+  | 'flipCanvas'
+  | 'trimImage'
+  | 'revealAll'
+  | 'canvasExtension'
+  | 'resampleImage'
   | StackCommand['action']
   | 'freeTransform'
   | 'moveLayer'
@@ -48,6 +60,18 @@ export const registry = {
   resetTransform: 'resetTransform',
   alignLayers: 'alignLayers',
   spaceLayers: 'spaceLayers',
+  size: 'size',
+  canvasSize: 'canvasSize',
+  changePPI: 'changePPI',
+  cropImage: 'cropImage',
+  perspectiveCrop: 'perspectiveCrop',
+  straighten: 'straighten',
+  rotateImage: 'rotateImage',
+  flipCanvas: 'flipCanvas',
+  trimImage: 'trimImage',
+  revealAll: 'revealAll',
+  canvasExtension: 'canvasExtension',
+  resampleImage: 'resampleImage',
   newLayer: 'newLayer',
   newGroup: 'newGroup',
   insert: 'insert',

@@ -1,3 +1,4 @@
+import { cropKey, image } from '../engines/image/controller'
 import { moveKey, move } from '../engines/transform/session'
 import { chord } from '../workspace/layout/shortcuts'
 import { gesture as layoutGesture } from '../workspace/layout/gesture'
@@ -20,7 +21,8 @@ export function useKeys(menus: Menus, blocked: boolean, dirty: boolean) {
       )
         return
       if (layoutGesture || e.defaultPrevented) return
-      if (moveKey(e)) {
+      if (image().dragging) return
+      if (cropKey(e) || (!image().crop && moveKey(e))) {
         e.preventDefault()
         return
       }

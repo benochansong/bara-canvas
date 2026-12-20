@@ -1,3 +1,4 @@
+import { withDensity } from './density'
 import { createDocument, MAX_SIDE, validSize, type RasterDocument } from '../../core/document/model'
 import { resources } from '../../services/resources'
 import { composite, context } from '../render/canvas'
@@ -105,7 +106,7 @@ export async function exportImage(doc: RasterDocument, format: Format, quality: 
       canvas.toBlob(resolve, 'image/' + format, quality),
     )
     if (!blob || blob.type !== 'image/' + format) throw new Error('exportError')
-    return blob
+    return withDensity(blob, doc.resolution)
   } finally {
     canvas.width = canvas.height = 0
   }

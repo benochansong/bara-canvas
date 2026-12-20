@@ -1,3 +1,4 @@
+import { selectEditorTool } from '../../engines/image/controller'
 import { useEffect, useLayoutEffect } from 'react'
 import { useText, type TextKey } from '../../i18n'
 import { useWorkspace } from '../../stores/workspace'
@@ -137,10 +138,10 @@ export function workspaceMenus() {
       checked: key === mode,
       run: () => void screenMode(mode === key ? 'standard' : key),
     })
-  const tools: MenuItem[] = (['hand', 'zoom', 'move'] as const).map((key) => ({
+  const tools: MenuItem[] = (['hand', 'zoom', 'move', 'crop'] as const).map((key) => ({
     key,
-    shortcut: key === 'hand' ? 'H' : key === 'move' ? 'V' : 'Z',
-    run: () => useWorkspace.getState().selectTool(key),
+    shortcut: key === 'hand' ? 'H' : key === 'move' ? 'V' : key === 'crop' ? 'C' : 'Z',
+    run: () => selectEditorTool(key),
   }))
   return { windowItems, view, tools }
 }

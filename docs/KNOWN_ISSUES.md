@@ -1,4 +1,4 @@
-# BARA CANVAS 1.7.0-alpha · Known limitations
+# BARA CANVAS 1.8.0-alpha · Known limitations
 
 - **Persistence**. Download confirmation requires a manual disk check. Recent entries may require reselecting the file. Browser profile, origin, quota, permissions and private mode affect local backups. Last unsaved edits, undo stacks and session snapshots may be lost on reload. Save a separate .bcanvas before closing.
 - **Compatibility**. Desktop localhost or HTTPS is required for the complete workflow. Browser chrome can intercept shortcuts. Access to clipboard, fullscreen and direct file writes varies. Use menus, file input and downloads. Windows Playwright WebKit coverage does not establish Safari compatibility.
@@ -35,3 +35,7 @@ Link checks run on demand. Browsers without durable handles require reselection.
 ## PHASE 017
 
 System clipboard access requires browser support and permission. Choose Clipboard History for an explicit internal copy if a paste cannot be identified. Clipboard history is session-only. Selection masks use editable parameters at creation and stay fixed on the pasted group. Cut protects smart and styled pixels. Browser-reserved shortcuts may require remapping. See [Phase 017](PHASE_017_REPORT.md).
+
+## PHASE 018
+
+A single calibration assumes uniform scale across the image. Perspective guides are construction lines. Verify real dimensions independently. Guides and marks are stored at absolute document coordinates. Advanced presets retain descriptive English names. Very dense grids skip intermediate lines. No simulated bleed pixels are generated.

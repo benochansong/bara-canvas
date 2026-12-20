@@ -1,3 +1,5 @@
+import { Overlay } from '../workspace/precision/Overlay'
+import { usePrecisionMenus } from '../workspace/precision/Menus'
 import { useSmart } from '../workspace/panels/smart/Smart'
 import { useStyles } from '../workspace/panels/styles/Editor'
 import { useBlending } from '../workspace/panels/blending/Blending'
@@ -125,6 +127,7 @@ export function App() {
   const close = (id: string) => void closeDocuments([id])
   const advanced = useAdvanced(tab)
   const styles = useStyles(tab)
+  const precision = usePrecisionMenus(tab, busy || editing)
   const smart = useSmart(tab, busy || editing)
   const clip = useClip(tab, busy, styles.menu)
   const blending = useBlending(tab)
@@ -326,6 +329,7 @@ export function App() {
         run: () => display({ diagnostics: !settings.diagnostics }),
         divider: true,
       },
+      ...precision.view,
       ...layout.view,
     ],
     window: [
@@ -368,6 +372,7 @@ export function App() {
     !!modal ||
       !!ui.modal ||
       !!prompt ||
+      !!precision.dialog ||
       !!clip.dialog ||
       !!smart.dialog ||
       !!styles.dialog ||
@@ -461,6 +466,7 @@ export function App() {
                   style={{ background: settings.background }}
                 >
                   <Canvas key={tab.session} session={tab.session} doc={screen!} view={tab.view} />
+                  <Overlay key={'precision-' + tab.session} tab={tab} />
                   {state.tool === 'move' && !state.temporaryHand && (
                     <MoveOverlay key={tab.session} tab={tab} menu={bound.layer!} />
                   )}
@@ -520,6 +526,7 @@ export function App() {
       <HistoryDialogs />
       {layers.dialog}
       {advanced.dialog}
+      {precision.dialog}
       {clip.dialog}
       {smart.dialog}
       {styles.dialog}

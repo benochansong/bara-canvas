@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.0-alpha · PHASE 018
+
+Adds rulers, saved guides, layout and grid presets, measurement and dimension tools, calibrated scales, print frames, snapping, Info and Navigator controls.
+
+[Korean validation report](docs/PHASE_018_REPORT.md)
+
 ## 1.7.0-alpha · PHASE 017
 
 Editable clipboard entries, cross-document transfer, selection masks, transform repetition and linear, grid and radial arrays.

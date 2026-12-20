@@ -47,6 +47,7 @@ export function commitLayout(data: Collection) {
   const l = data.active
   const state = useWorkspace.getState()
   if (
+    state.tool !== 'measureTool' &&
     state.tool !== 'move' &&
     state.tool !== 'crop' &&
     !l.toolbar.some((v) => v.visible && v.id === state.tool)

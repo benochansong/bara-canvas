@@ -80,7 +80,7 @@ export function Canvas({ session, doc, view, layer, navigatorView }: Props) {
   }, [area, doc, view, layer, settings, epoch, session])
   useLayoutEffect(() => {
     const canvas = ref.current!
-    if (!isStage) return
+    if (!isStage && !navigatorView) return
     function wheel(e: WheelEvent) {
       e.preventDefault()
       const rect = canvas.getBoundingClientRect()
@@ -90,14 +90,14 @@ export function Canvas({ session, doc, view, layer, navigatorView }: Props) {
       if (z)
         zoom(
           z * Math.exp(-Math.max(-400, Math.min(400, delta)) * 0.002),
-          useDisplay.getState().wheel === 'center'
+          !isStage || useDisplay.getState().wheel === 'center'
             ? undefined
             : screenToViewport({ x: e.clientX, y: e.clientY }, rect, area),
         )
     }
     canvas.addEventListener('wheel', wheel, { passive: false })
     return () => canvas.removeEventListener('wheel', wheel)
-  }, [zoom, isStage, area])
+  }, [zoom, isStage, area, navigatorView])
   function navigate(x: number, y: number, down = false) {
     if (!navigatorView) return
     const point = documentPoint({ x, y }, doc, area, preview)
@@ -133,7 +133,7 @@ export function Canvas({ session, doc, view, layer, navigatorView }: Props) {
             e.currentTarget.setPointerCapture(e.pointerId)
             navigate(e.nativeEvent.offsetX, e.nativeEvent.offsetY, true)
           }
-          if (!view) return
+          if (!view || (tool === 'measureTool' && !temporaryHand)) return
           if (hand) {
             e.currentTarget.setPointerCapture(e.pointerId)
             drag.current = {

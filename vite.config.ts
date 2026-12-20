@@ -8,9 +8,16 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
+          icons: ['lucide-react'],
           framework: ['react', 'react-dom/client'],
           schema: ['zod'],
           language: ['./src/i18n/messages.ts'],
+          geometry: [
+            './src/engines/precision/draw.ts',
+            './src/engines/precision/snap.ts',
+            './src/engines/precision/layouts.ts',
+            './src/engines/transform/matrix.ts',
+          ],
           appearance: [
             './src/engines/styles/renderer.ts',
             './src/engines/styles/library.ts',

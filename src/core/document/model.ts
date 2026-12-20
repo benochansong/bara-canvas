@@ -12,6 +12,7 @@ export interface DocumentSpec extends Size {
 }
 export const FORMAT = '1.0.0' as const
 export interface RasterDocument extends Size {
+  precision?: import('../../engines/precision/model').Precision
   projectId: string
   resolution: number
   resolutionUnit: 'ppi'

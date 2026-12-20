@@ -26,6 +26,9 @@ export interface MenuItem {
     | 'pasteSpecial'
     | 'arrayMenu'
     | 'repeatMenu'
+    | 'guideMenu'
+    | 'gridMenu'
+    | 'measureMenu'
   key: TextKey
   run?: (gesture?: string) => void
   shortcut?: string

@@ -1,4 +1,4 @@
-# BARA CANVAS 1.7.0-alpha · Getting started
+# BARA CANVAS 1.8.0-alpha · Getting started
 
 Use a current desktop browser at 1280 × 720 or larger. Keep the original files. Alpha works locally and stores recovery copies in this browser profile.
 
@@ -40,3 +40,7 @@ Use Layer → Smart Objects to convert a layer or adjacent siblings. Double-clic
 ## PHASE 017
 
 Edit → Copy preserves the selected layer structure in Window → Clipboard History. Use Select → Pixel Selection to define a feathered rectangle, ellipse or polygon. Paste Into and Paste Outside create an isolated group with a fixed mask. Edit → Duplicate Array previews a layout, and Apply records one operation. Step and Repeat counts additional copies.
+
+## PHASE 018
+
+Open View → Ruler Settings to set PPI, units and origin. Drag guides from either ruler. Use View → Guides or Grids for layout and grid presets. Choose Measure Tool, drag a distance or click vertices. Window → Info shows the sampled composite. Save in .bcanvas. View → Measurements → Export PNG with Dimensions includes only explicit dimensions over the image.

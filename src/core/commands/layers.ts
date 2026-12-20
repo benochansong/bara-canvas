@@ -18,6 +18,23 @@ export interface Reversible<T> {
   dispose(): void
 }
 export type Action =
+  | 'precNew'
+  | 'precMove'
+  | 'guideDelete'
+  | 'guideCopy'
+  | 'precLayoutNew'
+  | 'guideEdit'
+  | 'guideGroup'
+  | 'rulerOrigin'
+  | 'rulerSettings'
+  | 'gridSettings'
+  | 'scaleSettings'
+  | 'calibrateScale'
+  | 'printSettings'
+  | 'measureNew'
+  | 'measureEdit'
+  | 'measureDelete'
+  | 'dimensionCreate'
   | 'clipCut'
   | 'clipPaste'
   | 'pasteInto'
@@ -176,6 +193,23 @@ export const registry = {
   duplicateStyleFx: 'duplicateStyleFx',
   addStyleFx: 'addStyleFx',
   smartConvert: 'smartConvert',
+  precNew: 'precNew',
+  precMove: 'precMove',
+  guideDelete: 'guideDelete',
+  guideCopy: 'guideCopy',
+  precLayoutNew: 'precLayoutNew',
+  guideEdit: 'guideEdit',
+  guideGroup: 'guideGroup',
+  rulerOrigin: 'rulerOrigin',
+  rulerSettings: 'rulerSettings',
+  gridSettings: 'gridSettings',
+  scaleSettings: 'scaleSettings',
+  calibrateScale: 'calibrateScale',
+  printSettings: 'printSettings',
+  measureNew: 'measureNew',
+  measureEdit: 'measureEdit',
+  measureDelete: 'measureDelete',
+  dimensionCreate: 'dimensionCreate',
   clipCut: 'clipCut',
   clipPaste: 'clipPaste',
   pasteInto: 'pasteInto',
@@ -331,6 +365,7 @@ function contents({ doc, selected }: EditState) {
     metadata,
   } = doc
   return {
+    precision: doc.precision,
     globalLight: doc.globalLight,
     links: doc.links,
     comps: doc.comps,
@@ -433,6 +468,7 @@ export class Command implements Reversible<EditState> {
       !this.disposed &&
         state.doc.id === this.documentId &&
         state.doc.layers === this.before.layers &&
+        state.doc.precision === this.before.precision &&
         state.doc.globalLight === this.before.globalLight &&
         state.doc.links === this.before.links &&
         state.doc.comps === this.before.comps &&
@@ -505,6 +541,9 @@ export class Command implements Reversible<EditState> {
     return (
       512 +
       this.params.name.length * 2 +
+      (this.before.precision === this.after.precision
+        ? 0
+        : JSON.stringify(this.after.precision ?? {}).length * 2) +
       (this.before.layers.length + this.after.layers.length) * 8 +
       this.affected.length * 320 +
       (this.before.links === this.after.links

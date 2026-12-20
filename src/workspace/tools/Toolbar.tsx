@@ -1,5 +1,6 @@
 import { requestEdit, selectEditorTool } from '../../engines/image/controller'
 import {
+  Ruler,
   Fullscreen,
   Move,
   SquareDashed,
@@ -26,7 +27,7 @@ import { useStudio, cycleScreen } from '../layout/store'
 import { useInk } from '../panels/Dock'
 import { useWorkspace } from '../../stores/workspace'
 
-export const tools = { hand: Hand, zoom: ZoomIn, move: Move, crop: Crop }
+export const tools = { measureTool: Ruler, hand: Hand, zoom: ZoomIn, move: Move, crop: Crop }
 const groups: [TextKey, LucideIcon][][] = [
   [
     ['move', Move],
@@ -96,6 +97,18 @@ export function Toolbar() {
           })}
         </div>
       ))}
+      <div>
+        <button
+          disabled={!activeId}
+          title={t.measureTool}
+          aria-label={t.measureTool}
+          aria-pressed={!temporaryHand && tool === 'measureTool'}
+          onClick={() => requestEdit(() => selectEditorTool('measureTool'))}
+        >
+          <Ruler />
+          <span className="tip">{t.measureTool}</span>
+        </button>
+      </div>
       <div className="ink-tools">
         {(['foreground', 'background'] as const).map((k) => (
           <input

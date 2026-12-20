@@ -22,17 +22,21 @@ export function chord(
   )
     return e.code === 'Equal' ? 'Shift++' : 'Shift+-'
   const key =
-    e.code === 'BracketLeft'
-      ? '['
-      : e.code === 'BracketRight'
-        ? ']'
-        : e.code === 'Space'
-          ? 'Space'
-          : e.key === '='
-            ? '+'
-            : e.key.length === 1
-              ? e.key.toUpperCase()
-              : e.key
+    e.code === 'Semicolon'
+      ? ';'
+      : e.code === 'Quote'
+        ? "'"
+        : e.code === 'BracketLeft'
+          ? '['
+          : e.code === 'BracketRight'
+            ? ']'
+            : e.code === 'Space'
+              ? 'Space'
+              : e.key === '='
+                ? '+'
+                : e.key.length === 1
+                  ? e.key.toUpperCase()
+                  : e.key
   const prefix =
     (e.ctrlKey || e.metaKey ? 'Ctrl+' : '') +
     (e.altKey ? 'Alt+' : '') +

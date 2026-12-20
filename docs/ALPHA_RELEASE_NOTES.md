@@ -1,4 +1,4 @@
-# BARA CANVAS · Digital Image Studio · 1.7.0-alpha
+# BARA CANVAS · Digital Image Studio · 1.8.0-alpha
 
 Alpha channel for local evaluation. Open the web app from a local HTTP server. See README.md in the extracted folder and the English or Korean user guide.
 
@@ -30,3 +30,7 @@ Smart objects support shared and independent copies, editable nested projects, c
 ## PHASE 017
 
 Editable clipboard entries, cross-document transfer, selection masks, transform repetition and linear, grid and radial arrays.
+
+## PHASE 018
+
+Adds rulers, saved guides, layout and grid presets, measurement and dimension tools, calibrated scales, print frames, snapping, Info and Navigator controls.

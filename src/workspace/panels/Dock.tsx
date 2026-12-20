@@ -1,3 +1,7 @@
+import { Ruler, Info as InfoIcon } from 'lucide-react'
+import { Info, GuideManager } from '../precision/Panels'
+import { Overlay } from '../precision/Overlay'
+import { usePrecision, configure } from '../../stores/precision'
 import { Details } from './smart/Details'
 import { smartLayer } from '../../engines/smart/model'
 import { Relations } from './layers/Relations'
@@ -44,12 +48,16 @@ import { percent, MIN_ZOOM } from '../../engines/render/coordinates'
 function Navigator({ tab }: { tab?: Tab }) {
   const t = useText()
   const zoom = useWorkspace((s) => s.zoom)
+  const prefs = usePrecision((s) => s.prefs)
   const z = tab?.view.zoom ?? 1
   return (
     <div className="navigator">
       <div className="preview">
         {tab ? (
-          <Canvas session={tab.session} doc={tab.doc} navigatorView={tab.view} />
+          <>
+            <Canvas session={tab.session} doc={tab.doc} navigatorView={tab.view} />
+            {(prefs.navGrid || prefs.navGuides) && <Overlay tab={tab} preview />}
+          </>
         ) : (
           <>
             <ImageIcon />
@@ -58,7 +66,20 @@ function Navigator({ tab }: { tab?: Tab }) {
         )}
       </div>
       <div className="range">
-        <span>{percent(z)}</span>
+        <input
+          className="nav-zoom"
+          key={z}
+          aria-label={t.precZoom}
+          defaultValue={percent(z)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') e.currentTarget.blur()
+          }}
+          onBlur={(e) => {
+            const n = Number(e.target.value.replace('%', ''))
+            if (n > 0) zoom(n / 100)
+            e.target.value = percent(z)
+          }}
+        />
         <button disabled={!tab} aria-label={t.zoomOut} onClick={() => zoom('out')}>
           <Minus />
         </button>
@@ -77,6 +98,23 @@ function Navigator({ tab }: { tab?: Tab }) {
         </button>
         <button disabled={!tab} title={t.fit} aria-label={t.fit} onClick={() => zoom('fit')}>
           <Scan />
+        </button>
+      </div>
+      <div className="nav-extra">
+        <button disabled={!tab} onClick={() => zoom('actual')}>
+          100%
+        </button>
+        <button disabled={!tab} onClick={() => zoom('centerView')}>
+          {t.precReset}
+        </button>
+        <button
+          aria-pressed={prefs.navGuides}
+          onClick={() => configure({ navGuides: !prefs.navGuides })}
+        >
+          {t.guideManager}
+        </button>
+        <button aria-pressed={prefs.navGrid} onClick={() => configure({ navGrid: !prefs.navGrid })}>
+          {t.gridMenu}
         </button>
       </div>
     </div>
@@ -233,6 +271,14 @@ function Properties({ tab, menu }: PanelProps) {
   )
 }
 const panels = {
+  precInfo: [
+    InfoIcon,
+    ({ tab }: PanelProps) => (tab ? <Info key={tab.session} tab={tab} /> : null),
+  ],
+  guideManager: [
+    Ruler,
+    ({ tab }: PanelProps) => (tab ? <GuideManager key={tab.session} tab={tab} /> : null),
+  ],
   layerComps: [
     GalleryVerticalEnd,
     ({ tab }: PanelProps) => (tab ? <Comps key={tab.session} tab={tab} /> : null),

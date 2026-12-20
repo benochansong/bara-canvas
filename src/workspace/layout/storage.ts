@@ -17,7 +17,7 @@ const binding = z
   .string()
   .max(40)
   .regex(
-    /^(?:(?:Ctrl\+)?(?:Alt\+)?(?:Shift\+)?(?:[A-Z0-9]|F(?:[1-9]|1[0-2])|\+|-|\[|\]|Delete|Tab|Space))?$/,
+    /^(?:(?:Ctrl\+)?(?:Alt\+)?(?:Shift\+)?(?:[A-Z0-9;']|F(?:[1-9]|1[0-2])|\+|-|\[|\]|Delete|Tab|Space))?$/,
   )
 export const shortcuts = z
   .record(z.string().regex(/^[a-zA-Z][a-zA-Z0-9]{0,49}$/), binding)

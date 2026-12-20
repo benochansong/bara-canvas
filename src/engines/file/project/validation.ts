@@ -1,3 +1,4 @@
+import { precisionSchema } from '../../precision/model'
 import { maskSchema } from '../../clipboard/mask'
 import { entry, wireSmart, type Smart, type Asset } from '../../smart/model'
 import { directory } from './compression'
@@ -74,6 +75,7 @@ const documentSchema = z.strictObject({
   links: linksSchema.optional(),
   comps: z.array(compSchema).min(1).max(100).optional(),
   globalLight: lightSchema.optional(),
+  precision: precisionSchema.optional(),
   activeComp: id.optional(),
   createdAt: time,
   modifiedAt: time,
@@ -283,6 +285,7 @@ export async function validate(files: Entries, limit: number) {
         comps.some((c) => c.capture.links !== undefined || c.capture.clipping !== undefined),
       comps,
       !!data.globalLight,
+      !!data.precision,
     ).every((feature) => manifest.requiredFeatures.includes(feature)),
   )
   const view = workspaceSchema.parse(read(files, 'workspace.json'))

@@ -10,6 +10,8 @@ export const panelIds = [
   'historyDiagnostics',
   'layerComps',
   'layerDiagnostics',
+  'precInfo',
+  'guideManager',
 ] as const
 export type PanelId = (typeof panelIds)[number]
 export const sides = ['left', 'right', 'top', 'bottom'] as const

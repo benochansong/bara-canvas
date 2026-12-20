@@ -1,3 +1,4 @@
+import { MeasureOptions } from '../precision/Menus'
 import { CropOptions } from './Crop'
 import { useImage } from '../../engines/image/controller'
 import { MoveOptions } from './Transform'
@@ -18,6 +19,7 @@ export function Options() {
   const active = temporaryHand ? 'hand' : tool
   const crop = useImage((s) => s.crop)
   if (crop && active === 'crop') return <CropOptions s={crop} />
+  if (active === 'measureTool' && tab) return <MeasureOptions tab={tab} />
   if (active === 'move') return <MoveOptions tab={tab} />
   const Icon = tools[active]
   const value = tab?.view.zoom ?? 1
@@ -128,7 +130,9 @@ export function Status() {
               ? t.moveHint
               : tool === 'crop'
                 ? t.cropHint
-                : t.zoomHint}
+                : tool === 'measureTool'
+                  ? t.precMeasureHint
+                  : t.zoomHint}
         </small>
       )}
       <div className="spacer" />

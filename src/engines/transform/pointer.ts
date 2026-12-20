@@ -1,3 +1,6 @@
+import { settings as precisionSettings } from '../../stores/precision'
+import { available } from '../precision/model'
+import { snapBox } from '../precision/snap'
 import { displayDoc } from '../../stores/workspace'
 import type { PointerEvent as ReactEvent } from 'react'
 import { current } from '../../stores/workspace'
@@ -117,6 +120,10 @@ export function pointer(e: ReactEvent, handle = -1) {
       if (!base) {
         base = initial ?? begin(tab, false, 'transformScale', alt ? duplicate() : tab, handle >= 0)
         candidates = snapTargets(base.draft)
+        if (!precisionSettings().prefs.snapDocument) {
+          candidates.x.splice(0, 3)
+          candidates.y.splice(0, 3)
+        }
         lastAngle = angle(sub(p, base.pivot))
       }
       const s = base,
@@ -132,7 +139,12 @@ export function pointer(e: ReactEvent, handle = -1) {
       const adjust = (b: typeof box) => {
         if ((!prefs.snapEnabled && !prefs.smartGuides) || ev.ctrlKey || ev.metaKey) return pt(0, 0)
         const t = performance.now()
-        const fit = snap(b, candidates, tab.view.zoom, prefs.snapDistance, prefs.snapPixels)
+        const f = precisionSettings().prefs
+        if (!f.snap) return pt(0, 0)
+        const fit =
+          (tab.doc.precision?.guides.length || f.grid || f.snapPixel
+            ? snapBox(b, tab.doc, available(tab.doc), tab.view.zoom, f)
+            : undefined) ?? snap(b, candidates, tab.view.zoom, prefs.snapDistance, prefs.snapPixels)
         metrics.snap = performance.now() - t
         if (prefs.smartGuides) guides = fit.guides
         return prefs.snapEnabled ? fit.delta : pt(0, 0)

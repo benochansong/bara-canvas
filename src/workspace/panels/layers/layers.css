@@ -149,3 +149,251 @@
     min-height: 33px;
   }
 }
+
+.fill-strip,
+.props-lock,
+.fx-bar,
+.comp-tools,
+.only-banner,
+.only-strip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-size: 11px;
+  --icon: 14px;
+}
+.fill-strip,
+.props-lock,
+.only-strip {
+  padding: 3px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.fill-strip input[type='range'],
+.fx-bar input:not([type='number']),
+.fx-bar select,
+.fx-select,
+.props-lock input,
+.only-strip select {
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+}
+.fill-strip input[type='number'],
+.fx-bar input[type='number'] {
+  width: 55px;
+  height: 24px;
+  padding: 2px 3px;
+  font-size: 11px;
+}
+.fx-bar select,
+.fx-bar input,
+.only-strip select {
+  font-size: 11px;
+  height: 26px;
+  padding: 2px 4px;
+}
+.fx-bar button,
+.props-lock button,
+.lock-strip button,
+.comp-tools button,
+.only-strip button {
+  padding: 2px 4px;
+  min-height: 24px;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+.dock .layer-popup,
+.layer-popup.dropdown {
+  z-index: 90;
+  overflow: auto;
+  max-width: 96vw;
+}
+.lock-strip,
+.props-lock,
+.comp-tools,
+.only-strip {
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.lock-strip input,
+.props-lock input {
+  min-width: 30px;
+}
+.layer .fx-badge,
+.props-lock button[aria-pressed='true'],
+.fx-bar button[aria-pressed='true'],
+.only-strip button,
+.only-banner button {
+  color: var(--accent);
+}
+.dock .layer[data-only='outside'] {
+  opacity: 0.46;
+}
+.dock .layer[data-only='inside'] {
+  border-right: 2px solid var(--accent);
+}
+.layer .fx-badge {
+  font:
+    italic 600 12px Georgia,
+    serif;
+  padding: 0 3px;
+}
+.fx-drawer {
+  overflow: auto;
+  padding: 5px 10px;
+  background: var(--field);
+}
+.effects-box,
+.comp-panel,
+.fx-item {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.fx-item {
+  border-radius: 4px;
+  padding: 2px 3px;
+}
+.fx-item.active {
+  background: var(--raised);
+  box-shadow: inset 2px 0 var(--accent);
+}
+.fx-select {
+  justify-content: flex-start;
+  cursor: grab;
+}
+.fx-options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--panel);
+}
+.fx-options button {
+  justify-content: flex-start;
+  font-size: 11px;
+  min-height: 24px;
+}
+.fx-bar small,
+.comp-rows small {
+  font-size: 10.5px;
+  color: var(--sub);
+}
+.only-banner {
+  position: absolute;
+  z-index: 6;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--panel);
+  border: 1px solid var(--accent);
+  box-shadow: 0 3px 14px #0004;
+  border-radius: 6px;
+  padding: 3px 8px;
+  max-width: 95%;
+}
+.only-banner b {
+  max-width: 23vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.only-banner button {
+  white-space: nowrap;
+  font-size: 11px;
+}
+.comp-panel {
+  grid-template-rows: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  min-height: 156px;
+  height: 100%;
+}
+.comp-rows {
+  flex: 1;
+  overflow: auto;
+  min-height: 50px;
+  font-size: 12px;
+  color: var(--sub);
+}
+.comp-rows button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: center;
+  text-align: left;
+  padding: 6px;
+  gap: 9px;
+  border-bottom: 1px solid var(--border);
+}
+.comp-rows canvas {
+  position: static;
+  pointer-events: none;
+  width: 56px;
+  height: 38px;
+  background: var(--field);
+  border-radius: 3px;
+}
+.comp-rows span {
+  display: grid;
+  gap: 3px;
+  font-size: 12px;
+}
+.comp-rows b,
+.comp-rows small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.comp-rows button[aria-pressed='true'] {
+  background: var(--raised);
+  box-shadow: inset 2px 0 var(--accent);
+  color: var(--accent);
+}
+.comp-tools {
+  border-top: 1px solid var(--border);
+  padding-top: 5px;
+  justify-content: space-between;
+}
+.comp-form {
+  display: grid;
+  gap: 10px;
+  padding: 16px 20px;
+  min-width: 0;
+  width: min(390px, 80vw);
+  max-height: 60vh;
+  overflow: auto;
+  border: 0;
+  margin: 0;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.comp-form label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.comp-form input:not([type='checkbox']),
+.comp-form select {
+  min-width: 0;
+  max-width: 60%;
+}
+.comp-form input[type='checkbox'] {
+  flex: none;
+}
+.comp-checks {
+  display: grid;
+  gap: 6px;
+  padding: 6px;
+  background: var(--field);
+  max-height: 144px;
+  overflow: auto;
+}
+.selected-props {
+  grid-template-columns: minmax(0, 1fr);
+}
+.selected-props summary {
+  cursor: pointer;
+  color: var(--text);
+}

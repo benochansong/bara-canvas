@@ -69,7 +69,9 @@ export function FormatFields({
         </select>
       </label>
       {f === 'psd' ? (
-        <p className="warning">{t.psdOutputNote}</p>
+        <p className="warning">
+          {t.psdOutputNote} {t.psdAdvanced}
+        </p>
       ) : (
         <>
           {resize && f !== 'ico' && (

@@ -1,3 +1,4 @@
+import { displayDoc } from '../../stores/workspace'
 import { useEffect, useState, type MouseEvent as ReactMouseEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { useText } from '../../i18n'
@@ -63,7 +64,7 @@ export function MoveOverlay({ tab, menu }: { tab: Tab; menu: MenuItem[] }) {
       area,
       tab.view,
     )
-    const layers = hits(tab.doc.layers, pos, settings.minAlpha),
+    const layers = hits(displayDoc(tab, true).layers, pos, settings.minAlpha),
       tree = new LayerTree(tab.doc.layers)
     const items: MenuItem[] = s
       ? [
@@ -91,7 +92,7 @@ export function MoveOverlay({ tab, menu }: { tab: Tab; menu: MenuItem[] }) {
     })
   }
   const q = info ? (info.quad.map(point) as Quad) : null
-  const disabled = !selected?.allowed
+  const disabled = !selected?.canTransform
   const marker = (i: number, p: { x: number; y: number }, cursor: string) => (
     <button
       key={i}

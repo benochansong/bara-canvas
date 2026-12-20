@@ -135,8 +135,8 @@ export function begin(
   mode: Mode = 'transformScale',
   state: EditState = tab,
 ) {
-  const { allowed, leaves, quad } = targets(state)
-  if (!allowed || tab.pending) throw Error('lockedTransform')
+  const { allowed, canTransform, leaves, quad } = targets(state)
+  if (!allowed || (free && !canTransform) || tab.pending) throw Error('lockedTransform')
   const custom = leaves.length === 1 ? leaves[0]!.pivot : undefined
   return {
     source: tab,

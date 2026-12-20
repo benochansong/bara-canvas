@@ -30,6 +30,7 @@ export function mergePlan(tab: Tab, kind: Merge) {
       targets.length >= 2 &&
         targets.every(
           (l, i) =>
+            l.composition !== 'passThrough' &&
             l === siblings[start + i] &&
             tree.visible(l) &&
             (start === 0 || l.blendMode === 'normal'),

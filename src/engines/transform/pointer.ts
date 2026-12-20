@@ -1,3 +1,4 @@
+import { displayDoc } from '../../stores/workspace'
 import type { PointerEvent as ReactEvent } from 'react'
 import { current } from '../../stores/workspace'
 import { plan } from '../../core/layer/operations'
@@ -52,7 +53,7 @@ export function pointer(e: ReactEvent, handle = -1) {
   let toggle: string | undefined
   if (!initial && handle === -1 && pick !== 'pickOff') {
     const time = performance.now()
-    const l = hits(original.doc.layers, p, prefs.minAlpha, pick === 'pickGroup')[0]
+    const l = hits(displayDoc(original, true).layers, p, prefs.minAlpha, pick === 'pickGroup')[0]
     metrics.hit = performance.now() - time
     if (!l) {
       if (!e.shiftKey) state.selectLayers([])
@@ -262,8 +263,13 @@ export function pointer(e: ReactEvent, handle = -1) {
   )
 }
 export function selectedShape(state: EditState) {
-  const { quad, leaves, allowed } = targets(state)
+  const { quad, leaves, allowed, canTransform } = targets(state)
   return leaves.length
-    ? { quad, pivot: (leaves.length === 1 && leaves[0]!.pivot) || reference(quad), allowed }
+    ? {
+        quad,
+        pivot: (leaves.length === 1 && leaves[0]!.pivot) || reference(quad),
+        allowed,
+        canTransform,
+      }
     : undefined
 }

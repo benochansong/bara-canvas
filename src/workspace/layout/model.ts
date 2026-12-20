@@ -8,6 +8,8 @@ export const panelIds = [
   'swatches',
   'diagnostics',
   'historyDiagnostics',
+  'layerComps',
+  'layerDiagnostics',
 ] as const
 export type PanelId = (typeof panelIds)[number]
 export const sides = ['left', 'right', 'top', 'bottom'] as const

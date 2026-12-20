@@ -2,11 +2,17 @@
 
 **DIGITAL IMAGE STUDIO** · Imagine. Create. Transform.
 
-Desktop browser raster editor · 1.0.0-alpha · Alpha channel. The app processes images locally.
+Desktop browser raster editor · 1.1.0-alpha · Alpha channel. The app processes images locally.
 
-[English guide](docs/USER_GUIDE_EN.md) · [한국어 사용법](docs/USER_GUIDE_KO.md) · [Alpha release notes](docs/ALPHA_RELEASE_NOTES.md) · [Known limitations](docs/KNOWN_ISSUES.md) · [Validation report](docs/PHASE_010_REPORT.md)
+[English guide](docs/USER_GUIDE_EN.md) · [한국어 사용법](docs/USER_GUIDE_KO.md) · [Alpha release notes](docs/ALPHA_RELEASE_NOTES.md) · [Known limitations](docs/KNOWN_ISSUES.md) · [Phase 011 validation](docs/PHASE_011_REPORT.md)
 
 Keep a .bcanvas master and verify downloads. This web candidate targets desktop editing and layered RGB/8 projects. Advanced PSD, TIFF, color management, animation and GPU support have limitations. See the [feature matrix](docs/FEATURE_MATRIX.md) before relying on an exchange format.
+
+## Layer workflow
+
+Open an image. Layer → Effects adds editable brightness, contrast, grayscale or invert. The Layers panel offers Fill, advanced locks, an expandable effect stack and isolation. Window → Layer Comps captures design variants. File → Export → Layer Comps to Files writes individual images or ZIP. Keep an editable .bcanvas copy before rasterizing or exporting PSD.
+
+[Layer engine](docs/ADVANCED_LAYER_ENGINE.md) · [Effects](docs/LAYER_EFFECT_STACK.md) · [Layer Comps](docs/LAYER_COMPS.md)
 
 ## Run locally
 
@@ -73,6 +79,6 @@ With Chrome already installed, use `$env:BARA_BROWSER='chrome'` in PowerShell be
 
 ## Local Alpha candidate
 
-Run `pnpm build` and then `pnpm package:web`. Extract `release/BARA-CANVAS-1.0.0-alpha-web.zip` and run `python -m http.server 4173 --bind 127.0.0.1 --directory app` from the extracted folder. Visit [localhost](http://127.0.0.1:4173/). Opening the HTML file directly can block module workers. The package contains no installer. ZIPs, build output and test profiles stay local.
+Run `pnpm build` and then `pnpm package:web`. Extract `release/BARA-CANVAS-1.1.0-alpha-web.zip` and run `python -m http.server 4173 --bind 127.0.0.1 --directory app` from the extracted folder. Visit [localhost](http://127.0.0.1:4173/). Opening the HTML file directly can block module workers. The package contains no installer. ZIPs, build output and test profiles stay local.
 
 For browser coverage and reproducible visual checks see the [QA report](docs/QA_REPORT.md) and [browser results](docs/BROWSER_COMPATIBILITY.md).

@@ -1,10 +1,11 @@
+import { cloneEffects } from './effects'
 import type { RasterDocument } from '../document/model'
 import { layerDefaults, type Layer, type Lock } from './model'
 import { modes } from './blend'
 import { LayerTree, requireLayer } from './tree'
 
 export type Attributes = Partial<
-  Pick<Layer, 'name' | 'visible' | 'label' | 'opacity' | 'blendMode'>
+  Pick<Layer, 'name' | 'visible' | 'label' | 'opacity' | 'fillOpacity' | 'blendMode'>
 >
 export type Destination = 'above' | 'below' | 'inside'
 export type Move = 'moveUp' | 'moveDown' | 'front' | 'back'
@@ -61,6 +62,15 @@ function attributes(l: Layer, v: Attributes): Layer {
     requireLayer(patch.name && patch.name.length <= 255)
   }
   if (patch.opacity !== undefined) requireLayer(patch.opacity >= 0 && patch.opacity <= 1)
+  if (patch.fillOpacity !== undefined)
+    requireLayer(patch.fillOpacity >= 0 && patch.fillOpacity <= 1)
+  if (l.composition === 'passThrough')
+    requireLayer(
+      (patch.opacity ?? 1) === 1 &&
+        (patch.fillOpacity ?? 1) === 1 &&
+        (patch.blendMode ?? 'normal') === 'normal',
+      'passLimit',
+    )
   if (patch.blendMode !== undefined) requireLayer(modes.includes(patch.blendMode))
   const keys = Object.keys(patch) as (keyof Attributes)[]
   if (keys.every((k) => patch[k] === l[k])) return l
@@ -68,7 +78,9 @@ function attributes(l: Layer, v: Attributes): Layer {
     ...l,
     ...patch,
     modifiedAt: Date.now(),
-    thumbnailRevision: l.thumbnailRevision + (patch.opacity !== undefined ? 1 : 0),
+    thumbnailRevision:
+      l.thumbnailRevision +
+      (patch.opacity !== undefined || patch.fillOpacity !== undefined ? 1 : 0),
   }
 }
 export function plan(doc: RasterDocument, selected: string[], edit: Edit, ids = selected) {
@@ -149,6 +161,7 @@ export function plan(doc: RasterDocument, selected: string[], edit: Edit, ids = 
       for (const item of branch)
         layers.push({
           ...item,
+          ...(item.effects ? { effects: cloneEffects(item.effects) } : {}),
           name: item === l ? name : item.name,
           id: map.get(item.id)!,
           parentId: item === l ? l.parentId : map.get(item.parentId!)!,

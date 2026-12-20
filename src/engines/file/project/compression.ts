@@ -70,7 +70,8 @@ export function directory(buffer: ArrayBuffer) {
         packed > 0 &&
         total <= MAX_ARCHIVE &&
         size <= packed * 200 &&
-        (!path.endsWith('.json') || size <= 2 * MiB) &&
+        (!path.endsWith('.json') ||
+          size <= (path === 'document.json' ? 16 : path === 'layers.json' ? 8 : 2) * MiB) &&
         (path !== 'preview.png' || size <= 2 * MiB),
       'tooLarge',
     )

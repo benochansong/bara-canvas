@@ -1,3 +1,5 @@
+import { applySurface, painted, paintColor } from './effects'
+import { layerRegistry } from '../../core/layer/registry'
 import { corners } from '../transform/matrix'
 import { drawMapped } from '../transform/sampling'
 import type { RasterDocument } from '../../core/document/model'
@@ -50,17 +52,23 @@ export function composite(
       children.set(l.parentId, group)
     }
   function draw(out: CanvasRenderingContext2D, l: Layer) {
-    if ((l !== single && !l.visible) || !l.opacity) return
+    if ((l !== single && !l.visible) || !l.opacity || !l.fillOpacity) return
     if (region && !intersects(region, layerBounds(l))) return
     out.save()
     try {
-      out.globalAlpha = l.opacity
+      out.globalAlpha = l.opacity * l.fillOpacity
+      const kind = layerRegistry[l.type].render(l)
+      if (kind === 'empty') return
       const op = l === single ? 'source-over' : operations[l.blendMode]
       out.globalCompositeOperation = op
       if (out.globalCompositeOperation !== op) throw new Error('unsupportedFeature')
-      if (l.type === 'group') {
+      if (kind === 'children') {
         const list = children.get(l.id)
         if (!list) return
+        if (l.composition === 'passThrough') {
+          for (const child of list) draw(out, child)
+          return
+        }
         const transform = out.getTransform()
         out.resetTransform()
         for (let y = 0; y < out.canvas.height; y += 1024)
@@ -85,6 +93,7 @@ export function composite(
                 transform.f,
               )
               for (const child of list) draw(inner, child)
+              applySurface(inner, l.effects)
               if (inner.isContextLost?.()) throw new Error('canvasError')
               out.drawImage(temp, x, y)
             } finally {
@@ -93,7 +102,7 @@ export function composite(
           }
       } else {
         if (l.resourceId && (l.projection || l.interpolation === 'bilinear')) {
-          drawMapped(out, l, resources.get(l.resourceId))
+          drawMapped(out, l, painted(resources.get(l.resourceId), l))
           return
         }
         if (l.interpolation === 'nearest') out.imageSmoothingEnabled = false
@@ -105,15 +114,16 @@ export function composite(
           out.beginPath()
           for (const p of corners(l)) out.lineTo(p.x, p.y)
           out.closePath()
-          out.fillStyle = l.color
+          out.fillStyle = paintColor(l.color, l.effects)
           out.fill()
           return
         }
         out.translate(l.x, l.y)
         if (!isIdentity(l.transform)) out.transform(...l.transform)
-        if (l.resourceId) out.drawImage(resources.get(l.resourceId), 0, 0, l.width, l.height)
+        if (l.resourceId)
+          out.drawImage(painted(resources.get(l.resourceId), l), 0, 0, l.width, l.height)
         else if (l.type === 'background' && l.color) {
-          out.fillStyle = l.color
+          out.fillStyle = paintColor(l.color, l.effects)
           out.fillRect(0, 0, l.width, l.height)
         }
       }

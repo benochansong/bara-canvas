@@ -33,3 +33,7 @@ Require signature and size checks before importing. Verify encoder MIME, bytes a
 ## Candidate verification
 
 Run type checking, lint, unit tests, the serialized browser suite and a production build. Recheck workflows from a fresh extraction using an isolated browser profile. Use generated fixtures. Keep logs, traces, screenshots, ZIPs and local browser profiles out of source control. Review a visual candidate before copying it into a baseline. Retain failure details and distinguish browser engine simulations from installed browsers. Keep version changes in the application separate from document format migrations. Document unsupported inputs, scope and evidence for each fix.
+
+## Phase 011 · Advanced layers
+
+Preserve layer and source identities across non-destructive edits. Validate a candidate stack and all targets before committing. Cover neutral, disabled, re-ordered and round-trip states with independent pixel fixtures. Register persisted semantics as required features. Keep preview flags out of ordinary save and export.

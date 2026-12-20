@@ -1,3 +1,4 @@
+import type { Effect } from './effects'
 import type { Bounds } from '../types/geometry'
 import type { Affine, BlendMode } from './blend'
 export const labels = [
@@ -11,7 +12,14 @@ export const labels = [
   'gray',
 ] as const
 export type Label = (typeof labels)[number]
-export const locks = ['locked', 'positionLock', 'pixelLock', 'alphaLock'] as const
+export const locks = [
+  'locked',
+  'positionLock',
+  'pixelLock',
+  'alphaLock',
+  'transformLock',
+  'effectLock',
+] as const
 export type Lock = (typeof locks)[number]
 export const MAX_NODES = 1024
 interface LayerBase extends Bounds {
@@ -19,6 +27,12 @@ interface LayerBase extends Bounds {
   name: string
   visible: boolean
   opacity: number
+  fillOpacity: number
+  schemaVersion: 1
+  effects?: Effect[]
+  composition?: 'isolated' | 'passThrough'
+  transformLock: boolean
+  effectLock: boolean
   locked: boolean
   parentId: string | null
   label: Label
@@ -55,6 +69,10 @@ export function layerDefaults(name: string, width: number, height: number): Laye
     y: 0,
     visible: true,
     opacity: 1,
+    fillOpacity: 1,
+    schemaVersion: 1,
+    transformLock: false,
+    effectLock: false,
     locked: false,
     parentId: null,
     label: 'none',

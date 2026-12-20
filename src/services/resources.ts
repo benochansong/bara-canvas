@@ -1,3 +1,4 @@
+import { releaseEffects } from '../engines/render/effects'
 import { forgetSource } from '../engines/transform/sampling'
 import type { RasterDocument } from '../core/document/model'
 import type { Timeline } from '../core/history/timeline'
@@ -41,6 +42,7 @@ export class ImageResources {
     const item = this.entries.get(id)
     if (item && --item.refs === 0) {
       try {
+        releaseEffects(item.bitmap)
         forgetSource(item.bitmap)
         item.bitmap.close()
       } catch {

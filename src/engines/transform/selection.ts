@@ -32,7 +32,8 @@ export function hits(
       !l.resourceId ||
       !tree.visible(l) ||
       !l.opacity ||
-      tree.ancestors(l).some((v) => !v.opacity)
+      !l.fillOpacity ||
+      tree.ancestors(l).some((v) => !v.opacity || !v.fillOpacity)
     )
       continue
     const q = bounds(corners(l))
@@ -67,7 +68,16 @@ export function targets({ doc, selected }: EditState) {
   const ids = new Set(leaves.map((l) => l.id))
   const area = bounds(leaves.flatMap(corners))
   const quad: Quad = leaves.length === 1 ? corners(leaves[0]!) : rect(area, area)
-  return { tree, roots, leaves, ids, allowed, area, quad }
+  return {
+    tree,
+    roots,
+    leaves,
+    ids,
+    allowed,
+    canTransform: allowed && leaves.every((l) => tree.allowed(l, 'transform')),
+    area,
+    quad,
+  }
 }
 export function applyMatrix(
   state: EditState,
@@ -75,7 +85,12 @@ export function applyMatrix(
   pivot?: Point,
   quality?: Layer['interpolation'],
 ): EditState {
-  const { allowed, ids, leaves } = targets(state)
+  const { allowed, ids, leaves, canTransform } = targets(state)
+  if (
+    !canTransform &&
+    (m[0] !== 1 || m[4] !== 1 || m[8] !== 1 || m[1] || m[3] || m[6] || m[7] || quality)
+  )
+    throw Error('lockedTransform')
   if (!allowed) throw Error('lockedTransform')
   const layers = state.doc.layers.map((l) => {
     if (!ids.has(l.id)) return l

@@ -1,3 +1,9 @@
+import { Fragment } from 'react'
+import { Scaling, Sparkles } from 'lucide-react'
+import { Effects, Fill } from './Effects'
+import { Isolation } from './Advanced'
+import { isolated } from '../../../stores/workspace'
+import { access } from '../../../services/advanced'
 import { createPortal } from 'react-dom'
 import { useMemo, useState, useRef, useEffect, useLayoutEffect, type DragEvent } from 'react'
 import {
@@ -31,11 +37,19 @@ import type { MenuItem } from '../../menus/MenuBar'
 import { Canvas } from '../../viewport/Canvas'
 import { available, perform } from './actions'
 
-const icons = { locked: Lock, positionLock: Move, pixelLock: Paintbrush, alphaLock: Grid2x2 }
-function Controls({ tab, targets }: { tab: Tab; targets: Layer[] }) {
+const icons = {
+  transformLock: Scaling,
+  effectLock: Sparkles,
+  locked: Lock,
+  positionLock: Move,
+  pixelLock: Paintbrush,
+  alphaLock: Grid2x2,
+}
+export function Controls({ tab, targets, props }: { tab: Tab; targets: Layer[]; props?: boolean }) {
+  const tree = new LayerTree(tab.doc.layers)
   const t = useText(),
     first = targets[0],
-    disabled = !first || targets.some((l) => l.locked)
+    disabled = !first || targets.some((l) => !access(tab, tree, l).opacity)
   const mixed = targets.some((l) => l.opacity !== first?.opacity)
   const blend = targets.some((l) => l.blendMode !== first?.blendMode)
     ? ''
@@ -104,7 +118,8 @@ function Controls({ tab, targets }: { tab: Tab; targets: Layer[] }) {
         />
         %
       </div>
-      <div className="lock-strip">
+      <Fill tab={tab} targets={targets} disabled={disabled} />
+      <div className={props ? 'props-lock' : 'lock-strip'}>
         {locks.map((key) => {
           const Icon = icons[key],
             on = !!first && targets.every((l) => l[key]),
@@ -114,7 +129,11 @@ function Controls({ tab, targets }: { tab: Tab; targets: Layer[] }) {
               key={key}
               aria-label={t[key]}
               title={t[key] + (partial ? ' · ' + t.mixed : '')}
-              disabled={!first}
+              disabled={
+                !first ||
+                !!tab.pending ||
+                targets.some((l) => !tree.allowed(l, key === 'locked' ? 'lock' : 'edit'))
+              }
               aria-pressed={partial ? 'mixed' : on}
               onClick={() => changeLock(key)}
             >
@@ -224,7 +243,16 @@ export function LayerList({ tab, menu, screen }: Props) {
     }
     return doc.layers.filter((l) => shown.has(l)).reverse()
   }, [tree, doc.layers, filter, query, filtering, collapsed])
+  const [expanded, expand] = useState(''),
+    [sub, enter] = useState<MenuItem['section']>()
+  const extra = 152,
+    fxIndex = rows.findIndex(
+      (l) =>
+        l.id === expanded && !!l.effects?.length && selected.length === 1 && selected[0] === l.id,
+    )
   const height = sizes[size]
+  const top = (i: number) => i * height + (fxIndex >= 0 && i > fxIndex ? extra : 0)
+  const only = isolated(tree, tab)
   const [viewHeight, measure] = useState(300)
   useLayoutEffect(() => {
     const observer = new ResizeObserver((entries) => measure(entries[0]!.contentRect.height))
@@ -232,7 +260,17 @@ export function LayerList({ tab, menu, screen }: Props) {
     return () => observer.disconnect()
   }, [])
   const capacity = Math.max(12, Math.ceil(viewHeight / height) + 6)
-  const start = Math.max(0, Math.min(rows.length - capacity, Math.floor(offset / height) - 3))
+  const start = Math.max(
+    0,
+    Math.min(
+      rows.length - capacity,
+      Math.floor(
+        (offset -
+          (fxIndex >= 0 ? Math.min(extra, Math.max(0, offset - top(fxIndex + 1) + extra)) : 0)) /
+          height,
+      ) - 3,
+    ),
+  )
   const subset = rows.slice(start, start + capacity)
   const activeId = doc.activeLayerId
   const priorActive = useRef(activeId)
@@ -247,10 +285,11 @@ export function LayerList({ tab, menu, screen }: Props) {
   useLayoutEffect(() => {
     const node = list.current
     if (!node || index < 0 || filtering) return
-    if (index * height < node.scrollTop) node.scrollTop = index * height
-    else if ((index + 1) * height > node.scrollTop + node.clientHeight)
-      node.scrollTop = (index + 1) * height - node.clientHeight
-  }, [activeId, height, index, filtering])
+    const y = index * height + (fxIndex >= 0 && index > fxIndex ? extra : 0)
+    if (y < node.scrollTop) node.scrollTop = y
+    else if (y + height > node.scrollTop + node.clientHeight)
+      node.scrollTop = y + height - node.clientHeight
+  }, [activeId, height, index, filtering, fxIndex])
   useEffect(() => {
     function close(e: PointerEvent) {
       if (!context.current?.contains(e.target as Node)) show(undefined)
@@ -357,11 +396,12 @@ export function LayerList({ tab, menu, screen }: Props) {
         <button
           aria-label={t.layerMenu}
           title={t.layerMenu}
-          onClick={(e) => show({ x: e.clientX, y: e.clientY })}
+          onClick={(e) => (enter(undefined), show({ x: e.clientX, y: e.clientY }))}
         >
           <Ellipsis />
         </button>
       </div>
+      <Isolation tab={tab} panel />
       <Controls tab={tab} targets={tree.roots(selected)} />
       {filtering && <small className="filter-note">{t.filteredMove}</small>}
       {tab.solo && (
@@ -370,7 +410,7 @@ export function LayerList({ tab, menu, screen }: Props) {
         </button>
       )}
       <div className="layer-list" ref={list} onScroll={(e) => scroll(e.currentTarget.scrollTop)}>
-        <div style={{ height: start * height }} />
+        <div style={{ height: top(start) }} />
         {subset.map((l) => {
           const id = l.id,
             group = l.type === 'group',
@@ -378,124 +418,153 @@ export function LayerList({ tab, menu, screen }: Props) {
           const Arrow = hidden ? ChevronRight : ChevronDown,
             Icon = l.locked ? Lock : Unlock
           const depth = tree.ancestors(l).length
-          const visible = screen.layers.find((n) => n.id === id)!.visible
+          const visible = tab.solo ? screen.layers.find((n) => n.id === id)!.visible : l.visible
+          const expandedHere = fxIndex >= 0 && id === expanded
           return (
-            <div
-              key={id}
-              data-id={id}
-              style={{
-                height,
-                borderLeftColor: colors[l.label],
-                paddingLeft: 4 + Math.min(depth, 6) * 9,
-              }}
-              className={
-                'layer ' +
-                (selected.includes(id) ? 'chosen ' : '') +
-                (activeId === id ? 'focused ' : '') +
-                (drop?.id === id ? (drop.valid ? drop.where : 'invalid') : '')
-              }
-              draggable={!filtering}
-              onDragStart={(e) => {
-                if (!selected.includes(id)) select(id)
-                drag.current = selected.includes(id) ? selected : [id]
-                e.dataTransfer.effectAllowed = 'move'
-                e.dataTransfer.setData('application/x-bara-layer', id)
-              }}
-              onDragOver={(e) => over(e, l)}
-              onDragEnd={() => {
-                mark(undefined)
-                drag.current = []
-              }}
-              onDrop={(e) => {
-                e.preventDefault()
-                if (drop?.valid && drop.id === id && drag.current.length && !filtering) {
-                  perform({ kind: 'drop', target: id, where: drop.where }, drag.current)
-                  if (drop.where === 'inside') fold(collapsed.filter((n) => n !== id))
+            <Fragment key={id}>
+              <div
+                data-only={only ? (only.set.has(id) ? 'inside' : 'outside') : undefined}
+                data-id={id}
+                style={{
+                  height,
+                  borderLeftColor: colors[l.label],
+                  paddingLeft: 4 + Math.min(depth, 6) * 9,
+                }}
+                className={
+                  'layer ' +
+                  (selected.includes(id) ? 'chosen ' : '') +
+                  (activeId === id ? 'focused ' : '') +
+                  (drop?.id === id ? (drop.valid ? drop.where : 'invalid') : '')
                 }
-                mark(undefined)
-                drag.current = []
-              }}
-              onContextMenu={(e) => {
-                e.preventDefault()
-                if (!selected.includes(id)) select(id)
-                show({ x: e.clientX, y: e.clientY })
-              }}
-            >
-              <button
-                aria-label={visible ? t.hide : t.show}
-                title={(visible ? t.hide : t.show) + ' · Alt ' + t.solo}
-                onClick={(e) => {
-                  if (e.altKey || tab.solo)
-                    state.patch(tab.session, (s) => ({
-                      ...s,
-                      solo: e.altKey && s.solo !== id ? id : undefined,
-                    }))
-                  else
-                    perform(
-                      { kind: 'attributes', values: { visible: !l.visible } },
-                      selected.includes(id) ? selected : [id],
-                    )
+                draggable={!filtering}
+                onDragStart={(e) => {
+                  if (!selected.includes(id)) select(id)
+                  drag.current = selected.includes(id) ? selected : [id]
+                  e.dataTransfer.effectAllowed = 'move'
+                  e.dataTransfer.setData('application/x-bara-layer', id)
+                }}
+                onDragOver={(e) => over(e, l)}
+                onDragEnd={() => {
+                  mark(undefined)
+                  drag.current = []
+                }}
+                onDrop={(e) => {
+                  e.preventDefault()
+                  if (drop?.valid && drop.id === id && drag.current.length && !filtering) {
+                    perform({ kind: 'drop', target: id, where: drop.where }, drag.current)
+                    if (drop.where === 'inside') fold(collapsed.filter((n) => n !== id))
+                  }
+                  mark(undefined)
+                  drag.current = []
+                }}
+                onContextMenu={(e) => {
+                  e.preventDefault()
+                  if (!selected.includes(id)) select(id)
+                  enter(undefined)
+                  show({ x: e.clientX, y: e.clientY })
                 }}
               >
-                {visible ? <Eye /> : <EyeOff />}
-              </button>
-              {group && (
                 <button
-                  aria-label={l.name}
-                  aria-expanded={!hidden}
-                  onClick={() =>
-                    fold(hidden ? collapsed.filter((x) => x !== id) : [...collapsed, id])
-                  }
-                >
-                  <Arrow />
-                </button>
-              )}
-              <button
-                className="select-layer"
-                title={[...tree.ancestors(l).reverse(), l].map((n) => n.name).join(' / ')}
-                aria-pressed={selected.includes(id)}
-                onClick={(e) => select(id, e.ctrlKey || e.metaKey, e.shiftKey)}
-                onDoubleClick={() => action('rename')?.run?.()}
-              >
-                {group && <Folder />}
-                <span className="thumbnail" style={{ height: height - 12, width: height - 5 }}>
-                  <Canvas
-                    session={tab.session}
-                    doc={screen}
-                    layer={screen.layers.find((n) => n.id === id)!}
-                  />
-                </span>
-                <span className="layer-title">{l.name}</span>
-              </button>
-              {activeId === id && (
-                <button
-                  aria-label={t.rename}
-                  title={t.rename}
-                  onClick={() => {
-                    select(id)
-                    action('rename')?.run?.()
+                  aria-label={visible ? t.hide : t.show}
+                  title={(visible ? t.hide : t.show) + ' · Alt ' + t.solo}
+                  onClick={(e) => {
+                    if (e.altKey || tab.solo)
+                      state.patch(tab.session, (s) => ({
+                        ...s,
+                        solo: e.altKey && s.solo !== id ? id : undefined,
+                      }))
+                    else
+                      perform(
+                        { kind: 'attributes', values: { visible: !l.visible } },
+                        selected.includes(id) ? selected : [id],
+                      )
                   }}
                 >
-                  <PenLine />
+                  {visible ? <Eye /> : <EyeOff />}
                 </button>
+                {group && (
+                  <button
+                    aria-label={l.name}
+                    aria-expanded={!hidden}
+                    onClick={() =>
+                      fold(hidden ? collapsed.filter((x) => x !== id) : [...collapsed, id])
+                    }
+                  >
+                    <Arrow />
+                  </button>
+                )}
+                <button
+                  className="select-layer"
+                  title={[...tree.ancestors(l).reverse(), l].map((n) => n.name).join(' / ')}
+                  aria-pressed={selected.includes(id)}
+                  onClick={(e) => select(id, e.ctrlKey || e.metaKey, e.shiftKey)}
+                  onDoubleClick={() => action('rename')?.run?.()}
+                >
+                  {group && <Folder />}
+                  <span className="thumbnail" style={{ height: height - 12, width: height - 5 }}>
+                    <Canvas
+                      session={tab.session}
+                      doc={screen}
+                      layer={screen.layers.find((n) => n.id === id)!}
+                    />
+                  </span>
+                  <span className="layer-title">{l.name}</span>
+                </button>
+                {!!l.effects?.length && (
+                  <button
+                    className="fx-badge"
+                    title={
+                      t.effects +
+                      ' · ' +
+                      l.effects.filter((e) => e.enabled).length +
+                      '/' +
+                      l.effects.length
+                    }
+                    aria-label={t.effects}
+                    aria-expanded={expandedHere}
+                    onClick={() => {
+                      select(id)
+                      expand(expandedHere ? '' : id)
+                    }}
+                  >
+                    ƒx
+                  </button>
+                )}
+                {activeId === id && (
+                  <button
+                    aria-label={t.rename}
+                    title={t.rename}
+                    onClick={() => {
+                      select(id)
+                      action('rename')?.run?.()
+                    }}
+                  >
+                    <PenLine />
+                  </button>
+                )}
+                <button
+                  className={locks.some((k) => l[k]) ? 'has-lock' : 'row-lock'}
+                  aria-label={l.locked ? t.unlockLayer : t.locked}
+                  title={
+                    locks
+                      .filter((k) => l[k])
+                      .map((k) => t[k])
+                      .join(', ') || t.locked
+                  }
+                  onClick={() => perform({ kind: 'lock', key: 'locked', value: !l.locked }, [id])}
+                >
+                  <Icon />
+                </button>
+              </div>
+              {expandedHere && (
+                <div style={{ height: extra }} className="fx-drawer">
+                  <Effects tab={tab} l={l} />
+                </div>
               )}
-              <button
-                className={locks.some((k) => l[k]) ? 'has-lock' : 'row-lock'}
-                aria-label={l.locked ? t.unlockLayer : t.locked}
-                title={
-                  locks
-                    .filter((k) => l[k])
-                    .map((k) => t[k])
-                    .join(', ') || t.locked
-                }
-                onClick={() => perform({ kind: 'lock', key: 'locked', value: !l.locked }, [id])}
-              >
-                <Icon />
-              </button>
-            </div>
+            </Fragment>
           )
         })}
-        <div style={{ height: (rows.length - start - subset.length) * height }} />
+        <div style={{ height: top(rows.length) - top(start + subset.length) }} />
       </div>
       <div className="layer-tools">
         <span>
@@ -533,20 +602,30 @@ export function LayerList({ tab, menu, screen }: Props) {
                 ))}
               </select>
             </label>
-            {menu.map((m) => (
-              <button
-                key={m.key}
-                disabled={m.disabled}
-                className={m.divider ? 'divider' : ''}
-                onClick={() => {
-                  show(undefined)
-                  m.run?.()
-                }}
-              >
-                {t[m.key]}
-                <small>{m.shortcut}</small>
-              </button>
-            ))}
+            {sub && <button onClick={() => enter(undefined)}>‹ {t[sub]}</button>}
+            {menu
+              .flatMap((m, i, all): MenuItem[] => {
+                if (sub) return m.section === sub ? [m] : []
+                const section = m.section
+                if (!section) return [m]
+                return i === all.findIndex((v) => v.section === section)
+                  ? [{ key: section, title: t[section] + '  ›', run: () => enter(section) }]
+                  : []
+              })
+              .map((m) => (
+                <button
+                  key={m.key}
+                  disabled={m.disabled}
+                  className={m.divider ? 'divider' : ''}
+                  onClick={() => {
+                    if (!menu.some((v) => v.section === m.key)) show(undefined)
+                    m.run?.()
+                  }}
+                >
+                  {m.title ?? t[m.key]}
+                  <small>{m.shortcut}</small>
+                </button>
+              ))}
           </div>,
           document.body,
         )}

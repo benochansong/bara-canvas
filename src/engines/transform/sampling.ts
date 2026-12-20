@@ -1,19 +1,20 @@
+type PixelSource = ImageBitmap | HTMLCanvasElement
 import type { Layer } from '../../core/layer/model'
 import { bounds, inverse, mapQuad, matrix, mul, rect, type Matrix } from './matrix'
 
 const side = 256
-type Tile = { source: ImageBitmap; data: Uint8ClampedArray }
+type Tile = { source: PixelSource; data: Uint8ClampedArray }
 const tiles = new Map<string, Tile>()
-const keys = new WeakMap<ImageBitmap, number>()
+const keys = new WeakMap<PixelSource, number>()
 let id = 0
-export function forgetSource(image: ImageBitmap) {
+export function forgetSource(image: PixelSource) {
   for (const [key, tile] of tiles) if (tile.source === image) tiles.delete(key)
 }
 export const samplingStats = () => ({
   sourceBytes: tiles.size * side * side * 4,
   blockBytes: side * side * 8,
 })
-export function sampler(source: ImageBitmap) {
+export function sampler(source: PixelSource) {
   if (!keys.has(source)) keys.set(source, ++id)
   const prefix = keys.get(source) + '/'
   let last = -1,
@@ -106,7 +107,7 @@ export function sampler(source: ImageBitmap) {
   }
 }
 // Project pixel centers in bounded device-space blocks, then apply the parent's blend and clip.
-export function drawMapped(out: CanvasRenderingContext2D, l: Layer, image: ImageBitmap) {
+export function drawMapped(out: CanvasRenderingContext2D, l: Layer, image: PixelSource) {
   const { a, b, c, d, e, f } = out.getTransform()
   const view: Matrix = [a, c, e, b, d, f, 0, 0, 1],
     m = mul(view, matrix(l)),

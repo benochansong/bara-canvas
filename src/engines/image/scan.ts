@@ -127,7 +127,13 @@ export async function reveal(
   const layers = tree.layers.filter((l) => l.resourceId || (l.type === 'background' && l.color))
   for (const [index, l] of layers.entries()) {
     signal.throwIfAborted()
-    if (!hidden && (!tree.visible(l) || !l.opacity || tree.ancestors(l).some((p) => !p.opacity)))
+    if (
+      !hidden &&
+      (!tree.visible(l) ||
+        !l.opacity ||
+        !l.fillOpacity ||
+        tree.ancestors(l).some((p) => !p.opacity || !p.fillOpacity))
+    )
       continue
     if (l.resourceId) {
       const id = l.resourceId

@@ -1,3 +1,7 @@
+import { layerRegistry } from '../../../core/layer/registry'
+import { stackSchema, effectTypes } from '../../../core/layer/effects'
+import { compSchema } from '../../../core/layer/comps'
+import { Dependencies } from '../../../core/layer/dependencies'
 import { matrix, normalized } from '../../transform/matrix'
 import { labels } from '../../../core/layer/model'
 import { LayerTree } from '../../../core/layer/tree'
@@ -60,6 +64,8 @@ const documentSchema = z.strictObject({
   background: z.enum(['transparent', 'white', 'black', 'customColor']),
   backgroundColor: color,
   activeLayerId: id,
+  comps: z.array(compSchema).min(1).max(100).optional(),
+  activeComp: id.optional(),
   createdAt: time,
   modifiedAt: time,
   lastSavedAt: time.nullable(),
@@ -75,6 +81,12 @@ const workspaceSchema = z.strictObject({
   autoFit: z.boolean(),
 })
 const base = {
+  schemaVersion: z.literal(1).default(1),
+  fillOpacity: z.number().min(0).max(1).default(1),
+  transformLock: z.boolean().default(false),
+  effectLock: z.boolean().default(false),
+  composition: z.enum(['isolated', 'passThrough']).optional(),
+  effects: stackSchema.optional(),
   id,
   name,
   visible: z.boolean(),
@@ -151,11 +163,46 @@ export async function validate(files: Entries, limit: number) {
   checkVersion(header.parse(raw))
   const manifest = manifestSchema.parse(raw)
   const data = documentSchema.parse(read(files, 'document.json'))
-  const layers = layersSchema.parse(read(files, 'layers.json'))
+  const records = read(files, 'layers.json')
+  if (Array.isArray(records))
+    for (const l of records) {
+      check(
+        l &&
+          Object.hasOwn(layerRegistry, l.type) &&
+          (!('schemaVersion' in l) || l.schemaVersion === 1),
+        'unsupportedFeature',
+      )
+      if (Array.isArray(l.effects))
+        for (const e of l.effects)
+          check(e && effectTypes.includes(e.type) && e.version === 1, 'unsupportedFeature')
+    }
+  const layers = layersSchema.parse(records)
   const hierarchy = manifest.requiredFeatures.includes('layerTree')
-  new LayerTree(layers)
+  const tree = new LayerTree(layers)
+  new Dependencies(tree)
+  const comps = data.comps ?? []
   check(
-    requiredFeatures(layers, hierarchy).every((feature) =>
+    new Set(comps.map((c) => c.id)).size === comps.length &&
+      (!data.activeComp || comps.some((c) => c.id === data.activeComp)),
+  )
+  for (const c of comps) {
+    check(Object.values(c.capture).some(Boolean) && Object.keys(c.states).length <= MAX_LAYERS)
+    for (const [id, s] of Object.entries(c.states)) {
+      const l = tree.byId.get(id)
+      check(
+        (s.visible !== undefined) === c.capture.visibility &&
+          !!s.effects === c.capture.effects &&
+          !!s.appearance === c.capture.appearance &&
+          !!s.position === (c.capture.position && s.type !== 'group'),
+      )
+      check(!s.appearance?.composition || s.type === 'group')
+      if (l && s.type === l.type && s.position)
+        normalized(matrix({ ...l, projection: undefined, ...s.position }), l)
+    }
+  }
+  for (const l of layers) layerRegistry[l.type].validate(l)
+  check(
+    requiredFeatures(layers, hierarchy, !!comps.length).every((feature) =>
       manifest.requiredFeatures.includes(feature),
     ),
   )

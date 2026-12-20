@@ -83,6 +83,8 @@ export function useLayerMenus(
               !l.visible ||
               l.opacity !== 1 ||
               l.blendMode !== 'normal' ||
+              !!l.effects?.length ||
+              l.fillOpacity !== 1 ||
               tree!.list(l.id).some((c) => c.blendMode !== 'normal'),
           )
     )
@@ -198,6 +200,8 @@ function LayerSheet({ tab, sheet, dismiss }: { tab: Tab; sheet: Sheet; dismiss: 
             [t.width + ' × ' + t.height, common((n) => n.width + ' × ' + n.height + ' px')],
             ['X / Y', common((n) => n.x + ' / ' + n.y)],
             [t.opacity, common((n) => Math.round(n.opacity * 100) + '%')],
+            [t.fillOpacity, common((n) => Math.round(n.fillOpacity * 100) + '%')],
+            [t.effects, common((n) => String(n.effects?.length ?? 0))],
             [t.blend, common((n) => t[n.blendMode])],
             [t.visible, common((n) => (n.visible ? t.visible : t.hiddenLayer))],
             [
@@ -209,6 +213,8 @@ function LayerSheet({ tab, sheet, dismiss }: { tab: Tab; sheet: Sheet; dismiss: 
                     n.positionLock && t.positionLock,
                     n.pixelLock && t.pixelLock,
                     n.alphaLock && t.alphaLock,
+                    n.effectLock && t.effectLock,
+                    n.transformLock && t.transformLock,
                   ]
                     .filter(Boolean)
                     .join(', ') || t.unlocked,

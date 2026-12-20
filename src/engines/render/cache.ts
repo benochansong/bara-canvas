@@ -56,16 +56,18 @@ export class RenderCache {
     return true
   }
   stats(session: string) {
-    let bytes = 0,
+    let thumbBytes = 0,
+      bytes = 0,
       tiles = 0,
       count = 0
     for (const e of this.entries.values())
       if (e.session === session) {
         bytes += e.bytes
         count++
+        if (e.layer) thumbBytes += e.bytes
         if (e.tile) tiles++
       }
-    return { bytes, tiles, count }
+    return { bytes, tiles, count, thumbBytes }
   }
   sync(session: string, doc: RasterDocument) {
     const old = this.last.get(session)

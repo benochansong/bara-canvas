@@ -125,4 +125,8 @@ See the [candidate report](PHASE_010_REPORT.md), [coverage matrix](FEATURE_MATRI
 
 ## 011 · Advanced Layer Architecture & Non-Destructive Editing
 
-Start with layer properties, group invariants, linking, isolation, clipping, fill opacity, lock semantics and layer comps. Define appearance invalidation and history ownership before adding styles, effects, expanded blending, smart object resources, masks and adjustment layers. Require a read strategy for 1.0.0 documents, explicit handling of unsupported features and fixture-based preview/export comparisons. These are future design targets.
+Delivered [advanced layers](ADVANCED_LAYER_ENGINE.md) and their [validation report](PHASE_011_REPORT.md).
+
+## 012 · Professional Layer Linking & Clipping
+
+Extend validated motion relations and alpha tests into linked editing, clip chains, history, file exchange and dependency-aware previews. Preserve legacy output and keep UI-only state outside project data.

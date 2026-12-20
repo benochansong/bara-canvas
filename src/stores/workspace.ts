@@ -1,3 +1,5 @@
+import type { LayerComp } from '../core/layer/comps'
+import type { Effect } from '../core/layer/effects'
 import { create } from 'zustand'
 import type { Layer } from '../core/layer/model'
 import type { RasterDocument } from '../core/document/model'
@@ -15,6 +17,11 @@ import { releaseRenderSession } from '../engines/render/engine'
 import { resources, ownedIds, imageIds } from '../services/resources'
 
 export interface Tab extends Timeline {
+  isolation?: { ids: string[]; mode: 'hideOthers' | 'dimOthers' }
+  previousComp?: LayerComp
+  previewFill?: number
+  fxDraft?: { layerId: string; stack: Effect[] }
+  bypassEffects?: boolean
   solo?: string
   previewOpacity?: number
   session: string
@@ -69,21 +76,57 @@ export function reconcile(tab: Tab, next: Tab): Tab {
   return next
 }
 function commit(tab: Tab, command: Command) {
-  return reconcile(tab, { ...execute(tab, command), solo: undefined, previewOpacity: undefined })
+  return reconcile(tab, {
+    ...execute(tab, command),
+    solo: undefined,
+    previewOpacity: undefined,
+    previewFill: undefined,
+    fxDraft: undefined,
+  })
 }
-export function displayDoc(tab: Tab) {
-  const { doc, solo, previewOpacity } = tab
-  if (!solo && previewOpacity === undefined) return doc
-  const tree = new LayerTree(doc.layers)
+export function isolated(tree: LayerTree, tab: Tab) {
+  if (!tab.isolation) return
+  const ids = tab.isolation.ids.filter((id) => tree.byId.has(id))
+  if (!ids.length) return
+  const roots = tree.roots(ids)
+  const set = new Set(roots.flatMap((l) => tree.branch(l)).map((l) => l.id))
+  const path = new Set(roots.flatMap((l) => tree.ancestors(l)).map((l) => l.id))
+  return { set, path, roots }
+}
+export function displayDoc(tab: Tab, pick = false): RasterDocument {
+  const { doc, solo, previewOpacity, previewFill, fxDraft, bypassEffects, isolation } = tab
+  if (
+    !solo &&
+    !isolation &&
+    previewOpacity === undefined &&
+    previewFill === undefined &&
+    !fxDraft &&
+    !bypassEffects
+  )
+    return doc
+  const tree = new LayerTree(doc.layers),
+    only = isolated(tree, tab)
   const targets = new Set(tree.roots(tab.selected).map((l) => l.id))
-  const layers = solo ? soloLayers(tree, solo) : doc.layers
-  return {
-    ...doc,
-    layers:
-      previewOpacity === undefined
-        ? layers
-        : layers.map((l) => (targets.has(l.id) ? { ...l, opacity: previewOpacity } : l)),
-  }
+  const layers = (solo ? soloLayers(tree, solo) : doc.layers).map((l) => {
+    let next = l
+    if (targets.has(l.id)) {
+      if (previewOpacity !== undefined) next = { ...next, opacity: previewOpacity }
+      if (previewFill !== undefined) next = { ...next, fillOpacity: previewFill }
+    }
+    if (fxDraft?.layerId === l.id) next = { ...next, effects: fxDraft.stack }
+    if (bypassEffects && next.effects) next = { ...next, effects: undefined }
+    if (!solo && only && !only.set.has(l.id) && !only.path.has(l.id)) {
+      if (pick || isolation?.mode === 'hideOthers') return { ...next, visible: false }
+      if (!l.parentId || only.path.has(l.parentId))
+        return {
+          ...next,
+          opacity: next.opacity * 0.2,
+          composition: l.type === 'group' ? ('isolated' as const) : undefined,
+        }
+    }
+    return next
+  })
+  return { ...doc, layers }
 }
 export const current = (s: Workspace) => s.tabs.find((tab) => tab.doc.id === s.activeId)
 export const useWorkspace = create<Workspace>((set, get) => {
@@ -176,7 +219,15 @@ export const useWorkspace = create<Workspace>((set, get) => {
     maintain: (session, fn) => get().patch(session, (t) => reconcile(t, fn(t))),
     jumpTo: (cursor) =>
       update((t) =>
-        t.pending ? t : { ...jump(t, cursor), solo: undefined, previewOpacity: undefined },
+        t.pending
+          ? t
+          : {
+              ...jump(t, cursor),
+              solo: undefined,
+              previewOpacity: undefined,
+              previewFill: undefined,
+              fxDraft: undefined,
+            },
       ),
     record: (session, command, pending) => {
       const tab = current(get())
@@ -231,6 +282,8 @@ export const useWorkspace = create<Workspace>((set, get) => {
         return {
           ...tab,
           previewOpacity: undefined,
+          previewFill: undefined,
+          fxDraft: undefined,
           selected: [...new Set(ids)],
           doc: { ...tab.doc, activeLayerId },
         }
@@ -259,6 +312,8 @@ export const useWorkspace = create<Workspace>((set, get) => {
               ...travel(tab, direction),
               solo: undefined,
               previewOpacity: undefined,
+              previewFill: undefined,
+              fxDraft: undefined,
             },
       ),
   }

@@ -46,6 +46,8 @@ export function errorMessage(error: unknown, fallback: TextKey) {
   const t = messages()
   const code = error instanceof Error ? error.message : ''
   const known: TextKey[] = [
+    'passLimit',
+    'invalidDependency',
     'unsafeSvg',
     'noPixels',
     'unsupported',

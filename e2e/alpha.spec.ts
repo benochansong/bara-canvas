@@ -1,3 +1,4 @@
+const version = JSON.parse(readFileSync('package.json', 'utf8')).version
 import { test, expect, type Page } from '@playwright/test'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { unzipSync, strFromU8 } from 'fflate'
@@ -25,7 +26,7 @@ test('localized help, keyboard navigation, focus return and actual shortcut regi
   await expect(p.getByRole('menuitem').first()).toBeFocused()
   await p.keyboard.press('ArrowDown')
   await p.keyboard.press('Enter')
-  await expect(p.locator('dialog')).toContainText('1.0.0-alpha')
+  await expect(p.locator('dialog')).toContainText(version)
   await p.keyboard.press('Escape')
   await expect(help).toBeFocused()
   await menu(p, 'Help', 'Keyboard Shortcuts')

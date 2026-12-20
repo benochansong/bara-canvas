@@ -10,8 +10,9 @@ const supported = [
   'layerTree',
   'transformV1',
   'canvasGeometry',
+  'advancedLayerV1',
 ]
-export function requiredFeatures(layers: Layer[], tree = true) {
+export function requiredFeatures(layers: Layer[], tree = true, comps = false) {
   const features = [...REQUIRED]
   if (layers.some((l) => l.blendMode !== 'normal')) features.push('blendModes')
   if (layers.some((l) => !isIdentity(l.transform))) features.push('affine')
@@ -24,6 +25,18 @@ export function requiredFeatures(layers: Layer[], tree = true) {
     features.push('transformV1')
   if (layers.some((l) => l.type === 'background' && l.transformVersion))
     features.push('canvasGeometry')
+  if (
+    comps ||
+    layers.some(
+      (l) =>
+        l.effects?.length ||
+        l.fillOpacity !== 1 ||
+        l.composition ||
+        l.transformLock ||
+        l.effectLock,
+    )
+  )
+    features.push('advancedLayerV1')
   if (tree) features.push('layerTree')
   return features
 }

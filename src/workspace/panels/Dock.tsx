@@ -1,3 +1,8 @@
+import { LayerTree } from '../../core/layer/tree'
+import { Comps } from './layers/Comps'
+import { Effects, LayerInfo, LayerDiagnostics } from './layers/Effects'
+import { Controls } from './layers/Panel'
+import { GalleryVerticalEnd, ChartNoAxesColumn } from 'lucide-react'
 import { useImage } from '../../engines/image/controller'
 import { CropFields } from '../tools/Crop'
 import { singleMB } from '../../engines/image/units'
@@ -180,6 +185,13 @@ function Properties({ tab, menu }: PanelProps) {
         <TransformProperties tab={tab} />
       )}
       <strong>{l.name}</strong>
+      <Controls tab={tab} targets={new LayerTree(doc.layers).roots(tab.selected)} props />
+      {tab.selected.length === 1 && (
+        <>
+          <Effects key={l.id} tab={tab} l={l} />
+          <LayerInfo tab={tab} l={l} />
+        </>
+      )}
       <div>
         {t[l.type]} · {l.width} × {l.height} px
       </div>
@@ -210,6 +222,14 @@ function Properties({ tab, menu }: PanelProps) {
   )
 }
 const panels = {
+  layerComps: [
+    GalleryVerticalEnd,
+    ({ tab }: PanelProps) => (tab ? <Comps key={tab.session} tab={tab} /> : null),
+  ],
+  layerDiagnostics: [
+    ChartNoAxesColumn,
+    ({ tab }: PanelProps) => (tab ? <LayerDiagnostics tab={tab} /> : null),
+  ],
   navigator: [
     Scan,
     ({ tab, screen }: PanelProps) => (

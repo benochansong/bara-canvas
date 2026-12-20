@@ -1,4 +1,4 @@
-# BARA CANVAS 1.0.0-alpha · Known limitations
+# BARA CANVAS 1.1.0-alpha · Known limitations
 
 - **Persistence**. Download confirmation requires a manual disk check. Recent entries may require reselecting the file. Browser profile, origin, quota, permissions and private mode affect local backups. Last unsaved edits, undo stacks and session snapshots may be lost on reload. Save a separate .bcanvas before closing.
 - **Compatibility**. Desktop localhost or HTTPS is required for the complete workflow. Browser chrome can intercept shortcuts. Access to clipboard, fullscreen and direct file writes varies. Use menus, file input and downloads. Windows Playwright WebKit coverage does not establish Safari compatibility.
@@ -7,3 +7,7 @@
 - **Formats**. PSD v1 RGB/8 is experimental. Preserve source files for text, effects, masks, clipping, profiles and smart objects. No Photoshop or PSB fidelity claim. TIFF is limited to supported 8-bit strips. GIF is static. SVG imports a restricted subset as pixels. AVIF and WebP use runtime capability checks. Advanced color management, animation and HDR editing are unavailable.
 - **Rendering**. Canvas 2D, tiled rendering and approximation for projected pixels. WebGL/WebGPU backends, advanced painting and AI tools are outside this build. Interpolation and color management may differ between browsers.
 - **Distribution**. This candidate contains a web build. No installer, external hosting, automatic updates, direct BARA ENGINE import or general third-party licensing clearance is provided.
+
+## Phase 011
+
+Large uncached point effects run synchronously. 8192² filtering can noticeably delay interaction. Cache storage and browser working memory are separate. Pass Through requires neutral group settings. Comp states share live content, so they cannot restore removed pixels or the old document geometry. Transform-only baking requires no effects. Rasterizing to a new layer leaves both copies visible. PSD bakes leaf effects and fill. Advanced group effects, fill and Pass Through require a flattened PSD. See the [report](PHASE_011_REPORT.md).

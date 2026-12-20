@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0-alpha · PHASE 011
+
+- Added editable RGB effects, Fill, transform and effect locks, view isolation, property transfer, rasterization, layer diagnostics and neutral Pass Through groups.
+- Added a dockable Layer Comps panel, selectable exports, versioned records and old-project defaults. New data is protected by the advancedLayerV1 feature flag.
+- [Korean validation report](docs/PHASE_011_REPORT.md) · [Rendering and editing](docs/NON_DESTRUCTIVE_EDITING.md)
+
 ## 1.0.0-alpha · PHASE 010
 
 - Restored project saves, resize, JPEG/PNG export and backup storage on the tested Windows WebKit build. Retry failed IndexedDB opens.

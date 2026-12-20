@@ -56,9 +56,22 @@ export class LayerTree {
   visible(l: Layer) {
     return l.visible && this.ancestors(l).every((p) => p.visible)
   }
-  allowed(l: Layer, kind: 'lock' | 'edit' | 'position' | 'pixels' | 'alpha' | 'merge' = 'edit') {
+  allowed(
+    l: Layer,
+    kind:
+      | 'lock'
+      | 'edit'
+      | 'position'
+      | 'pixels'
+      | 'alpha'
+      | 'merge'
+      | 'transform'
+      | 'effects' = 'edit',
+  ) {
     return [l, ...this.ancestors(l)].every((p) => {
       if (p.locked && !(kind === 'lock' && p === l)) return false
+      if ((kind === 'effects' || kind === 'merge') && p.effectLock) return false
+      if ((kind === 'transform' || kind === 'merge') && p.transformLock) return false
       if ((kind === 'position' || kind === 'merge') && p.positionLock) return false
       if ((kind === 'pixels' || kind === 'alpha' || kind === 'merge') && p.pixelLock) return false
       return !((kind === 'alpha' || kind === 'merge') && p.alphaLock)

@@ -16,6 +16,34 @@ export interface Reversible<T> {
   dispose(): void
 }
 export type Action =
+  | 'fillOpacity'
+  | 'effectLock'
+  | 'transformLock'
+  | 'addEffect'
+  | 'changeEffect'
+  | 'duplicateEffect'
+  | 'removeEffect'
+  | 'disableEffect'
+  | 'enableEffect'
+  | 'reorderEffect'
+  | 'resetEffect'
+  | 'disableEffects'
+  | 'clearEffects'
+  | 'createComp'
+  | 'applyComp'
+  | 'updateComp'
+  | 'duplicateComp'
+  | 'deleteComp'
+  | 'renameComp'
+  | 'restoreComp'
+  | 'pasteProperties'
+  | 'pasteEffects'
+  | 'pasteAppearance'
+  | 'rasterizeLayer'
+  | 'rasterizeEffects'
+  | 'rasterizeTransform'
+  | 'rasterizeNew'
+  | 'groupComposition'
   | 'size'
   | 'canvasSize'
   | 'changePPI'
@@ -47,6 +75,34 @@ export type Action =
   | 'restoreSnapshot'
   | 'batch'
 export const registry = {
+  fillOpacity: 'fillOpacity',
+  effectLock: 'effectLock',
+  transformLock: 'transformLock',
+  addEffect: 'addEffect',
+  changeEffect: 'changeEffect',
+  duplicateEffect: 'duplicateEffect',
+  removeEffect: 'removeEffect',
+  disableEffect: 'disableEffect',
+  enableEffect: 'enableEffect',
+  reorderEffect: 'reorderEffect',
+  resetEffect: 'resetEffect',
+  disableEffects: 'disableEffects',
+  clearEffects: 'clearEffects',
+  createComp: 'createComp',
+  applyComp: 'applyComp',
+  updateComp: 'updateComp',
+  duplicateComp: 'duplicateComp',
+  deleteComp: 'deleteComp',
+  renameComp: 'renameComp',
+  restoreComp: 'restoreComp',
+  pasteProperties: 'pasteProperties',
+  pasteEffects: 'pasteEffects',
+  pasteAppearance: 'pasteAppearance',
+  rasterizeLayer: 'rasterizeLayer',
+  rasterizeEffects: 'rasterizeEffects',
+  rasterizeTransform: 'rasterizeTransform',
+  rasterizeNew: 'rasterizeNew',
+  groupComposition: 'groupComposition',
   freeTransform: 'freeTransform',
   moveLayer: 'moveLayer',
   duplicateMove: 'duplicateMove',
@@ -119,6 +175,8 @@ function contents({ doc, selected }: EditState) {
     metadata,
   } = doc
   return {
+    comps: doc.comps,
+    activeComp: doc.activeComp,
     name,
     layers,
     activeLayerId,
@@ -182,7 +240,18 @@ export class Command implements Reversible<EditState> {
         if (l.resourceId) this.resources.add(l.resourceId)
         if (this.before.layers[i] !== this.after.layers[i]) {
           ids.add(l.id)
-          if (!['name', 'label', 'locked', 'positionLock', 'pixelLock', 'alphaLock'].includes(type))
+          if (
+            ![
+              'name',
+              'label',
+              'locked',
+              'positionLock',
+              'pixelLock',
+              'alphaLock',
+              'transformLock',
+              'effectLock',
+            ].includes(type)
+          )
             this.regions.push(layerBounds(l))
         }
       }
@@ -202,6 +271,8 @@ export class Command implements Reversible<EditState> {
       !this.disposed &&
         state.doc.id === this.documentId &&
         state.doc.layers === this.before.layers &&
+        state.doc.comps === this.before.comps &&
+        state.doc.activeComp === this.before.activeComp &&
         state.doc.name === this.before.name &&
         state.doc.resolution === this.before.resolution,
       'historyError',
@@ -266,6 +337,12 @@ export class Command implements Reversible<EditState> {
       this.params.name.length * 2 +
       (this.before.layers.length + this.after.layers.length) * 8 +
       this.affected.length * 320 +
+      (this.before.comps === this.after.comps
+        ? 0
+        : (this.after.comps ?? []).reduce(
+            (n, c) => n + (this.before.comps?.includes(c) ? 0 : JSON.stringify(c).length * 2),
+            0,
+          )) +
       this.regions.length * 48 +
       this.children.reduce((n, c) => n + c.estimateMemoryUsage(), 0)
     )

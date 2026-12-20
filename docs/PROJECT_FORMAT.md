@@ -20,7 +20,7 @@ The working color model is the browser-decoded raster. Source EXIF, original com
 
 ## Reader and integrity
 
-Before decoding, enforce a 320 MiB archive and aggregate expanded limit, 70 entries, 200:1 expansion per entry, 2 MiB per JSON and preview, up to 64 assets, 1024 layers, 384 MiB decoded raster payload and the device pixel limit. Walk the central directory and cross-check local headers, offsets, flags and sizes before inflating. Bound actual streamed output as well as declared sizes. Check CRC-32, JSON schema, unique layer IDs, order, active ID, finite affine transforms, recognized blend modes, referenced resources, PNG header dimensions and SHA-256. Decode previews and each bitmap before publishing a tab. A failure releases partial resources. Metadata is inert text. No embedded code, external references or automatic URL requests are supported.
+Before decoding, enforce a 320 MiB archive and aggregate expanded limit, 70 entries, 200:1 expansion per entry, 16 MiB for document.json, 8 MiB for layers.json and 2 MiB per other JSON and preview, up to 64 assets, 1024 layers, 384 MiB decoded raster payload and the device pixel limit. Walk the central directory and cross-check local headers, offsets, flags and sizes before inflating. Bound actual streamed output as well as declared sizes. Check CRC-32, JSON schema, unique layer IDs, order, active ID, finite affine transforms, recognized blend modes, referenced resources, PNG header dimensions and SHA-256. Decode previews and each bitmap before publishing a tab. A failure releases partial resources. Metadata is inert text. No embedded code, external references or automatic URL requests are supported.
 
 Checksums detect damage. They do not establish authorship, provenance or trust. An author can recompute them. This format is unencrypted. Limits constrain resource use but cannot guarantee that the browser has enough free memory.
 
@@ -43,3 +43,9 @@ Version 1.0.0 retains the original source dimensions. canvasGeometry is required
 ## 009 · File import, export and interoperability
 
 Format 1.0.0 remains unchanged. Image and PSD imports produce normalized RGB8 images and optional string metadata. Cropped bounds and source geometry remain editable in native documents. See [metadata](IMAGE_METADATA.md) and [color](COLOR_PROFILES.md). Exported raster and PSD copies cannot substitute for native saves.
+
+## Advanced layers in 1.1.0-alpha
+
+The container remains 1.0.0. Legacy layers receive schemaVersion 1, Fill 1, false transformLock and effectLock, empty effects and isolated group behavior. Neutral projects omit new layer keys. Non-default data and saved comps require advancedLayerV1. Older readers can reject that requirement before loading. Unknown effects, versions and malformed records fail validation. Keep the source and reopen in a compatible build.
+
+layers.json stores fillOpacity, locks, optional composition and ordered effects. document.json stores optional comps and activeComp. Comps use layer UUID keys and carry no bitmap payload. Missing historical IDs remain admissible. Strict schema, duplicate ID, matrix, feature and resource checks run before tab creation. Isolation, effect bypass, numeric drafts, caches, property clipboard and previous-comp view stay session-only.

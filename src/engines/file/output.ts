@@ -1,3 +1,4 @@
+import { layerDefaults } from '../../core/layer/model'
 import { surface, snapshot } from './surface'
 import type { RasterDocument } from '../../core/document/model'
 import { LayerTree } from '../../core/layer/tree'
@@ -44,6 +45,8 @@ export async function isolate(
     .map((l) => ({
       ...l,
       visible: scope.hidden || l.visible,
+      fillOpacity: scope.parent || selected.has(l) ? l.fillOpacity : 1,
+      effects: scope.parent || selected.has(l) ? l.effects : undefined,
       opacity: scope.parent || selected.has(l) ? l.opacity : 1,
     }))
   const sub = { ...doc, layers }
@@ -145,25 +148,41 @@ async function writeLayers(
   const buffers: Record<string, ImageData> = {},
     layers: Layer[] = []
   const composite = capture(doc)
-  for (const [i, l] of doc.layers.entries()) {
-    signal.throwIfAborted()
-    if (l.type === 'group' || (!l.resourceId && !(l.type === 'background' && l.color))) {
-      layers.push(l)
-      continue
-    }
-    const rect = extent([l])
-    header('psd', rect.width, rect.height)
-    bytes += rect.width * rect.height * 4
-    check(bytes <= 192 * MiB && Object.keys(buffers).length < 64, 'tooLarge')
-    const copy = framed(
-      { ...doc, layers: [{ ...l, parentId: null, opacity: 1, visible: true }] },
-      rect,
+  if (
+    doc.layers.some(
+      (l) =>
+        l.type === 'group' &&
+        (l.effects?.length || l.fillOpacity !== 1 || l.composition === 'passThrough'),
     )
-    buffers[l.id] = capture(copy, copy.layers[0])
-    layers.push({ ...l, ...rect })
-    progress((i + 1) / doc.layers.length)
-    if (i % 4 === 0) await new Promise((r) => setTimeout(r, 0))
-  }
+  ) {
+    check(bytes * 2 <= 192 * MiB, 'tooLarge')
+    const flat: Layer = {
+      ...layerDefaults(doc.name, doc.width, doc.height),
+      type: 'raster',
+      resourceId: crypto.randomUUID(),
+    }
+    layers.push(flat)
+    buffers[flat.id] = new ImageData(composite.data.slice(), doc.width, doc.height)
+  } else
+    for (const [i, l] of doc.layers.entries()) {
+      signal.throwIfAborted()
+      if (l.type === 'group' || (!l.resourceId && !(l.type === 'background' && l.color))) {
+        layers.push(l)
+        continue
+      }
+      const rect = extent([l])
+      header('psd', rect.width, rect.height)
+      bytes += rect.width * rect.height * 4
+      check(bytes <= 192 * MiB && Object.keys(buffers).length < 64, 'tooLarge')
+      const copy = framed(
+        { ...doc, layers: [{ ...l, parentId: null, opacity: 1, visible: true }] },
+        rect,
+      )
+      buffers[l.id] = capture(copy, copy.layers[0])
+      layers.push({ ...l, ...rect })
+      progress((i + 1) / doc.layers.length)
+      if (i % 4 === 0) await new Promise((r) => setTimeout(r, 0))
+    }
   const blob = await codec<Blob>(
     { op: 'write', psd: { layers, buffers, composite, ppi: o.ppi } },
     signal,

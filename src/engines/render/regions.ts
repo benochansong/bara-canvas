@@ -1,3 +1,5 @@
+import { LayerTree } from '../../core/layer/tree'
+import { Dependencies } from '../../core/layer/dependencies'
 import { bounds as envelope, corners } from '../transform/matrix'
 import type { Bounds, Size } from '../../core/types/geometry'
 import type { Layer } from '../../core/layer/model'
@@ -46,6 +48,9 @@ function samePaint(a: Layer, b: Layer) {
       a.contentRevision === b.contentRevision &&
       a.resourceId === b.resourceId &&
       a.opacity === b.opacity &&
+      a.fillOpacity === b.fillOpacity &&
+      a.composition === b.composition &&
+      a.effects === b.effects &&
       a.blendMode === b.blendMode &&
       a.x === b.x &&
       a.y === b.y &&
@@ -87,6 +92,10 @@ export function documentDamage(
       }
     }
   }
+  if (rects.length && doc.layers.some((l) => l.parentId)) {
+    const graph = new Dependencies(new LayerTree(doc.layers))
+    for (const id of [...layers]) for (const dep of graph.invalidate(id)) layers.add(dep)
+  }
   return rects.length ? { kind: 'region', rects, layers: [...layers] } : null
 }
 export function sameThumbnail(a: Layer, b: Layer) {
@@ -99,4 +108,46 @@ export function covers(rect: Bounds, area: Bounds) {
     rect.x + rect.width >= area.x + area.width &&
     rect.y + rect.height >= area.y + area.height
   )
+}
+
+export function unionBounds(list: Bounds[]): Bounds {
+  const boxes = list.filter(nonempty)
+  if (!boxes.length) return { x: 0, y: 0, width: 0, height: 0 }
+  const x = Math.min(...boxes.map((b) => b.x)),
+    y = Math.min(...boxes.map((b) => b.y))
+  return {
+    x,
+    y,
+    width: Math.max(...boxes.map((b) => b.x + b.width)) - x,
+    height: Math.max(...boxes.map((b) => b.y + b.height)) - y,
+  }
+}
+export function layerRegions(
+  doc: RasterDocument,
+  l: Layer,
+  content = bounds(l),
+  halo = 0,
+  old?: Bounds,
+) {
+  const group =
+    l.type === 'group'
+      ? unionBounds(
+          new LayerTree(doc.layers)
+            .branch(l)
+            .filter((v) => v.type !== 'group')
+            .map(layerBounds),
+        )
+      : undefined
+  const transform = group ?? layerBounds(l)
+  const visual = nonempty(transform) ? expand(transform, halo) : transform
+  return {
+    source: bounds(l),
+    local: bounds(l),
+    content,
+    transform,
+    visual,
+    group,
+    clipped: intersection(visual, bounds(doc)),
+    dirty: old ? unionBounds([old, visual]) : visual,
+  }
 }

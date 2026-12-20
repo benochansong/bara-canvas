@@ -30,7 +30,7 @@ import type { MenuItem } from '../menus/MenuBar'
 import './transform.css'
 
 export function moveMenus(tab?: Tab): MenuItem[] {
-  const disabled = !tab || !!tab.pending || !targets(tab).allowed
+  const disabled = !tab || !!tab.pending || !targets(tab).canTransform
   return [
     { key: 'freeTransform', run: () => start(), disabled, shortcut: 'Ctrl+Alt+T', divider: true },
     ...modes.slice(1).map((key) => ({ key, run: () => start(key), disabled })),
@@ -192,7 +192,7 @@ export function TransformProperties({ tab }: { tab: Tab }) {
             X {shape.area.x.toFixed(2)} · Y {shape.area.y.toFixed(2)} ·{' '}
             {shape.area.width.toFixed(2)} × {shape.area.height.toFixed(2)}
           </span>
-          <button disabled={!shape.allowed} onClick={() => start()}>
+          <button disabled={!shape.canTransform} onClick={() => start()}>
             {t.transformProps}…
           </button>
         </>
@@ -259,7 +259,7 @@ export function MoveOptions({ tab }: { tab?: Tab }) {
               {t[k]}
             </label>
           ))}
-          <button disabled={disabled} onClick={() => start()}>
+          <button disabled={disabled || !tab || !targets(tab).canTransform} onClick={() => start()}>
             {t.freeTransform}
           </button>
           <button disabled={disabled} onClick={() => change({ panel: 'alignLayers' })}>

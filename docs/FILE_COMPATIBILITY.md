@@ -22,3 +22,7 @@ Pillow 13으로 외부 표본을 생성했다. 73×41 PNG를 BARA에서 10개 �
 한 변 한도는 기본 8192, 저메모리 4096, TIFF·GIF·AVIF·TGA·PSD 4096, ICO 각 항목 256이다. 아이콘 생성 시 원본을 정사각형에 맞춘다. 프로젝트의 개별 원본은 최대 64개, 펼친 원본 총량은 384 MiB다.
 
 기본 PNG·JPEG 출력과 프로젝트 저장은 OffscreenCanvas가 없는 환경에서 일반 캔버스로 전환한다. 모든 코덱이 동일한 환경에서 작동한다는 의미는 아니다. 개별 프로젝트와 작업 공간 형식 버전은 모두 1.0.0이다.
+
+## Phase 011 · Advanced layers
+
+PNG, JPEG, WebP, TIFF, TGA and asset workflows use the shared compositor. [Layer Comp export](LAYER_COMPS.md) evaluates an independent design for each file. PSD receives baked layer content with normal layer opacity kept separately. Group effects, custom group Fill or Pass Through require a single composite raster layer in PSD. Preserve advanced locks, editable effects and comp metadata in .bcanvas.

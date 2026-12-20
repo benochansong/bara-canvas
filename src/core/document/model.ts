@@ -1,3 +1,4 @@
+import type { LayerComp } from '../layer/comps'
 import { layerDefaults, type Layer } from '../layer/model'
 import type { Size } from '../types/geometry'
 
@@ -25,6 +26,8 @@ export interface RasterDocument extends Size {
   bitDepth: 8
   background: Background
   layers: Layer[]
+  comps?: LayerComp[]
+  activeComp?: string
   activeLayerId: string
   createdAt: number
   modifiedAt: number

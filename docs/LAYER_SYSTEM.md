@@ -7,3 +7,7 @@ The panel in workspace/panels/layers renders a window of rows with overscan and 
 The renderer schedules isolated previews at low priority, tracks group dependencies, caches surfaces by session and discards evicted buffers. Render bounds include off-canvas storage only inside the document clip. Import preserves the full bitmap and centers it. Shift-drop places files, ordinary drop opens documents. Changing selection, labels, names or locks has no paint damage.
 
 A tab owns one reference per unique bitmap across current layers and reachable [commands](LAYER_COMMANDS.md). Duplicating layers shares the reference. Changing pixels requires a new ID and a reversible replacement. Duplicating documents and asynchronous serialization retain separate references. Branch changes and closing a tab release obsolete references.
+
+## Phase 011 · Advanced layers
+
+See [advanced model](ADVANCED_LAYER_ENGINE.md), [capabilities](LAYER_CAPABILITIES.md), [isolation](LAYER_ISOLATION.md) and [comps](LAYER_COMPS.md). The conservative visual envelope unions transformed group members. Transparent margins remain part of the geometric bounds. Use export trim for actual alpha bounds.

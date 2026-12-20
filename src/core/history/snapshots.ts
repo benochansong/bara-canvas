@@ -27,12 +27,15 @@ export function takeSnapshot(t: Timeline, name: string, copy?: Snapshot): Snapsh
     createdAt: Date.now(),
     id: crypto.randomUUID(),
     sourceId: copy?.sourceId ?? t.stateId,
-    cost: 384 + doc.layers.length * 320 + name.length * 2,
+    cost:
+      384 + JSON.stringify(doc.comps ?? []).length * 2 + doc.layers.length * 320 + name.length * 2,
   }
 }
 export function restoreSnapshot(t: Timeline, s: Snapshot) {
   requireLayer(s.doc.id === t.doc.id, 'historyError')
   if (
+    t.doc.comps === s.doc.comps &&
+    t.doc.activeComp === s.doc.activeComp &&
     t.doc.layers === s.doc.layers &&
     t.doc.name === s.doc.name &&
     t.doc.resolution === s.doc.resolution &&

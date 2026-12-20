@@ -17,6 +17,7 @@ export function useKeys(menus: Menus, blocked: boolean, dirty: boolean) {
     function down(e: KeyboardEvent) {
       if (
         blocked ||
+        document.querySelector('dialog[open]') ||
         e.isComposing ||
         (e.altKey && !e.metaKey && !e.ctrlKey) ||
         (e.target instanceof HTMLElement &&
@@ -30,6 +31,20 @@ export function useKeys(menus: Menus, blocked: boolean, dirty: boolean) {
         return
       }
       if (move().dragging) return
+      if (
+        e.key === 'Escape' &&
+        !move().active &&
+        !image().crop &&
+        !document.querySelector('dialog[open]')
+      ) {
+        const tab = current(useWorkspace.getState())
+        if (tab?.isolation || tab?.bypassEffects) {
+          useWorkspace
+            .getState()
+            .patch(tab.session, (t) => ({ ...t, isolation: undefined, bypassEffects: false }))
+          return
+        }
+      }
       if (e.key === 'Escape' && studio().mode !== 'standard') {
         void screenMode('standard')
         return

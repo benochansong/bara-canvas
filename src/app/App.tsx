@@ -1,3 +1,4 @@
+import { Isolation, useAdvanced } from '../workspace/panels/layers/Advanced'
 import { direct, pasteImage } from '../services/exportFiles'
 import '../workspace/dialogs/files/files.css'
 import { ImportDialog } from '../workspace/dialogs/files/Import'
@@ -114,6 +115,7 @@ export function App() {
   const preferences = () => show({ type: 'preferences' })
   const rename = (id: string) => show({ type: 'rename', id })
   const close = (id: string) => void closeDocuments([id])
+  const advanced = useAdvanced(tab)
   const layers = useLayerMenus(tab, rename, () => insert.current?.click(), busy)
   const history = historyMenus(tab),
     historyModal = useHistoryUI((s) => s.request)
@@ -193,6 +195,7 @@ export function App() {
         run: () => show({ type: 'exportPSD' }),
         disabled: !doc || busy,
       },
+      advanced.file,
       {
         key: 'gameAssets',
         section: 'exportGroup',
@@ -249,7 +252,7 @@ export function App() {
       },
       ...imageMenus(tab),
     ],
-    layer: layers.menu,
+    layer: [...layers.menu, ...advanced.menu],
     select: layers.select,
     filter: [{ key: 'gaussian' }],
     view: [
@@ -344,6 +347,7 @@ export function App() {
     !!modal ||
       !!ui.modal ||
       !!prompt ||
+      !!advanced.dialog ||
       !!layers.dialog ||
       !!historyModal ||
       !!tab?.pending ||
@@ -422,6 +426,7 @@ export function App() {
                   {imaging.crop && !state.temporaryHand && (
                     <CropOverlay s={imaging.crop} tab={tab} />
                   )}
+                  <Isolation tab={tab} />
                   {settings.diagnostics && <Monitor tab={tab} />}
                 </div>
               </>
@@ -471,6 +476,7 @@ export function App() {
       <OperationUI />
       <HistoryDialogs />
       {layers.dialog}
+      {advanced.dialog}
       {(modal?.type === 'open' || modal?.type === 'recent') && (
         <OpenDialog recent={modal.type === 'recent'} dismiss={dismiss} browse={browse} />
       )}

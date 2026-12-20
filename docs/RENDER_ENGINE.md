@@ -19,3 +19,7 @@ See [coordinates](COORDINATE_SYSTEM.md), [tile rendering](TILE_RENDERING.md) and
 ## Isolated groups
 
 Children compose in device-space scratch blocks no larger than 1024². Each group composites once per pixel at its own opacity and blend. The scratch surface is released in a finally block. A parent change participates in damage comparison and group thumbnails refresh on content changes. [Blending and merge semantics](BLEND_MODES.md).
+
+## Phase 011 · Advanced layers
+
+The [effect processor](LAYER_EFFECT_STACK.md) reads source pixels before sampling. Group surfaces receive effects after their children. Fill multiplies opacity once. Point effects have no outward halo. Old and new projected extents invalidate affected tiles. A changed subtree invalidates group thumbnails. New Layer Diagnostics separates source, thumbnail and [effect cache](LAYER_RESOURCES.md) estimates. CPU processing of a cold large source is synchronous.

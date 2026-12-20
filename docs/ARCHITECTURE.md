@@ -55,3 +55,7 @@ File jobs use module workers. In environments without OffscreenCanvas, the share
 The IndexedDB adapter retries failed connections and closes obsolete handles. Where a transaction rejects Blob storage with UnknownError, the adapter retries with typed payloads stored as ArrayBuffers and restores the Blob types when reading. The session abort signal is checked before retrying a write. Diagnostics retain up to 40 transient entries with stable message keys and exception classes. No raw stack, image content, filenames or external telemetry are added.
 
 The static import audit covers local TS/TSX edges. Dynamic imports, callback direction and runtime ownership require browser checks. For Phase 011, separate layer geometry and referenced image ownership from derived appearance. Include new appearance in damage detection, thumbnails, snapshot lifetime and format capability checks before accepting it into saved documents.
+
+## Phase 011 · Advanced layers
+
+[Advanced layer engine](ADVANCED_LAYER_ENGINE.md) describes the registry, dependency indexes, appearance, snapshot ownership and display projections. src/services/advanced.ts plans atomic recordable edits. src/services/rasterize.ts owns the async pixel handoff. src/engines/file/comps.ts builds independent export documents.

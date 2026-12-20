@@ -45,6 +45,31 @@ describe('native container', () => {
     expect(await restored.assets[id]!.arrayBuffer()).toEqual(await png.arrayBuffer())
     expect(restored.dimensions).toEqual({ width: 1, height: 1 })
   })
+  it('reads flat 002/003 layers with absent tree metadata', async () => {
+    const files = structuredClone(entries)
+    const parse = (key: string) => JSON.parse(new TextDecoder().decode(files[key]))
+    const manifest = parse('manifest.json')
+    manifest.requiredFeatures = manifest.requiredFeatures.filter((k: string) => k !== 'layerTree')
+    files['manifest.json'] = json(manifest)
+    const old = parse('layers.json')
+    for (const layer of old)
+      for (const k of [
+        'parentId',
+        'label',
+        'positionLock',
+        'alphaLock',
+        'pixelLock',
+        'modifiedAt',
+        'createdAt',
+        'contentRevision',
+        'thumbnailRevision',
+      ])
+        delete layer[k]
+    files['layers.json'] = json(old)
+    files['checksums.json'] = json(await checksums(files))
+    const result = await decode(new Blob([new Uint8Array(pack(files))]), 8192)
+    expect(result.doc.layers[1]).toMatchObject({ label: 'none', parentId: null, resourceId: id })
+  })
   it('rejects altered raster content even with rebuilt ZIP CRCs', async () => {
     const files = structuredClone(entries)
     files[assetPath(id)]![32] = 1

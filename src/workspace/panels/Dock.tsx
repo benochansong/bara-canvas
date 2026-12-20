@@ -1,12 +1,9 @@
 import { useState, useEffect, useRef } from 'react'
 import {
-  Eye,
-  EyeOff,
   Image as ImageIcon,
   Layers,
   Minus,
   Plus,
-  PenLine,
   ChevronDown,
   ChevronRight,
   Scan,
@@ -15,9 +12,11 @@ import {
 import { current, useWorkspace, type Tab } from '../../stores/workspace'
 import { useText } from '../../i18n'
 import { Canvas } from '../viewport/Canvas'
-import { panelOrder } from '../../engines/render/compositor'
+import { LayerList } from './layers/Panel'
+import type { MenuItem } from '../menus/MenuBar'
+import type { RasterDocument } from '../../core/document/model'
+import './layers/layers.css'
 import { display, useDisplay } from '../../stores/display'
-import { modes, type BlendMode } from '../../core/layer/blend'
 import { INTERACTIVE_MAX as MAX_ZOOM } from '../../engines/render/viewport'
 import { percent, MIN_ZOOM } from '../../engines/render/coordinates'
 
@@ -95,83 +94,7 @@ function Colors() {
     </section>
   )
 }
-export function LayerList({ tab, rename }: { tab: Tab; rename: (id: string) => void }) {
-  const t = useText()
-  const { edit, selectLayer } = useWorkspace()
-  const { doc } = tab
-  const active = doc.layers.find((l) => l.id === doc.activeLayerId)!
-  return (
-    <>
-      <div className="layer-mode">
-        <select
-          aria-label={t.blend}
-          disabled={active.locked}
-          value={active.blendMode}
-          onChange={(e) => edit(active.id, { blendMode: e.target.value as BlendMode })}
-        >
-          {modes.map((mode) => (
-            <option key={mode} value={mode}>
-              {t[mode]}
-            </option>
-          ))}
-        </select>
-        {t.opacity}
-        <input
-          aria-label={t.opacity}
-          disabled={active.locked}
-          type="number"
-          min="0"
-          max="100"
-          key={active.id + active.opacity}
-          defaultValue={Math.round(active.opacity * 100)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') e.currentTarget.blur()
-          }}
-          onBlur={(e) => {
-            const value = e.currentTarget.valueAsNumber
-            if (Number.isFinite(value)) edit(active.id, Math.max(0, Math.min(100, value)) / 100)
-            e.target.value = String(Math.round(active.opacity * 100))
-          }}
-        />{' '}
-        %
-      </div>
-      <div className="layer-list">
-        {panelOrder(doc.layers).map((layer) => (
-          <div className={'layer ' + (active === layer ? 'chosen' : '')} key={layer.id}>
-            <button
-              aria-label={layer.visible ? t.hide : t.show}
-              title={layer.visible ? t.hide : t.show}
-              onClick={() => edit(layer.id, !layer.visible)}
-            >
-              {layer.visible ? <Eye /> : <EyeOff />}
-            </button>
-            <button
-              className="select-layer"
-              onClick={() => selectLayer(layer.id)}
-              onDoubleClick={() => rename(layer.id)}
-            >
-              <span className="thumbnail">
-                <Canvas session={tab.session} doc={doc} layer={layer} />
-              </span>
-              <span>{layer.name}</span>
-            </button>
-            <button
-              title={t.rename}
-              aria-label={t.rename}
-              onClick={() => {
-                selectLayer(layer.id)
-                rename(layer.id)
-              }}
-            >
-              <PenLine />
-            </button>
-          </div>
-        ))}
-      </div>
-    </>
-  )
-}
-export function Dock({ rename }: { rename: (id: string) => void }) {
+export function Dock({ menu, screen }: { menu: MenuItem[]; screen?: RasterDocument }) {
   const tab = useWorkspace(current)
   const t = useText()
   const [active, set] = useState<'layers' | 'channels' | 'history'>('layers')
@@ -182,8 +105,8 @@ export function Dock({ rename }: { rename: (id: string) => void }) {
   }, [tab?.doc.id])
   return (
     <aside className="dock">
-      <Navigator tab={tab} />
-      <Colors />
+      <Navigator tab={tab && screen ? { ...tab, doc: screen } : tab} />
+      {!tab && <Colors />}
       <section className="layers">
         <div className="panel-tabs">
           {(['layers', 'channels', 'history'] as const).map((key) => (
@@ -193,7 +116,7 @@ export function Dock({ rename }: { rename: (id: string) => void }) {
           ))}
         </div>
         {active === 'layers' && tab ? (
-          <LayerList tab={tab} rename={rename} />
+          <LayerList key={tab.session} tab={tab} menu={menu} screen={screen!} />
         ) : (
           <div className="empty">
             <Layers />
@@ -201,12 +124,16 @@ export function Dock({ rename }: { rename: (id: string) => void }) {
           </div>
         )}
       </section>
-      <section className="heading properties">
+      <button
+        className="heading properties"
+        disabled={!tab?.selected.length}
+        onClick={menu.find((m) => m.key === 'properties')?.run}
+      >
         <SlidersHorizontal />
         {t.properties}
-        <small>{t.planned}</small>
+        <div className="spacer" />
         <ChevronRight />
-      </section>
+      </button>
     </aside>
   )
 }

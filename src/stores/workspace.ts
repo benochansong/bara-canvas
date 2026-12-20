@@ -1,7 +1,9 @@
 import { create } from 'zustand'
 import type { Layer } from '../core/layer/model'
 import type { RasterDocument } from '../core/document/model'
-import { layerCommand, type LayerValue } from '../core/commands/layers'
+import type { LayerValue } from '../core/commands/layers'
+import { plan, type Edit, type StackCommand } from '../core/layer/operations'
+import { LayerTree, soloLayers } from '../core/layer/tree'
 import { begin, execute, travel, type Timeline } from '../core/history/timeline'
 import type { Size, Point } from '../core/types/geometry'
 import { centered, type View } from '../engines/render/coordinates'
@@ -10,6 +12,8 @@ import { releaseRenderSession } from '../engines/render/engine'
 import { resources, ownedIds, imageIds } from '../services/resources'
 
 export interface Tab extends Timeline {
+  solo?: string
+  previewOpacity?: number
   session: string
   handle?: FileSystemFileHandle
   fileName?: string
@@ -43,18 +47,35 @@ interface Workspace {
   zoom: (value: ZoomAction, anchor?: Point) => void
   pan: (point: Point) => void
   selectLayer: (id: string) => void
+  selectLayers: (ids: string[], id?: string) => void
+  perform: (edit: Edit, ids?: string[]) => void
+  applyStack: (session: string, command: StackCommand) => boolean
   edit: (id: string, value: LayerValue) => void
   history: (direction: 'undo' | 'redo') => void
 }
 
 function commit(tab: Tab, command: Parameters<typeof execute>[1]): Tab {
-  const next = { ...tab, ...execute(tab, command) }
+  const next = { ...tab, ...execute(tab, command), solo: undefined, previewOpacity: undefined }
   const kept = ownedIds(next)
   for (const id of ownedIds(tab)) if (!kept.has(id)) resources.release(id)
   return next
 }
+export function displayDoc(tab: Tab) {
+  const { doc, solo, previewOpacity } = tab
+  if (!solo && previewOpacity === undefined) return doc
+  const tree = new LayerTree(doc.layers)
+  const targets = new Set(tree.roots(tab.selected).map((l) => l.id))
+  const layers = solo ? soloLayers(tree, solo) : doc.layers
+  return {
+    ...doc,
+    layers:
+      previewOpacity === undefined
+        ? layers
+        : layers.map((l) => (targets.has(l.id) ? { ...l, opacity: previewOpacity } : l)),
+  }
+}
 export const current = (s: Workspace) => s.tabs.find((tab) => tab.doc.id === s.activeId)
-export const useWorkspace = create<Workspace>((set) => {
+export const useWorkspace = create<Workspace>((set, get) => {
   function update(fn: (tab: Tab, area: Size) => Tab) {
     set((s) => ({ tabs: s.tabs.map((tab) => (tab.doc.id === s.activeId ? fn(tab, s.area) : tab)) }))
   }
@@ -110,8 +131,18 @@ export const useWorkspace = create<Workspace>((set) => {
           activeId: doc.id,
         }
       }),
-    insert: (layer) =>
-      update((tab) => commit(tab, { key: 'insert', layer, previous: tab.doc.activeLayerId })),
+    insert: (layer) => get().perform({ kind: 'insert', layer }),
+    perform: (edit, ids) =>
+      update((tab) => {
+        const command = plan(tab.doc, tab.selected, edit, ids)
+        return command ? commit(tab, command) : tab
+      }),
+    applyStack: (session, command) => {
+      const tab = current(get())
+      if (!tab || tab.session !== session || tab.doc.layers !== command.before.layers) return false
+      update((t) => commit(t, command))
+      return true
+    },
     activate: (id) => set((s) => (s.tabs.some((tab) => tab.doc.id === id) ? { activeId: id } : s)),
     close: (id) =>
       set((s) => {
@@ -143,18 +174,40 @@ export const useWorkspace = create<Workspace>((set) => {
         ...tab,
         view: constrain({ ...tab.view, autoFit: false, pan }, tab.doc, area),
       })),
-    selectLayer: (id) =>
-      update((tab) =>
-        tab.doc.layers.some((l) => l.id === id)
-          ? { ...tab, doc: { ...tab.doc, activeLayerId: id } }
-          : tab,
-      ),
-    edit: (id, value) =>
+    selectLayer: (id) => get().selectLayers([id]),
+    selectLayers: (ids, id) =>
       update((tab) => {
-        const layer = tab.doc.layers.find((l) => l.id === id)
-        const command = layer && layerCommand(layer, value)
-        return command ? commit(tab, command) : tab
+        const valid = new Set(tab.doc.layers.map((l) => l.id))
+        if (ids.some((x) => !valid.has(x))) return tab
+        const activeLayerId = id && ids.includes(id) ? id : (ids.at(-1) ?? tab.doc.activeLayerId)
+        return {
+          ...tab,
+          previewOpacity: undefined,
+          selected: [...new Set(ids)],
+          doc: { ...tab.doc, activeLayerId },
+        }
       }),
-    history: (direction) => update((tab) => ({ ...tab, ...travel(tab, direction) })),
+    edit: (id, value) =>
+      get().perform(
+        {
+          kind: 'attributes',
+          values:
+            typeof value === 'boolean'
+              ? { visible: value }
+              : typeof value === 'string'
+                ? { name: value }
+                : typeof value === 'number'
+                  ? { opacity: value }
+                  : value,
+        },
+        [id],
+      ),
+    history: (direction) =>
+      update((tab) => ({
+        ...tab,
+        ...travel(tab, direction),
+        solo: undefined,
+        previewOpacity: undefined,
+      })),
   }
 })

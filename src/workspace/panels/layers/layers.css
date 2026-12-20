@@ -1,0 +1,151 @@
+.dock .layers {
+  min-height: 258px;
+}
+.dock .layer-list {
+  flex: 1;
+  min-height: 50px;
+  overflow-x: hidden;
+  overflow-anchor: none;
+}
+.layer-find,
+.lock-strip,
+.layer-tools,
+.layer-popup label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 9px;
+  --icon: 15px;
+}
+.layer-find input,
+.layer-find select,
+.layer-popup select {
+  font-size: 11px;
+  height: 26px;
+  padding: 2px 5px;
+}
+.layer-find input,
+.lock-strip input,
+.layer-tools span {
+  flex: 1;
+  min-width: 0;
+}
+.layer-find select {
+  width: 72px;
+}
+.layer-find button,
+.layer-tools button,
+.lock-strip button {
+  padding: 0 5px;
+  min-height: 26px;
+}
+.layer-find,
+.lock-strip {
+  border-bottom: 1px solid var(--border);
+}
+.lock-strip button[aria-pressed='true'],
+.solo,
+.has-lock {
+  color: var(--accent);
+}
+.lock-strip button[aria-pressed='mixed'] {
+  color: var(--violet);
+}
+.layer-tools {
+  border-top: 1px solid var(--border);
+  background: #20242d;
+}
+.layer-tools span,
+.layer-popup label {
+  font-size: 11px;
+  color: var(--sub);
+}
+.dock .layer {
+  border-left: 3px solid transparent;
+  gap: 2px;
+  padding-right: 4px;
+  position: relative;
+}
+.layer .layer-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.layer .select-layer {
+  font-size: 11.5px;
+  gap: 6px;
+  padding: 0 3px;
+  height: 100%;
+}
+.layer-list .layer.focused.chosen {
+  background: #284970;
+  box-shadow: inset 2px 0 #60bfff;
+}
+.layer .row-lock {
+  opacity: 0.32;
+}
+.layer:hover .row-lock,
+.layer .row-lock:focus {
+  opacity: 1;
+}
+.layer.above {
+  box-shadow: inset 0 2px var(--accent) !important;
+}
+.layer.below {
+  box-shadow: inset 0 -2px var(--accent) !important;
+}
+.layer.inside {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+.layer.invalid {
+  outline: 1px solid #eb6262;
+  outline-offset: -2px;
+}
+.layer-popup.dropdown {
+  position: fixed;
+  z-index: 15;
+  width: 266px;
+  max-height: min(550px, 90vh);
+}
+.layer-popup.dropdown button {
+  font-size: 12px;
+  padding-left: 9px;
+  min-height: 27px;
+}
+.layer-popup.dropdown small {
+  padding: 0;
+  margin-left: auto;
+  font-size: 10px;
+}
+.layer-popup label {
+  justify-content: space-between;
+}
+.layer-details strong {
+  overflow-wrap: anywhere;
+  text-align: right;
+  max-width: 65%;
+}
+.dock .filter-note {
+  margin: 0 8px;
+  padding: 4px;
+}
+.dock .layer-mode {
+  padding: 4px 10px;
+}
+.dock .layer-mode input {
+  width: 55px;
+}
+@media (max-height: 760px) {
+  .dock .navigator {
+    padding: 7px 12px;
+  }
+  .dock .preview {
+    height: 94px;
+  }
+  .dock .panel-tabs,
+  .dock .heading {
+    height: 33px;
+    min-height: 33px;
+  }
+}

@@ -2,7 +2,7 @@ export const MiB = 1024 * 1024
 export const MAX_ARCHIVE = 320 * MiB
 export const MAX_DECODED = 384 * MiB
 export const MAX_ENTRIES = 70
-export const MAX_LAYERS = 128
+export { MAX_NODES as MAX_LAYERS } from '../../../core/layer/model'
 export const MAGIC = 'org.bara-canvas.project'
 export const APP_NAME = 'BARA CANVAS'
 export const assetPath = (id: string) => 'assets/raster/' + id + '.png'

@@ -7,6 +7,14 @@ export const modes = [
   'lighten',
   'difference',
   'exclusion',
+  'colorBurn',
+  'colorDodge',
+  'softLight',
+  'hardLight',
+  'hue',
+  'saturation',
+  'color',
+  'luminosity',
 ] as const
 export type BlendMode = (typeof modes)[number]
 export type Affine = [number, number, number, number, number, number]

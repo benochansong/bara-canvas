@@ -1,0 +1,247 @@
+import type { RasterDocument } from '../document/model'
+import { layerDefaults, type Layer, type Lock } from './model'
+import { modes } from './blend'
+import { LayerTree, requireLayer } from './tree'
+
+export type Attributes = Partial<
+  Pick<Layer, 'name' | 'visible' | 'label' | 'opacity' | 'blendMode'>
+>
+export type Destination = 'above' | 'below' | 'inside'
+export type Move = 'moveUp' | 'moveDown' | 'front' | 'back'
+export type Merge = 'mergeDown' | 'mergeSelected' | 'mergeVisible' | 'flatten' | 'mergedCopy'
+export type Edit =
+  | { kind: 'newLayer' | 'newGroup'; values?: Attributes }
+  | { kind: 'insert'; layer: Layer }
+  | { kind: 'attributes'; values: Attributes; includeChildren?: boolean }
+  | { kind: 'lock'; key: Lock; value: boolean }
+  | { kind: 'duplicateLayer' | 'deleteLayer' | 'groupLayers' | 'ungroup' | Move }
+  | { kind: 'drop'; target: string; where: Destination }
+export interface Stack {
+  layers: Layer[]
+  activeLayerId: string
+  selected: string[]
+}
+export type StackCommand = {
+  key: 'stack'
+  action: Edit['kind'] | Merge | keyof Attributes | Lock | 'replacePixels'
+  before: Stack
+  after: Stack
+}
+export function numbered(layers: Layer[], group = false) {
+  const names = new Set(layers.map((l) => l.name))
+  const base = group ? 'Group ' : 'Layer '
+  let i = 1
+  while (names.has(base + i)) i++
+  return base + i
+}
+export function stackCommand(
+  doc: RasterDocument,
+  selected: string[],
+  layers: Layer[],
+  next: string[],
+  action: StackCommand['action'],
+  activeId?: string,
+): StackCommand | undefined {
+  const tree = new LayerTree(layers)
+  for (const id of next) tree.get(id)
+  if (doc.layers.length === layers.length && layers.every((l, i) => l === doc.layers[i])) return
+  const activeLayerId = activeId ?? next.at(-1) ?? layers.at(-1)!.id
+  tree.get(activeLayerId)
+  return {
+    key: 'stack',
+    action,
+    before: { layers: doc.layers, activeLayerId: doc.activeLayerId, selected },
+    after: { layers, activeLayerId, selected: next },
+  }
+}
+function attributes(l: Layer, v: Attributes): Layer {
+  const patch = { ...v }
+  if (patch.name !== undefined) {
+    patch.name = patch.name.trim()
+    requireLayer(patch.name && patch.name.length <= 255)
+  }
+  if (patch.opacity !== undefined) requireLayer(patch.opacity >= 0 && patch.opacity <= 1)
+  if (patch.blendMode !== undefined) requireLayer(modes.includes(patch.blendMode))
+  const keys = Object.keys(patch) as (keyof Attributes)[]
+  if (keys.every((k) => patch[k] === l[k])) return l
+  return {
+    ...l,
+    ...patch,
+    modifiedAt: Date.now(),
+    thumbnailRevision: l.thumbnailRevision + (patch.opacity !== undefined ? 1 : 0),
+  }
+}
+export function plan(doc: RasterDocument, selected: string[], edit: Edit, ids = selected) {
+  const tree = new LayerTree(doc.layers),
+    active = tree.get(doc.activeLayerId),
+    roots = tree.roots(ids)
+  if (
+    edit.kind === 'attributes' &&
+    edit.values.visible === true &&
+    edit.includeChildren &&
+    ids.length === doc.layers.length
+  )
+    roots.splice(0, roots.length, ...doc.layers)
+  const chosen = new Set(roots)
+  const complete = (
+    layers: Layer[],
+    next = selected,
+    action: StackCommand['action'] = edit.kind,
+    focus?: string,
+  ) => stackCommand(doc, selected, layers, next, action, focus)
+  const guard = (l: Layer, kind: Parameters<LayerTree['allowed']>[1] = 'edit') =>
+    requireLayer(tree.allowed(l, kind), 'protectedLayer')
+  const fresh = (group = false): Layer => ({
+    ...layerDefaults(numbered(doc.layers, group), doc.width, doc.height),
+    type: group ? 'group' : 'raster',
+    resourceId: null,
+  })
+  const now = Date.now()
+  if (edit.kind === 'newLayer' || edit.kind === 'newGroup' || edit.kind === 'insert') {
+    const group = active.type === 'group'
+    if (group) guard(active)
+    else if (active.parentId) guard(tree.get(active.parentId))
+    const l =
+      edit.kind === 'insert'
+        ? edit.layer
+        : attributes(fresh(edit.kind === 'newGroup'), edit.values ?? {})
+    const item = { ...l, parentId: group ? active.id : active.parentId }
+    const layers = doc.layers.slice()
+    layers.splice(layers.indexOf(active) + (group ? 0 : 1), 0, item)
+    return complete(layers, [l.id])
+  }
+  requireLayer(roots.length)
+  if (edit.kind === 'attributes' || edit.kind === 'lock') {
+    const layers = doc.layers.map((l) => {
+      if (!chosen.has(l)) return l
+      if (edit.kind === 'lock') {
+        guard(l, edit.key === 'locked' ? 'lock' : 'edit')
+        return l[edit.key] === edit.value ? l : { ...l, [edit.key]: edit.value, modifiedAt: now }
+      }
+      if (Object.keys(edit.values).some((k) => k !== 'visible')) guard(l)
+      return attributes(l, edit.values)
+    })
+    return complete(
+      layers,
+      selected,
+      edit.kind === 'lock' ? edit.key : (Object.keys(edit.values)[0] as keyof Attributes),
+      active.id,
+    )
+  }
+  const moving = roots.flatMap((l) => tree.branch(l))
+  const remove = new Set(moving)
+  const kept = doc.layers.filter((l) => !remove.has(l))
+  if (edit.kind === 'duplicateLayer') {
+    const names = new Set(doc.layers.map((l) => l.name))
+    const next: string[] = [],
+      layers: Layer[] = []
+    for (const l of doc.layers) {
+      layers.push(l)
+      if (!chosen.has(l)) continue
+      guard(l, 'lock')
+      const base = l.name.replace(/ copy( \d+)?$/, '').slice(0, 240) + ' copy'
+      let name = base,
+        i = 2
+      while (names.has(name)) name = base + ' ' + i++
+      names.add(name)
+      const branch = tree.branch(l),
+        map = new Map(branch.map((n) => [n.id, crypto.randomUUID()]))
+      for (const item of branch)
+        layers.push({
+          ...item,
+          name: item === l ? name : item.name,
+          id: map.get(item.id)!,
+          parentId: item === l ? l.parentId : map.get(item.parentId!)!,
+          createdAt: now,
+          modifiedAt: now,
+        })
+      next.push(map.get(l.id)!)
+    }
+    return complete(layers, next)
+  }
+  for (const l of moving) guard(l, edit.kind === 'deleteLayer' ? 'edit' : 'position')
+  if (edit.kind === 'deleteLayer') {
+    if (!kept.length) kept.push(fresh())
+    const i = doc.layers.indexOf(roots.at(-1)!)
+    const neighbor =
+      doc.layers
+        .slice(0, i)
+        .reverse()
+        .find((l) => !remove.has(l)) ?? kept[0]!
+    return complete(kept, [neighbor.id])
+  }
+  if (edit.kind === 'ungroup') {
+    requireLayer(roots.every((l) => l.type === 'group'))
+    const next: string[] = []
+    const layers = doc.layers
+      .filter((l) => !chosen.has(l))
+      .map((l) => {
+        const p = l.parentId && tree.get(l.parentId)
+        if (!p || !chosen.has(p)) return l
+        next.push(l.id)
+        return { ...l, parentId: p.parentId, modifiedAt: now }
+      })
+    if (!layers.length) layers.push(fresh())
+    return complete(layers, next.length ? next : [layers.at(-1)!.id])
+  }
+  if (edit.kind === 'drop') {
+    const target = tree.get(edit.target)
+    requireLayer(!remove.has(target))
+    const inside = edit.where === 'inside'
+    requireLayer(!inside || target.type === 'group')
+    const parentId = inside ? target.id : target.parentId
+    if (parentId) guard(tree.get(parentId))
+    const index =
+      edit.where === 'below'
+        ? kept.indexOf(tree.branch(target)[0]!)
+        : kept.indexOf(target) + (inside ? 0 : 1)
+    requireLayer(index >= 0)
+    kept.splice(
+      index,
+      0,
+      ...moving.map((l) =>
+        chosen.has(l) && l.parentId !== parentId ? { ...l, parentId, modifiedAt: now } : l,
+      ),
+    )
+    return complete(kept, selected, edit.kind, active.id)
+  }
+  const parent = roots[0]!.parentId,
+    siblings = tree.list(parent)
+  requireLayer(
+    roots.every((l) => l.parentId === parent),
+    'sameParent',
+  )
+  if (edit.kind === 'groupLayers') {
+    const group = { ...fresh(true), parentId: parent }
+    const end = doc.layers.indexOf(roots.at(-1)!)
+    const index = kept.filter((l) => doc.layers.indexOf(l) < end).length
+    kept.splice(
+      index,
+      0,
+      ...moving.map((l) => (chosen.has(l) ? { ...l, parentId: group.id, modifiedAt: now } : l)),
+      group,
+    )
+    return complete(kept, [group.id])
+  }
+  const sorted = siblings.slice()
+  const up = edit.kind === 'front' || edit.kind === 'moveUp'
+  if (edit.kind === 'front' || edit.kind === 'back') {
+    const rest = sorted.filter((l) => !chosen.has(l))
+    sorted.splice(0, sorted.length, ...(up ? [...rest, ...roots] : [...roots, ...rest]))
+  } else {
+    if (up) sorted.reverse()
+    for (let i = 1; i < sorted.length; i++) {
+      const a = sorted[i - 1]!,
+        b = sorted[i]!
+      if (!chosen.has(a) && chosen.has(b)) {
+        sorted[i - 1] = b
+        sorted[i] = a
+      }
+    }
+    if (up) sorted.reverse()
+  }
+  const result = doc.layers.slice(),
+    block = sorted.flatMap((l) => tree.branch(l))
+  result.splice(result.indexOf(tree.branch(siblings[0]!)[0]!), block.length, ...block)
+  return complete(result, selected, edit.kind, active.id)
+}

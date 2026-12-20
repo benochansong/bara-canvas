@@ -77,7 +77,7 @@ export class RenderCache {
         if (item.session === session && item.layer) {
           const a = old.layers.find((l) => l.id === item.layer),
             b = doc.layers.find((l) => l.id === item.layer)
-          if (!a || !b || !sameThumbnail(a, b)) this.remove(key)
+          if (!a || !b || !sameThumbnail(a, b) || (b.type === 'group' && change)) this.remove(key)
         }
     }
     this.last.set(session, doc)

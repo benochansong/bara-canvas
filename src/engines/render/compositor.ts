@@ -14,46 +14,100 @@ export const operations: Record<BlendMode, GlobalCompositeOperation> = {
   lighten: 'lighten',
   difference: 'difference',
   exclusion: 'exclusion',
+  colorBurn: 'color-burn',
+  colorDodge: 'color-dodge',
+  softLight: 'soft-light',
+  hardLight: 'hard-light',
+  hue: 'hue',
+  saturation: 'saturation',
+  color: 'color',
+  luminosity: 'luminosity',
 }
 export const panelOrder = (layers: Layer[]) => [...layers].reverse()
 
-// Document space, bottom to top. Display decorations and JPEG matte are applied afterwards.
+export function supportsBlend(mode: BlendMode) {
+  const ctx = document.createElement('canvas').getContext('2d')
+  if (!ctx) return false
+  ctx.globalCompositeOperation = operations[mode]
+  return ctx.globalCompositeOperation === operations[mode]
+}
+
+// Isolate group pixels in device space. Block borders use
+// integer ownership so nested groups never allocate one full document per level.
 export function composite(
   ctx: CanvasRenderingContext2D,
   doc: RasterDocument,
   single?: Layer,
   region?: Bounds,
 ) {
+  const children = new Map<string | null, Layer[]>()
+  if (!single || single.type === 'group')
+    for (const l of doc.layers) {
+      const group = children.get(l.parentId) ?? []
+      group.push(l)
+      children.set(l.parentId, group)
+    }
+  function draw(out: CanvasRenderingContext2D, l: Layer) {
+    if ((l !== single && !l.visible) || !l.opacity) return
+    if (region && !intersects(region, layerBounds(l))) return
+    out.save()
+    try {
+      out.globalAlpha = l.opacity
+      const op = l === single ? 'source-over' : operations[l.blendMode]
+      out.globalCompositeOperation = op
+      if (out.globalCompositeOperation !== op) throw new Error('unsupportedFeature')
+      if (l.type === 'group') {
+        const list = children.get(l.id)
+        if (!list) return
+        const transform = out.getTransform()
+        out.resetTransform()
+        for (let y = 0; y < out.canvas.height; y += 1024)
+          for (let x = 0; x < out.canvas.width; x += 1024) {
+            const w = Math.min(1024, out.canvas.width - x),
+              h = Math.min(1024, out.canvas.height - y)
+            const temp = document.createElement('canvas')
+            try {
+              temp.width = w
+              temp.height = h
+              const inner = temp.getContext('2d')
+              if (!inner) throw new Error('canvasError')
+              inner.imageSmoothingEnabled = out.imageSmoothingEnabled
+              inner.imageSmoothingQuality = out.imageSmoothingQuality
+              inner.translate(-x, -y)
+              inner.transform(
+                transform.a,
+                transform.b,
+                transform.c,
+                transform.d,
+                transform.e,
+                transform.f,
+              )
+              for (const child of list) draw(inner, child)
+              if (inner.isContextLost()) throw new Error('canvasError')
+              out.drawImage(temp, x, y)
+            } finally {
+              temp.width = temp.height = 0
+            }
+          }
+      } else {
+        out.translate(l.x, l.y)
+        if (!isIdentity(l.transform)) out.transform(...l.transform)
+        if (l.resourceId) out.drawImage(resources.get(l.resourceId), 0, 0, l.width, l.height)
+        else if (l.type === 'background' && l.color) {
+          out.fillStyle = l.color
+          out.fillRect(0, 0, l.width, l.height)
+        }
+      }
+    } finally {
+      out.restore()
+    }
+  }
   ctx.save()
   try {
     ctx.beginPath()
     ctx.rect(0, 0, doc.width, doc.height)
     ctx.clip()
-    for (const layer of single ? [single] : doc.layers) {
-      if (
-        (!single && !layer.visible) ||
-        !layer.opacity ||
-        (layer.type === 'background' && !layer.color)
-      )
-        continue
-      if (region && !intersects(region, layerBounds(layer))) continue
-      ctx.save()
-      try {
-        ctx.globalAlpha = layer.opacity
-        ctx.globalCompositeOperation = single ? 'source-over' : operations[layer.blendMode]
-        const { x, y, width, height, transform } = layer
-        ctx.translate(x, y)
-        if (!isIdentity(transform)) ctx.transform(...transform)
-        if (layer.type === 'image')
-          ctx.drawImage(resources.get(layer.resourceId), 0, 0, width, height)
-        else if (layer.color) {
-          ctx.fillStyle = layer.color
-          ctx.fillRect(0, 0, width, height)
-        }
-      } finally {
-        ctx.restore()
-      }
-    }
+    for (const l of single ? [single] : (children.get(null) ?? [])) draw(ctx, l)
   } finally {
     ctx.restore()
   }

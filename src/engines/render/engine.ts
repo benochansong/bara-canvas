@@ -35,8 +35,11 @@ export function compareFrames(old: Frame | undefined, next: Frame): Damage | nul
     next.layer &&
     old.doc.width === next.doc.width &&
     old.doc.height === next.doc.height
-  )
+  ) {
+    if (next.layer.type === 'group' && documentDamage(old.doc, next.doc))
+      return { kind: 'viewport' }
     return sameThumbnail(old.layer, next.layer) ? null : { kind: 'viewport' }
+  }
   return documentDamage(old.doc, next.doc)
 }
 

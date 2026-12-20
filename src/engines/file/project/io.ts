@@ -72,7 +72,7 @@ export async function deserialize(file: Blob, signal: AbortSignal, progress?: Pr
     }
     signal.throwIfAborted()
     for (const layer of doc.layers)
-      if (layer.type === 'image') layer.resourceId = loaded.get(layer.resourceId)!
+      if (layer.resourceId) layer.resourceId = loaded.get(layer.resourceId)!
     return { doc, view, preview }
   } catch (error) {
     for (const id of loaded.values()) resources.release(id)

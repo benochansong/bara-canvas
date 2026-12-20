@@ -25,3 +25,5 @@ The Canvas 2D compositor draws visible layers bottom to top. Transparency checks
 ## Extension points
 
 Add concrete layer variants with corresponding commands, compositor behavior and tests. Future selection, brush, chroma, AI or desktop integration belongs behind tested domain or service interfaces when needed. Keep pixel buffers outside React state. Replace the temporary text component in src/assets/brand when official artwork is supplied.
+
+The [layer engine](LAYER_SYSTEM.md) plans immutable operations in core/layer, derives hierarchy in LayerTree, stages asynchronous merges in services/merge and commits reversible changes through the workspace timeline. [Command protocol](LAYER_COMMANDS.md).

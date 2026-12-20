@@ -1,0 +1,7 @@
+# Supported blend modes
+
+The compositor maps Normal to source-over and uses the Canvas 2D operations multiply, screen, overlay, darken, lighten, difference, exclusion, color-burn, color-dodge, soft-light, hard-light, hue, saturation, color and luminosity. The menu probes operation acceptance and disables unsupported choices. The compositor checks the assigned operation to prevent silent substitution. Internal camelCase keys and English and Korean labels are independent of backend strings.
+
+Chrome tests in e2e/render.spec.ts compare each RGB channel for #804020 over #4080c0 against a reference vector with tolerance 1. Separate tests cover Normal with partial alpha, order reversal, transparency and overlapping children inside a 50% group. These are 8-bit browser sRGB checks. No linear-light, HDR or pass-through mode is claimed.
+
+Partial merges accept contiguous visible siblings. A non-normal root can depend on a lower backdrop, so these merges require the bottom of the sibling stack or all Normal roots. Hidden descendants also block partial merges. Merge Visible retains hidden subtrees and their ancestor paths. Flatten drops hidden content. Merged Copy preserves every original and adds the visible composite on top. With translucent originals this added layer can change the combined appearance. Merges use the document clip and keep alpha. Undo retains the original off-canvas data.

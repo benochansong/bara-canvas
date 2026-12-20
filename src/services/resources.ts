@@ -5,7 +5,10 @@ export function imageIds(doc: RasterDocument) {
 }
 export function ownedIds(tab: Timeline) {
   const ids = imageIds(tab.doc)
-  for (const { command } of tab.future) {
+  for (const { command } of [...tab.past, ...tab.future]) {
+    if (command.key === 'stack')
+      for (const state of [command.before, command.after])
+        for (const l of state.layers) if (l.resourceId) ids.add(l.resourceId)
     if (command.key === 'insert' && command.layer.resourceId) ids.add(command.layer.resourceId)
   }
   return ids

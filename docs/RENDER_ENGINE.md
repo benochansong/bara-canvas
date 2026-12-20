@@ -15,3 +15,7 @@ A damaged cache is dropped and retried through direct composition. Unavailable c
 Implement initialize, resize, setViewport, invalidate, render, clear, dispose and getCapabilities for a new backend. A GPU adapter must own and release textures, framebuffers and shader programs, report device loss, and fall back to the Canvas renderer using the same model. Diagnostics report browser API exposure separately. Only Canvas 2D is implemented.
 
 See [coordinates](COORDINATE_SYSTEM.md), [tile rendering](TILE_RENDERING.md) and [measurements](PERFORMANCE.md).
+
+## Isolated groups
+
+Children compose in device-space scratch blocks no larger than 1024². Each group composites once per pixel at its own opacity and blend. The scratch surface is released in a finally block. A parent change participates in damage comparison and group thumbnails refresh on content changes. [Blending and merge semantics](BLEND_MODES.md).

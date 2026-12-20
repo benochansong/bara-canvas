@@ -3,11 +3,12 @@ import { isIdentity } from '../../../core/layer/blend'
 import { FORMAT } from '../../../core/document/model'
 import { check, MAGIC, REQUIRED, type Entries } from './limits'
 
-const supported = [...REQUIRED, 'blendModes', 'affine']
-export function requiredFeatures(layers: Layer[]) {
+const supported = [...REQUIRED, 'blendModes', 'affine', 'layerTree']
+export function requiredFeatures(layers: Layer[], tree = true) {
   const features = [...REQUIRED]
   if (layers.some((l) => l.blendMode !== 'normal')) features.push('blendModes')
   if (layers.some((l) => !isIdentity(l.transform))) features.push('affine')
+  if (tree) features.push('layerTree')
   return features
 }
 export interface Migration {

@@ -1,3 +1,6 @@
+import { labels } from '../../../core/layer/model'
+import { LayerTree } from '../../../core/layer/tree'
+import { isIdentity } from '../../../core/layer/blend'
 import { z } from 'zod'
 import { FORMAT, MAX_SIDE } from '../../../core/document/model'
 import { MAX_ZOOM, MIN_ZOOM } from '../../render/coordinates'
@@ -76,6 +79,15 @@ const base = {
   visible: z.boolean(),
   opacity: z.number().min(0).max(1),
   locked: z.boolean(),
+  parentId: id.nullable().default(null),
+  label: z.enum(labels).default('none'),
+  positionLock: z.boolean().default(false),
+  pixelLock: z.boolean().default(false),
+  alphaLock: z.boolean().default(false),
+  createdAt: time.default(0),
+  modifiedAt: time.default(0),
+  contentRevision: z.int().nonnegative().default(0),
+  thumbnailRevision: z.int().nonnegative().default(0),
   blendMode: z.enum(modes),
   x: pan,
   y: pan,
@@ -88,6 +100,8 @@ const base = {
 const layersSchema = z
   .array(
     z.discriminatedUnion('type', [
+      z.strictObject({ ...base, type: z.literal('group'), resourceId: z.null() }),
+      z.strictObject({ ...base, type: z.literal('raster'), resourceId: id.nullable() }),
       z.strictObject({ ...base, type: z.literal('image'), resourceId: id }),
       z.strictObject({ ...base, type: z.literal('background'), color, resourceId: z.null() }),
     ]),
@@ -132,7 +146,13 @@ export async function validate(files: Entries, limit: number) {
   const manifest = manifestSchema.parse(raw)
   const data = documentSchema.parse(read(files, 'document.json'))
   const layers = layersSchema.parse(read(files, 'layers.json'))
-  check(requiredFeatures(layers).every((feature) => manifest.requiredFeatures.includes(feature)))
+  const hierarchy = manifest.requiredFeatures.includes('layerTree')
+  new LayerTree(layers)
+  check(
+    requiredFeatures(layers, hierarchy).every((feature) =>
+      manifest.requiredFeatures.includes(feature),
+    ),
+  )
   const view = workspaceSchema.parse(read(files, 'workspace.json'))
   check(
     data.projectId === manifest.projectId &&
@@ -142,7 +162,8 @@ export async function validate(files: Entries, limit: number) {
   )
   check(data.width <= limit && data.height <= limit, 'tooLarge')
   check(data.savedRevision === null || data.savedRevision <= data.revision)
-  check(layers[0]?.type === 'background' && layers[0].color === data.backgroundColor)
+  if (!hierarchy)
+    check(layers[0]?.type === 'background' && layers[0].color === data.backgroundColor)
   check((data.background === 'transparent') === (data.backgroundColor === null))
   if (data.background === 'white') check(data.backgroundColor?.toLowerCase() === '#ffffff')
   if (data.background === 'black') check(data.backgroundColor === '#000000')
@@ -152,9 +173,15 @@ export async function validate(files: Entries, limit: number) {
   for (const [index, layer] of layers.entries()) {
     check(layer.order === index && !layerIds.has(layer.id))
     layerIds.add(layer.id)
-    if (layer.type === 'background') {
-      check(index === 0 && layer.width === data.width && layer.height === data.height)
-    } else {
+    if (!hierarchy)
+      check(
+        layer.parentId === null &&
+          (layer.type === 'image' || (layer.type === 'background' && index === 0)),
+      )
+    if (layer.type === 'group') check(isIdentity(layer.transform) && layer.x === 0 && layer.y === 0)
+    if (layer.type === 'background' || layer.type === 'group')
+      check(layer.width === data.width && layer.height === data.height)
+    if (layer.resourceId) {
       const { width, height } = png(files[assetPath(layer.resourceId)], limit)
       check(layer.width === width && layer.height === height)
       if (!assets.has(layer.resourceId)) decoded += width * height * 4

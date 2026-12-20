@@ -10,6 +10,7 @@ type Change<K extends 'name' | 'visible' | 'blendMode' | 'opacity'> = {
   after: Layer[K]
 }
 export type Command =
+  | import('../layer/operations').StackCommand
   | Change<'name'>
   | Change<'visible'>
   | Change<'opacity'>
@@ -49,7 +50,10 @@ export function apply(
 ): RasterDocument {
   let activeLayerId = doc.activeLayerId
   let layers: Layer[]
-  if (command.key === 'insert') {
+  if (command.key === 'stack') {
+    layers = command[direction].layers
+    activeLayerId = command[direction].activeLayerId
+  } else if (command.key === 'insert') {
     const undo = direction === 'before'
     layers = undo
       ? doc.layers.filter((l) => l.id !== command.layer.id)

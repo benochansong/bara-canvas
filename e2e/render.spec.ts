@@ -3,7 +3,7 @@ import { button, fixture, menu } from './helpers'
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
 })
-test('A and B: sRGB alpha, clipping, transforms and eight verified operations', async ({
+test('A and B: sRGB alpha, clipping, transforms and sixteen verified operations', async ({
   page,
 }) => {
   const result = await page.evaluate(async () => {
@@ -66,6 +66,14 @@ test('A and B: sRGB alpha, clipping, transforms and eight verified operations', 
     [128, 128, 192],
     [64, 64, 160],
     [128, 128, 176],
+    [0, 0, 0],
+    [129, 171, 220],
+    [64, 96, 157],
+    [65, 64, 48],
+    [180, 95, 52],
+    [77, 125, 173],
+    [164, 100, 68],
+    [28, 92, 156],
   ]
   expect(result.modes).toHaveLength(reference.length)
   result.modes.forEach((actual, i) =>

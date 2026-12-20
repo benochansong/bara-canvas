@@ -1,11 +1,34 @@
 import type { Bounds } from '../types/geometry'
 import type { Affine, BlendMode } from './blend'
+export const labels = [
+  'none',
+  'red',
+  'orange',
+  'yellow',
+  'green',
+  'blue',
+  'violet',
+  'gray',
+] as const
+export type Label = (typeof labels)[number]
+export const locks = ['locked', 'positionLock', 'pixelLock', 'alphaLock'] as const
+export type Lock = (typeof locks)[number]
+export const MAX_NODES = 1024
 interface LayerBase extends Bounds {
   id: string
   name: string
   visible: boolean
   opacity: number
   locked: boolean
+  parentId: string | null
+  label: Label
+  positionLock: boolean
+  pixelLock: boolean
+  alphaLock: boolean
+  createdAt: number
+  modifiedAt: number
+  contentRevision: number
+  thumbnailRevision: number
   transform: Affine
   metadata: Record<string, string>
   blendMode: BlendMode
@@ -14,6 +37,8 @@ export type Layer = LayerBase &
   (
     | { type: 'background'; color: string | null; resourceId: null }
     | { type: 'image'; resourceId: string }
+    | { type: 'raster'; resourceId: string | null }
+    | { type: 'group'; resourceId: null }
   )
 export function layerDefaults(name: string, width: number, height: number): LayerBase {
   return {
@@ -26,6 +51,15 @@ export function layerDefaults(name: string, width: number, height: number): Laye
     visible: true,
     opacity: 1,
     locked: false,
+    parentId: null,
+    label: 'none',
+    positionLock: false,
+    pixelLock: false,
+    alphaLock: false,
+    createdAt: Date.now(),
+    modifiedAt: Date.now(),
+    contentRevision: 0,
+    thumbnailRevision: 0,
     transform: [1, 0, 0, 1, 0, 0],
     metadata: {},
     blendMode: 'normal',

@@ -2,7 +2,7 @@
 
 **DIGITAL IMAGE STUDIO** · Imagine. Create. Transform.
 
-Desktop browser raster editor · 0.3.0-alpha. The app processes images locally.
+Desktop browser raster editor · 0.4.0-alpha. The app processes images locally.
 
 ## Run locally
 
@@ -20,11 +20,11 @@ Open the localhost URL printed by Vite. Use a current desktop Chrome browser for
 - Create a document from File or choose one of seven size presets. RGB 8-bit pixels only. Each side is 1–8192 px, reduced to 4096 when a device reports 2 GB RAM or less. A buffer of 128 MiB or more triggers a warning. Browser and GPU limits still apply.
 - Open or drop local .bcanvas, PNG, JPEG or WebP files. Each opens in a separate tab. Use H or Space to pan, Z to zoom, Alt-click to zoom out, or the wheel. View includes fit and actual size. Help lists shortcuts. Browser-reserved shortcuts may require the menu.
 - Select layers, double-click to rename, toggle visibility, undo or redo. Export visible layers at native resolution as PNG with transparency or JPEG with a white matte and adjustable quality.
-- Layer → Import Image as Layer inserts a raster in the current document. File → Duplicate Document creates an independent copy.
+- Layer → Import Image as Layer or Shift-drop places images at the center of the current document. Ctrl/Cmd-click toggles selection. Shift-click selects ranges. Use Ctrl/Cmd + G to group, J with Ctrl/Cmd to duplicate and Alt-click an eye for Solo. Use the layer menu for labels, merging and thumbnail size. [Layer guide](docs/LAYER_SYSTEM.md) · [Phase 004](docs/PHASE_004_REPORT.md). File → Duplicate Document creates an independent copy.
 - Save with Ctrl/Cmd + S. Save As uses Ctrl/Cmd + Shift + S. On supporting browsers the file picker selects a target and subsequent saves request overwrite confirmation. Other browsers download a .bcanvas file. Confirm the download only after it succeeds. Save All processes dirty tabs in order and stops on cancellation.
 - Auto saves run every minute by default in this browser. Preferences controls the interval, recovery prompt and recent list. Recovery copies do not update your manual project. Recent entries may need you to select the original file again.
 - File → Document Information shows dimensions, resolution metadata, revision and a preview. Browser export flattens visible pixels. Save keeps layers and workspace navigation.
-- Painting, advanced layers, other color modes, filters, native file associations, AI and desktop installers remain planned. The wordmark is temporary.
+- Painting, adjustment layers, other color modes, filters, native file associations, AI and desktop installers remain planned. The wordmark is temporary.
 
 ## BARA Render Engine
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0-alpha · PHASE 004
+
+- Added raster and nested group editing, isolated composition, selection, reorder, locks, labels, search, preview, sixteen blend modes and reversible merges.
+- Added layerTree project capability, defaults for previous flat files and a windowed layer panel.
+
 ## 0.3.0-alpha · PHASE 003
 
 - Added a Canvas 2D backend contract, demand-driven frame scheduling, dirty areas, tiles, bounded cache and render diagnostics.

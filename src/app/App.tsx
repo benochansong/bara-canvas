@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { ImageUp } from 'lucide-react'
 import { VERSION, SLOGAN, SUBTITLE } from './identity'
 import { useLocale, useText } from '../i18n'
-import { current, useWorkspace } from '../stores/workspace'
+import { useLayerMenus } from '../workspace/panels/layers/actions'
+import { current, useWorkspace, displayDoc } from '../stores/workspace'
 import type { PresetKey } from '../core/document/presets'
 import { useProjects } from '../hooks/useProjects'
 import {
@@ -45,7 +46,7 @@ export function App() {
   const { zoom, history, dock, tabs } = state
   const tab = current(state)
   const doc = tab?.doc
-  const active = doc?.layers.find((l) => l.id === doc.activeLayerId)
+  const screen = tab && displayDoc(tab)
   const [modal, show] = useState<Modal>()
   const [drag, setDrag] = useState(false)
   const { input, insert, browse, choose } = useProjects(() => show({ type: 'recovery' }))
@@ -57,6 +58,7 @@ export function App() {
   const preferences = () => show({ type: 'preferences' })
   const rename = (id: string) => show({ type: 'rename', id })
   const close = (id: string) => void closeDocuments([id])
+  const layers = useLayerMenus(tab, rename, () => insert.current?.click(), busy)
   const menus: Menus = {
     file: [
       { key: 'newDoc', run: () => create(), shortcut: 'Ctrl+N' },
@@ -106,17 +108,8 @@ export function App() {
       { key: 'preferences', run: preferences, divider: true },
     ],
     image: [{ key: 'size' }],
-    layer: [
-      { key: 'insert', run: () => insert.current?.click(), disabled: !doc || busy },
-      { key: 'newLayer' },
-      { key: 'rename', run: () => active && rename(active.id), disabled: !active },
-      {
-        key: active && !active.visible ? 'show' : 'hide',
-        run: () => active && state.edit(active.id, !active.visible),
-        disabled: !active,
-      },
-    ],
-    select: [{ key: 'all' }],
+    layer: layers.menu,
+    select: layers.select,
     filter: [{ key: 'gaussian' }],
     view: [
       {
@@ -179,7 +172,7 @@ export function App() {
   }
   useKeys(
     menus,
-    !!modal || !!prompt,
+    !!modal || !!prompt || !!layers.dialog,
     tabs.some((t) => t.doc.dirty),
   )
   return (
@@ -199,14 +192,14 @@ export function App() {
           onDrop={(e) => {
             e.preventDefault()
             setDrag(false)
-            if (!busy) void openSources(Array.from(e.dataTransfer.files))
+            if (!busy) void openSources(Array.from(e.dataTransfer.files), !!tab && e.shiftKey)
           }}
         >
           {tab ? (
             <>
               <Tabs create={() => create()} close={close} />
               <div className="stage" style={{ background: settings.background }}>
-                <Canvas key={tab.session} session={tab.session} doc={tab.doc} view={tab.view} />
+                <Canvas key={tab.session} session={tab.session} doc={screen!} view={tab.view} />
                 {settings.diagnostics && <Monitor tab={tab} />}
               </div>
             </>
@@ -216,11 +209,11 @@ export function App() {
           {drag && (
             <div className="overlay">
               <ImageUp />
-              {t.drop}
+              {tab ? t.placeDrop : t.drop}
             </div>
           )}
         </main>
-        {dock && <Dock rename={rename} />}
+        {dock && <Dock menu={layers.menu} screen={screen} />}
       </div>
       <Status />
       <input
@@ -237,6 +230,7 @@ export function App() {
       <input
         type="file"
         hidden
+        multiple
         ref={insert}
         accept="image/png,image/jpeg,image/webp"
         onChange={(e) => {
@@ -245,6 +239,7 @@ export function App() {
         }}
       />
       <OperationUI />
+      {layers.dialog}
       {(modal?.type === 'open' || modal?.type === 'recent') && (
         <OpenDialog recent={modal.type === 'recent'} dismiss={dismiss} browse={browse} />
       )}

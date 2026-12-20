@@ -40,6 +40,8 @@ function samePaint(a: Layer, b: Layer) {
     a === b ||
     (a.id === b.id &&
       a.type === b.type &&
+      a.parentId === b.parentId &&
+      a.contentRevision === b.contentRevision &&
       a.resourceId === b.resourceId &&
       a.opacity === b.opacity &&
       a.blendMode === b.blendMode &&

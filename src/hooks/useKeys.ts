@@ -9,17 +9,29 @@ export function useKeys(menus: Menus, blocked: boolean, dirty: boolean) {
       if (
         blocked ||
         e.isComposing ||
-        e.altKey ||
+        (e.altKey && !e.metaKey && !e.ctrlKey) ||
         (e.target instanceof HTMLElement &&
           e.target.closest('input, textarea, select, [contenteditable]'))
       )
         return
-      if (e.metaKey || e.ctrlKey) {
+      const mod = e.metaKey || e.ctrlKey
+      if (mod || e.key === 'Delete' || e.key === 'F2') {
         const key =
-          e.key === '=' || e.key === '+' ? '+' : (e.shiftKey ? 'Shift+' : '') + e.key.toUpperCase()
+          e.code === 'BracketLeft'
+            ? '['
+            : e.code === 'BracketRight'
+              ? ']'
+              : e.key === 'Delete'
+                ? e.key
+                : e.key.toUpperCase()
+        const shortcut =
+          (mod ? 'Ctrl+' : '') +
+          (key === '=' || key === '+'
+            ? '+'
+            : (e.altKey ? 'Alt+' : '') + (e.shiftKey ? 'Shift+' : '') + key)
         const item = Object.values(menus)
           .flat()
-          .find((item) => item.shortcut === 'Ctrl+' + key)
+          .find((item) => item.shortcut === shortcut)
         if (item) {
           e.preventDefault()
           if (!item.disabled && !e.repeat) item.run?.()

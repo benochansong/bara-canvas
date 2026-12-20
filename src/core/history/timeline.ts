@@ -7,6 +7,7 @@ interface Step {
   afterId: string
 }
 export interface Timeline {
+  selected: string[]
   doc: RasterDocument
   stateId: string
   savedId: string | null
@@ -15,7 +16,14 @@ export interface Timeline {
 }
 export function begin(doc: RasterDocument): Timeline {
   const stateId = crypto.randomUUID()
-  return { doc, stateId, savedId: doc.dirty ? null : stateId, past: [], future: [] }
+  return {
+    selected: [doc.activeLayerId],
+    doc,
+    stateId,
+    savedId: doc.dirty ? null : stateId,
+    past: [],
+    future: [],
+  }
 }
 export function execute(state: Timeline, command: Command): Timeline {
   const stateId = crypto.randomUUID()
@@ -23,6 +31,7 @@ export function execute(state: Timeline, command: Command): Timeline {
   return {
     ...state,
     stateId,
+    selected: command.key === 'stack' ? command.after.selected : state.selected,
     doc: apply(state.doc, command, 'after', true),
     past: [...state.past, step],
     future: [],
@@ -37,6 +46,10 @@ export function travel(state: Timeline, direction: 'undo' | 'redo'): Timeline {
   return {
     ...state,
     stateId,
+    selected:
+      step.command.key === 'stack'
+        ? step.command[undo ? 'before' : 'after'].selected
+        : state.selected,
     doc: apply(doc, step.command, undo ? 'before' : 'after', stateId !== state.savedId),
     past: undo ? past.slice(0, -1) : [...past, step],
     future: undo ? [...future, step] : future.slice(0, -1),

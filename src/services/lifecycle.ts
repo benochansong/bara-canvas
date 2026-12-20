@@ -42,6 +42,10 @@ export function errorMessage(error: unknown, fallback: TextKey) {
     'canvasError',
     'invalidName',
     'workerError',
+    'layerError',
+    'protectedLayer',
+    'sameParent',
+    'mergeUnsafe',
   ]
   if (code === 'invalidSize') return t.invalidSize + ' ' + sideLimit()
   return t[known.find((k) => k === code) ?? fallback]
@@ -190,7 +194,16 @@ function insertLayer(opened: RasterDocument, session?: string) {
     if (layer.resourceId) resources.release(layer.resourceId)
     throw new Error('tooLarge')
   }
-  useWorkspace.getState().insert(layer)
+  try {
+    useWorkspace.getState().insert({
+      ...layer,
+      x: Math.floor((active.doc.width - layer.width) / 2),
+      y: Math.floor((active.doc.height - layer.height) / 2),
+    })
+  } catch (e) {
+    if (layer.resourceId) resources.release(layer.resourceId)
+    throw e
+  }
 }
 export function openSources(sources: Source[], insert = false) {
   return sequence(async () => {

@@ -75,3 +75,9 @@ No additional global bindings. Enter and Escape belong to active dialogs or pend
 M resumes the last shape. Shift+M cycles shapes. Shift, Alt and Shift+Alt before drag select union, subtraction and intersection. Press Shift or Alt during a drag for equal axes or a centered origin. Space changes the origin. Escape cancels. Ctrl+A, Ctrl+D, Ctrl+Shift+D and Ctrl+Shift+I select all, clear, restore and invert. Use Q to preview, Shift+F6 to feather and Ctrl+click on a layer thumbnail to load transparency.
 
 [검증 시나리오, 측정값과 제한](PHASE_021_REPORT.md)
+
+## 022 · Lasso
+
+L resumes the last lasso. Shift+L cycles freehand, polygonal and hybrid. Use Shift, Alt or both before the first point for add, subtract or intersect. During input use Shift for angles, a new Alt press for temporary line or freehand mode, Space to pan and Q to inspect the resulting mask. Backspace and Ctrl+Z undo path segments. Ctrl+Shift+Z redoes them. Enter closes or applies, Escape cancels. During editing, Shift selects more points, Alt targets an edge, double-click splits it and arrows nudge selected points.
+
+[검증 시나리오, 측정값과 제한](PHASE_022_REPORT.md)

@@ -79,3 +79,9 @@ App subscribes to document presence and modal targets. Canvas and Navigator read
 The document owns immutable alpha tiles. Selection gestures live outside the layer tree. services/selection.ts validates state and session, commits through history, and supplies the clipboard adapter. services/selectedPixels.ts applies destructive pixel edits only after checking the active mask. The viewport owns its preview and outline surfaces.
 
 [검증 시나리오, 측정값과 제한](PHASE_021_REPORT.md)
+
+## 022 · Editable lasso paths
+
+The viewport hosts a separate path surface. The input controller buffers samples in document coordinates, the editor keeps local history, and services/lasso.ts runs a validated rasterization job. Only the final mask or an explicit path save creates document history. See [lasso engine](LASSO_ENGINE.md).
+
+[검증 시나리오, 측정값과 제한](PHASE_022_REPORT.md)

@@ -300,6 +300,7 @@ export async function validate(files: Entries, limit: number) {
       !!data.globalLight,
       !!data.precision,
       !!data.marquee,
+      !!data.marquee?.paths,
     ).every((feature) => manifest.requiredFeatures.includes(feature)),
   )
   const view = workspaceSchema.parse(read(files, 'workspace.json'))

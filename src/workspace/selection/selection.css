@@ -30,9 +30,11 @@
   pointer-events: auto;
   margin-left: 6px;
 }
+.lp-button,
 .sel-group {
   position: relative;
 }
+.lp-button:after,
 .sel-group:after {
   position: absolute;
   bottom: 3px;

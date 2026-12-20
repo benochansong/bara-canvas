@@ -1,3 +1,5 @@
+import { lassoMenu } from '../workspace/lasso/Button'
+import { update as lassoUpdate } from '../stores/lasso'
 import { selectionMenus } from '../workspace/selection/Menus'
 import { SelectionOverlay } from '../workspace/selection/Overlay'
 import { useSelection } from '../stores/selection'
@@ -64,6 +66,7 @@ import { useDisplay, display } from '../stores/display'
 import { Start } from '../workspace/viewport/Start'
 
 import type { Topic } from '../workspace/dialogs/Help'
+const LassoOverlay = lazy(() => import('../workspace/lasso/Overlay'))
 const SelectionPanel = lazy(() =>
   import('../workspace/selection/Panel').then((m) => ({ default: m.SelectionPanel })),
 )
@@ -287,6 +290,14 @@ export function App() {
     ],
     select: [
       ...selection.select,
+      {
+        key: 'lpPaths',
+        disabled: !!busy || !tab || !!tab.pending,
+        run: () => {
+          state.selectTool('lasso')
+          lassoUpdate({ panel: 'paths' })
+        },
+      },
       ...layers.select,
       ...clip.select.filter((v) => v.key !== 'clipDeselect'),
     ],
@@ -370,7 +381,10 @@ export function App() {
       ).map((key) => ({ key, run: () => show({ type: 'help', topic: key }) })),
     ],
   }
-  const registered = { ...menus, tools: [...layout.tools, ...selection.tools] }
+  const registered = {
+    ...menus,
+    tools: [...layout.tools, ...selection.tools, ...lassoMenu(!!busy || !tab || !!tab.pending)],
+  }
   if (editing) {
     const allowed = new Set(transform ? moveMenus(tab).map((i) => i.key) : [])
     for (const [id, items] of Object.entries(registered)) {
@@ -496,6 +510,11 @@ export function App() {
                   )}
                   <SmartInk tab={tab} key={'align' + tab.session} />
                   <Outline tab={tab} />
+                  {state.tool === 'lasso' && (
+                    <Suspense fallback={null}>
+                      <LassoOverlay key={'lasso-' + tab.session} />
+                    </Suspense>
+                  )}
                   <SelectionOverlay key={'selection-' + tab.session} tab={tab} />
                   <Isolation tab={tab} />
                   <PreviewExit tab={tab} />

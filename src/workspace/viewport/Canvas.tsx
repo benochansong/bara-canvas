@@ -136,7 +136,7 @@ export function Canvas({ session, doc: base, view, layer, navigatorView, live }:
           view
             ? hand
               ? 'hand'
-              : tool === 'marquee'
+              : tool === 'lasso' || tool === 'marquee'
                 ? 'sel-cursor'
                 : 'magnify'
             : navigatorView
@@ -149,7 +149,11 @@ export function Canvas({ session, doc: base, view, layer, navigatorView, live }:
             e.currentTarget.setPointerCapture(e.pointerId)
             navigate(e.nativeEvent.offsetX, e.nativeEvent.offsetY, true)
           }
-          if (!view || ((tool === 'marquee' || tool === 'measureTool') && !temporaryHand)) return
+          if (
+            !view ||
+            ((tool === 'lasso' || tool === 'marquee' || tool === 'measureTool') && !temporaryHand)
+          )
+            return
           if (hand) {
             e.currentTarget.setPointerCapture(e.pointerId)
             drag.current = {

@@ -19,6 +19,18 @@ export interface Reversible<T> {
   dispose(): void
 }
 export type Action =
+  | 'lasso'
+  | 'lpPolygon'
+  | 'lpHybrid'
+  | 'lpAdd'
+  | 'lpSubtract'
+  | 'lpIntersect'
+  | 'lpSave'
+  | 'lpDelete'
+  | 'lpRename'
+  | 'lpUpdate'
+  | 'lpConvert'
+  | 'lpDuplicate'
   | 'selNew'
   | 'selAdd'
   | 'selSubtract'
@@ -199,6 +211,18 @@ export type Action =
   | 'restoreSnapshot'
   | 'batch'
 export const registry = {
+  lasso: 'lasso',
+  lpPolygon: 'lpPolygon',
+  lpHybrid: 'lpHybrid',
+  lpAdd: 'lpAdd',
+  lpSubtract: 'lpSubtract',
+  lpIntersect: 'lpIntersect',
+  lpSave: 'lpSave',
+  lpDelete: 'lpDelete',
+  lpRename: 'lpRename',
+  lpUpdate: 'lpUpdate',
+  lpConvert: 'lpConvert',
+  lpDuplicate: 'lpDuplicate',
   selNew: 'selNew',
   selAdd: 'selAdd',
   selSubtract: 'selSubtract',

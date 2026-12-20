@@ -1,3 +1,4 @@
+import { lp } from '../../stores/lasso'
 import { physicalToDocument } from '../precision/math'
 import type { Point } from '../../core/types/geometry'
 import { useWorkspace, type Tab } from '../../stores/workspace'
@@ -36,11 +37,11 @@ import { available } from '../precision/model'
 import { at } from './mask'
 import { geometry, operation, type Options } from './shapes'
 const state = useWorkspace.getState
-export function snapPoint(t: Tab, p: Point) {
-  const f = settings().prefs
+export function snapPoint(t: Tab, p: Point, f = settings().prefs, objects = true) {
   if (!f.snap) return p
   const hit = resolve(p, t.doc, available(t.doc), t.view.zoom, f)
   if (hit) return hit.point
+  if (!objects) return p
   const d = f.tolerance / t.view.zoom
   let dx = d,
     dy = d
@@ -244,6 +245,7 @@ export function interact(canvas: HTMLCanvasElement) {
   }
   const blur = () => finish(false)
   function key(e: KeyboardEvent) {
+    if (state().tool === 'lasso' && lp().mode) return
     if (
       e.isComposing ||
       document.querySelector('dialog[open]') ||

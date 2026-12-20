@@ -1,0 +1,148 @@
+.lp-overlay {
+  z-index: 7;
+}
+.lp-note {
+  bottom: 26px;
+}
+.lp-options > i {
+  width: 1px;
+  height: 18px;
+  background: #61718a66;
+}
+.options.lp-options > select {
+  width: 174px;
+  max-width: 174px;
+}
+.lp-options > button.primary {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.lp-options button[aria-pressed='true'] {
+  color: #edf9ff;
+  background: #235590;
+}
+.options.lp-editor {
+  background: #1e2634;
+  height: 39px;
+  padding: 3px 13px;
+  border-bottom: 1px solid #354057;
+  gap: 8px;
+}
+.lp-editor strong {
+  margin-right: 5px;
+}
+.lp-editor button[aria-pressed='true'] {
+  background: #225293;
+  color: white;
+}
+dialog.lp-panel .lp-grid label {
+  margin: 3px 0;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  line-height: 1.25;
+}
+dialog.lp-panel .lp-grid input[type='checkbox'] {
+  width: auto;
+  flex: none;
+}
+dialog.lp-panel .lp-grid select {
+  padding-inline: 6px;
+  width: 154px;
+  max-width: 100%;
+  flex-shrink: 0;
+}
+dialog.lp-panel .lp-grid input:not([type='checkbox']) {
+  width: 85px;
+  min-width: 58px;
+}
+dialog.lp-panel .lp-grid input[type='number'] {
+  width: 62px;
+}
+dialog.lp-panel h3 {
+  padding: 7px 0 4px;
+  border-bottom: 1px solid #364055;
+}
+.lp-note {
+  width: max-content;
+  max-width: 90%;
+}
+.lp-editor strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #99dbff;
+  font-weight: 550;
+  padding-right: 8px;
+}
+.lp-editor > * {
+  flex: none;
+}
+dialog.lp-panel {
+  width: min(554px, 94vw);
+  white-space: normal;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.lp-panel h3 {
+  font-size: 13px;
+  color: #91d6ff;
+}
+.lp-panel .lp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px 12px;
+  align-items: center;
+}
+.lp-grid label {
+  gap: 5px;
+}
+.lp-grid label:has(input[type='checkbox']) {
+  justify-content: flex-start;
+}
+.lp-grid input[type='number'] {
+  width: 63px;
+}
+.lp-panel .sel-list button {
+  width: 100%;
+}
+.lp-panel .sel-list svg {
+  width: 65px;
+  height: 46px;
+  background: #0f131a;
+  flex: none;
+}
+.lp-panel .sel-row {
+  gap: 7px;
+}
+.lp-panel .lp-name {
+  height: 32px;
+  flex: auto;
+}
+.lp-panel label {
+  font-size: 12px;
+}
+.lp-options > label input[type='number'] {
+  width: 55px;
+}
+@media (max-width: 1280px) {
+  .options.lp-options {
+    gap: 3px;
+  }
+  .lp-options > button {
+    padding-inline: 5px;
+  }
+  .lp-options .sel-modes {
+    gap: 2px;
+  }
+}
+@media (max-width: 950px) {
+  .lp-options > label:has(input[type='checkbox']) {
+    order: 2;
+  }
+}
+@media (max-width: 450px) {
+  .lp-panel .lp-grid {
+    grid-template-columns: 1fr;
+  }
+}

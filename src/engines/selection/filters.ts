@@ -1,3 +1,4 @@
+import { reframePath } from '../lasso/path'
 import { at, build, disjoint, tile, walk, type Mask, type Selection } from './mask'
 import type { Size } from '../../core/types/geometry'
 import { inverse, rect, bounds, mapQuad, type Matrix } from '../transform/matrix'
@@ -83,6 +84,7 @@ export function reframeSelection(state: Selection, s: Size, t: Matrix): Selectio
   }
   return {
     ...state,
+    paths: state.paths?.map((p) => reframePath(p, t)),
     revision: state.revision + 1,
     active: state.active && convert(state.active),
     previous: state.previous && convert(state.previous),

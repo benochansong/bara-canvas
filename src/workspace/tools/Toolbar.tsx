@@ -1,3 +1,4 @@
+import { LassoButton } from '../lasso/Button'
 import { MarqueeButton } from '../selection/Menus'
 import { requestEdit, selectEditorTool } from '../../engines/image/controller'
 import {
@@ -30,6 +31,7 @@ import { useWorkspace } from '../../stores/workspace'
 
 export const tools = {
   marquee: SquareDashed,
+  lasso: Lasso,
   measureTool: Ruler,
   hand: Hand,
   zoom: ZoomIn,
@@ -81,6 +83,7 @@ export function Toolbar() {
       {order.map((group, i) => (
         <div key={i}>
           {group.map(([key, Icon]) => {
+            if (key === 'lasso') return <LassoButton key={key} binding={bindings[key]} />
             if (key === 'marquee') return <MarqueeButton key={key} binding={bindings[key]} />
             const enabled = key === 'hand' || key === 'zoom' || key === 'move' || key === 'crop'
             const tip =

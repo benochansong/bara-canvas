@@ -1,3 +1,4 @@
+import { storedPaths, sanitize } from '../lasso/persistence'
 import { z } from 'zod'
 import { build, walk, type Mask, type Tiles } from './mask'
 import { check, type Entries } from '../file/project/limits'
@@ -7,6 +8,7 @@ export const maskValue = z.custom<Mask>(
 export const selectionSchema = z
   .strictObject({
     active: maskValue.optional(),
+    paths: storedPaths.optional(),
     previous: maskValue.optional(),
     revision: z.int().nonnegative(),
     saved: z
@@ -115,6 +117,7 @@ export function reader(files: Entries) {
       if (data && typeof data === 'object' && 'marquee' in data) {
         const v = data.marquee as { active?: Mask; previous?: Mask; saved: { mask?: Mask }[] }
         check(v && Array.isArray(v.saved) && v.saved.length <= 64)
+        if ('paths' in v) v.paths = sanitize(v.paths)
         v.active = read(v.active)
         v.previous = read(v.previous)
         for (const saved of v.saved) saved.mask = read(saved.mask)

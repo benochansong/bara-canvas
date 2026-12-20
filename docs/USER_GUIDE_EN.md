@@ -1,4 +1,4 @@
-# BARA CANVAS 2.1.0-alpha · Getting started
+# BARA CANVAS 2.2.0-alpha · Getting started
 
 Use a current desktop browser at 1280 × 720 or larger. Keep the original files. Alpha works locally and stores recovery copies in this browser profile.
 
@@ -56,3 +56,7 @@ Use Help to clear derived caches. Save embedded edits back to the parent and sav
 ## PHASE 021
 
 Press M to draw, Shift+M to cycle shapes, Q for a mask preview. Ctrl-click a layer thumbnail to load alpha. Use Select → Save Selection and Window → Selections to reuse a mask. Edit → Adjust Selected Pixels applies supported adjustments to the selected area.
+
+## PHASE 022
+
+Press L to resume the lasso or Shift+L to cycle tools. Drag for freehand, click corners for a polygon, or combine clicks and drags in Hybrid Lasso. Close with Enter or the starting point. Enable Edit Before Apply to move or insert points, preview the result with Q, or save an editable path. Select → Selection Paths opens saved geometry. Save Selection keeps the alpha mask.

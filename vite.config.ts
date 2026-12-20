@@ -13,6 +13,9 @@ export default defineConfig({
           schema: ['zod'],
           language: ['./src/i18n/messages.ts'],
           geometry: [
+            './src/engines/lasso/raster.ts',
+            './src/engines/lasso/persistence.ts',
+            './src/engines/lasso/settings.ts',
             './src/engines/styles/professional.ts',
             './src/engines/clipboard/arrays.ts',
             './src/engines/image/filters.ts',

@@ -29,6 +29,7 @@ export async function encode(snapshot: Snapshot) {
     !!doc.globalLight,
     !!doc.precision,
     !!doc.marquee,
+    !!doc.marquee?.paths,
   )
   const binary: Entries = {},
     persist = writer(binary)

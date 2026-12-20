@@ -1,6 +1,9 @@
 import { at, walk, type Mask } from './mask'
 export type Edge = [number, number, number, number]
 const cache = new WeakMap<Mask, Edge[]>()
+export function remember(m: Mask, edges: Edge[]) {
+  cache.set(m, edges)
+}
 // Each pixel owns its left and upper edges. The last row and column also own the document boundary.
 export function contours(m: Mask) {
   const cached = cache.get(m)

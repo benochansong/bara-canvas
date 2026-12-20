@@ -73,3 +73,9 @@ The 1.0.0 file contract remains in place. Optional fields absent from older file
 The optional marquee field references checksummed alpha tiles by UUID for active, previous and named selections. Multiple slots can reference a single asset. Loading rebuilds derived statistics and validates dimensions, ordered tile indices, content length and aggregate memory. Recovery uses the same codec. See [binary layout](SELECTION_MASK.md).
 
 [검증 시나리오, 측정값과 제한](PHASE_021_REPORT.md)
+
+## 022 · lassoV1
+
+An optional marquee.paths array holds saved path version 1 records. Each closed path has ordered points with an incoming edge kind, fill rule, feather, anti-alias setting, identity and bounds. The loader skips malformed individual records after archive integrity validation. Previous files without paths still load. See [path records and limits](SELECTION_PATH.md).
+
+[검증 시나리오, 측정값과 제한](PHASE_022_REPORT.md)

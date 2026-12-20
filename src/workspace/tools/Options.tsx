@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { SelectionOptions } from '../selection/Options'
 import { SelectionStats } from '../selection/Overlay'
 import { MeasureOptions } from '../precision/Menus'
@@ -13,6 +14,7 @@ import { tools } from './Toolbar'
 import { status } from '../../services/lifecycle'
 import { VERSION } from '../../app/identity'
 
+const LassoOptions = lazy(() => import('../lasso/Options'))
 export function Options() {
   const t = useText()
   const state = useWorkspace()
@@ -22,6 +24,12 @@ export function Options() {
   const crop = useImage((s) => s.crop)
   if (crop && active === 'crop') return <CropOptions s={crop} />
   if (active === 'measureTool' && tab) return <MeasureOptions tab={tab} />
+  if (active === 'lasso' && tab)
+    return (
+      <Suspense fallback={<div className="options" />}>
+        <LassoOptions tab={tab} />
+      </Suspense>
+    )
   if (active === 'marquee' && tab) return <SelectionOptions tab={tab} />
   if (active === 'move') return <MoveOptions tab={tab} />
   const Icon = tools[active]
@@ -127,7 +135,7 @@ export function Status() {
       </span>
       {tab && (
         <small>
-          {tool === 'marquee' ? (
+          {tool === 'lasso' || tool === 'marquee' ? (
             <SelectionStats tab={tab} small />
           ) : tool === 'hand' ? (
             t.handHint

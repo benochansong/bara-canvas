@@ -1,3 +1,4 @@
+import type { SavedPath } from '../lasso/path'
 import type { Bounds, Size } from '../../core/types/geometry'
 export const edge = 256
 export type Tile = number | Uint8Array
@@ -14,7 +15,13 @@ export type Saved = {
   revision: number
   mask: Mask
 }
-export type Selection = { active?: Mask; previous?: Mask; saved: Saved[]; revision: number }
+export type Selection = {
+  active?: Mask
+  previous?: Mask
+  saved: Saved[]
+  paths?: SavedPath[]
+  revision: number
+}
 export const key = (x: number, y: number) => (y >>> 8) * 32 + (x >>> 8)
 export function walk(
   s: Size,
@@ -178,7 +185,12 @@ export function cost(old: Selection | undefined, next: Selection | undefined) {
   const before = values(old),
     after = values(next)
   const seen = new Set(before.flatMap((m) => Object.values(m.tiles)))
-  let bytes = 0
+  let bytes =
+    next?.paths?.reduce(
+      (n, p) =>
+        n + (old?.paths?.some((q) => q.points === p.points) ? 0 : 128 + p.points.length * 64),
+      0,
+    ) ?? 0
   for (const m of after) {
     if (before.includes(m)) continue
     bytes += 256 + Object.keys(m.tiles).length * 32

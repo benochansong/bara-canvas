@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.0-alpha · PHASE 022
+
+Added freehand, polygonal and hybrid selection tools with path editing, saved paths, stabilization, winding rules, 15 presets, and cancellable rasterization. Magnetic tracing remains a future extension.
+
+[Korean validation report](docs/PHASE_022_REPORT.md)
+
 ## 2.1.0-alpha · PHASE 021
 
 Document alpha selections, marquee input, saved masks, feather, transform handles, overlays and selection-aware raster edits with undo.

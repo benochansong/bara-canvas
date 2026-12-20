@@ -18,6 +18,17 @@ export interface Reversible<T> {
   dispose(): void
 }
 export type Action =
+  | 'changeBlendIf'
+  | 'changeBlendRange'
+  | 'changeBlendChannel'
+  | 'toggleBlendChannel'
+  | 'splitBlend'
+  | 'resetRange'
+  | 'resetBlending'
+  | 'applyBlendPreset'
+  | 'advancedBlend'
+  | 'updateGroupBlend'
+  | 'changeSeed'
   | 'linkLayers'
   | 'unlinkLayers'
   | 'unlinkActive'
@@ -94,6 +105,17 @@ export type Action =
   | 'restoreSnapshot'
   | 'batch'
 export const registry = {
+  changeBlendIf: 'changeBlendIf',
+  changeBlendRange: 'changeBlendRange',
+  changeBlendChannel: 'changeBlendChannel',
+  toggleBlendChannel: 'toggleBlendChannel',
+  splitBlend: 'splitBlend',
+  resetRange: 'resetRange',
+  resetBlending: 'resetBlending',
+  applyBlendPreset: 'applyBlendPreset',
+  advancedBlend: 'advancedBlend',
+  updateGroupBlend: 'updateGroupBlend',
+  changeSeed: 'changeSeed',
   linkLayers: 'linkLayers',
   unlinkLayers: 'unlinkLayers',
   unlinkActive: 'unlinkActive',

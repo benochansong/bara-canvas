@@ -23,6 +23,7 @@ export async function encode(snapshot: Snapshot) {
     !!doc.comps?.length,
     !!doc.links ||
       doc.comps?.some((c) => c.capture.links !== undefined || c.capture.clipping !== undefined),
+    doc.comps,
   )
   const files: Entries = {
     'manifest.json': json({

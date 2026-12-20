@@ -71,6 +71,19 @@ export function decodePsd(bytes: Uint8Array<ArrayBuffer>): PsdData {
         'filterEffectsMasks',
       ] as const)
         if (key in p && p[key as keyof PsdLayer]) warnings.add(key)
+      if (p.blendingRanges) {
+        const br = p.blendingRanges
+        if (
+          [
+            br.compositeGrayBlendSource,
+            br.compositeGraphBlendDestinationRange,
+            ...br.ranges.flatMap((r) => [r.sourceRange, r.destRange]),
+          ].some((v) => v.join() !== '0,0,255,255')
+        )
+          warnings.add('blendingRanges')
+      }
+      if (p.fillOpacity !== undefined && p.fillOpacity !== 1) warnings.add('fillOpacity')
+      if (p.blendMode === 'dissolve') warnings.add('dissolve')
       if (!group && !data) warnings.add('noPixels')
       const mode = modes.find((m) => toMode(m) === (p.blendMode ?? 'normal'))
       if (!mode) warnings.add(p.blendMode ?? 'blend')

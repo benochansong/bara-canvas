@@ -1,3 +1,5 @@
+import { releaseBlends } from '../engines/blend/renderer'
+import type { CoverageView, Appearance } from '../engines/blend/settings'
 import { clipSelection } from '../core/layer/clipping'
 import { releaseClips } from '../engines/render/clipping'
 import { forkLinks } from '../core/layer/links'
@@ -21,6 +23,7 @@ import { resources, ownedIds, imageIds } from '../services/resources'
 
 export interface Tab extends Timeline {
   independent?: string[]
+  blendDraft?: { ids: string[]; patch: Partial<Appearance>; view?: CoverageView }
   clipPreview?: { id: string; mode: import('../core/layer/clipping').ClipMode }
   isolation?: { ids: string[]; mode: 'hideOthers' | 'dimOthers' }
   previousComp?: LayerComp
@@ -101,6 +104,7 @@ export function isolated(tree: LayerTree, tab: Tab) {
 export function displayDoc(tab: Tab, pick = false): RasterDocument {
   const { doc, solo, previewOpacity, previewFill, fxDraft, bypassEffects, isolation } = tab
   if (
+    !tab.blendDraft &&
     !tab.clipPreview &&
     !solo &&
     !isolation &&
@@ -115,6 +119,8 @@ export function displayDoc(tab: Tab, pick = false): RasterDocument {
   const targets = new Set(tree.roots(tab.selected).map((l) => l.id))
   const layers = (solo && !tab.clipPreview ? soloLayers(tree, solo) : doc.layers).map((l) => {
     let next = l
+    const draft = tab.blendDraft
+    if (draft?.ids.includes(l.id)) next = { ...l, ...draft.patch, blendView: draft.view }
     if (targets.has(l.id)) {
       if (previewOpacity !== undefined) next = { ...next, opacity: previewOpacity }
       if (previewFill !== undefined) next = { ...next, fillOpacity: previewFill }
@@ -302,6 +308,7 @@ export const useWorkspace = create<Workspace>((set, get) => {
         const closing = s.tabs[index]!
         for (const step of [...closing.past, ...closing.future]) step.command.dispose()
         releaseClips()
+        releaseBlends()
         releaseRenderSession(closing.session)
         const tabs = s.tabs.filter((tab) => tab.doc.id !== id)
         for (const resource of ownedIds(s.tabs[index]!)) resources.release(resource)

@@ -64,6 +64,7 @@ export async function rasterize(tab: Tab, op: RasterAction, documentBounds = fal
         parentId: null,
         opacity: 1,
         blendMode: 'normal',
+        blending: undefined,
         visible: true,
         fillOpacity: transform ? 1 : l.fillOpacity,
       }
@@ -85,6 +86,7 @@ export async function rasterize(tab: Tab, op: RasterAction, documentBounds = fal
       opacity: l.opacity,
       fillOpacity: fx || transform ? l.fillOpacity : 1,
       blendMode: l.blendMode,
+      blending: l.blending,
       visible: fresh || l.visible,
       label: l.label,
       metadata: { ...l.metadata },

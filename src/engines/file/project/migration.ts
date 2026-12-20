@@ -1,5 +1,6 @@
 import type { Layer } from '../../../core/layer/model'
-import { isIdentity } from '../../../core/layer/blend'
+import type { LayerComp } from '../../../core/layer/comps'
+import { isIdentity, modernBlend } from '../../../core/layer/blend'
 import { FORMAT } from '../../../core/document/model'
 import { check, MAGIC, REQUIRED, type Entries } from './limits'
 
@@ -12,8 +13,15 @@ const supported = [
   'canvasGeometry',
   'advancedLayerV1',
   'layerRelationsV1',
+  'advancedBlendV1',
 ]
-export function requiredFeatures(layers: Layer[], tree = true, comps = false, relations = false) {
+export function requiredFeatures(
+  layers: Layer[],
+  tree = true,
+  comps = false,
+  relations = false,
+  versions?: LayerComp[],
+) {
   const features = [...REQUIRED]
   if (layers.some((l) => l.blendMode !== 'normal')) features.push('blendModes')
   if (layers.some((l) => !isIdentity(l.transform))) features.push('affine')
@@ -39,6 +47,13 @@ export function requiredFeatures(layers: Layer[], tree = true, comps = false, re
   )
     features.push('advancedLayerV1')
   if (relations || layers.some((l) => l.clip)) features.push('layerRelationsV1')
+  if (
+    layers.some(modernBlend) ||
+    versions?.some((c) =>
+      Object.values(c.states).some((s) => s.appearance && modernBlend(s.appearance)),
+    )
+  )
+    features.push('advancedBlendV1')
   if (tree) features.push('layerTree')
   return features
 }

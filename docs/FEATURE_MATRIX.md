@@ -47,3 +47,7 @@
 | 그룹 클리핑과 체인 래스터화              | PARTIAL         | 독립 합성 그룹만 기준과 콘텐츠로 사용. 새 래스터는 표준 기준만 허용 |
 | PSD 교환                                 | EXPERIMENTAL    | 클리핑 포함 문서는 단일 래스터, 이동 연결 제외                      |
 | 픽셀·벡터 마스크, 고급 스타일과 Blend If | FOUNDATION ONLY | 관계와 효과 확장 지점만 존재                                        |
+
+## 013 · 혼합
+
+[27종 표](BLEND_MODES.md), 분리 범위, 조건 미리보기, [채널](CHANNEL_BLENDING.md), 프로젝트 복원 및 PNG는 COMPLETE. PSD PARTIAL. 전용 GPU 경로 FOUNDATION ONLY.

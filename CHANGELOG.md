@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0-alpha · PHASE 013
+
+Added 27 verified blend modes, conditional channel ranges, coverage previews, local presets and background-aware export.
+
+[Korean validation report](docs/PHASE_013_REPORT.md)
+
 ## 1.2.0-alpha · PHASE 012
 
 - Added cross-group movement, shared transforms, temporary link suspension, member selection, partial unlink and independent duplicates.

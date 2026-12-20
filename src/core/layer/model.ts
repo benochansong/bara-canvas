@@ -53,6 +53,8 @@ interface LayerBase extends Bounds {
   transformVersion?: 1
   transformRevision?: number
   metadata: Record<string, string>
+  blending?: import('../../engines/blend/settings').Blending
+  blendView?: import('../../engines/blend/settings').CoverageView
   blendMode: BlendMode
 }
 export type Layer = LayerBase &

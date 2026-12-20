@@ -1,4 +1,4 @@
-# BARA CANVAS 1.2.0-alpha · Known limitations
+# BARA CANVAS 1.3.0-alpha · Known limitations
 
 - **Persistence**. Download confirmation requires a manual disk check. Recent entries may require reselecting the file. Browser profile, origin, quota, permissions and private mode affect local backups. Last unsaved edits, undo stacks and session snapshots may be lost on reload. Save a separate .bcanvas before closing.
 - **Compatibility**. Desktop localhost or HTTPS is required for the complete workflow. Browser chrome can intercept shortcuts. Access to clipboard, fullscreen and direct file writes varies. Use menus, file input and downloads. Windows Playwright WebKit coverage does not establish Safari compatibility.
@@ -15,3 +15,7 @@ Large uncached point effects run synchronously. 8192² filtering can noticeably 
 ## Phase 012
 
 Pass Through cannot be a chain endpoint. Full-chain baking requires a visible Normal base and keeps the sources visible, so stacked translucent duplicates can increase composite alpha. Clipped-content export alone can differ from blending against the base. Use full-chain export for interaction with base colors. A changed stack can invalidate comp references. PSD omits link metadata and flattens clipping. Point sampling near resampled edges can differ from filtered display alpha. Large CPU composites can stall interaction. See [measured limits](PHASE_012_REPORT.md).
+
+## PHASE 013
+
+RGB/8 sRGB only. Native canvas noise and rounding vary by platform. Exclusion failed the tested Chrome probe and uses software. No dedicated GPU backend. PSD may bake the full visible result. A BARA Dissolve seed cannot be exchanged with other applications.

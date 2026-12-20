@@ -1,3 +1,4 @@
+import { BlendSelector } from '../blending/Selector'
 import { Chains, clipImpact, baseBelow } from '../../../core/layer/clipping'
 import { linkIndex } from '../../../core/layer/links'
 import { toggleIndependent, clip } from '../../../services/relationships'
@@ -36,12 +37,12 @@ import type { RasterDocument } from '../../../core/document/model'
 import { LayerTree, rangeSelection } from '../../../core/layer/tree'
 import { plan, type Destination } from '../../../core/layer/operations'
 import { labels, locks, type Layer, type Lock as LockKey } from '../../../core/layer/model'
-import { modes, type BlendMode } from '../../../core/layer/blend'
+import { modes } from '../../../core/layer/blend'
 import { useWorkspace, type Tab } from '../../../stores/workspace'
 import { useText, type TextKey } from '../../../i18n'
 import type { MenuItem } from '../../menus/MenuBar'
 import { Canvas } from '../../viewport/Canvas'
-import { available, perform } from './actions'
+import { perform } from './actions'
 
 const icons = {
   transformLock: Scaling,
@@ -76,25 +77,13 @@ export function Controls({ tab, targets, props }: { tab: Tab; targets: Layer[]; 
   return (
     <>
       <div className="layer-mode">
-        <select
-          aria-label={t.blend}
-          value={blend}
+        <BlendSelector
+          key={tab.session}
+          tab={tab}
+          mode={blend}
           disabled={disabled}
-          onChange={(e) =>
-            perform({ kind: 'attributes', values: { blendMode: e.target.value as BlendMode } })
-          }
-        >
-          {!blend && (
-            <option disabled value="">
-              {t.mixed}
-            </option>
-          )}
-          {modes.map((m) => (
-            <option key={m} disabled={!available.has(m)} value={m}>
-              {t[m]}
-            </option>
-          ))}
-        </select>
+          targets={targets.map((l) => l.id)}
+        />
         {t.opacity}
         <input
           aria-label={t.opacity}

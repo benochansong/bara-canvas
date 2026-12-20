@@ -53,3 +53,7 @@ layers.json stores fillOpacity, locks, optional composition and ordered effects.
 ## layerRelationsV1
 
 App 1.2.0-alpha retains .bcanvas and .bworkspace 1.0.0. The manifest requires layerRelationsV1 for links in document.json, clip records in layers.json or new relation capture keys in comps. The reader validates UUIDs, membership, references, sibling contiguity and supported versions. The flag lets older readers reject unsupported records before editing. Legacy files open without relationships. Recovery uses the same codec. Cache tiles, temporary bypass and preview flags are excluded. See [link fields](LAYER_LINKING.md) and [clip rules](CLIPPING_MASK.md).
+
+## Phase 013
+
+The 1.0.0 envelope requires advancedBlendV1 if layers or appearance comps use a new mode or a blending record. Old records default to neutral output and full ranges. Validate the [versioned ranges](BLEND_IF.md) before opening. No layout migration.

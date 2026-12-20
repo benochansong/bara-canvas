@@ -1,0 +1,246 @@
+dialog:is(.blend-picker, .blend-sheet) {
+  --edge: calc(14px / var(--dialog-scale, 1));
+  position: fixed;
+  margin: auto var(--edge) auto auto;
+  inset: 0;
+  width: 446px;
+  padding: 14px 16px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--panel);
+  font-size: 12px;
+}
+dialog.blend-sheet.side-left {
+  margin: auto auto auto var(--edge);
+}
+dialog:is(.blend-picker, .blend-sheet)::backdrop {
+  background: rgba(4, 8, 15, 0.16);
+}
+dialog:is(.blend-picker, .blend-sheet) header {
+  margin: 0 0 8px;
+  padding: 0 0 7px;
+}
+dialog:is(.blend-picker, .blend-sheet) h2 {
+  font-size: 14px;
+}
+dialog:is(.blend-picker, .blend-sheet) label:not(.language) {
+  margin: 0;
+  gap: 5px;
+  font-size: 11px;
+  min-width: 0;
+}
+dialog:is(.blend-picker, .blend-sheet) label:has(input[type='checkbox']) {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  white-space: nowrap;
+  color: var(--text);
+}
+dialog:is(.blend-picker, .blend-sheet) input[type='checkbox'] {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  flex: none;
+}
+dialog:is(.blend-picker, .blend-sheet) :is(select, input:not([type='checkbox'])) {
+  min-width: 0;
+  height: 26px;
+  padding: 2px 5px;
+  font-size: 12px;
+}
+.blend-line,
+.blend-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  justify-content: space-between;
+}
+dialog.blend-sheet form {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(89vh / var(--dialog-scale, 1) - 77px);
+}
+.blend-preview {
+  padding-bottom: 9px;
+}
+.blend-preview select {
+  max-width: 53%;
+}
+.blend-body {
+  overflow-y: auto;
+  min-height: 0;
+  padding: 5px 7px 4px 2px;
+  scrollbar-gutter: stable;
+}
+.blend-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 86px 94px;
+  align-items: end;
+}
+.blend-rgb {
+  padding: 12px 0 9px;
+}
+.blend-condition {
+  padding: 8px 0;
+  border-block: 1px solid var(--border);
+}
+.blend-sheet .blend-body button,
+.blend-picker .blend-item button {
+  font-size: 11px;
+  min-height: 22px;
+  padding-inline: 5px;
+  white-space: normal;
+}
+.blend-sheet .blend-body button:hover {
+  color: var(--accent);
+}
+.blend-range {
+  margin: 6px 0;
+  padding: 5px 9px;
+  background: var(--field);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.blend-track {
+  background: linear-gradient(to right, #000, var(--range-end, #fff));
+  height: 15px;
+  position: relative;
+  margin: 5px 12px 18px;
+  outline: 1px solid #858c99;
+  border-radius: 2px;
+  touch-action: none;
+}
+.blend-track.red {
+  --range-end: #ff4343;
+}
+.blend-track.green {
+  --range-end: #36ed7c;
+}
+.blend-track.blue {
+  --range-end: #387dff;
+}
+.blend-track[data-enabled='false'] {
+  opacity: 0.55;
+}
+.blend-band {
+  position: absolute;
+  height: 2px;
+  background: var(--accent);
+  top: -4px;
+}
+.blend-sheet .blend-body button.blend-handle {
+  position: absolute;
+  top: 10px;
+  width: 11px;
+  height: 17px;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid #97a0b2;
+  background: #121520;
+  cursor: ew-resize;
+  touch-action: none;
+  border-radius: 4px 1px 1px 4px;
+}
+.blend-sheet .blend-body button.blend-handle.right {
+  border-radius: 1px 4px 4px 1px;
+}
+.blend-sheet .blend-body button.blend-handle.left {
+  transform: translateX(-100%);
+}
+.blend-sheet .blend-body button.blend-handle.white {
+  background: #fff;
+  border-color: #586171;
+}
+.blend-sheet .blend-body button.blend-handle:is(:focus-visible, :hover, :active) {
+  outline: 2px solid var(--accent);
+  z-index: 3;
+}
+.blend-stops {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px 8px;
+}
+.blend-stops input {
+  font-variant-numeric: tabular-nums;
+}
+.blend-stops button {
+  grid-column: span 2;
+  color: var(--sub);
+}
+.blend-sheet small {
+  color: var(--sub);
+  font-size: 11px;
+}
+.blend-tools {
+  margin-top: 6px;
+}
+.blend-presets {
+  display: grid;
+  gap: 7px;
+  padding: 8px;
+  background: var(--field);
+  border-radius: 6px;
+}
+.blend-presets :is(select, input) {
+  flex: 1;
+}
+.blend-actions {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+.blend-sheet footer {
+  margin: 8px 0 0;
+  padding-top: 9px;
+  border-top: 1px solid var(--border);
+}
+.blend-sheet footer button {
+  min-height: 29px;
+}
+.blend-sheet footer button:first-child {
+  margin-right: auto;
+}
+dialog.blend-picker {
+  width: 308px;
+}
+.blend-picker input[type='search'] {
+  width: 100%;
+  margin-bottom: 8px;
+}
+.blend-picker .blend-list {
+  height: calc(85vh / var(--dialog-scale, 1) - 180px);
+  max-height: 600px;
+  overflow: auto;
+  margin-top: 7px;
+}
+.blend-list h3 {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--sub);
+  border-top: 1px solid var(--border);
+  padding: 8px 5px 3px;
+  margin: 5px 0;
+}
+.blend-picker .blend-item button:first-child {
+  justify-content: flex-start;
+  flex: 1;
+  font-size: 12px;
+}
+.blend-item[data-point='true'] {
+  background: #2664ad55;
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+  border-radius: 4px;
+}
+.blend-item button[aria-pressed='true'] {
+  color: var(--accent);
+}
+.blend-picker p {
+  font-size: 11px;
+  margin: 6px 0 0;
+  min-height: 32px;
+}
+.layer-mode select {
+  min-width: 0;
+  max-width: 100%;
+}

@@ -27,3 +27,7 @@ The [effect processor](LAYER_EFFECT_STACK.md) reads source pixels before samplin
 ## Clip blocks
 
 [Composition and cache](CLIPPING_COMPOSITION.md) describe the 512 px neutral base surfaces, translucent color workflow and device-space key. A 32 MiB mask cache is separate from effect and display caches. A new upper transform can reuse a base while an edit to a descendant of a group base changes its key.
+
+## Phase 013
+
+Use the [blend dispatcher](BLEND_ENGINE.md). Software tiles use inverse mapping when resampling the source. Use the diagnostics control to compare Canvas with software.

@@ -130,6 +130,7 @@ function manifestItem(r: Recipe, path: string, h: Header, source: Source) {
       powerOfTwo: r.power,
       bounds: r.scope.bounds,
       clipping: r.scope.clipping,
+      backdrop: r.scope.backdrop,
       padding: r.scope.padding,
     },
   }

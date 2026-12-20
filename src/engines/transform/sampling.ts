@@ -122,7 +122,9 @@ export function drawMapped(out: CanvasRenderingContext2D, l: Layer, image: Pixel
   buffer.width = buffer.height = side
   const ctx = buffer.getContext('2d')
   if (!ctx) throw Error('canvasError')
-  const source = sampler(image)
+  const source = sampler(image),
+    sx = image.width / l.width,
+    sy = image.height / l.height
   out.resetTransform()
   for (let y = top; y < bottom; y += side)
     for (let x = left; x < right; x += side) {
@@ -139,8 +141,8 @@ export function drawMapped(out: CanvasRenderingContext2D, l: Layer, image: Pixel
           source.write(
             block.data,
             i,
-            (inv[0] * u + inv[1] * v + inv[2]) / t,
-            (inv[3] * u + inv[4] * v + inv[5]) / t,
+            (sx * (inv[0] * u + inv[1] * v + inv[2])) / t,
+            (sy * (inv[3] * u + inv[4] * v + inv[5])) / t,
             l.interpolation,
           )
         }

@@ -70,7 +70,7 @@ export function FormatFields({
       </label>
       {f === 'psd' ? (
         <p className="warning">
-          {t.psdOutputNote} {t.psdAdvanced} {t.psdRelations}
+          {t.psdOutputNote} {t.psdAdvanced} {t.psdRelations} {t.psdBlendWarning}
         </p>
       ) : (
         <>

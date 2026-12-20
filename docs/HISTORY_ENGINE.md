@@ -13,3 +13,7 @@ Command contents now include comps and activeComp. Snapshot restore and stale-st
 ## Relationship history
 
 The command boundary checks both the layer array and motion group array identities. Old and new snapshots carry membership and base references with selection and hierarchy. Reorder, release, deletion and linked transforms restore all affected members together. Temporary link suspension and clipping previews live only in the tab. A bake pins resources and verifies the originating state before publishing a new bitmap.
+
+## Phase 013
+
+An applied blending appearance enters one command. Movement of range handles stays in a transient tab draft until commit. Reapplying unchanged values does not create a step.

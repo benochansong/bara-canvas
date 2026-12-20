@@ -63,3 +63,7 @@ The static import audit covers local TS/TSX edges. Dynamic imports, callback dir
 ## Layer relationships
 
 The document owns motion groups and the layer stores an optional base reference. Link expansion precedes transform planning. The sibling index resolves [visual chains](CLIPPING_MASK.md) during composition. Relationship services publish validated Commands. The workspace projects alpha, isolation and independent editing without mutating project state. See [linked editing](LAYER_LINKING.md) and [tile math](CLIPPING_COMPOSITION.md).
+
+## Phase 013
+
+[Blend Engine](BLEND_ENGINE.md) owns source/backdrop math and dispatch. [UI drafts](ADVANCED_BLENDING.md) and [presets](BLEND_PRESETS.md) feed typed commands.

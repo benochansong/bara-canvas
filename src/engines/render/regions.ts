@@ -54,6 +54,8 @@ function samePaint(a: Layer, b: Layer) {
       a.composition === b.composition &&
       a.effects === b.effects &&
       a.blendMode === b.blendMode &&
+      a.blending === b.blending &&
+      a.blendView === b.blendView &&
       a.x === b.x &&
       a.y === b.y &&
       a.width === b.width &&
@@ -77,7 +79,7 @@ export function documentDamage(
   )
     return { kind: 'document' }
   if (previous.layers === doc.layers) return null
-  if ([...previous.layers, ...doc.layers].some((l) => l.clipView === 'alphaPreview'))
+  if ([...previous.layers, ...doc.layers].some((l) => l.clipView === 'alphaPreview' || l.blendView))
     return { kind: 'document' }
   const rects: Bounds[] = [],
     layers = new Set<string>()

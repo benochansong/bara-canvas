@@ -124,6 +124,8 @@ export function clipBlocks(
             paint(mask, {
               ...base,
               clipView: undefined,
+              blending: undefined,
+              blendView: undefined,
               blendMode: 'normal',
               opacity: 1,
               fillOpacity: 1,

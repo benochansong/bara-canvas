@@ -41,3 +41,7 @@ Preserve layer and source identities across non-destructive edits. Validate a ca
 ## Relationship changes
 
 Validate candidate siblings and link membership before publishing a command. Preserve immutable layer identities and source ownership, check stale asynchronous results and update feature requirements for new persisted fields. Run the relationship unit and browser suites, including semitransparent pixel checks, source recovery and cache disposal. Keep measured timings separate from byte estimates.
+
+## Blend changes
+
+Keep mode IDs stable. Supply numeric and translucent reference cases, compare software with real browser pixels and test both native project and export. Check hidden backdrops before caching.

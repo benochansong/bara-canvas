@@ -1,3 +1,4 @@
+import { blendingSchema, active } from '../../blend/settings'
 import { clipSchema } from '../../../core/layer/clipping'
 import { linksSchema, linkIndex } from '../../../core/layer/links'
 import { layerRegistry } from '../../../core/layer/registry'
@@ -106,6 +107,7 @@ const base = {
   contentRevision: z.int().nonnegative().default(0),
   thumbnailRevision: z.int().nonnegative().default(0),
   blendMode: z.enum(modes),
+  blending: blendingSchema.optional(),
   x: pan,
   y: pan,
   width: side,
@@ -206,6 +208,14 @@ export async function validate(files: Entries, limit: number) {
           !!s.appearance === c.capture.appearance &&
           !!s.position === (c.capture.position && s.type !== 'group'),
       )
+      if (s.appearance?.composition === 'passThrough')
+        check(
+          s.appearance.blendMode === 'normal' &&
+            !active(s.appearance.blending) &&
+            s.appearance.opacity === 1 &&
+            s.appearance.fillOpacity === 1,
+          'unsupportedFeature',
+        )
       check(!s.appearance?.composition || s.type === 'group')
       if (l && s.type === l.type && s.position)
         normalized(matrix({ ...l, projection: undefined, ...s.position }), l)
@@ -219,6 +229,7 @@ export async function validate(files: Entries, limit: number) {
       !!comps.length,
       !!data.links ||
         comps.some((c) => c.capture.links !== undefined || c.capture.clipping !== undefined),
+      comps,
     ).every((feature) => manifest.requiredFeatures.includes(feature)),
   )
   const view = workspaceSchema.parse(read(files, 'workspace.json'))

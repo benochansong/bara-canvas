@@ -33,15 +33,25 @@ export function ScopeFields({ scope: s, on }: { scope: Scope; on: (p: Scope) => 
         on={(bounds) => on({ ...s, bounds })}
       />
       <Choice
-        name="clippingMask"
-        value={s.clipping}
-        items={['originalContent', 'clippedResult', 'fullChain']}
-        on={(clipping) => on({ ...s, clipping })}
+        name="exportBackdrop"
+        value={s.backdrop}
+        items={['selectedResult', 'layerContent', 'withBackdrop', 'visibleComposite']}
+        on={(backdrop) => on({ ...s, backdrop })}
       />
+      {s.backdrop === 'selectedResult' && (
+        <Choice
+          name="clippingMask"
+          value={s.clipping}
+          items={['originalContent', 'clippedResult', 'fullChain']}
+          on={(clipping) => on({ ...s, clipping })}
+        />
+      )}
       <Num name="padding" value={s.padding} on={(padding) => on({ ...s, padding })} />
       <Toggle name="includeHidden" value={s.hidden} on={(hidden) => on({ ...s, hidden })} />
       <Toggle name="includeParents" value={s.parent} on={(parent) => on({ ...s, parent })} />
-      <p>{t.selectionWarn}</p>
+      <p>
+        {t.selectionWarn} {t.backdropWarning}
+      </p>
     </>
   )
 }

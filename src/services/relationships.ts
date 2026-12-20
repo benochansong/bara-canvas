@@ -1,3 +1,4 @@
+import { active } from '../engines/blend/settings'
 import { current, useWorkspace, type Tab } from '../stores/workspace'
 import { Command, type Action } from '../core/commands/layers'
 import { LayerTree, requireLayer } from '../core/layer/tree'
@@ -55,7 +56,10 @@ export async function bakeChain(tab: Tab, range: ChainRange) {
   const chain = new Chains(tree).chain(tree.get(tab.doc.activeLayerId))
   const base = chain[0]!,
     top = chain.at(-1)!
-  requireLayer(chain.length > 1 && tree.visible(base) && base.blendMode === 'normal', 'partialClip')
+  requireLayer(
+    chain.length > 1 && tree.visible(base) && base.blendMode === 'normal' && !active(base.blending),
+    'partialClip',
+  )
   requireLayer(
     chain.every((l) => tree.branch(l).every((v) => tree.allowed(v, 'merge'))),
     'protectedLayer',

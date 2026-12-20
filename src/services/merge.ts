@@ -1,3 +1,4 @@
+import { active } from '../engines/blend/settings'
 import { Chains } from '../core/layer/clipping'
 import { startWork, endWork } from './history'
 import { layerEdit } from '../core/commands/layers'
@@ -34,7 +35,7 @@ export function mergePlan(tab: Tab, kind: Merge) {
             l.composition !== 'passThrough' &&
             l === siblings[start + i] &&
             tree.visible(l) &&
-            (start === 0 || l.blendMode === 'normal'),
+            (start === 0 || (l.blendMode === 'normal' && !active(l.blending))),
         ),
       'mergeUnsafe',
     )

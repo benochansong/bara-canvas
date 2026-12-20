@@ -1,3 +1,4 @@
+import { active } from '../blend/settings'
 import { clipSelection } from '../../core/layer/clipping'
 import { layerDefaults } from '../../core/layer/model'
 import { surface, snapshot } from './surface'
@@ -15,6 +16,8 @@ import { encoded, codec, verify } from './pipeline'
 import { hasAlpha, header, registry, type Options, sideLimit } from './registry'
 
 export const scopeDefaults = {
+  backdrop: 'selectedResult' as
+    'selectedResult' | 'layerContent' | 'withBackdrop' | 'visibleComposite',
   clipping: 'clippedResult' as 'originalContent' | 'clippedResult' | 'fullChain',
   bounds: 'documentBounds' as 'documentBounds' | 'layerBounds' | 'trimBounds',
   hidden: false,
@@ -40,17 +43,46 @@ export async function isolate(
   signal: AbortSignal,
 ) {
   const tree = new LayerTree(doc.layers)
+  const source = scope.backdrop === 'layerContent',
+    all = scope.backdrop === 'visibleComposite'
+  const included = new Set(ids)
+  if (all) for (const l of tree.list(null)) included.add(l.id)
+  if (scope.backdrop === 'withBackdrop') {
+    for (const root of tree.roots(ids)) {
+      for (const member of [root, ...tree.ancestors(root)]) {
+        const list = tree.list(member.parentId)
+        for (const sibling of list.slice(0, list.indexOf(member))) included.add(sibling.id)
+      }
+    }
+  }
   const { selected, layers: projected } = clipSelection(
     tree,
-    ids,
-    scope.clipping ?? 'clippedResult',
+    [...included],
+    source
+      ? 'originalContent'
+      : scope.backdrop === 'withBackdrop'
+        ? 'withBase'
+        : all
+          ? 'fullChain'
+          : (scope.clipping ?? 'clippedResult'),
   )
-  const layers = projected.map((l) => ({
+  const layers = projected.map((l): Layer => ({
     ...l,
-    visible: scope.hidden || l.visible,
-    fillOpacity: scope.parent || selected.has(l) ? l.fillOpacity : 1,
-    effects: scope.parent || selected.has(l) ? l.effects : undefined,
-    opacity: scope.parent || selected.has(l) ? l.opacity : 1,
+    ...((source && ids.includes(l.id)) ||
+    (!all && scope.backdrop !== 'withBackdrop' && !scope.parent && !selected.has(l))
+      ? { blendMode: 'normal' as const, blending: undefined }
+      : {}),
+    visible: (!all && scope.hidden) || l.visible,
+    fillOpacity:
+      all || scope.backdrop === 'withBackdrop' || scope.parent || selected.has(l)
+        ? l.fillOpacity
+        : 1,
+    effects:
+      all || scope.backdrop === 'withBackdrop' || scope.parent || selected.has(l)
+        ? l.effects
+        : undefined,
+    opacity:
+      all || scope.backdrop === 'withBackdrop' || scope.parent || selected.has(l) ? l.opacity : 1,
   }))
   const sub = { ...doc, layers }
   const outputTree = new LayerTree(layers)
@@ -155,6 +187,8 @@ async function writeLayers(
   if (
     doc.layers.some(
       (l) =>
+        active(l.blending) ||
+        l.blendMode === 'dissolve' ||
         !!l.clip ||
         !!l.clipView ||
         (l.type === 'group' &&

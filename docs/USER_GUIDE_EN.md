@@ -1,4 +1,4 @@
-# BARA CANVAS 1.2.0-alpha · Getting started
+# BARA CANVAS 1.3.0-alpha · Getting started
 
 Use a current desktop browser at 1280 × 720 or larger. Keep the original files. Alpha works locally and stores recovery copies in this browser profile.
 
@@ -20,3 +20,7 @@ When the editor reports a storage failure, save a file immediately. For memory l
 ## Linked and clipped layers
 
 Select two layers and choose Layer → Link Layers for shared motion. Select a texture above a silhouette and press Ctrl+Alt+G to clip it. Use Layer → Clipping preview to inspect the coverage and Escape to exit. Save a .bcanvas master to retain both relationships.
+
+## PHASE 013
+
+Open Layer → Blending Options. Choose a mode, split either slider with Alt-drag, inspect Combined Coverage and apply. Save advanced settings in .bcanvas. Shift + plus or minus cycles modes.

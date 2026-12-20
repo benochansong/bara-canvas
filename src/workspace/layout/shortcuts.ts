@@ -13,6 +13,14 @@ export type Definition = {
 export function chord(
   e: Pick<KeyboardEvent, 'key' | 'code' | 'shiftKey' | 'metaKey' | 'ctrlKey' | 'altKey'>,
 ) {
+  if (
+    e.shiftKey &&
+    !e.altKey &&
+    !e.metaKey &&
+    !e.ctrlKey &&
+    (e.code === 'Equal' || e.code === 'Minus')
+  )
+    return e.code === 'Equal' ? 'Shift++' : 'Shift+-'
   const key =
     e.code === 'BracketLeft'
       ? '['

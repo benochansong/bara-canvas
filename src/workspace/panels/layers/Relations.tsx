@@ -1,3 +1,4 @@
+import { active as blendingActive } from '../../../engines/blend/settings'
 import { useState } from 'react'
 import { Link2, Unlink2 } from 'lucide-react'
 import { Dialog } from '../../../components/Dialog'
@@ -277,6 +278,7 @@ export function useRelations(tab: Tab | undefined, exportSelected: () => void) {
     () => open('rasterChain'),
     off ||
       chain[0]?.blendMode !== 'normal' ||
+      blendingActive(chain[0]?.blending) ||
       !chain.every((l) => tree!.branch(l).every((v) => tree!.allowed(v, 'merge'))),
     group,
   )

@@ -1,3 +1,6 @@
+import { blendStats, nativeCount, operation, releaseBlends } from '../../../engines/blend/renderer'
+import { modes } from '../../../core/layer/blend'
+import { blendingSchema } from '../../../engines/blend/settings'
 import { clipStats } from '../../../engines/render/clipping'
 import { linkStats } from '../../../engines/transform/selection'
 import { Chains } from '../../../core/layer/clipping'
@@ -388,6 +391,10 @@ export function LayerDiagnostics({ tab }: { tab: Tab }) {
     groups = tab.doc.links ?? [],
     items = [...chains.byBase.values()],
     clips = items.flat()
+  const [forced, force] = useState(blendStats.forced)
+  const native = nativeCount(),
+    active = tree.get(tab.doc.activeLayerId),
+    attemptsBlend = blendStats.hits + blendStats.misses
   const attempts = clipStats.hits + clipStats.misses
   const rows = [
     [t.linkMembers, groups.reduce((n, g) => n + g.ids.length, 0)],
@@ -420,6 +427,35 @@ export function LayerDiagnostics({ tab }: { tab: Tab }) {
         (attempts ? ((100 * clipStats.hits) / attempts).toFixed(1) + '%' : '—'),
     ],
     [t.clipTiming, clipStats.lastMs.toFixed(1) + ' / ' + clipStats.alphaMs.toFixed(1) + ' ms'],
+    [t.blendCount, [modes.length, native, modes.length, 0].join(' / ')],
+    [t.blendPath, operation(active) ? 'Canvas 2D' : 'CPU'],
+    [
+      t.blendActive,
+      [
+        tree.layers.filter((l) => l.blending?.enabled).length,
+        tree.layers.filter((l) => l.blending && !l.blending.rgb.every(Boolean)).length,
+      ].join(' / '),
+    ],
+    [
+      t.blendTime,
+      [blendStats.lastMs, blendStats.rangeMs, blendStats.previewMs]
+        .map((n) => n.toFixed(2))
+        .join(' / '),
+    ],
+    [
+      t.blendCache,
+      (attemptsBlend ? ((blendStats.hits / attemptsBlend) * 100).toFixed(1) + '%' : '—') +
+        ' / ' +
+        (blendStats.bytes / 1048576).toFixed(2),
+    ],
+    [
+      t.blendCheck,
+      [
+        tree.layers.filter((l) => l.blending && !blendingSchema.safeParse(l.blending).success)
+          .length,
+        tree.layers.filter((l) => !modes.includes(l.blendMode)).length,
+      ].join(' / '),
+    ],
     [t.linkTiming, linkStats.lastMs.toFixed(2) + ' ms'],
     [t.docIdentifier, tab.doc.id],
     [t.docRevision, tab.doc.revision],
@@ -460,6 +496,19 @@ export function LayerDiagnostics({ tab }: { tab: Tab }) {
   ]
   return (
     <div className="selected-props">
+      <label>
+        <input
+          type="checkbox"
+          checked={forced}
+          onChange={(e) => {
+            blendStats.forced = e.target.checked
+            force(e.target.checked)
+            releaseBlends()
+            cache.clear()
+          }}
+        />
+        {t.forceSoftware}
+      </label>
       {rows.map(([k, v]) => (
         <div key={k}>
           {k} · {v}

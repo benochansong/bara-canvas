@@ -3,9 +3,11 @@ import { X } from 'lucide-react'
 import { useText } from '../i18n'
 export function Dialog({
   title,
+  className,
   children,
   dismiss,
 }: {
+  className?: string
   title: string
   children: ReactNode
   dismiss?: () => void
@@ -19,6 +21,7 @@ export function Dialog({
   }, [])
   return (
     <dialog
+      className={className}
       ref={ref}
       aria-label={title}
       onCancel={(e) => {

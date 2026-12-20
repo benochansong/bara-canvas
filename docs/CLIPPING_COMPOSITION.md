@@ -14,3 +14,7 @@ With blue at alpha 128 and solid red above, output is (255,0,0,128). Half red ab
 Clip blocks are at most 512 × 512 device pixels. A 32 MiB, 128-entry LRU stores neutral base RGBA surfaces. The byte estimate counts four bytes per pixel. Canvas implementation overhead and temporary surfaces are additional. The key includes document, immutable base and subtree identities, sampling region, device transform, smoothing, origin and block size. Upper-only edits can reuse the base. While composing a nested chain the in-use tile is removed from the eviction list. Closing a document or releasing a final source clears retained masks.
 
 Damage covers old and new visible layer bounds. The dependency index propagates invalidation to bases' consumers and their ancestors. A link-only edit has no paint damage. Alpha view may replace the whole frame. Broad transforms and stack changes can dirty the full canvas. The engine still performs synchronous readback and color work. See [recorded load cases](PHASE_012_REPORT.md).
+
+## Phase 013
+
+The neutral chain retains base coverage. Sample conditional source color on the base before clipped colors, then blend the chain once against the existing backdrop.

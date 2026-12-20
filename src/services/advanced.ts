@@ -1,3 +1,4 @@
+import { appearance, appearanceSchema, adjusted, type Appearance } from '../engines/blend/settings'
 import { Command, type Action } from '../core/commands/layers'
 import { captureComp, changeComp, materialize, type CompEdit } from '../core/layer/comps'
 import { editEffects, cloneEffects, type EffectEdit } from '../core/layer/effects'
@@ -69,6 +70,16 @@ function update(
     return next
   })
   if (layers.some((l, i) => l !== tab.doc.layers[i])) submit(tab, action, { ...tab.doc, layers })
+}
+export function setBlending(tab: Tab, action: Action, change: (a: Appearance) => Appearance) {
+  update(tab, action, (l, can) => {
+    requireLayer(can.blendMode, 'protectedLayer')
+    const current = appearanceSchema.parse(appearance(l))
+    const value = appearanceSchema.parse(change(structuredClone(current)))
+    if (JSON.stringify(value) === JSON.stringify(current)) return {}
+    const { blendMode, blending, opacity, fillOpacity } = adjusted(l, value)
+    return { blendMode, blending, opacity, fillOpacity }
+  })
 }
 export function effect(tab: Tab, edit: EffectEdit) {
   update(tab, edit.op, (l, can) => {

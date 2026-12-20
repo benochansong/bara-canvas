@@ -186,6 +186,12 @@ function Properties({ tab, menu }: PanelProps) {
         <TransformProperties tab={tab} />
       )}
       <strong>{l.name}</strong>
+      <button
+        disabled={menu.find((m) => m.key === 'blendingOptions')?.disabled}
+        onClick={() => menu.find((m) => m.key === 'blendingOptions')?.run?.()}
+      >
+        {t.advancedBlend}…
+      </button>
       <Relations tab={tab} menu={menu} />
       <Controls tab={tab} targets={new LayerTree(doc.layers).roots(tab.selected)} props />
       {tab.selected.length === 1 && (

@@ -5,36 +5,17 @@ import { corners } from '../transform/matrix'
 import { drawMapped } from '../transform/sampling'
 import type { RasterDocument } from '../../core/document/model'
 import type { Layer } from '../../core/layer/model'
-import { isIdentity, type BlendMode } from '../../core/layer/blend'
+import { operation, software, blendStats, surface } from '../blend/renderer'
+import { isIdentity, modes, type BlendMode } from '../../core/layer/blend'
 import type { Bounds } from '../../core/types/geometry'
 import { resources } from '../../services/resources'
 import { intersects, layerBounds, layerRegions } from './regions'
 
-export const operations: Record<BlendMode, GlobalCompositeOperation> = {
-  normal: 'source-over',
-  multiply: 'multiply',
-  screen: 'screen',
-  overlay: 'overlay',
-  darken: 'darken',
-  lighten: 'lighten',
-  difference: 'difference',
-  exclusion: 'exclusion',
-  colorBurn: 'color-burn',
-  colorDodge: 'color-dodge',
-  softLight: 'soft-light',
-  hardLight: 'hard-light',
-  hue: 'hue',
-  saturation: 'saturation',
-  color: 'color',
-  luminosity: 'luminosity',
-}
+export { operations } from '../../core/layer/blend'
 export const panelOrder = (layers: Layer[]) => [...layers].reverse()
 
 export function supportsBlend(mode: BlendMode) {
-  const ctx = document.createElement('canvas').getContext('2d')
-  if (!ctx) return false
-  ctx.globalCompositeOperation = operations[mode]
-  return ctx.globalCompositeOperation === operations[mode]
+  return modes.includes(mode)
 }
 
 // Isolate group pixels in device space. Block borders use
@@ -52,6 +33,13 @@ export function composite(
       group.push(l)
       children.set(l.parentId, group)
     }
+  let mask: CanvasRenderingContext2D | undefined
+  const initial = ctx.getTransform()
+  function coverage(g: CanvasRenderingContext2D) {
+    if (!mask) mask = surface(ctx.canvas.width, ctx.canvas.height)
+    const m = g.getTransform()
+    mask.drawImage(g.canvas, Math.round(initial.e - m.e), Math.round(initial.f - m.f))
+  }
   function drawList(out: CanvasRenderingContext2D, list: Layer[]) {
     for (let i = 0; i < list.length; i++) {
       const base = list[i]!
@@ -66,18 +54,71 @@ export function composite(
         throw Error('badClip')
       const area = base.type === 'group' ? layerRegions(doc, base).transform : layerBounds(base)
       if (region && base.clipView !== 'alphaPreview' && !intersects(region, area)) continue
-      clipBlocks(
-        out,
-        base,
-        items,
-        doc.id + stamp(base, children) + JSON.stringify(region),
-        operations[base.blendMode],
-        draw,
-        area,
-      )
+      const key = doc.id + stamp(base, children) + JSON.stringify(region)
+      const op = base.clipView ? 'source-over' : operation(base)
+      if (op) {
+        clipBlocks(out, base, items, key, op, draw, area)
+      } else if (base.visible) {
+        software(
+          out,
+          base,
+          doc.id,
+          (g) =>
+            clipBlocks(
+              g,
+              { ...base, opacity: 1, fillOpacity: 1, blending: undefined, blendView: undefined },
+              items,
+              key,
+              'source-over',
+              draw,
+              area,
+            ),
+          coverage,
+          base.blending?.enabled
+            ? (g) => raw(g, { ...base, opacity: 1, fillOpacity: 1 }, 'source-over')
+            : undefined,
+        )
+      }
     }
   }
   function draw(out: CanvasRenderingContext2D, l: Layer) {
+    if (l !== single && !l.visible) return
+    const op = l === single || l.composition === 'passThrough' ? 'source-over' : operation(l)
+    if (op) {
+      blendStats.route = 'Native'
+      raw(out, l, op)
+    } else {
+      if (!l.blendView && (!l.opacity || !l.fillOpacity)) return
+      if (region && !l.blendView && l.type !== 'group' && !intersects(region, layerBounds(l)))
+        return
+      software(
+        out,
+        l,
+        doc.id,
+        (g) => {
+          const bitmap = l.resourceId && resources.get(l.resourceId)
+          const m = g.getTransform()
+          const resampled =
+            bitmap &&
+            (bitmap.width !== l.width ||
+              bitmap.height !== l.height ||
+              !isIdentity(l.transform) ||
+              m.a !== 1 ||
+              m.d !== 1 ||
+              m.b ||
+              m.c)
+          raw(g, { ...l, opacity: 1, fillOpacity: 1 }, 'source-over', !!resampled)
+        },
+        coverage,
+      )
+    }
+  }
+  function raw(
+    out: CanvasRenderingContext2D,
+    l: Layer,
+    op: GlobalCompositeOperation,
+    precise = false,
+  ) {
     if ((l !== single && !l.visible) || !l.opacity || !l.fillOpacity) return
     if (region && l.type !== 'group' && !intersects(region, layerBounds(l))) return
     out.save()
@@ -85,7 +126,6 @@ export function composite(
       out.globalAlpha = l.opacity * l.fillOpacity
       const kind = layerRegistry[l.type].render(l)
       if (kind === 'empty') return
-      const op = l === single ? 'source-over' : operations[l.blendMode]
       out.globalCompositeOperation = op
       if (out.globalCompositeOperation !== op) throw new Error('unsupportedFeature')
       if (kind === 'children') {
@@ -127,7 +167,7 @@ export function composite(
             }
           }
       } else {
-        if (l.resourceId && (l.projection || l.interpolation === 'bilinear')) {
+        if (l.resourceId && (precise || l.projection || l.interpolation === 'bilinear')) {
           drawMapped(out, l, painted(resources.get(l.resourceId), l))
           return
         }
@@ -164,7 +204,14 @@ export function composite(
     ctx.clip()
     if (single) draw(ctx, single)
     else drawList(ctx, children.get(null) ?? [])
+    if (mask) {
+      ctx.resetTransform()
+      ctx.globalAlpha = 1
+      ctx.globalCompositeOperation = 'source-over'
+      ctx.drawImage(mask.canvas, 0, 0)
+    }
   } finally {
+    if (mask) mask.canvas.width = 0
     ctx.restore()
   }
 }

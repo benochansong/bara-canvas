@@ -1,3 +1,4 @@
+import { active, blendingSchema } from '../../engines/blend/settings'
 import { clipSchema, Chains, reconcileClips } from './clipping'
 import { linksSchema, linkIndex, trimLinks } from './links'
 import type { RasterDocument } from '../document/model'
@@ -22,6 +23,7 @@ const appearance = z.strictObject({
   opacity: alpha,
   fillOpacity: alpha,
   blendMode: z.enum(modes),
+  blending: blendingSchema.optional(),
   composition: z.enum(['isolated', 'passThrough']).optional(),
 })
 const capture = z.strictObject({
@@ -84,7 +86,9 @@ function read(l: Layer, c: Capture): z.infer<typeof entry> {
     ...(c.position && type !== 'group'
       ? { position: { x, y, transform, projection, pivot, interpolation } }
       : {}),
-    ...(c.appearance ? { appearance: { opacity, fillOpacity, blendMode, composition } } : {}),
+    ...(c.appearance
+      ? { appearance: { opacity, fillOpacity, blendMode, blending: l.blending, composition } }
+      : {}),
     ...(c.effects ? { effects: effects ?? [] } : {}),
     ...(c.clipping ? { clip: l.clip ?? null } : {}),
   }
@@ -112,7 +116,7 @@ export function captureComp(
     revision: (old?.revision ?? 0) + 1,
     version: 1,
     ...(capture.links ? { links: doc.links ?? [] } : {}),
-    states: Object.fromEntries(doc.layers.map((l) => [l.id, read(l, capture)])),
+    states: Object.fromEntries(doc.layers.map((l) => [l.id, structuredClone(read(l, capture))])),
   }
 }
 export function compStatus(doc: RasterDocument, c: LayerComp) {
@@ -151,7 +155,12 @@ export function materialize(doc: RasterDocument, c: LayerComp, commit = false): 
         { projection: undefined, pivot: undefined, interpolation: undefined, transformVersion: 1 },
         s.position,
       )
-    if (s.appearance) Object.assign(patch, { composition: undefined }, s.appearance)
+    if (s.appearance)
+      Object.assign(
+        patch,
+        { composition: undefined, blending: undefined },
+        structuredClone(s.appearance),
+      )
     if (s.clip !== undefined) patch.clip = s.clip ?? undefined
     if (s.effects) patch.effects = s.effects.length ? s.effects : undefined
     const next = { ...l, ...patch } as Layer
@@ -162,7 +171,8 @@ export function materialize(doc: RasterDocument, c: LayerComp, commit = false): 
         (!next.effects?.length &&
           next.opacity === 1 &&
           next.fillOpacity === 1 &&
-          next.blendMode === 'normal'),
+          next.blendMode === 'normal' &&
+          !active(next.blending)),
       'passLimit',
     )
     if (commit) {

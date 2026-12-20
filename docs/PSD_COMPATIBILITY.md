@@ -20,3 +20,7 @@ Chrome에서 여러 래스터 레이어와 그룹, 숨김, 위치, 지원하지 
 ## 1.2.0-alpha · 연결과 클리핑
 
 PSD의 클리핑 표시를 감지하면 호환성 안내를 표시한다. PSD의 편집 가능한 클리핑, 이동 연결과 그룹별 특수 합성은 복원하지 않는다. 합성 참조가 있으면 비교 후 합성 이미지로 열 수 있다. 내보낼 때 클리핑을 포함한 문서는 표시 결과를 한 개의 래스터로 기록한다. 이동 연결은 생략한다. 원본 .bcanvas와 분리된 출력용 복사본에만 적용한다. [자체 판독 결과](PHASE_012_REPORT.md)와 외부 편집기 호환성은 구분한다.
+
+## Phase 013
+
+Space-separated mode names map to BARA IDs. Linear Dodge was round-tripped through the RGB/8 library. Active Blend If, output masks and Dissolve require visible-result flattening on export. Non-neutral imported ranges and foreign seeds cannot be faithfully reconstructed. Keep the .bcanvas master.

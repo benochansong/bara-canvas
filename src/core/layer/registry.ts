@@ -1,3 +1,5 @@
+import { active, blendingSchema } from '../../engines/blend/settings'
+import { modes } from './blend'
 import { layerDefaults, type Layer } from './model'
 import { LayerTree, requireLayer } from './tree'
 import { stackSchema } from './effects'
@@ -19,10 +21,18 @@ function register(
     )
     requireLayer(source === 'bitmap' ? optional || !!l.resourceId : l.resourceId === null)
     requireLayer(!l.composition || type === 'group')
+    requireLayer(
+      modes.includes(l.blendMode) && (!l.blending || blendingSchema.safeParse(l.blending).success),
+      'unsupportedFeature',
+    )
     if (l.effects) requireLayer(stackSchema.safeParse(l.effects).success, 'unsupportedFeature')
     if (l.composition === 'passThrough')
       requireLayer(
-        l.opacity === 1 && l.fillOpacity === 1 && l.blendMode === 'normal' && !l.effects?.length,
+        l.opacity === 1 &&
+          l.fillOpacity === 1 &&
+          l.blendMode === 'normal' &&
+          !active(l.blending) &&
+          !l.effects?.length,
         'passLimit',
       )
   }
@@ -119,6 +129,7 @@ export function assertTransition(tree: LayerTree, l: Layer, next: Layer) {
     l.opacity !== next.opacity ||
     l.fillOpacity !== next.fillOpacity ||
     l.blendMode !== next.blendMode ||
+    l.blending !== next.blending ||
     l.composition !== next.composition ||
     l.label !== next.label
   )

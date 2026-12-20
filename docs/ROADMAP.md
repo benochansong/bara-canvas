@@ -134,3 +134,7 @@ Delivered [linked editing](LAYER_LINKING.md), [clipping](CLIPPING_MASK.md) and t
 ## 013 · Advanced Blend Modes & Blend If Engine
 
 Proposed work includes reference pixels for blend families, per-channel controls, split ranges, live previews and fallback checks across browsers. Keep legacy Normal, group isolation and clip coverage fixtures.
+
+## 013 · RGB compositing
+
+27 modes and split ranges shipped for RGB/8. Next, isolate style coverage from Fill and expand bounds for effects.

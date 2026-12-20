@@ -2,7 +2,7 @@
 
 **DIGITAL IMAGE STUDIO** · Imagine. Create. Transform.
 
-Desktop browser raster editor · 0.4.0-alpha. The app processes images locally.
+Desktop browser raster editor · 0.5.0-alpha. The app processes images locally.
 
 ## Run locally
 
@@ -16,6 +16,8 @@ pnpm dev
 Open the localhost URL printed by Vite. Use a current desktop Chrome browser for the verified path. Web Crypto, workers, IndexedDB, Canvas 2D and raw DEFLATE streams are required for the complete workflow. Use localhost or a secure origin. Use a desktop viewport at least 1280 × 720. English is the default. Switch to Korean in the title bar or Preferences.
 
 ## Workflow
+
+- Window → History opens the timeline. Click an entry or use arrows and Enter. Ctrl/Cmd+Z undoes, Ctrl/Cmd+Shift+Z or Ctrl+Y redoes. Use Edit to make a session snapshot. Closing or recovering a tab starts fresh. [History](docs/HISTORY_ENGINE.md) · [Phase 005](docs/PHASE_005_REPORT.md).
 
 - Create a document from File or choose one of seven size presets. RGB 8-bit pixels only. Each side is 1–8192 px, reduced to 4096 when a device reports 2 GB RAM or less. A buffer of 128 MiB or more triggers a warning. Browser and GPU limits still apply.
 - Open or drop local .bcanvas, PNG, JPEG or WebP files. Each opens in a separate tab. Use H or Space to pan, Z to zoom, Alt-click to zoom out, or the wheel. View includes fit and actual size. Help lists shortcuts. Browser-reserved shortcuts may require the menu.

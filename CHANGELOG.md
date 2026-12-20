@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0-alpha · PHASE 005
+
+- Added a document command registry, transactions and multi-file placement, timeline navigation, snapshot management, memory limits, diagnostics and a private RGBA patch foundation.
+- Added editable document name and PPI. Saved projects and recovery still contain committed document content only.
+
 ## 0.4.0-alpha · PHASE 004
 
 - Added raster and nested group editing, isolated composition, selection, reorder, locks, labels, search, preview, sixteen blend modes and reversible merges.

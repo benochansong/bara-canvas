@@ -345,7 +345,7 @@ export function LayerList({ tab, menu, screen }: Props) {
       <Controls tab={tab} targets={tree.roots(selected)} />
       {filtering && <small className="filter-note">{t.filteredMove}</small>}
       {tab.solo && (
-        <button className="solo" onClick={action('endSolo')?.run}>
+        <button className="solo" onClick={() => action('endSolo')?.run?.()}>
           {t.endSolo}
         </button>
       )}
@@ -487,7 +487,7 @@ export function LayerList({ tab, menu, screen }: Props) {
             title={t[key]}
             aria-label={t[key]}
             disabled={action(key)?.disabled}
-            onClick={action(key)?.run}
+            onClick={() => action(key)?.run?.()}
           >
             <Icon />
           </button>

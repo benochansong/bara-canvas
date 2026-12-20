@@ -1,3 +1,5 @@
+import { startWork, endWork } from './history'
+import { layerEdit } from '../core/commands/layers'
 import type { Tab } from '../stores/workspace'
 import { current, useWorkspace } from '../stores/workspace'
 import { LayerTree, requireLayer } from '../core/layer/tree'
@@ -73,6 +75,9 @@ export async function merge(tab: Tab, kind: Merge) {
     { width, height } = doc
   const canvas = document.createElement('canvas')
   let id: string | undefined
+  const operation = crypto.randomUUID()
+  startWork(tab, operation)
+  let success = false
   try {
     const remaining = { ...doc, layers: retained }
     requireLayer(
@@ -98,10 +103,14 @@ export async function merge(tab: Tab, kind: Merge) {
     const command = stackCommand(doc, tab.selected, retained, [result.id], kind)
     const state = useWorkspace.getState()
     requireLayer(
-      command && current(state)?.stateId === tab.stateId && state.applyStack(tab.session, command),
+      command &&
+        current(state)?.stateId === tab.stateId &&
+        state.record(tab.session, layerEdit(tab, command), operation),
     )
     id = undefined
+    success = true
   } finally {
+    endWork(tab, operation, success)
     if (id) resources.release(id)
     canvas.width = canvas.height = 0
   }

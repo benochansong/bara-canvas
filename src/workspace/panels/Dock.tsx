@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState } from 'react'
 import {
   Image as ImageIcon,
   Layers,
@@ -12,6 +12,8 @@ import {
 import { current, useWorkspace, type Tab } from '../../stores/workspace'
 import { useText } from '../../i18n'
 import { Canvas } from '../viewport/Canvas'
+import { HistoryPanel } from './history/History'
+import { useHistoryUI } from '../../stores/history'
 import { LayerList } from './layers/Panel'
 import type { MenuItem } from '../menus/MenuBar'
 import type { RasterDocument } from '../../core/document/model'
@@ -97,12 +99,8 @@ function Colors() {
 export function Dock({ menu, screen }: { menu: MenuItem[]; screen?: RasterDocument }) {
   const tab = useWorkspace(current)
   const t = useText()
-  const [active, set] = useState<'layers' | 'channels' | 'history'>('layers')
-  const previous = useRef(tab?.doc.id)
-  useEffect(() => {
-    if (previous.current !== tab?.doc.id) set('layers')
-    previous.current = tab?.doc.id
-  }, [tab?.doc.id])
+  const active = useHistoryUI((s) => s.active)
+  const set = (active: 'layers' | 'channels' | 'history') => useHistoryUI.setState({ active })
   return (
     <aside className="dock">
       <Navigator tab={tab && screen ? { ...tab, doc: screen } : tab} />
@@ -115,7 +113,9 @@ export function Dock({ menu, screen }: { menu: MenuItem[]; screen?: RasterDocume
             </button>
           ))}
         </div>
-        {active === 'layers' && tab ? (
+        {active === 'history' && tab ? (
+          <HistoryPanel key={tab.historyId} tab={tab} />
+        ) : active === 'layers' && tab ? (
           <LayerList key={tab.session} tab={tab} menu={menu} screen={screen!} />
         ) : (
           <div className="empty">
@@ -127,7 +127,7 @@ export function Dock({ menu, screen }: { menu: MenuItem[]; screen?: RasterDocume
       <button
         className="heading properties"
         disabled={!tab?.selected.length}
-        onClick={menu.find((m) => m.key === 'properties')?.run}
+        onClick={() => menu.find((m) => m.key === 'properties')?.run?.()}
       >
         <SlidersHorizontal />
         {t.properties}

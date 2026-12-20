@@ -7,8 +7,9 @@ import { useText, type TextKey } from '../../i18n'
 import { useWorkspace, current } from '../../stores/workspace'
 
 export interface MenuItem {
+  title?: string
   key: TextKey
-  run?: () => void
+  run?: (gesture?: string) => void
   shortcut?: string
   disabled?: boolean
   checked?: boolean
@@ -62,7 +63,7 @@ export function MenuBar({ menus, preferences }: { menus: Menus; preferences: () 
                     }}
                   >
                     <span>{item.checked && <Check />}</span>
-                    {t[item.key]}
+                    {item.title ?? t[item.key]}
                     <small>{item.run ? item.shortcut : t.planned}</small>
                   </button>
                 ))}

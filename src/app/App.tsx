@@ -13,6 +13,8 @@ import {
   openSources,
   closeDocuments,
 } from '../services/lifecycle'
+import { historyMenus, HistoryDialogs } from '../workspace/panels/history/History'
+import { historyDialog, useHistoryUI } from '../stores/history'
 import { OperationUI } from '../workspace/dialogs/OperationUI'
 import { Preferences, Information, RecoveryCenter, OpenDialog } from '../workspace/dialogs/Library'
 import { useKeys } from '../hooks/useKeys'
@@ -43,7 +45,7 @@ export function App() {
   }, [language])
   const settings = useDisplay()
   const state = useWorkspace()
-  const { zoom, history, dock, tabs } = state
+  const { zoom, dock, tabs } = state
   const tab = current(state)
   const doc = tab?.doc
   const screen = tab && displayDoc(tab)
@@ -59,6 +61,8 @@ export function App() {
   const rename = (id: string) => show({ type: 'rename', id })
   const close = (id: string) => void closeDocuments([id])
   const layers = useLayerMenus(tab, rename, () => insert.current?.click(), busy)
+  const history = historyMenus(tab),
+    historyModal = useHistoryUI((s) => s.request)
   const menus: Menus = {
     file: [
       { key: 'newDoc', run: () => create(), shortcut: 'Ctrl+N' },
@@ -97,17 +101,15 @@ export function App() {
         disabled: !doc || busy,
       },
     ],
-    edit: [
-      { key: 'undo', run: () => history('undo'), disabled: !tab?.past.length, shortcut: 'Ctrl+Z' },
+    edit: [...history.edit, { key: 'preferences', run: preferences, divider: true }],
+    image: [
       {
-        key: 'redo',
-        run: () => history('redo'),
-        disabled: !tab?.future.length,
-        shortcut: 'Ctrl+Shift+Z',
+        key: 'documentProperties',
+        run: () => historyDialog('documentProperties'),
+        disabled: !tab || !!tab.pending,
       },
-      { key: 'preferences', run: preferences, divider: true },
+      { key: 'size' },
     ],
-    image: [{ key: 'size' }],
     layer: layers.menu,
     select: layers.select,
     filter: [{ key: 'gaussian' }],
@@ -164,7 +166,10 @@ export function App() {
         divider: true,
       },
     ],
-    window: [{ key: 'panels', checked: dock, run: () => useWorkspace.setState({ dock: !dock }) }],
+    window: [
+      ...history.window,
+      { key: 'panels', checked: dock, run: () => useWorkspace.setState({ dock: !dock }) },
+    ],
     help: [
       { key: 'shortcuts', run: () => show({ type: 'shortcuts' }) },
       { key: 'about', run: () => show({ type: 'about' }) },
@@ -172,7 +177,7 @@ export function App() {
   }
   useKeys(
     menus,
-    !!modal || !!prompt || !!layers.dialog,
+    !!modal || !!prompt || !!layers.dialog || !!historyModal || !!tab?.pending,
     tabs.some((t) => t.doc.dirty),
   )
   return (
@@ -239,6 +244,7 @@ export function App() {
         }}
       />
       <OperationUI />
+      <HistoryDialogs />
       {layers.dialog}
       {(modal?.type === 'open' || modal?.type === 'recent') && (
         <OpenDialog recent={modal.type === 'recent'} dismiss={dismiss} browse={browse} />

@@ -1,75 +1,242 @@
-import type { Layer } from '../layer/model'
 import type { RasterDocument } from '../document/model'
-
 import type { BlendMode } from '../layer/blend'
+import type { StackCommand } from '../layer/operations'
+import type { TextKey } from '../../i18n'
+import { LayerTree, requireLayer } from '../layer/tree'
+import type { Bounds } from '../types/geometry'
+import { layerBounds } from '../../engines/render/regions'
 export type LayerValue = string | boolean | number | { blendMode: BlendMode }
-type Change<K extends 'name' | 'visible' | 'blendMode' | 'opacity'> = {
-  key: K
-  id: string
-  before: Layer[K]
-  after: Layer[K]
+export type EditState = { doc: RasterDocument; selected: string[] }
+export interface Reversible<T> {
+  validate(state: T): void
+  execute(state: T): T
+  undo(state: T): T
+  redo(state: T): T
+  estimateMemoryUsage(): number
+  dispose(): void
 }
-export type Command =
-  | import('../layer/operations').StackCommand
-  | Change<'name'>
-  | Change<'visible'>
-  | Change<'opacity'>
-  | Change<'blendMode'>
-  | { key: 'insert'; layer: Layer; previous: string }
-
-export function layerCommand(layer: Layer, value: LayerValue): Command | undefined {
-  if (typeof value === 'number') {
-    if (
-      !layer.locked &&
-      Number.isFinite(value) &&
-      value >= 0 &&
-      value <= 1 &&
-      value !== layer.opacity
-    )
-      return { key: 'opacity', id: layer.id, before: layer.opacity, after: value }
-    return
-  }
-  if (typeof value === 'object') {
-    if (!layer.locked && value.blendMode !== layer.blendMode)
-      return { key: 'blendMode', id: layer.id, before: layer.blendMode, after: value.blendMode }
-    return
-  }
-  if (typeof value === 'boolean') {
-    if (value !== layer.visible)
-      return { key: 'visible', id: layer.id, before: layer.visible, after: value }
-  } else if (value.trim() && value.trim() !== layer.name) {
-    return { key: 'name', id: layer.id, before: layer.name, after: value.trim() }
-  }
-}
-
-export function apply(
-  doc: RasterDocument,
-  command: Command,
-  direction: 'before' | 'after',
-  dirty: boolean,
-): RasterDocument {
-  let activeLayerId = doc.activeLayerId
-  let layers: Layer[]
-  if (command.key === 'stack') {
-    layers = command[direction].layers
-    activeLayerId = command[direction].activeLayerId
-  } else if (command.key === 'insert') {
-    const undo = direction === 'before'
-    layers = undo
-      ? doc.layers.filter((l) => l.id !== command.layer.id)
-      : [...doc.layers, command.layer]
-    activeLayerId = undo ? command.previous : command.layer.id
-  } else {
-    layers = doc.layers.map((layer) =>
-      layer.id === command.id ? { ...layer, [command.key]: command[direction] } : layer,
-    )
-  }
-  return {
-    ...doc,
+export type Action =
+  StackCommand['action'] | 'renameDocument' | 'documentProperties' | 'restoreSnapshot' | 'batch'
+export const registry = {
+  newLayer: 'newLayer',
+  newGroup: 'newGroup',
+  insert: 'insert',
+  name: 'rename',
+  visible: 'visibilityChange',
+  opacity: 'opacityChange',
+  blendMode: 'blendChange',
+  label: 'label',
+  attributes: 'properties',
+  locked: 'lockChange',
+  positionLock: 'positionLock',
+  pixelLock: 'pixelLock',
+  alphaLock: 'alphaLock',
+  lock: 'lockChange',
+  duplicateLayer: 'duplicateLayer',
+  deleteLayer: 'deleteLayer',
+  groupLayers: 'groupLayers',
+  ungroup: 'ungroup',
+  drop: 'reorder',
+  moveUp: 'moveUp',
+  moveDown: 'moveDown',
+  front: 'front',
+  back: 'back',
+  mergeDown: 'mergeDown',
+  mergeSelected: 'mergeSelected',
+  mergeVisible: 'mergeVisible',
+  flatten: 'flatten',
+  mergedCopy: 'mergedCopy',
+  replacePixels: 'replacePixels',
+  renameDocument: 'renameDocument',
+  documentProperties: 'documentProperties',
+  restoreSnapshot: 'restoreSnapshot',
+  batch: 'batch',
+} as const satisfies Record<Action, TextKey>
+function contents({ doc, selected }: EditState) {
+  const {
+    name,
     layers,
     activeLayerId,
-    dirty,
-    revision: doc.revision + 1,
-    modifiedAt: Date.now(),
+    width,
+    height,
+    resolution,
+    background,
+    backgroundColor,
+    metadata,
+  } = doc
+  return {
+    name,
+    layers,
+    activeLayerId,
+    width,
+    height,
+    resolution,
+    background,
+    backgroundColor,
+    metadata,
+    selected,
   }
+}
+type Content = ReturnType<typeof contents>
+function apply(state: EditState, content: Content) {
+  const { selected, ...data } = content
+  return { selected, doc: { ...state.doc, ...data } }
+}
+const mergeable = new Set<Action>([
+  'opacity',
+  'blendMode',
+  'moveUp',
+  'moveDown',
+  'label',
+  'documentProperties',
+])
+export class Command implements Reversible<EditState> {
+  readonly id = crypto.randomUUID()
+  readonly createdAt = Date.now()
+  readonly documentId: string
+  readonly labelKey: TextKey
+  readonly before: Content
+  readonly after: Content
+  readonly affected: string[]
+  readonly regions: Bounds[] = []
+  readonly resources = new Set<string>()
+  readonly params: { name: string; count: number }
+  readonly metadata: { depth: number; gesture?: string }
+  private disposed = false
+  constructor(
+    readonly type: Action,
+    source: EditState,
+    target: EditState,
+    readonly children: readonly Command[] = [],
+    gesture?: string,
+  ) {
+    requireLayer(Object.hasOwn(registry, type) && source.doc.id === target.doc.id, 'historyError')
+    this.documentId = source.doc.id
+    this.labelKey = registry[type]
+    this.before = contents(source)
+    this.after = contents(target)
+    const depth = children.reduce((n, c) => Math.max(n, c.metadata.depth + 1), 0)
+    requireLayer(
+      depth <= 16 && children.every((c) => c.documentId === this.documentId),
+      'historyError',
+    )
+    this.metadata = { depth, gesture }
+    const ids = new Set<string>()
+    for (const list of [this.before.layers, this.after.layers]) {
+      for (const [i, l] of list.entries()) {
+        if (l.resourceId) this.resources.add(l.resourceId)
+        if (this.before.layers[i] !== this.after.layers[i]) {
+          ids.add(l.id)
+          if (!['name', 'label', 'locked', 'positionLock', 'pixelLock', 'alphaLock'].includes(type))
+            this.regions.push(layerBounds(l))
+        }
+      }
+    }
+    for (const child of children) for (const id of child.resources) this.resources.add(id)
+    this.affected = [...ids]
+    this.params = {
+      name:
+        target.doc.layers.find((l) => l.id === target.doc.activeLayerId && ids.has(l.id))?.name ??
+        source.doc.layers.find((l) => ids.has(l.id))?.name ??
+        target.doc.name,
+      count: ids.size,
+    }
+  }
+  validate(state: EditState) {
+    requireLayer(
+      !this.disposed &&
+        state.doc.id === this.documentId &&
+        state.doc.layers === this.before.layers &&
+        state.doc.name === this.before.name &&
+        state.doc.resolution === this.before.resolution,
+      'historyError',
+    )
+    const tree = new LayerTree(this.after.layers)
+    tree.get(this.after.activeLayerId)
+    for (const id of this.after.selected) tree.get(id)
+    requireLayer(
+      this.after.name.trim() &&
+        this.after.name.length <= 255 &&
+        this.after.resolution > 0 &&
+        this.after.resolution <= 100000,
+      'historyError',
+    )
+  }
+  execute(state: EditState): EditState {
+    this.validate(state)
+    if (!this.children.length) return apply(state, this.after)
+    return this.children.reduce((s, c) => c.execute(s), state)
+  }
+  undo(state: EditState): EditState {
+    requireLayer(
+      !this.disposed && state.doc.id === this.documentId && state.doc.layers === this.after.layers,
+      'historyError',
+    )
+    return this.children.length
+      ? this.children.reduceRight((s, c) => c.undo(s), state)
+      : apply(state, this.before)
+  }
+  redo(state: EditState) {
+    return this.execute(state)
+  }
+  canMerge(other: Command) {
+    return (
+      !this.children.length &&
+      !other.children.length &&
+      !!this.metadata.gesture &&
+      this.metadata.gesture === other.metadata.gesture &&
+      this.type === other.type &&
+      mergeable.has(this.type) &&
+      this.documentId === other.documentId &&
+      this.after.layers === other.before.layers &&
+      (this.type === 'moveUp' ||
+        this.type === 'moveDown' ||
+        this.affected.join() === other.affected.join()) &&
+      this.after.selected.join() === other.before.selected.join()
+    )
+  }
+  mergeWith(other: Command, base: EditState) {
+    requireLayer(this.canMerge(other), 'historyError')
+    return new Command(
+      this.type,
+      apply(base, this.before),
+      apply(base, other.after),
+      [],
+      this.metadata.gesture,
+    )
+  }
+  estimateMemoryUsage(): number {
+    return (
+      512 +
+      this.params.name.length * 2 +
+      (this.before.layers.length + this.after.layers.length) * 8 +
+      this.affected.length * 320 +
+      this.regions.length * 48 +
+      this.children.reduce((n, c) => n + c.estimateMemoryUsage(), 0)
+    )
+  }
+  dispose() {
+    this.disposed = true
+    for (const child of this.children) child.dispose()
+  }
+}
+export function layerEdit(source: EditState, stack: StackCommand, gesture?: string) {
+  requireLayer(stack.before.layers === source.doc.layers, 'historyError')
+  const { selected, layers, activeLayerId } = stack.after
+  return new Command(
+    stack.action,
+    source,
+    { selected, doc: { ...source.doc, layers, activeLayerId } },
+    [],
+    gesture,
+  )
+}
+export function documentEdit(state: EditState, name: string, resolution: number) {
+  name = name.trim()
+  if (name === state.doc.name && state.doc.resolution === resolution) return
+  return new Command(
+    resolution === state.doc.resolution ? 'renameDocument' : 'documentProperties',
+    state,
+    { selected: state.selected, doc: { ...state.doc, name, resolution } },
+  )
 }

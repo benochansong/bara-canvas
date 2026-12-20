@@ -6,12 +6,12 @@ The sequence is a development proposal. Check CHANGELOG for shipped behavior. Ea
 2. Native projects and recovery · shipped in 0.2.0-alpha
 3. BARA Render Engine · shipped in 0.3.0-alpha
 4. Professional Layer Management System · shipped in 0.4.0-alpha
-5. Advanced Command and History Engine
-6. Layer groups
-7. Layer masks
-8. Blend modes
-9. Layer merge and flatten
-10. History memory limits
+5. Advanced Command and History Engine · shipped in 0.5.0-alpha
+6. Professional Workspace and Docking System
+7. Move and transform tools
+8. Layer masks
+9. Additional blend modes
+10. Brush and stroke history
 11. Rectangle selection
 12. Ellipse selection
 13. Freehand lasso

@@ -11,9 +11,9 @@ import { modes, type BlendMode } from '../../../core/layer/blend'
 import { supportsBlend } from '../../../engines/render/compositor'
 import type { MenuItem } from '../../menus/MenuBar'
 
-export function perform(edit: Edit, ids?: string[]) {
+export function perform(edit: Edit, ids?: string[], gesture?: string) {
   try {
-    useWorkspace.getState().perform(edit, ids)
+    useWorkspace.getState().perform(edit, ids, gesture)
   } catch (e) {
     notice(errorMessage(e, 'layerError'))
   }
@@ -39,7 +39,7 @@ export function useLayerMenus(
     select: MenuItem[] = []
   const item = (
     key: TextKey,
-    run: () => void,
+    run: (gesture?: string) => void,
     shortcut?: string,
     disabled = false,
     divider = false,
@@ -123,7 +123,13 @@ export function useLayerMenus(
     ['moveDown', '['],
     ['back', 'Shift+['],
   ] as const)
-    item(kind, () => perform({ kind }), 'Ctrl+' + shortcut, none || locked, kind === 'front')
+    item(
+      kind,
+      (gesture) => perform({ kind }, undefined, gesture),
+      'Ctrl+' + shortcut,
+      none || locked,
+      kind === 'front',
+    )
   item(
     'mergeDown',
     () => open('mergeDown'),

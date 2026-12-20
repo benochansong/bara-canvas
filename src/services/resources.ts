@@ -5,16 +5,14 @@ export function imageIds(doc: RasterDocument) {
 }
 export function ownedIds(tab: Timeline) {
   const ids = imageIds(tab.doc)
-  for (const { command } of [...tab.past, ...tab.future]) {
-    if (command.key === 'stack')
-      for (const state of [command.before, command.after])
-        for (const l of state.layers) if (l.resourceId) ids.add(l.resourceId)
-    if (command.key === 'insert' && command.layer.resourceId) ids.add(command.layer.resourceId)
-  }
+  for (const { command } of [...tab.past, ...tab.future])
+    for (const id of command.resources) ids.add(id)
+  for (const snap of tab.snapshots) for (const id of imageIds(snap.doc)) ids.add(id)
   return ids
 }
 
 export class ImageResources {
+  disposalErrors = 0
   private entries = new Map<string, { bitmap: ImageBitmap; refs: number; png?: Blob }>()
   add(bitmap: ImageBitmap, png?: Blob, preferred?: string) {
     const id = preferred && !this.entries.has(preferred) ? preferred : crypto.randomUUID()
@@ -41,8 +39,13 @@ export class ImageResources {
   release(id: string) {
     const item = this.entries.get(id)
     if (item && --item.refs === 0) {
-      item.bitmap.close()
-      this.entries.delete(id)
+      try {
+        item.bitmap.close()
+      } catch {
+        this.disposalErrors++
+      } finally {
+        this.entries.delete(id)
+      }
     }
   }
   pin(doc: RasterDocument) {
@@ -51,6 +54,18 @@ export class ImageResources {
     return () => {
       for (const id of ids) this.release(id)
     }
+  }
+  sizeOf(id: string) {
+    const item = this.entries.get(id)
+    return item
+      ? (item.bitmap.width || 0) * (item.bitmap.height || 0) * 4 + (item.png?.size ?? 0)
+      : 0
+  }
+  shared(id: string) {
+    return (this.entries.get(id)?.refs ?? 0) > 1
+  }
+  has(id: string) {
+    return this.entries.has(id)
   }
   get count() {
     return this.entries.size

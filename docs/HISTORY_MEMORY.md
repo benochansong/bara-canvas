@@ -1,0 +1,7 @@
+# Retention and accounting
+
+Per-document defaults are 100 steps and 256 MiB. Steps accept 1–1000 and budget choices are 64, 128, 256, 512 or 1024 MiB. Limits apply to extra history retention. Estimates count command projections and selection metadata, child commands, snapshots and unique bitmap data plus cached PNG blobs held beyond the current document. The current image, transient decode buffers, preview canvases, operating system, runtime and GPU allocations are excluded. Shared references across separate documents can be counted once per tab.
+
+Eviction first advances the oldest reachable base, then removes distant redo states when necessary. The nearest undo and redo edges stay connected. A single oversized edit or protected snapshots can exceed the soft byte budget. The History panel warns and preserves undo for the latest edit. Explicit limit reductions and purge can remove records. Manual cleanup previews count and estimated bytes, keeps the current image and requests confirmation. Clearing history keeps snapshots. Resource ownership is the union of active, past, future and snapshot references. History reconciles changes immediately and releases bitmap references only after the last owner exits. In-flight saves pin their own resources.
+
+A private pixel draft owns its separate patch byte count. Cached preview allocations are managed by the render engine. Exact browser heap measurement is outside this estimate.

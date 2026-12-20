@@ -1,3 +1,7 @@
+import { Transaction } from '../core/commands/transaction'
+import { layerEdit } from '../core/commands/layers'
+import { plan } from '../core/layer/operations'
+import { startWork, endWork } from './history'
 import { create } from 'zustand'
 import { markSaved } from '../core/history/timeline'
 import { estimatedMiB, type RasterDocument } from '../core/document/model'
@@ -43,6 +47,7 @@ export function errorMessage(error: unknown, fallback: TextKey) {
     'invalidName',
     'workerError',
     'layerError',
+    'historyError',
     'protectedLayer',
     'sameParent',
     'mergeUnsafe',
@@ -99,12 +104,13 @@ async function saveOne(tab: Tab, as = false): Promise<Outcome> {
   const patch = (change: (t: Tab) => Tab) => useWorkspace.getState().patch(session, change)
   const controller = new AbortController()
   const progress = progressFor(tab.doc.name, controller)
+  const release = resources.pin(tab.doc)
   try {
     if (!as && tab.handle && !confirm(messages().confirmOverwrite + '\n' + tab.handle.name))
       return 'cancelled'
     const target = await chooseTarget(tab, as, (name) => ask('saveAs', name))
     if (!target || !find(session)) return 'cancelled'
-    patch((t) => ({ ...t, saving: true, failed: false }))
+    patch((t) => ({ ...t, barrier: true, saving: true, failed: false }))
     const time = Date.now()
     const doc = { ...tab.doc, savedRevision: tab.doc.revision, lastSavedAt: time }
     const { file, preview } = await serialize(doc, tab.view, controller.signal, progress)
@@ -131,6 +137,7 @@ async function saveOne(tab: Tab, as = false): Promise<Outcome> {
     notice(tab.doc.name + ' — ' + errorMessage(error, 'saveError'))
     return 'saveFailed'
   } finally {
+    release()
     patch((t) => ({ ...t, saving: false }))
     useOperation.setState({ progress: undefined })
   }
@@ -181,12 +188,10 @@ export function closeDocuments(ids: string[]) {
   })
 }
 export type Source = File | FileSystemFileHandle | Recovery
-function insertLayer(opened: RasterDocument, session?: string) {
+function insertLayer(opened: RasterDocument, tx: Transaction) {
   const layer = opened.layers[1]!
-  const active = current(useWorkspace.getState())
+  const active = tx.current
   if (
-    !active ||
-    active.session !== session ||
     active.doc.layers.length >= MAX_LAYERS ||
     imageIds(active.doc).size >= 64 ||
     resources.bytes(active.doc) + resources.bytes(opened) > MAX_DECODED
@@ -195,11 +200,16 @@ function insertLayer(opened: RasterDocument, session?: string) {
     throw new Error('tooLarge')
   }
   try {
-    useWorkspace.getState().insert({
-      ...layer,
-      x: Math.floor((active.doc.width - layer.width) / 2),
-      y: Math.floor((active.doc.height - layer.height) / 2),
+    const command = plan(active.doc, active.selected, {
+      kind: 'insert',
+      layer: {
+        ...layer,
+        x: Math.floor((active.doc.width - layer.width) / 2),
+        y: Math.floor((active.doc.height - layer.height) / 2),
+      },
     })
+    check(command, 'historyError')
+    tx.executeCommand(layerEdit(active, command))
   } catch (e) {
     if (layer.resourceId) resources.release(layer.resourceId)
     throw e
@@ -207,48 +217,84 @@ function insertLayer(opened: RasterDocument, session?: string) {
 }
 export function openSources(sources: Source[], insert = false) {
   return sequence(async () => {
-    const session = current(useWorkspace.getState())?.session
-    for (const source of sources) {
-      const backup = 'stateId' in source ? source : undefined
-      const handle = 'getFile' in source ? source : undefined
-      let failure: TextKey = 'openError'
-      try {
-        const file = source instanceof File ? source : (backup?.file ?? (await handle!.getFile()))
-        const controller = new AbortController()
-        if (backup || /\.bcanvas$/i.test(source.name)) {
-          failure = 'invalidProject'
-          check(!insert)
-          const { doc, view, preview } = await deserialize(
-            file,
-            controller.signal,
-            progressFor(source.name, controller),
-          )
-          const options = backup
-            ? { view, recovered: true, session: backup.id }
-            : { view, fileName: source.name, fileSize: file.size, handle }
-          useWorkspace.getState().add({ ...doc, dirty: !!backup }, options)
-          if (!backup) await remember(doc, preview, file.size, source.name, handle)
-        } else {
-          failure = 'decodeError'
-          progressFor(source.name, controller)('decoding')
-          const doc = await loadImage(
-            file as File,
-            (size) =>
-              estimatedMiB(size) < 128 ||
-              confirm(messages().memory + ' ' + estimatedMiB(size) + ' MiB'),
-            controller.signal,
-          )
-          if (doc) {
-            if (insert) insertLayer(doc, session)
-            else useWorkspace.getState().add(doc)
+    const tab = insert ? current(useWorkspace.getState()) : undefined
+    const tx = new Transaction(),
+      staged: string[] = []
+    let done = false
+    if (insert && !tab) return
+    if (tab) {
+      startWork(tab, tx.id)
+      tx.beginTransaction(tab)
+    }
+    try {
+      for (const source of sources) {
+        const backup = 'stateId' in source ? source : undefined
+        const handle = 'getFile' in source ? source : undefined
+        let failure: TextKey = 'openError'
+        try {
+          const file = source instanceof File ? source : (backup?.file ?? (await handle!.getFile()))
+          const controller = new AbortController()
+          if (backup || /\.bcanvas$/i.test(source.name)) {
+            failure = 'invalidProject'
+            check(!insert)
+            const { doc, view, preview } = await deserialize(
+              file,
+              controller.signal,
+              progressFor(source.name, controller),
+            )
+            const options = backup
+              ? { view, recovered: true, session: backup.id }
+              : { view, fileName: source.name, fileSize: file.size, handle }
+            useWorkspace.getState().add({ ...doc, dirty: !!backup }, options)
+            if (!backup) await remember(doc, preview, file.size, source.name, handle)
+          } else {
+            failure = 'decodeError'
+            progressFor(source.name, controller)('decoding')
+            const doc = await loadImage(
+              file as File,
+              (size) =>
+                estimatedMiB(size) < 128 ||
+                confirm(messages().memory + ' ' + estimatedMiB(size) + ' MiB'),
+              controller.signal,
+            )
+            if (doc) {
+              if (insert) {
+                insertLayer(doc, tx)
+                staged.push(...imageIds(doc))
+              } else useWorkspace.getState().add(doc)
+            }
           }
+        } catch (error) {
+          if (cancelled(error)) return
+          notice(source.name + ' — ' + errorMessage(error, failure))
+        } finally {
+          useOperation.setState({ progress: undefined })
         }
-      } catch (error) {
-        if (cancelled(error)) break
-        notice(source.name + ' — ' + errorMessage(error, failure))
-      } finally {
-        useOperation.setState({ progress: undefined })
       }
+      if (tab) {
+        const command = tx.commitTransaction()
+        if (command) {
+          const state = useWorkspace.getState()
+          check(
+            current(state)?.historyId === tab.historyId &&
+              state.record(
+                tab.session,
+                command.children.length === 1 ? command.children[0]! : command,
+                tx.id,
+              ),
+            'historyError',
+          )
+        }
+      }
+      done = true
+    } catch (error) {
+      notice(errorMessage(error, 'historyError'))
+    } finally {
+      if (!done) {
+        if (tx.getTransactionState() === 'Active') tx.cancelTransaction()
+        for (const id of staged) resources.release(id)
+      }
+      if (tab) endWork(tab, tx.id, done)
     }
   })
 }

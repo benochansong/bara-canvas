@@ -162,6 +162,7 @@ export function RecoveryCenter({ dismiss }: Props) {
   return (
     <Dialog title={t.recoveryCenter} dismiss={dismiss}>
       <p>{t.recoveryHint}</p>
+      <p>{t.sessionOnly}</p>
       {!list.length && <p>{t.noRecovery}</p>}
       {list.map((item) => (
         <div key={item.id} className="record">
@@ -186,6 +187,7 @@ export function RecoveryCenter({ dismiss }: Props) {
   )
 }
 
+import { HistorySettings } from '../panels/history/Settings'
 import { DisplayPreferences } from './Display'
 export function Preferences({ dismiss, manage }: Props & { manage: () => void }) {
   const t = useText()
@@ -205,6 +207,10 @@ export function Preferences({ dismiss, manage }: Props & { manage: () => void })
         <Language />
       </div>
       <DisplayPreferences />
+      <details className="display-prefs">
+        <summary>{t.historySettings}</summary>
+        <HistorySettings />
+      </details>
       <h3>{t.handling}</h3>
       <div className="setting">
         {t.defaultFormat}

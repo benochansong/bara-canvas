@@ -11,3 +11,5 @@
 9. Keep previews, GPU resources and overlays out of project payloads. Compare tile seams at fractional scale and validate native exports independently of viewport state. Report benchmark inputs and regressions as well as improvements.
 
 Validate parent and ordering changes with LayerTree before committing. Use immutable bitmap IDs and never release an asset referenced by another tab, save or undo step. Check group opacity on overlapping content and verify merges by rendering before, after and following undo.
+
+Register edit labels by key, keep gestures bounded by explicit save and snapshot barriers, and test both travel directions. Never deserialize executable commands. Validate resource ownership after trimming and after a failed or cancelled transaction.

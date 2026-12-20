@@ -61,7 +61,7 @@ export function Options() {
       <button
         title={t.undo}
         aria-label={t.undo}
-        disabled={!tab?.past.length}
+        disabled={!tab?.past.length || !!tab.pending}
         onClick={() => history('undo')}
       >
         <Undo2 />
@@ -69,7 +69,7 @@ export function Options() {
       <button
         title={t.redo}
         aria-label={t.redo}
-        disabled={!tab?.future.length}
+        disabled={!tab?.future.length || !!tab.pending}
         onClick={() => history('redo')}
       >
         <Redo2 />

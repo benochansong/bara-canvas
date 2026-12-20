@@ -1,7 +1,10 @@
 import { create } from 'zustand'
 import type { Layer } from '../core/layer/model'
 import type { RasterDocument } from '../core/document/model'
-import type { LayerValue } from '../core/commands/layers'
+import { layerEdit, type Command, type LayerValue } from '../core/commands/layers'
+import { historyLimits, useHistoryPrefs } from './history'
+import { trimHistory } from '../core/history/memory'
+import { jump } from '../core/history/timeline'
 import { plan, type Edit, type StackCommand } from '../core/layer/operations'
 import { LayerTree, soloLayers } from '../core/layer/tree'
 import { begin, execute, travel, type Timeline } from '../core/history/timeline'
@@ -48,17 +51,25 @@ interface Workspace {
   pan: (point: Point) => void
   selectLayer: (id: string) => void
   selectLayers: (ids: string[], id?: string) => void
-  perform: (edit: Edit, ids?: string[]) => void
+  perform: (edit: Edit, ids?: string[], gesture?: string) => void
+  record: (session: string, command: Command, pending?: string) => boolean
+  jumpTo: (cursor: number) => void
+  maintain: (session: string, fn: (tab: Tab) => Tab) => void
   applyStack: (session: string, command: StackCommand) => boolean
   edit: (id: string, value: LayerValue) => void
   history: (direction: 'undo' | 'redo') => void
 }
 
-function commit(tab: Tab, command: Parameters<typeof execute>[1]): Tab {
-  const next = { ...tab, ...execute(tab, command), solo: undefined, previewOpacity: undefined }
+export function reconcile(tab: Tab, next: Tab): Tab {
+  if (tab === next) return tab
   const kept = ownedIds(next)
+  const retained = new Set([...next.past, ...next.future])
+  for (const step of [...tab.past, ...tab.future]) if (!retained.has(step)) step.command.dispose()
   for (const id of ownedIds(tab)) if (!kept.has(id)) resources.release(id)
   return next
+}
+function commit(tab: Tab, command: Command) {
+  return reconcile(tab, { ...execute(tab, command), solo: undefined, previewOpacity: undefined })
 }
 export function displayDoc(tab: Tab) {
   const { doc, solo, previewOpacity } = tab
@@ -96,7 +107,7 @@ export const useWorkspace = create<Workspace>((set, get) => {
           tabs: [
             ...s.tabs,
             {
-              ...begin(opened),
+              ...begin(opened, historyLimits()),
               session: crypto.randomUUID(),
               view: changeView(opened, s.area, centered(), 'fit'),
               ...options,
@@ -126,29 +137,51 @@ export const useWorkspace = create<Workspace>((set, get) => {
         return {
           tabs: [
             ...s.tabs,
-            { ...begin(doc), session: crypto.randomUUID(), view: structuredClone(source.view) },
+            {
+              ...begin(doc, historyLimits()),
+              session: crypto.randomUUID(),
+              view: structuredClone(source.view),
+            },
           ],
           activeId: doc.id,
         }
       }),
     insert: (layer) => get().perform({ kind: 'insert', layer }),
-    perform: (edit, ids) =>
+    perform: (edit, ids, gesture) =>
       update((tab) => {
+        if (tab.pending) return tab
         const command = plan(tab.doc, tab.selected, edit, ids)
-        return command ? commit(tab, command) : tab
+        return command
+          ? commit(
+              tab,
+              layerEdit(tab, command, useHistoryPrefs.getState().coalesce ? gesture : undefined),
+            )
+          : tab
       }),
+    maintain: (session, fn) => get().patch(session, (t) => reconcile(t, fn(t))),
+    jumpTo: (cursor) =>
+      update((t) =>
+        t.pending ? t : { ...jump(t, cursor), solo: undefined, previewOpacity: undefined },
+      ),
+    record: (session, command, pending) => {
+      const tab = current(get())
+      if (!tab || tab.session !== session || tab.pending !== pending) return false
+      update((t) => commit(t, command))
+      return true
+    },
     applyStack: (session, command) => {
       const tab = current(get())
       if (!tab || tab.session !== session || tab.doc.layers !== command.before.layers) return false
-      update((t) => commit(t, command))
-      return true
+      return get().record(session, layerEdit(tab, command))
     },
     activate: (id) => set((s) => (s.tabs.some((tab) => tab.doc.id === id) ? { activeId: id } : s)),
     close: (id) =>
       set((s) => {
         const index = s.tabs.findIndex((tab) => tab.doc.id === id)
         if (index === -1) return s
-        releaseRenderSession(s.tabs[index]!.session)
+        const closing = s.tabs[index]!
+        for (const step of [...closing.past, ...closing.future]) step.command.dispose()
+        releaseRenderSession(closing.session)
         const tabs = s.tabs.filter((tab) => tab.doc.id !== id)
         for (const resource of ownedIds(s.tabs[index]!)) resources.release(resource)
         return {
@@ -203,11 +236,21 @@ export const useWorkspace = create<Workspace>((set, get) => {
         [id],
       ),
     history: (direction) =>
-      update((tab) => ({
-        ...tab,
-        ...travel(tab, direction),
-        solo: undefined,
-        previewOpacity: undefined,
-      })),
+      update((tab) =>
+        tab.pending
+          ? tab
+          : {
+              ...tab,
+              ...travel(tab, direction),
+              solo: undefined,
+              previewOpacity: undefined,
+            },
+      ),
   }
+})
+
+useHistoryPrefs.subscribe((next, prev) => {
+  if (next.steps === prev.steps && next.budget === prev.budget) return
+  const limits = historyLimits()
+  useWorkspace.setState((s) => ({ tabs: s.tabs.map((t) => reconcile(t, trimHistory(t, limits))) }))
 })

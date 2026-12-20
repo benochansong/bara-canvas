@@ -33,11 +33,17 @@ export function paintColor(color: string, stack?: Effect[]) {
   compileEffects(stack)(rgb)
   return 'rgb(' + rgb.slice(0, 3).join(',') + ')'
 }
-export function painted(source: ImageBitmap, l: Layer) {
+export function painted(source: ImageBitmap, l: Layer, stabilize = false) {
   const stack = activeEffects(l.effects)
   const filters = l.smart?.filters.filter((f) => f.enabled && f.opacity)
-  if (!stack.length && !filters?.length) return source
+  if (
+    !stack.length &&
+    !filters?.length &&
+    (!stabilize || source.width * source.height > 24 * 1024 ** 2)
+  )
+    return source
   const key = [
+    stabilize,
     JSON.stringify(filters),
     l.contentRevision,
     ...stack.map((e) => e.type + e.amount),
@@ -61,7 +67,29 @@ export function painted(source: ImageBitmap, l: Layer) {
   try {
     const ctx = canvas.getContext('2d', { willReadFrequently: true })
     if (!ctx) throw Error('canvasError')
-    ctx.drawImage(source, 0, 0)
+    // Drawing an accelerated bitmap can promote the destination to a GPU surface,
+    // changing its rounding and sampling. Copy straight pixels in bounded strips.
+    if (stabilize) {
+      const c = document.createElement('canvas')
+      c.width = source.width
+      c.height = Math.min(source.height, Math.max(1, Math.floor(1048576 / source.width)))
+      try {
+        const reader = c.getContext('2d', { willReadFrequently: true })
+        if (!reader) throw Error('canvasError')
+        reader.globalCompositeOperation = 'copy'
+        for (let y = 0; y < source.height; y += c.height) {
+          reader.drawImage(source, 0, -y)
+          ctx.putImageData(
+            reader.getImageData(0, 0, c.width, Math.min(c.height, source.height - y)),
+            0,
+            y,
+          )
+          if (reader.isContextLost?.()) throw Error('canvasError')
+        }
+      } finally {
+        c.width = 0
+      }
+    } else ctx.drawImage(source, 0, 0)
     if (filters?.length) filterSurface(ctx, filters)
     applySurface(ctx, stack)
     if (ctx.isContextLost?.()) throw Error('canvasError')

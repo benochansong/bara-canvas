@@ -48,6 +48,10 @@ export function forgetSource(image: PixelSource) {
   for (const v of levels) if (v.image === image) drop(v)
   for (const [key, tile] of tiles) if (tile.source === image) tiles.delete(key)
 }
+export function clearSamples() {
+  for (const level of levels) drop(level)
+  tiles.clear()
+}
 export const samplingStats = () => ({
   sourceBytes: tiles.size * side * side * 4,
   blockBytes: side * side * 8,

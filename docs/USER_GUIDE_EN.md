@@ -1,4 +1,4 @@
-# BARA CANVAS 1.9.0-alpha · Getting started
+# BARA CANVAS 2.0.0-alpha · Getting started
 
 Use a current desktop browser at 1280 × 720 or larger. Keep the original files. Alpha works locally and stores recovery copies in this browser profile.
 
@@ -48,3 +48,7 @@ Open View → Ruler Settings to set PPI, units and origin. Drag guides from eith
 ## PHASE 019
 
 Open Window → Align. With Move active, click an already selected object on the canvas to pin it, or choose a key in Align or Properties. Use a blank gap for equal spacing, or enter a length such as 24px or 5mm. Object opens precision movement, arc, path, group layout, matching, pixel alignment and snap settings. Alt hover measures and Ctrl during a drag bypasses snapping by default. Shift constrains the angle. Escape cancels the preview.
+
+## PHASE 020
+
+Use Help to clear derived caches. Save embedded edits back to the parent and save the parent project to disk. On recovery open the parent before a nested edit. A startup error offers a retry, workspace reset and recovery bypass. Bypassing leaves backups in storage.

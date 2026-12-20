@@ -1,4 +1,12 @@
 export const en = {
+  qaDamaged:
+    'Some local records could not be read. Valid backups are still available. No records were deleted.',
+  qaSkip: 'Start without opening Recovery Center',
+  qaPrevious: 'Restore last workspace',
+  qaDefault: 'Open default workspace',
+  qaDetails: 'View error details',
+  qaRetained:
+    'The change is in the parent document. Automatic backup could not finish. Save the parent project now.',
   alPanel: 'Align',
   alObject: 'Object',
   alToGuide: 'Align to Guide',
@@ -1912,6 +1920,14 @@ export const en = {
   libraryHint: 'Select the original file to reopen this project.',
 }
 export const ko: Record<keyof typeof en, string> = {
+  qaDamaged:
+    '일부 로컬 기록을 읽지 못했습니다. 정상 복구본은 계속 사용할 수 있으며 기록은 삭제하지 않았습니다.',
+  qaSkip: '복구 센터를 건너뛰고 시작',
+  qaPrevious: '마지막 작업 영역 복원',
+  qaDefault: '기본 작업 영역 열기',
+  qaDetails: '오류 세부 정보 보기',
+  qaRetained:
+    '상위 문서에 변경을 적용했지만 자동 백업을 완료하지 못했습니다. 지금 상위 프로젝트를 저장하세요.',
   alPanel: '정렬',
   alObject: '객체',
   alToGuide: '안내선 기준 정렬',

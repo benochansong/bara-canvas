@@ -1,3 +1,4 @@
+import type { Bounds } from '../../core/types/geometry'
 import { blendRegistry, nativeMode, type BlendMode } from '../../core/layer/blend'
 import type { Layer } from '../../core/layer/model'
 import { active, seedFor } from './settings'
@@ -179,6 +180,7 @@ export function software(
   paint: (ctx: Context) => void,
   show: (g: Context) => void,
   probe?: (ctx: Context) => void,
+  visual?: Bounds,
 ) {
   const start = performance.now(),
     m = out.getTransform()
@@ -196,8 +198,19 @@ export function software(
     out.resetTransform()
     out.globalAlpha = 1
     out.globalCompositeOperation = 'copy'
-    for (let y = 0; y < out.canvas.height; y += 512)
-      for (let x = 0; x < out.canvas.width; x += 512) {
+    // Work only on intersecting blocks, keeping the global tile grid for cache keys and noise.
+    const cull = visual && !plan.view && !m.b && !m.c && m.a > 0 && m.d > 0 ? visual : undefined
+    const first = (v: number) => Math.max(0, Math.floor((v - 3) / 512) * 512)
+    const top = cull ? first(m.d * cull.y + m.f) : 0
+    const left = cull ? first(m.a * cull.x + m.e) : 0
+    const right = cull
+      ? Math.min(out.canvas.width, m.a * (cull.x + cull.width) + m.e + 3)
+      : out.canvas.width
+    const bottom = cull
+      ? Math.min(out.canvas.height, m.d * (cull.y + cull.height) + m.f + 3)
+      : out.canvas.height
+    for (let y = top; y < bottom; y += 512)
+      for (let x = left; x < right; x += 512) {
         const w = Math.min(512, out.canvas.width - x),
           h = Math.min(512, out.canvas.height - y)
         const work = surface(w, h)

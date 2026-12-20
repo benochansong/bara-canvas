@@ -63,3 +63,9 @@ Use arrow keys within a menu, Home or End to jump, Enter to run and Escape to go
 ## Layer relationships
 
 Ctrl+Alt+G toggles clipping. Ctrl and Alt map to Command and Option on macOS. Alt-click the lower 8 px of a Layers row for the row action. V activates Move. Arrows nudge by 1 px and Shift+arrows by 10 px with default preferences. Escape exits a preview or clears temporary suspension. The shortcut editor also lists link, unlink, member and chain selection, suspension, full release and alpha preview. Use the menu when the OS reserves a key.
+
+## 020 · Workspace
+
+No additional global bindings. Enter and Escape belong to active dialogs or pending tool operations. Text fields keep native editing commands. Workspace recovery and cache cleanup are available through buttons.
+
+[검증 시나리오, 측정값과 제한](PHASE_020_REPORT.md)

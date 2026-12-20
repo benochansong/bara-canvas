@@ -1,10 +1,11 @@
 import { Component, useState, type ReactNode } from 'react'
 import { useText } from '../i18n'
-import { recordFault } from '../services/faults'
-import { saveRecoveryCopies } from '../services/autosave'
+import { recordFault, recentFaults } from '../services/faults'
+import { saveRecoveryCopies, skipRecovery } from '../services/autosave'
 import { useWorkspace } from '../stores/workspace'
-import { cache } from '../engines/render/cache'
-import { chooseLayout, studio } from '../workspace/layout/store'
+import { purgeCaches } from '../services/resources'
+import { initial, setStudio } from '../workspace/layout/store'
+import { baseline } from '../workspace/layout/storage'
 
 function Restore({ retry }: { retry: () => void }) {
   const t = useText()
@@ -16,7 +17,7 @@ function Restore({ retry }: { retry: () => void }) {
       <button
         className="primary"
         onClick={() => {
-          cache.clear()
+          purgeCaches()
           retry()
         }}
       >
@@ -24,12 +25,38 @@ function Restore({ retry }: { retry: () => void }) {
       </button>
       <button
         onClick={() => {
-          chooseLayout(studio().data.active.id, true)
+          setStudio({ data: baseline(), hidden: false, mode: 'standard', sidesHidden: false })
           retry()
         }}
       >
-        {t.resetSpace}
+        {t.qaDefault}
       </button>
+      <button
+        onClick={() => {
+          setStudio({ data: initial().data })
+          retry()
+        }}
+      >
+        {t.qaPrevious}
+      </button>
+      <button
+        onClick={() => {
+          skipRecovery()
+          retry()
+        }}
+      >
+        {t.qaSkip}
+      </button>
+      <details>
+        <summary>{t.qaDetails}</summary>
+        {recentFaults()
+          .slice(0, 4)
+          .map((e, i) => (
+            <p key={i}>
+              {e.code} · {e.module} · {e.details}
+            </p>
+          ))}
+      </details>
       {dirty && (
         <button
           onClick={async () => set((await saveRecoveryCopies()) ? t.backupDone : t.failedAuto)}

@@ -14,17 +14,23 @@ import {
   type View,
 } from '../../engines/render/coordinates'
 import { useSize } from '../../hooks/useSize'
-import { useWorkspace } from '../../stores/workspace'
+import { useMove } from '../../engines/transform/session'
+import { useWorkspace, displayDoc, type Tab } from '../../stores/workspace'
 import { useText } from '../../i18n'
 
 interface Props {
   session: string
+  live?: Tab
   doc: RasterDocument
   view?: View
   layer?: Layer
   navigatorView?: View
 }
-export function Canvas({ session, doc, view, layer, navigatorView }: Props) {
+export function Canvas({ session, doc: base, view, layer, navigatorView, live }: Props) {
+  const draft = useMove((s) =>
+    live && s.active?.source.session === session ? s.active.draft.doc : undefined,
+  )
+  const doc = live && draft ? displayDoc({ ...live, doc: draft }) : base
   const ref = useRef<HTMLCanvasElement>(null)
   const area = useSize(ref)
   const { resize, zoom, pan, temporaryHand, tool, area: viewport } = useWorkspace()

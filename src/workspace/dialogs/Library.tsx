@@ -150,7 +150,9 @@ export function RecoveryCenter({ dismiss }: Props) {
   const list = pendingRecovery()
   function recover(entries: Recovery[]) {
     dismiss()
-    void openSources(entries)
+    void openSources(
+      [...entries].sort((a, b) => (a.owner?.path.length ?? 0) - (b.owner?.path.length ?? 0)),
+    )
   }
   async function discard(entries: Recovery[]) {
     if (!confirm(t.confirmDiscard)) return

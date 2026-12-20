@@ -2,7 +2,8 @@ import { releaseStyles } from '../engines/styles/renderer'
 import { releaseBlends } from '../engines/blend/renderer'
 import { releaseClips } from '../engines/render/clipping'
 import { releaseEffects } from '../engines/render/effects'
-import { forgetSource } from '../engines/transform/sampling'
+import { cache } from '../engines/render/cache'
+import { clearSamples, forgetSource } from '../engines/transform/sampling'
 import type { RasterDocument } from '../core/document/model'
 import type { Timeline } from '../core/history/timeline'
 export function imageIds(doc: RasterDocument) {
@@ -90,3 +91,12 @@ export class ImageResources {
   }
 }
 export const resources = new ImageResources()
+
+export function purgeCaches() {
+  cache.clear()
+  releaseClips()
+  releaseStyles()
+  releaseBlends()
+  releaseEffects()
+  clearSamples()
+}

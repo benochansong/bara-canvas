@@ -101,7 +101,22 @@ async function put<K extends Table>(table: K, value: Records[K], signal?: AbortS
     return write(packed as Packed)
   }
 }
+// Compare and remove inside a single transaction so a newer recovery is never deleted.
+async function removeSnapshot(session: string, stateId: string) {
+  const db = await database()
+  return new Promise<void>((resolve, reject) => {
+    const tx = db.transaction('recovery', 'readwrite')
+    const store = tx.objectStore('recovery')
+    const request = store.get(session)
+    request.onsuccess = () => {
+      if (request.result?.stateId === stateId) store.delete(session)
+    }
+    tx.oncomplete = () => resolve()
+    tx.onabort = () => reject(tx.error)
+  })
+}
 export const storage = {
+  removeSnapshot,
   list: <K extends Table>(table: K) =>
     transaction<(Records[K] | Packed)[]>(table, 'readonly', (store) => store.getAll()).then(
       (rows) => rows.map(unpack<K>),

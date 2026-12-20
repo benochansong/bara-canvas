@@ -1,4 +1,4 @@
-# BARA CANVAS · Digital Image Studio · 1.9.0-alpha
+# BARA CANVAS · Digital Image Studio · 2.0.0-alpha
 
 Alpha channel for local evaluation. Open the web app from a local HTTP server. See README.md in the extracted folder and the English or Korean user guide.
 
@@ -38,3 +38,7 @@ Adds rulers, saved guides, layout and grid presets, measurement and dimension to
 ## PHASE 019
 
 Added the Align dock, immutable layout solver, live move, spacing, path and circular previews, overlap diagnostics and indexed smart guides. Fixed duplicate viewport keys and preserved single selection in the layer list.
+
+## PHASE 020
+
+Protect nested content recovery until its parent is durable. Validate library rows independently, isolate transient renders and bound sparse effect passes. Added end-to-end design, recovery, display and load checks.

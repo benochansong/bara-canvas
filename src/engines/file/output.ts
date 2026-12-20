@@ -109,7 +109,7 @@ export function render(doc: RasterDocument, single?: Layer) {
   const c = document.createElement('canvas')
   c.width = doc.width
   c.height = doc.height
-  const ctx = context(c)
+  const ctx = context(c, true)
   composite(ctx, doc, single)
   check(!ctx.isContextLost?.(), 'canvasError')
   return ctx
@@ -145,7 +145,7 @@ export async function rasterOutput(
       const w = square ? Math.max(to.width, to.height) : to.width,
         h = square ? w : to.height
       const c = surface(w, h),
-        ctx = c.getContext('2d')!
+        ctx = c.getContext('2d', { willReadFrequently: true })!
       if (!hasAlpha(o)) {
         ctx.fillStyle = o.matte
         ctx.fillRect(0, 0, w, h)

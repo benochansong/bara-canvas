@@ -38,6 +38,7 @@ export function composite(
     }
   let mask: CanvasRenderingContext2D | undefined
   const initial = ctx.getTransform()
+  const stabilize = !region && ctx.getContextAttributes?.().willReadFrequently === true
   function coverage(g: CanvasRenderingContext2D) {
     if (!mask) mask = surface(ctx.canvas.width, ctx.canvas.height)
     const m = g.getTransform()
@@ -79,6 +80,8 @@ export function composite(
         )
       },
       coverage,
+      undefined,
+      l.type === 'group' ? undefined : layerRegions(doc, l).visual,
     )
   }
   function drawList(out: CanvasRenderingContext2D, list: Layer[]) {
@@ -195,6 +198,8 @@ export function composite(
           raw(g, { ...l, opacity: 1, fillOpacity: 1 }, 'source-over', !!resampled)
         },
         coverage,
+        undefined,
+        l.type === 'group' ? undefined : layerBounds(l),
       )
     }
   }
@@ -230,7 +235,7 @@ export function composite(
             try {
               temp.width = w
               temp.height = h
-              const inner = temp.getContext('2d')
+              const inner = temp.getContext('2d', { willReadFrequently: true })
               if (!inner) throw new Error('canvasError')
               inner.imageSmoothingEnabled = out.imageSmoothingEnabled
               inner.imageSmoothingQuality = out.imageSmoothingQuality
@@ -273,7 +278,7 @@ export function composite(
         out.translate(l.x, l.y)
         if (!isIdentity(l.transform)) out.transform(...l.transform)
         if (l.resourceId) {
-          const img = painted(resources.get(l.resourceId), l)
+          const img = painted(resources.get(l.resourceId), l, stabilize)
           const { a, b, c, d } = out.getTransform()
           out.drawImage(
             l.smart ? reduced(img, Math.max(Math.hypot(a, b), Math.hypot(c, d)), l) : img,

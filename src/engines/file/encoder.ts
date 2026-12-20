@@ -10,7 +10,7 @@ export async function encode(source: ImageBitmap, o: Options, metadata: Record<s
     type = mime(o.format)
   if (o.format === 'ico') return writeIcon(source, o)
   const canvas = surface(width, height),
-    ctx = canvas.getContext('2d')!
+    ctx = canvas.getContext('2d', { willReadFrequently: true })!
   ctx.drawImage(source, 0, 0)
   source.close()
   if (o.format === 'png' || o.format === 'jpeg' || (o.format === 'webp' && !o.lossless)) {

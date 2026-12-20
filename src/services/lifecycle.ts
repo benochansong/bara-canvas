@@ -152,7 +152,8 @@ async function saveOne(tab: Tab, as = false): Promise<Outcome> {
       patch((t) => ({ ...t, saving: true, barrier: true }))
       progress('packing')
       await saveContents(tab, controller.signal)
-      if (useSettings.getState().seconds) await saveRecoveryCopies()
+      if (useSettings.getState().seconds && !(await saveRecoveryCopies()))
+        notice(messages().qaRetained)
       receipt(messages().smartChanged)
       return 'saved'
     }
@@ -304,6 +305,7 @@ export function openSources(sources: Source[], insert = false, settings = false,
           if (backup || native || (zip[0] === 80 && zip[1] === 75)) {
             failure = 'invalidProject'
             check(!insert && !asLayers)
+            if (backup) check(!find(backup.id), 'invalidProject')
             const { doc, view, preview } = await deserialize(
               file,
               controller.signal,
@@ -324,7 +326,13 @@ export function openSources(sources: Source[], insert = false, settings = false,
               const asset = state.tabs
                 .find((t) => t.session === owner.parent)
                 ?.doc.layers.find((l) => l.smart?.asset.id === owner.asset)?.smart?.asset
-              if (asset?.revision === owner.revision)
+              const parent = state.tabs.find((t) => t.session === owner.parent)
+              if (
+                parent &&
+                parent.session !== backup.id &&
+                asset?.revision === owner.revision &&
+                JSON.stringify(owner.path) === JSON.stringify([...pathOf(parent), owner.asset])
+              )
                 state.patch(backup.id, (t) => ({
                   ...t,
                   owner: { ...owner, source: asset.content },

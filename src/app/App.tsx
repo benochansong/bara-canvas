@@ -107,17 +107,12 @@ export function App() {
   const { zoom, dock, tabs } = state
   const tab = current(state)
   const doc = tab?.doc
-  const moving = useMove()
-  const transform = moving.active
+  const movingDialog = useMove((s) => !!s.next || !!s.panel)
+  const transform = useMove((s) => !!s.active)
   const imaging = useImage(),
     editing = !!transform || !!imaging.crop
   const alignment = useAlignment(tab, editing || !!tab?.pending)
-  const screen =
-    tab &&
-    (alignment.screen ??
-      displayDoc(
-        transform?.source.session === tab.session ? { ...tab, doc: transform.draft.doc } : tab,
-      ))
+  const screen = tab && (alignment.screen ?? displayDoc(tab))
   const [modal, show] = useState<Modal>()
   const [drag, setDrag] = useState(false)
   const { input, insert, browse, choose } = useProjects(() => show({ type: 'recovery' }))
@@ -388,8 +383,7 @@ export function App() {
       !!layers.dialog ||
       !!historyModal ||
       !!tab?.pending ||
-      !!moving.next ||
-      !!moving.panel ||
+      movingDialog ||
       !!imaging.modal ||
       !!imaging.next,
     tabs.some((t) => t.doc.dirty) || editing,
@@ -471,7 +465,13 @@ export function App() {
                   }}
                   style={{ background: settings.background }}
                 >
-                  <Canvas key={tab.session} session={tab.session} doc={screen!} view={tab.view} />
+                  <Canvas
+                    key={tab.session}
+                    session={tab.session}
+                    live={tab}
+                    doc={screen!}
+                    view={tab.view}
+                  />
                   <Overlay key={'precision-' + tab.session} tab={tab} />
                   {state.tool === 'move' && !state.temporaryHand && !alignment.screen && (
                     <MoveOverlay key={'move-' + tab.session} tab={tab} menu={bound.layer!} />

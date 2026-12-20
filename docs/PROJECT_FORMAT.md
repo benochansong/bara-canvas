@@ -61,3 +61,9 @@ The 1.0.0 envelope requires advancedBlendV1 if layers or appearance comps use a 
 ## Phase 014
 
 layerStyleV1 covers layer and comp styles and document globalLight. The archive version stays at 1.0.0. Embedded pattern data is validated before rendering.
+
+## 020 · Recovery is local
+
+The 1.0.0 file contract remains in place. Optional fields absent from older files use their existing defaults. Unknown required structures and invalid references fail during validation before publication. Recovery metadata belongs to IndexedDB. A child saved into a parent can still need its recovery snapshot until a parent save succeeds.
+
+[검증 시나리오, 측정값과 제한](PHASE_020_REPORT.md)

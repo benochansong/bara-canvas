@@ -220,6 +220,8 @@ export async function saveContents(tab: Tab, signal: AbortSignal) {
       const target = parent?.doc.layers.find((l) => l.smart?.asset.id === owner.asset)
       check(
         parent &&
+          parent.session !== tab.session &&
+          !before.has(parent.session) &&
           smartLayer(target) &&
           target.smart.asset.revision === owner.revision &&
           (!owner.source || owner.source === target.smart.asset.content),

@@ -10,8 +10,8 @@ import { RenderEngine, releaseRenderSession } from './engine'
 import { diagnostics } from './diagnostics'
 export { composite }
 
-export function context(canvas: HTMLCanvasElement) {
-  const ctx = canvas.getContext('2d', { willReadFrequently: false })
+export function context(canvas: HTMLCanvasElement, willReadFrequently = false) {
+  const ctx = canvas.getContext('2d', { willReadFrequently })
   if (!ctx || ctx.isContextLost?.()) throw new Error('canvasError')
   return ctx
 }

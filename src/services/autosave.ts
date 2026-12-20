@@ -6,11 +6,42 @@ import { useSettings } from './storage/preferences'
 
 let busy = false
 let running: { session: string; controller: AbortController } | undefined
+// Applying smart contents only changes the in-memory parent. Keep the last durable
+// child snapshot until the root document has a replacement on disk or in IndexedDB.
+const deferred = new Map<string, Map<string, string>>()
+function retire(root: string) {
+  const snapshots = deferred.get(root)
+  if (!snapshots) return
+  deferred.delete(root)
+  for (const [id, stateId] of snapshots)
+    void storage.removeSnapshot(id, stateId).then(refreshLibrary).catch(storageError)
+}
+function defer(tab: Tab, tabs: Tab[]) {
+  const stateId =
+    previous.get(tab.session) ??
+    useLibrary.getState().recovery.find((r) => r.id === tab.session)?.stateId
+  if (!stateId) return
+  const seen = new Set<string>()
+  let root = tab
+  while (root.owner) {
+    if (seen.has(root.session)) return
+    seen.add(root.session)
+    const parent = tabs.find((t) => t.session === root.owner!.parent)
+    if (!parent) return
+    root = parent
+  }
+  const queue = deferred.get(root.session) ?? new Map<string, string>()
+  queue.set(tab.session, stateId)
+  deferred.set(root.session, queue)
+}
 const previous = new Map<string, string>()
 export function invalidateRecovery(session?: string) {
   if (running && (!session || running.session === session)) running.controller.abort()
   if (session) previous.delete(session)
-  else previous.clear()
+  else {
+    previous.clear()
+    deferred.clear()
+  }
 }
 
 async function backup(tab: Tab) {
@@ -41,7 +72,14 @@ async function backup(tab: Tab) {
     },
     controller.signal,
   )
-  if (!controller.signal.aborted) previous.set(session, stateId)
+  if (!controller.signal.aborted) {
+    previous.set(session, stateId)
+    if (
+      !tab.owner &&
+      useWorkspace.getState().tabs.some((t) => t.session === session && t.stateId === stateId)
+    )
+      retire(session)
+  }
   await refreshLibrary()
 }
 export async function saveRecoveryCopies() {
@@ -105,14 +143,29 @@ export function watchChanges() {
         (tab.doc.dirty && !next.doc.dirty) ||
         (tab.savedId !== next.savedId && previous.get(tab.session) === next.savedId)
       ) {
+        const applied = !!(tab.owner && next?.owner && next.owner.revision !== tab.owner.revision)
+        if (applied) defer(tab, state.tabs)
+        else if (!tab.owner && !next?.doc.dirty) retire(tab.session)
+        const pending =
+          applied ||
+          (!next && !tab.doc.dirty && [...deferred.values()].some((v) => v.has(tab.session)))
         const exists =
           previous.has(tab.session) ||
           running?.session === tab.session ||
           useLibrary.getState().recovery.some((r) => r.id === tab.session)
         invalidateRecovery(tab.session)
-        if (exists)
-          void storage.remove('recovery', tab.session).then(refreshLibrary).catch(storageError)
+        if (exists && !pending) {
+          const id = useLibrary.getState().recovery.find((r) => r.id === tab.session)?.stateId
+          if (id)
+            void storage.removeSnapshot(tab.session, id).then(refreshLibrary).catch(storageError)
+        }
       }
     }
   })
 }
+
+let skip = false
+export const skipRecovery = () => {
+  skip = true
+}
+export const allowRecoveryPrompt = () => !skip

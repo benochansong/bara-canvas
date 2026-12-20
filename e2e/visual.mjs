@@ -3,12 +3,17 @@ import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
 import { preview } from 'vite'
 const root = '.tmp/visual'
 const candidate = process.argv.includes('--candidate')
+const repeat = process.argv.includes('--repeat')
 const folder = candidate ? 'candidate' : 'current'
 for (const d of [folder, 'diff']) mkdirSync(root + '/' + d, { recursive: true })
 const server = await preview({ preview: { host: '127.0.0.1', port: 5193, strictPort: true } })
 let browser
 try {
-  browser = await chromium.launch({ channel: process.env.BARA_BROWSER || undefined })
+  browser = await chromium.launch({
+    channel: process.env.BARA_BROWSER || undefined,
+    // Keep CSS gradient dithering stable between candidate and repeat screenshots.
+    args: candidate || repeat ? ['--disable-gpu'] : [],
+  })
   const p = await browser.newPage({
     viewport: { width: 1366, height: 768 },
     deviceScaleFactor: 1,
@@ -44,6 +49,7 @@ try {
       caret: 'hide',
       mask,
       maskColor: '#24262a',
+      style: '.compare .elapsed, dialog .storage-use { visibility: hidden !important }',
     })
     names.push(name)
   }
@@ -146,7 +152,7 @@ try {
   const result = {}
   const canvas = await browser.newPage()
   for (const [i, name] of names.entries()) {
-    const { diff, pixels } = await canvas.evaluate(
+    const { diff, pixels, max } = await canvas.evaluate(
       async ({ a, b, i, n }) => {
         const load = async (s) => {
           const img = new Image()
@@ -163,7 +169,7 @@ try {
         }
         const img = await load(a)
         sheet.getContext('2d').drawImage(img, (i % 3) * 480, Math.floor(i / 3) * 300, 480, 270)
-        if (!b) return { pixels: 0 }
+        if (!b) return { pixels: 0, max: 0 }
         const c = document.createElement('canvas')
         c.width = img.width
         c.height = img.height
@@ -177,9 +183,14 @@ try {
           throw Error('Viewport changed')
         const x = data(img),
           y = data(before)
-        let pixels = 0
+        let pixels = 0,
+          max = 0
         for (let j = 0; j < x.data.length; j += 4) {
-          const mismatch = [0, 1, 2, 3].some((k) => x.data[j + k] !== y.data[j + k])
+          let delta = 0
+          for (let k = 0; k < 4; k++)
+            delta = Math.max(delta, Math.abs(x.data[j + k] - y.data[j + k]))
+          max = Math.max(max, delta)
+          const mismatch = delta !== 0
           if (mismatch) pixels++
           x.data[j] = mismatch ? 255 : 0
           x.data[j + 1] = 0
@@ -187,11 +198,17 @@ try {
           x.data[j + 3] = 255
         }
         g.putImageData(x, 0, 0)
-        return { pixels, diff: c.toDataURL().split(',')[1] }
+        return { pixels, max, diff: c.toDataURL().split(',')[1] }
       },
-      { a: read(folder, name), b: candidate ? null : read('baseline', name), i, n: names.length },
+      {
+        a: read(folder, name),
+        b: candidate ? null : read(repeat ? 'candidate' : 'baseline', name),
+        i,
+        n: names.length,
+      },
     )
     if (diff) writeFileSync(root + '/diff/' + name + '.png', Buffer.from(diff, 'base64'))
+    if (pixels) console.log(name, 'max channel difference', max)
     result[name] = pixels
   }
   writeFileSync(

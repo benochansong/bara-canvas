@@ -1,3 +1,4 @@
+import { purgeCaches } from '../../services/resources'
 import { useState } from 'react'
 import { Wordmark } from '../../assets/brand/Wordmark'
 import { VERSION, SUBTITLE, SLOGAN } from '../../app/identity'
@@ -133,7 +134,7 @@ export function Help({
             <button
               className="secondary"
               onClick={() => {
-                cache.clear()
+                purgeCaches()
                 window.dispatchEvent(new Event('resize'))
                 dismiss()
               }}

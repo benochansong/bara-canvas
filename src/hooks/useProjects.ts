@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { autosave, watchChanges } from '../services/autosave'
+import { autosave, watchChanges, allowRecoveryPrompt } from '../services/autosave'
 import { useSettings } from '../services/storage/preferences'
 import { refreshLibrary } from '../services/storage/library'
 import { pendingRecovery, notice, openSources } from '../services/lifecycle'
@@ -16,7 +16,13 @@ export function useProjects(onRecovery: () => void) {
     let active = true
     const unsubscribe = watchChanges()
     void refreshLibrary().then(() => {
-      if (active && useSettings.getState().recovery && pendingRecovery().length) startup.current()
+      if (
+        active &&
+        allowRecoveryPrompt() &&
+        useSettings.getState().recovery &&
+        pendingRecovery().length
+      )
+        startup.current()
     })
     return () => {
       active = false

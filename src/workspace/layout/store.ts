@@ -21,7 +21,7 @@ interface Studio {
   sidesHidden: boolean
   save: 'idleStatus' | 'saved' | 'storageFailure'
 }
-function initial() {
+export function initial() {
   try {
     return recover(localStorage)
   } catch {

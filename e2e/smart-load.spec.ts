@@ -61,6 +61,18 @@ test('Smart sources · full-size pixels, 4K and 8K shared bitmap residency', asy
         g.canvas.width = 0
       }
       if (side === 4096) {
+        // Keep the existing 64 px round trip below, and check the 100 px milestone separately.
+        const tiny = transformed(l, scale(100 / side))
+        const flippedTiny = transformed(transformed(tiny, rotate(45)), scale(-1, 1))
+        const reset = resetFrame(flippedTiny, 'smartReset')
+        if (
+          tiny.transform[0] * side !== 100 ||
+          reset.resourceId !== id ||
+          resources.get(id) !== bitmap ||
+          reset.transform[0] !== 1 ||
+          reset.transform[3] !== 1
+        )
+          throw Error('4K resource preservation')
         let scaled = l
         for (const k of [1 / 16, 1 / 4]) {
           scaled = transformed(scaled, scale(k))

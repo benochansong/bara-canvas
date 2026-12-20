@@ -4,12 +4,32 @@ import { posix } from 'node:path'
 const files = readdirSync('src', { recursive: true })
   .map((n) => 'src/' + n.replaceAll('\\', '/'))
   .filter((n) => /\.tsx?$/.test(n) && !n.startsWith('src/tests/'))
+const controls = { total: 0, guarded: 0, review: [] }
 const graph = new Map(),
   packages = new Set(),
   findings = []
 for (const path of files) {
   const source = readFileSync(path, 'utf8')
   const tree = ts.createSourceFile(path, source, ts.ScriptTarget.Latest)
+  function inspect(node) {
+    if (
+      (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) &&
+      node.tagName.getText(tree) === 'button'
+    ) {
+      controls.total++
+      const attrs = node.attributes.properties.map((a) =>
+        ts.isJsxSpreadAttribute(a) ? 'spread' : a.name.getText(tree),
+      )
+      if (attrs.includes('disabled')) controls.guarded++
+      if (!attrs.some((a) => /^(on|spread|disabled)/.test(a)))
+        controls.review.push([
+          path,
+          tree.getLineAndCharacterOfPosition(node.getStart(tree)).line + 1,
+        ])
+    }
+    ts.forEachChild(node, inspect)
+  }
+  inspect(tree)
   const imports = []
   graph.set(path, imports)
   for (const stmt of tree.statements) {
@@ -64,9 +84,23 @@ for (const scope of ['dependencies', 'devDependencies']) {
 const assets = existsSync('dist/assets')
   ? readdirSync('dist/assets').map((f) => [f, statSync('dist/assets/' + f).size])
   : []
-const result = { files: files.length, cycles, packages: [...packages], findings, deps, assets }
+const result = {
+  controls,
+  files: files.length,
+  cycles,
+  packages: [...packages],
+  findings,
+  deps,
+  assets,
+}
 mkdirSync('.tmp', { recursive: true })
 writeFileSync('.tmp/audit-' + pkg.version + '.json', JSON.stringify(result, null, 2))
 console.log(
-  JSON.stringify({ modules: files.length, cycles: cycles.length, findings, packages: deps.length }),
+  JSON.stringify({
+    controls,
+    modules: files.length,
+    cycles: cycles.length,
+    findings,
+    packages: deps.length,
+  }),
 )

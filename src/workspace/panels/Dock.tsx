@@ -57,7 +57,7 @@ function Navigator({ tab }: { tab?: Tab }) {
       <div className="preview">
         {tab ? (
           <>
-            <Canvas session={tab.session} doc={tab.doc} navigatorView={tab.view} />
+            <Canvas session={tab.session} doc={tab.doc} live={tab} navigatorView={tab.view} />
             {(prefs.navGrid || prefs.navGuides) && <Overlay tab={tab} preview />}
           </>
         ) : (

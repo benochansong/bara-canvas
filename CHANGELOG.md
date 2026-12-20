@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0-alpha · PHASE 020
+
+Protect nested content recovery until its parent is durable. Validate library rows independently, isolate transient renders and bound sparse effect passes. Added end-to-end design, recovery, display and load checks.
+
+[Korean validation report](docs/PHASE_020_REPORT.md)
+
 ## 1.9.0-alpha · PHASE 019
 
 Added the Align dock, immutable layout solver, live move, spacing, path and circular previews, overlap diagnostics and indexed smart guides. Fixed duplicate viewport keys and preserved single selection in the layer list.

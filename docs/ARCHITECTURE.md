@@ -67,3 +67,9 @@ The document owns motion groups and the layer stores an optional base reference.
 ## Phase 013
 
 [Blend Engine](BLEND_ENGINE.md) owns source/backdrop math and dispatch. [UI drafts](ADVANCED_BLENDING.md) and [presets](BLEND_PRESETS.md) feed typed commands.
+
+## 020 · Drafts, record boundaries and recovery
+
+App subscribes to document presence and modal targets. Canvas and Navigator read temporary changes. Stable panels update on commit. Compositing skips disjoint 512 px software blocks for bounded sources. Purge discards derived surfaces and lookup tables without releasing pinned source ownership. Recovery is ordered by owner depth and guarded by state IDs in IndexedDB.
+
+[검증 시나리오, 측정값과 제한](PHASE_020_REPORT.md)

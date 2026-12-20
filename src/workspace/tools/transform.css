@@ -1,0 +1,175 @@
+.move-surface,
+.bbox {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  overflow: hidden;
+  user-select: none;
+}
+.bbox {
+  pointer-events: none;
+  stroke: #86dcff;
+  stroke-width: 1.4;
+  fill: none;
+  filter: drop-shadow(0 0 1px #001629);
+}
+.move-surface button[data-handle] {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  width: 15px;
+  height: 15px;
+  border: none;
+  background: none;
+  touch-action: none;
+}
+.move-surface button[data-handle]::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  background: white;
+  border: 1.5px solid #007ac6;
+  box-shadow: 0 0 1px 1px #132d4c;
+}
+.move-surface button[data-handle='4']::before,
+.move-surface button[data-handle='9']::before {
+  border-radius: 50%;
+  width: 12px;
+  height: 12px;
+}
+.move-surface button[data-handle='4']::before {
+  background: radial-gradient(#0069a4 0 2px, #fff 2px 4px, #009dff 4px);
+}
+.move-surface button[data-handle]:hover::before {
+  background: #50d4ff;
+}
+.move-surface output {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: white;
+  background: #08131eed;
+  border-radius: 4px;
+  padding: 6px 12px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.smart-guide {
+  position: absolute;
+  pointer-events: none;
+  top: 0;
+  left: 0;
+}
+.transform-context {
+  position: fixed;
+  z-index: 99;
+  width: 244px;
+  background: var(--panel);
+  max-height: min(410px, 95vh);
+  overflow: auto;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  box-shadow: 0 10px 34px #0006;
+  padding: 5px;
+}
+.transform-context button {
+  display: flex;
+  width: 100%;
+  justify-content: flex-start;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.move-options,
+.number-strip,
+.transform-props,
+.move-options label,
+.transform-props label,
+.transform-form label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.move-options {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.move-options > *:not(.number-strip),
+.number-strip > * {
+  flex-shrink: 0;
+}
+.number-strip {
+  min-width: 80px;
+  flex: 1;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding-block: 3px;
+}
+.move-options :is(input, select),
+.transform-form input,
+.transform-props :is(input, select) {
+  height: 26px;
+  padding: 2px 4px;
+}
+.move-options input[type='number'],
+.transform-props input[type='number'] {
+  width: 72px;
+  font-variant-numeric: tabular-nums;
+}
+.reference {
+  display: grid;
+  grid-template-columns: repeat(3, 8px);
+  gap: 2px;
+  margin: 0 4px;
+}
+.reference button {
+  width: 8px;
+  height: 8px;
+  min-height: 0;
+  padding: 0;
+  min-width: 0;
+  border-radius: 1px;
+  background: var(--sub);
+}
+.reference button[aria-pressed='true'] {
+  background: var(--accent);
+  box-shadow: 0 0 0 1px #006ef0;
+}
+.transform-props {
+  flex-wrap: wrap;
+  padding: 8px 0;
+}
+.transform-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 18px 0;
+}
+.transform-form input[type='number'] {
+  width: 80px;
+}
+.transform-form label {
+  flex-wrap: wrap;
+}
+.transform-form button {
+  background: var(--edge);
+}
+
+.move-options .number-strip input[type='number'] {
+  width: clamp(55px, 4.7vw, 82px);
+}
+.move-options .number-strip {
+  gap: 5px;
+}
+.move-options .number-strip input::-webkit-inner-spin-button {
+  display: none;
+}
+.move-options .number-strip select {
+  max-width: 122px;
+}
+.transform-form pre {
+  grid-column: 1/-1;
+}

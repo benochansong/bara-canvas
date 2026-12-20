@@ -3,11 +3,18 @@ import { isIdentity } from '../../../core/layer/blend'
 import { FORMAT } from '../../../core/document/model'
 import { check, MAGIC, REQUIRED, type Entries } from './limits'
 
-const supported = [...REQUIRED, 'blendModes', 'affine', 'layerTree']
+const supported = [...REQUIRED, 'blendModes', 'affine', 'layerTree', 'transformV1']
 export function requiredFeatures(layers: Layer[], tree = true) {
   const features = [...REQUIRED]
   if (layers.some((l) => l.blendMode !== 'normal')) features.push('blendModes')
   if (layers.some((l) => !isIdentity(l.transform))) features.push('affine')
+  if (
+    layers.some(
+      (l) =>
+        l.transformVersion || l.projection || l.pivot || l.interpolation || l.transformRevision,
+    )
+  )
+    features.push('transformV1')
   if (tree) features.push('layerTree')
   return features
 }

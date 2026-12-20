@@ -1,3 +1,4 @@
+import { forgetSource } from '../engines/transform/sampling'
 import type { RasterDocument } from '../core/document/model'
 import type { Timeline } from '../core/history/timeline'
 export function imageIds(doc: RasterDocument) {
@@ -40,6 +41,7 @@ export class ImageResources {
     const item = this.entries.get(id)
     if (item && --item.refs === 0) {
       try {
+        forgetSource(item.bitmap)
         item.bitmap.close()
       } catch {
         this.disposalErrors++

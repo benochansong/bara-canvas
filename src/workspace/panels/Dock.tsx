@@ -1,3 +1,4 @@
+import { TransformProperties } from '../tools/Transform'
 import {
   Image as ImageIcon,
   Minus,
@@ -162,6 +163,7 @@ function Properties({ tab, menu }: PanelProps) {
     l = doc.layers.find((l) => l.id === doc.activeLayerId)!
   return (
     <div className="selected-props">
+      <TransformProperties tab={tab} />
       <strong>{l.name}</strong>
       <div>
         {t[l.type]} · {l.width} × {l.height} px

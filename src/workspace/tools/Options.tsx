@@ -1,3 +1,4 @@
+import { MoveOptions } from './Transform'
 import { Maximize, Minus, Plus, Scan, PanelRight, Undo2, Redo2 } from 'lucide-react'
 import { current, useWorkspace } from '../../stores/workspace'
 import { parseZoom } from '../../engines/render/viewport'
@@ -13,6 +14,7 @@ export function Options() {
   const { tool, temporaryHand, zoom, dock, history } = state
   const tab = current(state)
   const active = temporaryHand ? 'hand' : tool
+  if (active === 'move') return <MoveOptions tab={tab} />
   const Icon = tools[active]
   const value = tab?.view.zoom ?? 1
   return (
@@ -114,7 +116,9 @@ export function Status() {
         <Icon />
         {t[tool]}
       </span>
-      {tab && <small>{tool === 'hand' ? t.handHint : t.zoomHint}</small>}
+      {tab && (
+        <small>{tool === 'hand' ? t.handHint : tool === 'move' ? t.moveHint : t.zoomHint}</small>
+      )}
       <div className="spacer" />
       BARA CANVAS v{VERSION}
     </footer>

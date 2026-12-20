@@ -1,0 +1,7 @@
+# Transform coordinates
+
+Use column vectors in a y-down space. Transform points by a row-major 3×3 matrix and divide by the third coordinate. A × B applies B first. Rotation is clockwise in degrees. To rotate around P use T(P) R T(−P). Document position precedes the local transform in the product. The persisted six coefficients follow Canvas order [a,b,c,d,e,f]. The rows before position are (a,c,e), (b,d,f), (g,h,1). Missing projection means g=h=0. New edits normalize homogeneous scale and move translation into x,y exactly once.
+
+Group edits premultiply each descendant leaf once. Groups retain identity frames. Children therefore live in document coordinates after a parent edit. This is a distributed transform, with no extra group transform to apply on reparent. Single boxes follow their four projected corners. Multi-selection starts with the axis-aligned union. Opposite anchors stay fixed using the selection basis. Positions refer to the pivot. W and H are lengths of the first horizontal and vertical edges. Scale percentage and vertical skew are incremental. Rotation and horizontal shear are derived from the top edge and determinant. Projected layers expose corner coordinates.
+
+Reject nonfinite values, near-zero determinants, horizon crossings, non-convex quads, edges below 0.001 pixels, projected edges over 10,000× their source and absolute corner coordinates over 100 million. Intersecting quads cannot be committed. Reflections are affine operations.

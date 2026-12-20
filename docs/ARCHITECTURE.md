@@ -33,3 +33,7 @@ The [command registry and transactions](COMMAND_ENGINE.md) stage edits before [t
 ## Studio shell
 
 [Studio](WORKSPACE_ENGINE.md) separates persistent UI layouts and transient gestures from document timelines. The central ResizeObserver is the only bridge from docking geometry into the renderer. [Panels](PANEL_REGISTRY.md) read the active session.
+
+## 007 · Move and transform
+
+The [transform engine](TRANSFORM_ENGINE.md) previews immutable geometry separately from committed history. Projective rendering uses the shared compositor.

@@ -1,3 +1,4 @@
+import { requestNext } from '../../engines/transform/session'
 import {
   Fullscreen,
   Move,
@@ -25,7 +26,7 @@ import { useStudio, cycleScreen } from '../layout/store'
 import { useInk } from '../panels/Dock'
 import { useWorkspace } from '../../stores/workspace'
 
-export const tools = { hand: Hand, zoom: ZoomIn }
+export const tools = { hand: Hand, zoom: ZoomIn, move: Move }
 const groups: [TextKey, LucideIcon][][] = [
   [
     ['move', Move],
@@ -71,11 +72,13 @@ export function Toolbar() {
       {order.map((group, i) => (
         <div key={i}>
           {group.map(([key, Icon]) => {
-            const enabled = key === 'hand' || key === 'zoom'
+            const enabled = key === 'hand' || key === 'zoom' || key === 'move'
             const tip =
               t[key] +
               ' · ' +
-              (enabled ? (bindings[key] ?? (key === 'hand' ? 'H' : 'Z')) : t.planned)
+              (enabled
+                ? (bindings[key] ?? (key === 'hand' ? 'H' : key === 'move' ? 'V' : 'Z'))
+                : t.planned)
             return (
               <button
                 key={key}
@@ -83,7 +86,7 @@ export function Toolbar() {
                 title={tip}
                 disabled={!enabled}
                 aria-pressed={(temporaryHand ? 'hand' : tool) === key}
-                onClick={() => enabled && selectTool(key)}
+                onClick={() => enabled && requestNext(() => selectTool(key))}
               >
                 <Icon />
                 <span className="tip">{tip}</span>

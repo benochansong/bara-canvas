@@ -17,3 +17,7 @@ Register edit labels by key, keep gestures bounded by explicit save and snapshot
 ## Layout lifecycle
 
 Use stable IDs for bindings, tools and panels. Validate a complete candidate before replacing state. Keep user gestures cancellable and detach observers when unmounting. Exercise compact mode and zoom on both themes. Never pass UI configuration into project or undo payloads.
+
+## 007 · Move and transform
+
+Validate the full projected quad before preview and file acceptance. Keep edits relative to the gesture origin. Preserve bitmap identity and check composite pixels after export.

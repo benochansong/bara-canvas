@@ -30,6 +30,11 @@ interface LayerBase extends Bounds {
   contentRevision: number
   thumbnailRevision: number
   transform: Affine
+  projection?: [number, number]
+  pivot?: { x: number; y: number }
+  interpolation?: 'automatic' | 'nearest' | 'bilinear' | 'highQuality'
+  transformVersion?: 1
+  transformRevision?: number
   metadata: Record<string, string>
   blendMode: BlendMode
 }

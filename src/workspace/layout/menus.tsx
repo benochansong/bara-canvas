@@ -137,9 +137,9 @@ export function workspaceMenus() {
       checked: key === mode,
       run: () => void screenMode(mode === key ? 'standard' : key),
     })
-  const tools: MenuItem[] = (['hand', 'zoom'] as const).map((key) => ({
+  const tools: MenuItem[] = (['hand', 'zoom', 'move'] as const).map((key) => ({
     key,
-    shortcut: key === 'hand' ? 'H' : 'Z',
+    shortcut: key === 'hand' ? 'H' : key === 'move' ? 'V' : 'Z',
     run: () => useWorkspace.getState().selectTool(key),
   }))
   return { windowItems, view, tools }

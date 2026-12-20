@@ -1,3 +1,4 @@
+import { bounds as envelope, corners } from '../transform/matrix'
 import type { Bounds, Size } from '../../core/types/geometry'
 import type { Layer } from '../../core/layer/model'
 import type { RasterDocument } from '../../core/document/model'
@@ -23,6 +24,7 @@ export function expand(b: Bounds, n: number): Bounds {
   return { x: b.x - n, y: b.y - n, width: b.width + 2 * n, height: b.height + 2 * n }
 }
 export function layerBounds(l: Layer): Bounds {
+  if (l.projection) return envelope(corners(l))
   const [a, b, c, d, e, f] = l.transform
   const w = a * l.width,
     h = c * l.height,
@@ -49,6 +51,9 @@ function samePaint(a: Layer, b: Layer) {
       a.y === b.y &&
       a.width === b.width &&
       a.height === b.height &&
+      a.projection?.[0] === b.projection?.[0] &&
+      a.projection?.[1] === b.projection?.[1] &&
+      a.interpolation === b.interpolation &&
       a.transform.every((v, i) => v === b.transform[i]) &&
       (a.type !== 'background' || (b.type === 'background' && a.color === b.color)))
   )

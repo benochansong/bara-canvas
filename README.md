@@ -2,7 +2,7 @@
 
 **DIGITAL IMAGE STUDIO** · Imagine. Create. Transform.
 
-Desktop browser raster editor · 0.6.0-alpha. The app processes images locally.
+Desktop browser raster editor · 0.7.0-alpha. The app processes images locally.
 
 ## Run locally
 
@@ -39,6 +39,10 @@ Read [file format](docs/PROJECT_FORMAT.md), [document lifecycle](docs/DOCUMENT_L
 ## Workspaces
 
 Use the title bar to switch profiles. Drag a panel tab to the center for a floating palette, to another tab to regroup, or to an edge to dock. Window → Manage Workspaces saves a named layout and exchanges .bworkspace files. Edit → Keyboard Shortcuts changes bindings. [Workspace guide](docs/WORKSPACE_ENGINE.md) · [Phase 006](docs/PHASE_006_REPORT.md).
+
+## Move and transform
+
+Use V for canvas selection, drag, duplication, snapping and alignment. Edit → Free Transform edits geometry, pivot, interpolation and perspective. Press Enter to apply or Escape to cancel. [Phase 007](docs/PHASE_007_REPORT.md).
 
 ## Verification
 

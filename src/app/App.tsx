@@ -1,3 +1,6 @@
+import { MoveOverlay } from '../workspace/tools/MoveOverlay'
+import { MoveDialog, moveMenus } from '../workspace/tools/Transform'
+import { useMove, requestNext } from '../engines/transform/session'
 import { useEffect, useState } from 'react'
 import { ImageUp } from 'lucide-react'
 import { VERSION, SLOGAN, SUBTITLE } from './identity'
@@ -63,7 +66,13 @@ export function App() {
   const { zoom, dock, tabs } = state
   const tab = current(state)
   const doc = tab?.doc
-  const screen = tab && displayDoc(tab)
+  const moving = useMove()
+  const transform = moving.active
+  const screen =
+    tab &&
+    displayDoc(
+      transform?.source.session === tab.session ? { ...tab, doc: transform.draft.doc } : tab,
+    )
   const [modal, show] = useState<Modal>()
   const [drag, setDrag] = useState(false)
   const { input, insert, browse, choose } = useProjects(() => show({ type: 'recovery' }))
@@ -118,6 +127,7 @@ export function App() {
     ],
     edit: [
       ...history.edit,
+      ...moveMenus(tab),
       { key: 'shortcutEditor', run: () => dialog('shortcutEditor'), divider: true },
       { key: 'preferences', run: preferences, divider: true },
     ],
@@ -198,11 +208,28 @@ export function App() {
     ],
   }
   const registered = { ...menus, tools: layout.tools }
+  if (transform) {
+    const allowed = new Set(moveMenus(tab).map((i) => i.key))
+    for (const [id, items] of Object.entries(registered)) {
+      if (id === 'view' || id === 'window' || id === 'help') continue
+      for (const item of items) {
+        const run = item.run
+        if (run && !allowed.has(item.key)) item.run = (g) => requestNext(() => run(g))
+      }
+    }
+  }
   const bound = bindMenus(registered, ui.data.bindings)
   useKeys(
     bound,
-    !!modal || !!ui.modal || !!prompt || !!layers.dialog || !!historyModal || !!tab?.pending,
-    tabs.some((t) => t.doc.dirty),
+    !!modal ||
+      !!ui.modal ||
+      !!prompt ||
+      !!layers.dialog ||
+      !!historyModal ||
+      !!tab?.pending ||
+      !!moving.next ||
+      !!moving.panel,
+    tabs.some((t) => t.doc.dirty) || !!transform,
   )
   return (
     <>
@@ -213,10 +240,38 @@ export function App() {
           {t.standard} · Esc
         </button>
       )}
-      {bars && space.chrome.optionsBar && <Options />}
-      <div className="workspace">
+      {(transform || (bars && space.chrome.optionsBar)) && <Options />}
+      <div
+        className="workspace"
+        onClickCapture={(e) => {
+          if (
+            transform &&
+            e.target instanceof Element &&
+            e.target.closest(
+              '.tabs,.layer,.history-panel,.lock-strip,.layer-tools,.selected-props>button',
+            ) &&
+            !e.target.closest('.transform-props')
+          ) {
+            e.preventDefault()
+            e.stopPropagation()
+            const element = e.target.closest('button') ?? e.target
+            requestNext(() =>
+              setTimeout(() => {
+                if (element instanceof HTMLElement && element.isConnected) element.click()
+              }, 0),
+            )
+          }
+        }}
+        onDragStartCapture={(e) => {
+          if (transform) e.preventDefault()
+        }}
+      >
         {bars && space.chrome.tools && <Toolbar />}
-        <Studio tab={tab} menu={bound.layer!} screen={screen}>
+        <Studio
+          tab={tab && transform ? { ...tab, pending: 'transform' } : tab}
+          menu={bound.layer!}
+          screen={screen}
+        >
           <main
             onDragOver={(e) => {
               e.preventDefault()
@@ -228,7 +283,8 @@ export function App() {
             onDrop={(e) => {
               e.preventDefault()
               setDrag(false)
-              if (!busy) void openSources(Array.from(e.dataTransfer.files), !!tab && e.shiftKey)
+              if (!busy && !transform)
+                void openSources(Array.from(e.dataTransfer.files), !!tab && e.shiftKey)
             }}
           >
             {tab ? (
@@ -238,6 +294,9 @@ export function App() {
                 )}
                 <div className="stage" style={{ background: settings.background }}>
                   <Canvas key={tab.session} session={tab.session} doc={screen!} view={tab.view} />
+                  {state.tool === 'move' && !state.temporaryHand && (
+                    <MoveOverlay key={tab.session} tab={tab} menu={bound.layer!} />
+                  )}
                   {settings.diagnostics && <Monitor tab={tab} />}
                 </div>
               </>
@@ -256,6 +315,7 @@ export function App() {
       {!focus && space.chrome.statusBar && <Status />}
       <WorkspaceDialogs menus={registered} />
       <WorkspaceNotice />
+      <MoveDialog />
       <input
         hidden
         ref={input}

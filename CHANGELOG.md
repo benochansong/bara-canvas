@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0-alpha · PHASE 007
+
+- Use V for canvas selection, drag, duplication, snapping and alignment. Edit → Free Transform edits geometry, pivot, interpolation and perspective. Press Enter to apply or Escape to cancel.
+
 ## 0.6.0-alpha · PHASE 006
 
 - Added split docks, grouped and floating panels, compact rails, six workspaces, named layouts, recovery and .bworkspace exchange.

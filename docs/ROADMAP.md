@@ -106,3 +106,7 @@ The sequence is a development proposal. Check CHANGELOG for shipped behavior. Ea
 ## 006 delivered
 
 Docking, profile exchange and interface customization are available. The next milestone adds selection and affine editing on the central canvas.
+
+## 007 · Move and transform
+
+Canvas selection and source-preserving affine and perspective transforms delivered. Next are document sizing, resampling and crop.

@@ -1,3 +1,4 @@
+import { moveKey, move } from '../engines/transform/session'
 import { chord } from '../workspace/layout/shortcuts'
 import { gesture as layoutGesture } from '../workspace/layout/gesture'
 import { screenMode, studio } from '../workspace/layout/store'
@@ -19,6 +20,11 @@ export function useKeys(menus: Menus, blocked: boolean, dirty: boolean) {
       )
         return
       if (layoutGesture || e.defaultPrevented) return
+      if (moveKey(e)) {
+        e.preventDefault()
+        return
+      }
+      if (move().dragging) return
       if (e.key === 'Escape' && studio().mode !== 'standard') {
         void screenMode('standard')
         return

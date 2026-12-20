@@ -1,3 +1,4 @@
+import { drawMapped } from '../transform/sampling'
 import type { RasterDocument } from '../../core/document/model'
 import type { Layer } from '../../core/layer/model'
 import { isIdentity, type BlendMode } from '../../core/layer/blend'
@@ -90,6 +91,15 @@ export function composite(
             }
           }
       } else {
+        if (l.resourceId && (l.projection || l.interpolation === 'bilinear')) {
+          drawMapped(out, l, resources.get(l.resourceId))
+          return
+        }
+        if (l.interpolation === 'nearest') out.imageSmoothingEnabled = false
+        if (l.interpolation === 'highQuality') {
+          out.imageSmoothingEnabled = true
+          out.imageSmoothingQuality = 'high'
+        }
         out.translate(l.x, l.y)
         if (!isIdentity(l.transform)) out.transform(...l.transform)
         if (l.resourceId) out.drawImage(resources.get(l.resourceId), 0, 0, l.width, l.height)

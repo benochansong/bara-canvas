@@ -1,0 +1,5 @@
+# Projective rendering
+
+Distort moves one corner independently. Perspective mirrors its dominant-axis displacement on the adjacent corner. Editing the numeric corners also allows arbitrary convex targets. The homography equals the destination unit-square basis times the inverse source basis. An orientation change is rejected. The compositor concatenates the current view and layer matrix and samples destination pixel centers through the inverse. There are no mesh diagonals.
+
+Source reads use 256² RGBA blocks in a 64-block LRU. Dispose them when their bitmap closes. The destination uses one 256² block at a time. Nearest copies the pixel. Bilinear uses premultiplied-alpha weights. Projective High Quality uses cubic convolution over a 4×4 neighborhood. Affine High Quality delegates to browser smoothing. Automatic chooses browser drawing for affine and bilinear for projection. Zoomed previews can use document tiles. Export and merge use document resolution. Interpolation changes the rendering of a source without rewriting it. Large projections run on the main thread and can be slow.

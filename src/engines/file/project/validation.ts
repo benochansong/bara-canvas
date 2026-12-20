@@ -1,3 +1,4 @@
+import { matrix, normalized } from '../../transform/matrix'
 import { labels } from '../../../core/layer/model'
 import { LayerTree } from '../../../core/layer/tree'
 import { isIdentity } from '../../../core/layer/blend'
@@ -95,6 +96,11 @@ const base = {
   height: side,
   metadata,
   order: z.int().nonnegative(),
+  projection: z.tuple([pan, pan]).optional(),
+  pivot: z.strictObject({ x: pan, y: pan }).optional(),
+  interpolation: z.enum(['automatic', 'nearest', 'bilinear', 'highQuality']).optional(),
+  transformVersion: z.literal(1).optional(),
+  transformRevision: z.int().nonnegative().optional(),
   transform: z.tuple([pan, pan, pan, pan, pan, pan]),
 }
 const layersSchema = z
@@ -178,6 +184,8 @@ export async function validate(files: Entries, limit: number) {
         layer.parentId === null &&
           (layer.type === 'image' || (layer.type === 'background' && index === 0)),
       )
+    normalized(matrix(layer), layer)
+    if (layer.projection) check(layer.transformVersion === 1 && !!layer.resourceId)
     if (layer.type === 'group') check(isIdentity(layer.transform) && layer.x === 0 && layer.y === 0)
     if (layer.type === 'background' || layer.type === 'group')
       check(layer.width === data.width && layer.height === data.height)

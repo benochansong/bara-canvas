@@ -31,3 +31,7 @@ Baseline required features are raster, rgb8 and normal. Non-normal modes add ble
 ## Layer tree extension
 
 0.4 writers declare layerTree as required so earlier readers reject the extended payload safely. Each entry adds parentId, label, positionLock, pixelLock, alphaLock, createdAt, modifiedAt, contentRevision and thumbnailRevision. Older entries default to root, none, false and zero respectively. The document background describes creation settings. Its original layer can now move or be removed. New group nodes are untransformed document-sized isolation boundaries. A null raster reference represents a transparent blank. See [order and validation](LAYER_TREE.md).
+
+## 007 · Move and transform
+
+The 1.0.0 envelope adds required capability transformV1 when a layer carries transformVersion 1, transformRevision, projection [g,h], document-space pivot or interpolation. Earlier readers reject this capability. Legacy affine position and coefficients remain readable. Width and height are original asset dimensions. See [matrix](TRANSFORM_MATRIX.md).

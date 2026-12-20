@@ -16,8 +16,38 @@ export interface Reversible<T> {
   dispose(): void
 }
 export type Action =
-  StackCommand['action'] | 'renameDocument' | 'documentProperties' | 'restoreSnapshot' | 'batch'
+  | StackCommand['action']
+  | 'freeTransform'
+  | 'moveLayer'
+  | 'duplicateMove'
+  | 'transformScale'
+  | 'transformRotate'
+  | 'flipX'
+  | 'flipY'
+  | 'transformSkew'
+  | 'distort'
+  | 'perspective'
+  | 'resetTransform'
+  | 'alignLayers'
+  | 'spaceLayers'
+  | 'renameDocument'
+  | 'documentProperties'
+  | 'restoreSnapshot'
+  | 'batch'
 export const registry = {
+  freeTransform: 'freeTransform',
+  moveLayer: 'moveLayer',
+  duplicateMove: 'duplicateMove',
+  transformScale: 'transformScale',
+  transformRotate: 'transformRotate',
+  flipX: 'flipX',
+  flipY: 'flipY',
+  transformSkew: 'transformSkew',
+  distort: 'distort',
+  perspective: 'perspective',
+  resetTransform: 'resetTransform',
+  alignLayers: 'alignLayers',
+  spaceLayers: 'spaceLayers',
   newLayer: 'newLayer',
   newGroup: 'newGroup',
   insert: 'insert',
@@ -83,6 +113,7 @@ function apply(state: EditState, content: Content) {
   return { selected, doc: { ...state.doc, ...data } }
 }
 const mergeable = new Set<Action>([
+  'moveLayer',
   'opacity',
   'blendMode',
   'moveUp',

@@ -1,0 +1,7 @@
+# Move Tool
+
+Press V. Layer mode checks visible images front to back, including parent visibility and opacity. It rejects out-of-bounds points, inverts the full matrix and reads source alpha from a cached tile. Alpha threshold is configurable. Group mode picks the outermost group. Blank clicks clear selection, except with Shift or Auto Select off. Ctrl or Cmd temporarily picks leaves. Shift toggles membership. Locked targets can be inspected but an ancestor or member position lock blocks the whole movement. Empty layers and solid backgrounds have no image source and do not participate.
+
+Drag at least three CSS pixels. Shift constrains direction. Alt duplicates the selected branches on movement, sharing sources. Escape restores selection. Off-canvas pixels remain available. Turn off Auto Select to move a selection back from outside. Arrow keys nudge by 1 or 10 document pixels with Shift. Edit → Move Settings changes these steps.
+
+Use corner handles for proportional scaling and edges for single axes. Shift inverts the ratio lock. Alt scales about the pivot. Drag the round handle above the edge to rotate, holding Shift for 15° steps by default. Drag the pivot or choose a reference in the nine-point grid. The single-layer custom pivot persists. Multi-layer pivot is session-local. Small boxes omit midpoint handles. Use the right-click menu or Edit for additional modes. The numeric strip scrolls and the Properties panel offers additional fields.

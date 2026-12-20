@@ -1,0 +1,126 @@
+dialog {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid #414958;
+  border-radius: 13px;
+  box-shadow: 0 22px 75px #0009;
+  padding: 22px;
+  width: min(450px, 92vw);
+  max-height: 90vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+dialog::backdrop {
+  background: #050810a3;
+}
+dialog header,
+dialog footer,
+.setting,
+.fields {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+}
+dialog header {
+  justify-content: space-between;
+  margin: -8px 0 20px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 12px;
+}
+dialog h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+dialog p {
+  color: var(--sub);
+  margin: 12px 0;
+  line-height: 1.65;
+}
+dialog label:not(.language) {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 13px 0;
+  color: var(--sub);
+  font-size: 12px;
+  font-weight: 500;
+}
+dialog label input,
+dialog label select {
+  color: var(--text);
+  font-size: 13px;
+  width: 100%;
+}
+dialog select:disabled {
+  opacity: 0.75;
+}
+.fields {
+  align-items: flex-end;
+  margin: 13px 0;
+}
+.fields label:not(.language) {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.fields button {
+  padding: 0 2px;
+  height: 34px;
+}
+dialog footer {
+  margin-top: 24px;
+  justify-content: flex-end;
+}
+dialog footer button {
+  min-height: 35px;
+  padding: 0 15px;
+  background: var(--raised);
+  border-color: #404758;
+}
+.setting {
+  justify-content: space-between;
+  padding: 6px 0;
+}
+kbd {
+  font: 12px var(--font);
+  color: var(--sub);
+}
+.danger {
+  color: #ffb4b4;
+}
+dialog .warning,
+.render-error {
+  color: #ffbc86;
+}
+.toast {
+  position: fixed;
+  bottom: 42px;
+  right: 20px;
+  z-index: 20;
+  display: flex;
+  align-items: flex-start;
+  max-width: 460px;
+  background: #39232c;
+  color: #ffc2c2;
+  box-shadow: 0 8px 22px #0006;
+  border: 1px solid #985364;
+  gap: 8px;
+  border-radius: 8px;
+  padding: 12px;
+}
+.toast div {
+  max-height: 35vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.toast p {
+  padding: 6px;
+}
+.render-error {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #222;
+  overflow: auto;
+}

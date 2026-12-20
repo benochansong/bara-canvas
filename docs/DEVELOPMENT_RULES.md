@@ -1,0 +1,8 @@
+# Development rules
+
+1. Review the working tree, previous release notes and regression tests before changing behavior. Preserve user files, local preferences and working features.
+2. Keep domain data serializable. Delegate storage, rendering and decoding to focused services. Own and release bitmaps, object URLs, worker jobs and event listeners explicitly.
+3. Never transmit local pixels automatically or embed credentials. Require explicit user action for overwrites. Avoid network dependencies in the editor.
+4. Keep strict TypeScript, typed translations, keyboard alternatives and visible disabled states. Check both languages at 1280 × 720 and a larger desktop size.
+5. Test each change at the narrowest useful level and add browser coverage for user flows. Verify transparency, native resolution and independent tabs. Run type checking, ESLint, Prettier, Vitest, Playwright and a production build. Report actual results and limitations.
+6. Pin compatible packages in the lockfile, review licenses and preserve notices. Update documentation and the changelog with behavior changes. Keep generated build output, tests' artifacts and local secrets out of Git.

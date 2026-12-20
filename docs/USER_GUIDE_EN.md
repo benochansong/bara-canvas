@@ -1,4 +1,4 @@
-# BARA CANVAS 1.6.0-alpha · Getting started
+# BARA CANVAS 1.7.0-alpha · Getting started
 
 Use a current desktop browser at 1280 × 720 or larger. Keep the original files. Alpha works locally and stores recovery copies in this browser profile.
 
@@ -36,3 +36,7 @@ Use Layer Style to add strokes, lighting and shadows. Drag a shadow on the canva
 ## PHASE 016
 
 Use Layer → Smart Objects to convert a layer or adjacent siblings. Double-click its thumbnail, edit in the new tab, and press Ctrl+S. Save the parent project separately. Ctrl+J shares a source. New Smart Object via Copy starts an independent document. File → Place Embedded or Place Linked opens a placement preview. Use Window → Assets to inspect, export or repair sources.
+
+## PHASE 017
+
+Edit → Copy preserves the selected layer structure in Window → Clipboard History. Use Select → Pixel Selection to define a feathered rectangle, ellipse or polygon. Paste Into and Paste Outside create an isolated group with a fixed mask. Edit → Duplicate Array previews a layout, and Apply records one operation. Step and Repeat counts additional copies.

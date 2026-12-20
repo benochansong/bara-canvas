@@ -5,7 +5,7 @@ import { releaseBlends } from '../engines/blend/renderer'
 import type { CoverageView, Appearance } from '../engines/blend/settings'
 import { clipSelection } from '../core/layer/clipping'
 import { releaseClips } from '../engines/render/clipping'
-import { forkLinks } from '../core/layer/links'
+import { duplicateDocument } from '../engines/clipboard/transfer'
 import type { LayerComp } from '../core/layer/comps'
 import type { Effect } from '../core/layer/effects'
 import { create } from 'zustand'
@@ -25,6 +25,8 @@ import { releaseRenderSession } from '../engines/render/engine'
 import { resources, ownedIds, imageIds } from '../services/resources'
 
 export interface Tab extends Timeline {
+  selectionMask?: import('../engines/clipboard/mask').AlphaMask
+  repeatMatrix?: import('../engines/transform/matrix').Matrix
   independent?: string[]
   owner?: { parent: string; asset: string; revision: number; path: string[]; source?: Blob }
   smartPreview?: RasterDocument
@@ -252,19 +254,7 @@ export const useWorkspace = create<Workspace>((set, get) => {
       set((s) => {
         const source = current(s)
         if (!source) return s
-        const now = Date.now()
-        const doc: RasterDocument = {
-          ...forkLinks(structuredClone(source.doc)),
-          id: crypto.randomUUID(),
-          projectId: crypto.randomUUID(),
-          name: source.doc.name.slice(0, 230) + ' ' + suffix,
-          createdAt: now,
-          modifiedAt: now,
-          dirty: true,
-          lastSavedAt: null,
-          revision: 1,
-          savedRevision: null,
-        }
+        const doc = duplicateDocument(source.doc, source.doc.name.slice(0, 230) + ' ' + suffix)
         for (const id of imageIds(doc)) resources.retain(id)
         return {
           tabs: [

@@ -90,7 +90,7 @@ export function verifyKeys(keys: Bindings, defs: Definition[]) {
   for (const d of defs) {
     const k = keyFor(d, result)
     if (!k) continue
-    ensure(!reserved(k) && !used.has(k))
+    ensure((!reserved(k) || (d.id === 'againTransform' && k === 'Ctrl+Shift+T')) && !used.has(k))
     used.add(k)
   }
   return result

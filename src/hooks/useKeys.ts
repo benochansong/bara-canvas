@@ -1,16 +1,20 @@
-import { openSources } from '../services/lifecycle'
 import { requestEdit } from '../engines/image/controller'
-import { current } from '../stores/workspace'
+
 import { cropKey, image } from '../engines/image/controller'
 import { moveKey, move } from '../engines/transform/session'
 import { chord } from '../workspace/layout/shortcuts'
 import { gesture as layoutGesture } from '../workspace/layout/gesture'
 import { screenMode, studio } from '../workspace/layout/store'
 import { useEffect, useRef } from 'react'
-import { useWorkspace } from '../stores/workspace'
+import { current, useWorkspace } from '../stores/workspace'
 import type { Menus } from '../workspace/menus/MenuBar'
 
-export function useKeys(menus: Menus, blocked: boolean, dirty: boolean) {
+export function useKeys(
+  menus: Menus,
+  blocked: boolean,
+  dirty: boolean,
+  receive: (data: DataTransfer) => void,
+) {
   const gesture = useRef('')
   useEffect(() => {
     const hand = (active: boolean) => useWorkspace.setState({ temporaryHand: active })
@@ -69,7 +73,7 @@ export function useKeys(menus: Menus, blocked: boolean, dirty: boolean) {
         .find((item) =>
           shortcut === 'Ctrl+Y' && e.ctrlKey ? item.key === 'redo' : item.shortcut === shortcut,
         )
-      if (item?.key === 'pasteImage' && shortcut === 'Ctrl+V') return
+      if (item?.key === 'clipPaste' && shortcut === 'Ctrl+V') return
       if (item) {
         e.preventDefault()
         if (!item.disabled && (item.key === 'moveUp' || item.key === 'moveDown')) {
@@ -91,14 +95,10 @@ export function useKeys(menus: Menus, blocked: boolean, dirty: boolean) {
           e.target.closest('input,textarea,select,[contenteditable]'))
       )
         return
-      const files = Array.from(e.clipboardData?.files ?? []).filter((f) =>
-        f.type.startsWith('image/'),
-      )
-      if (!files.length) return
+      if (!e.clipboardData || document.querySelector('dialog[open]')) return
       e.preventDefault()
-      const action = menus.edit?.find((m) => m.key === 'pasteImage')
-      if (!action?.disabled)
-        requestEdit(() => void openSources(files, !!current(useWorkspace.getState())))
+      const data = e.clipboardData
+      requestEdit(() => receive(data))
     }
     window.addEventListener('paste', paste)
     function up(e: KeyboardEvent) {
@@ -117,7 +117,7 @@ export function useKeys(menus: Menus, blocked: boolean, dirty: boolean) {
       window.removeEventListener('keyup', up)
       window.removeEventListener('blur', blur)
     }
-  }, [menus, blocked])
+  }, [menus, blocked, receive])
   useEffect(() => {
     if (!dirty) return
     function warn(e: BeforeUnloadEvent) {

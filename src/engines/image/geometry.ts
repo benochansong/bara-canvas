@@ -1,3 +1,4 @@
+import { mapMask } from '../clipboard/mask'
 import { scaled } from '../styles/model'
 import { type RasterDocument } from '../../core/document/model'
 import { layerDefaults, type Layer } from '../../core/layer/model'
@@ -34,7 +35,7 @@ export function reframe(
   if (same && doc.width === width && doc.height === height) return doc
   const layers = doc.layers.map((l) =>
     l.type === 'group'
-      ? { ...l, width, height }
+      ? { ...l, width, height, pasteMask: l.pasteMask && mapMask(l.pasteMask, m) }
       : same && l.type !== 'background'
         ? l
         : transformed(l, m),

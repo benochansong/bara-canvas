@@ -1,3 +1,4 @@
+import { applyMask } from '../clipboard/mask'
 import { renderStyle } from '../styles/renderer'
 import { visibleStyle } from '../styles/model'
 import { clipBlocks, stamp } from './clipping'
@@ -215,7 +216,7 @@ export function composite(
       if (kind === 'children') {
         const list = children.get(l.id)
         if (!list) return
-        if (l.composition === 'passThrough') {
+        if (l.composition === 'passThrough' && !l.pasteMask) {
           drawList(out, list)
           return
         }
@@ -243,6 +244,7 @@ export function composite(
                 transform.f,
               )
               drawList(inner, list)
+              if (l.pasteMask) applyMask(inner, l.pasteMask)
               applySurface(inner, l.effects)
               if (inner.isContextLost?.()) throw new Error('canvasError')
               out.drawImage(temp, x, y)

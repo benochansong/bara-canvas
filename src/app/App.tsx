@@ -3,7 +3,11 @@ import { useStyles } from '../workspace/panels/styles/Editor'
 import { useBlending } from '../workspace/panels/blending/Blending'
 import { useRelations, PreviewExit } from '../workspace/panels/layers/Relations'
 import { Isolation, useAdvanced } from '../workspace/panels/layers/Advanced'
-import { direct, pasteImage } from '../services/exportFiles'
+import { useClip } from '../workspace/clipboard/Clipboard'
+import { Outline } from '../workspace/clipboard/Controls'
+import { cursor } from '../services/clipboard'
+import { screenToDocument } from '../engines/render/coordinates'
+import { direct } from '../services/exportFiles'
 import '../workspace/dialogs/files/files.css'
 import { ImportDialog } from '../workspace/dialogs/files/Import'
 import { accept } from '../engines/file/registry'
@@ -122,6 +126,7 @@ export function App() {
   const advanced = useAdvanced(tab)
   const styles = useStyles(tab)
   const smart = useSmart(tab, busy || editing)
+  const clip = useClip(tab, busy, styles.menu)
   const blending = useBlending(tab)
   const relations = useRelations(tab, () => show({ type: 'exportSelected' }))
   const layers = useLayerMenus(tab, rename, () => insert.current?.click(), busy)
@@ -154,7 +159,7 @@ export function App() {
       { key: 'placeImage', run: () => selectFiles('place'), disabled: !doc || busy },
       ...smart.file,
       { key: 'importSettings', run: () => selectFiles('preview'), disabled: busy },
-      { key: 'pasteNew', run: () => void pasteImage(true), disabled: busy },
+      clip.file,
       {
         key: 'save',
         run: () => void saveCurrent(),
@@ -241,14 +246,7 @@ export function App() {
     ],
     edit: [
       ...history.edit,
-      {
-        key: 'copyImage',
-        shortcut: 'Ctrl+C',
-        run: () => void direct('selected'),
-        disabled: !tab?.selected.length || busy,
-      },
-      { key: 'copyComposite', run: () => void direct('merged'), disabled: !tab || busy },
-      { key: 'pasteImage', shortcut: 'Ctrl+V', run: () => void pasteImage(), disabled: busy },
+      ...clip.edit,
       ...moveMenus(tab),
       { key: 'shortcutEditor', run: () => dialog('shortcutEditor'), divider: true },
       { key: 'preferences', run: preferences, divider: true },
@@ -259,10 +257,14 @@ export function App() {
         run: () => historyDialog('documentProperties'),
         disabled: !tab || !!tab.pending,
       },
+      clip.image,
       ...imageMenus(tab),
     ],
     layer: [
-      ...layers.menu.slice(0, 6),
+      ...layers.menu
+        .slice(0, 6)
+        .map((m) => (m.key === 'duplicateLayer' && clip.via ? clip.via : m)),
+      ...clip.layer,
       ...blending.menu,
       ...styles.menu,
       ...smart.layer,
@@ -270,7 +272,7 @@ export function App() {
       ...layers.menu.slice(6),
       ...advanced.menu,
     ],
-    select: layers.select,
+    select: [...layers.select, ...clip.select],
     filter: [{ key: 'gaussian' }],
     view: [
       {
@@ -328,6 +330,7 @@ export function App() {
     ],
     window: [
       smart.item,
+      clip.history,
       ...layout.windowItems.map((item) =>
         item.key === 'historyDiagnostics' ? history.window[1]! : item,
       ),
@@ -365,6 +368,7 @@ export function App() {
     !!modal ||
       !!ui.modal ||
       !!prompt ||
+      !!clip.dialog ||
       !!smart.dialog ||
       !!styles.dialog ||
       !!blending.dialog ||
@@ -378,6 +382,7 @@ export function App() {
       !!imaging.modal ||
       !!imaging.next,
     tabs.some((t) => t.doc.dirty) || editing,
+    clip.receive,
   )
   return (
     <>
@@ -440,7 +445,21 @@ export function App() {
                 {!focus && space.chrome.documentTabs && (
                   <Tabs create={() => create()} close={close} />
                 )}
-                <div className="stage" style={{ background: settings.background }}>
+                <div
+                  className="stage"
+                  onPointerMove={(e) => {
+                    const p = screenToDocument(
+                      { x: e.clientX, y: e.clientY },
+                      e.currentTarget.getBoundingClientRect(),
+                      tab.doc,
+                      state.area,
+                      tab.view,
+                    )
+                    if (p.x >= 0 && p.y >= 0 && p.x < tab.doc.width && p.y < tab.doc.height)
+                      cursor.set(tab.session, p)
+                  }}
+                  style={{ background: settings.background }}
+                >
                   <Canvas key={tab.session} session={tab.session} doc={screen!} view={tab.view} />
                   {state.tool === 'move' && !state.temporaryHand && (
                     <MoveOverlay key={tab.session} tab={tab} menu={bound.layer!} />
@@ -448,6 +467,7 @@ export function App() {
                   {imaging.crop && !state.temporaryHand && (
                     <CropOverlay s={imaging.crop} tab={tab} />
                   )}
+                  <Outline tab={tab} />
                   <Isolation tab={tab} />
                   <PreviewExit tab={tab} />
                   {settings.diagnostics && <Monitor tab={tab} />}
@@ -500,6 +520,7 @@ export function App() {
       <HistoryDialogs />
       {layers.dialog}
       {advanced.dialog}
+      {clip.dialog}
       {smart.dialog}
       {styles.dialog}
       {blending.dialog}

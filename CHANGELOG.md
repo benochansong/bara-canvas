@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.0-alpha · PHASE 017
+
+Editable clipboard entries, cross-document transfer, selection masks, transform repetition and linear, grid and radial arrays.
+
+[Korean validation report](docs/PHASE_017_REPORT.md)
+
 ## 1.6.0-alpha · PHASE 016
 
 Smart objects support shared and independent copies, editable nested projects, cached external sources, replacement, smart filters and portable packages.

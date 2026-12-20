@@ -25,7 +25,7 @@ test('A C D · five rasters, rename, lock protection, nested selection, undo and
   await page.keyboard.press('Enter')
   await expect(rows.first()).toContainText('Accent')
   await page.keyboard.press('Control+j')
-  await expect(rows.first()).toContainText('Accent copy')
+  await expect(rows.first()).toContainText('Accent Copy')
   await page.keyboard.press('Delete')
   await expect(rows).toHaveCount(6)
   await page.keyboard.press('Control+z')

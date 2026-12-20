@@ -1,3 +1,4 @@
+import { messages } from '../../i18n'
 import { copyStyle } from '../../engines/styles/model'
 import { copyLinks, trimLinks } from './links'
 import { reconcileClips, Chains } from './clipping'
@@ -165,7 +166,8 @@ export function plan(doc: RasterDocument, selected: string[], edit: Edit, ids = 
     for (const l of doc.layers) {
       if (!chosen.has(l)) continue
       guard(l, 'lock')
-      const base = l.name.replace(/ copy( \d+)?$/, '').slice(0, 240) + ' copy'
+      const base =
+        l.name.replace(/ (copy|복사본)( \d+)?$/i, '').slice(0, 240) + ' ' + messages().copy
       let name = base,
         i = 2
       while (names.has(name)) name = base + ' ' + i++
@@ -176,6 +178,15 @@ export function plan(doc: RasterDocument, selected: string[], edit: Edit, ids = 
       for (const item of tree.branch(l))
         block.push({
           ...item,
+          ...(item.smart
+            ? {
+                smart: {
+                  ...item.smart,
+                  filters: item.smart.filters.map((f) => ({ ...f, id: crypto.randomUUID() })),
+                },
+              }
+            : {}),
+          ...(item.pasteMask ? { pasteMask: { ...item.pasteMask, id: crypto.randomUUID() } } : {}),
           ...(item.style ? { style: copyStyle(item.style) } : {}),
           ...(item.effects ? { effects: cloneEffects(item.effects) } : {}),
           name: item === l ? name : item.name,

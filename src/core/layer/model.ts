@@ -24,6 +24,7 @@ export const locks = [
 export type Lock = (typeof locks)[number]
 export const MAX_NODES = 1024
 interface LayerBase extends Bounds {
+  pasteMask?: import('../../engines/clipboard/mask').AlphaMask
   id: string
   name: string
   visible: boolean

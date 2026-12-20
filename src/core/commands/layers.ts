@@ -18,6 +18,21 @@ export interface Reversible<T> {
   dispose(): void
 }
 export type Action =
+  | 'clipCut'
+  | 'clipPaste'
+  | 'pasteInto'
+  | 'pasteOutside'
+  | 'pasteAt'
+  | 'pasteObject'
+  | 'pasteTransform'
+  | 'layerCut'
+  | 'advancedDuplicate'
+  | 'stepRepeat'
+  | 'linearArray'
+  | 'gridArray'
+  | 'radialArray'
+  | 'againTransform'
+  | 'againCopy'
   | 'smartConvert'
   | 'placeEmbedded'
   | 'placeLinked'
@@ -161,6 +176,21 @@ export const registry = {
   duplicateStyleFx: 'duplicateStyleFx',
   addStyleFx: 'addStyleFx',
   smartConvert: 'smartConvert',
+  clipCut: 'clipCut',
+  clipPaste: 'clipPaste',
+  pasteInto: 'pasteInto',
+  pasteOutside: 'pasteOutside',
+  pasteAt: 'pasteAt',
+  pasteObject: 'pasteObject',
+  pasteTransform: 'pasteTransform',
+  layerCut: 'layerCut',
+  advancedDuplicate: 'advancedDuplicate',
+  stepRepeat: 'stepRepeat',
+  linearArray: 'linearArray',
+  gridArray: 'gridArray',
+  radialArray: 'radialArray',
+  againTransform: 'againTransform',
+  againCopy: 'againCopy',
   placeEmbedded: 'placeEmbedded',
   placeLinked: 'placeLinked',
   smartEdit: 'smartEdit',

@@ -220,7 +220,13 @@ it('duplicates independent chain and links, cleans singletons, forks document ID
   expect(linkIndex(tab().doc.links).has(tab().doc.activeLayerId)).toBe(false)
   state.duplicate('copy')
   expect(tab().doc.links![0]!.id).not.toBe(d.links![0]!.id)
-  state.selectLayers(ids.slice(1))
+  const copied = tab().doc.links![0]!.ids
+  expect(copied).toHaveLength(ids.length)
+  expect(copied.every((id) => !ids.includes(id) && tab().doc.layers.some((l) => l.id === id))).toBe(
+    true,
+  )
+  expect(tab().doc.layers[1]!.clip?.base).toBe(copied[0])
+  state.selectLayers(copied.slice(1))
   state.perform({ kind: 'deleteLayer' })
   expect(tab().doc.links).toHaveLength(1)
 })

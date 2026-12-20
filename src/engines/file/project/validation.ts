@@ -1,3 +1,4 @@
+import { maskSchema } from '../../clipboard/mask'
 import { entry, wireSmart, type Smart, type Asset } from '../../smart/model'
 import { directory } from './compression'
 import { styleSchema, lightSchema } from '../../styles/model'
@@ -130,7 +131,12 @@ const layersSchema = (smart: z.ZodType<Smart>) =>
   z
     .array(
       z.discriminatedUnion('type', [
-        z.strictObject({ ...base, type: z.literal('group'), resourceId: z.null() }),
+        z.strictObject({
+          ...base,
+          type: z.literal('group'),
+          pasteMask: maskSchema.optional(),
+          resourceId: z.null(),
+        }),
         z.strictObject({ ...base, type: z.literal('raster'), resourceId: id.nullable() }),
         z.strictObject({
           ...base,

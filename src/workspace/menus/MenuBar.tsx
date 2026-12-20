@@ -23,6 +23,9 @@ export interface MenuItem {
     | 'blendTools'
     | 'styleTools'
     | 'smartObjects'
+    | 'pasteSpecial'
+    | 'arrayMenu'
+    | 'repeatMenu'
   key: TextKey
   run?: (gesture?: string) => void
   shortcut?: string

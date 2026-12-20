@@ -1,4 +1,4 @@
-# BARA CANVAS 1.6.0-alpha · Known limitations
+# BARA CANVAS 1.7.0-alpha · Known limitations
 
 - **Persistence**. Download confirmation requires a manual disk check. Recent entries may require reselecting the file. Browser profile, origin, quota, permissions and private mode affect local backups. Last unsaved edits, undo stacks and session snapshots may be lost on reload. Save a separate .bcanvas before closing.
 - **Compatibility**. Desktop localhost or HTTPS is required for the complete workflow. Browser chrome can intercept shortcuts. Access to clipboard, fullscreen and direct file writes varies. Use menus, file input and downloads. Windows Playwright WebKit coverage does not establish Safari compatibility.
@@ -31,3 +31,7 @@ Extreme effect halos use lower-resolution masks. Style effects blend within an i
 ## PHASE 016
 
 Link checks run on demand. Browsers without durable handles require reselection. Source files are never overwritten on child save. Placement stores the selected bytes, while conversion starts from decoded pixels. Limit 8,192 px per side, 16 nested levels, 64 bitmap IDs, 64 smart assets per archive and 320 MiB per project. PSD exports the rendered appearance of smart content. See [Phase 016](PHASE_016_REPORT.md) for limits.
+
+## PHASE 017
+
+System clipboard access requires browser support and permission. Choose Clipboard History for an explicit internal copy if a paste cannot be identified. Clipboard history is session-only. Selection masks use editable parameters at creation and stay fixed on the pasted group. Cut protects smart and styled pixels. Browser-reserved shortcuts may require remapping. See [Phase 017](PHASE_017_REPORT.md).

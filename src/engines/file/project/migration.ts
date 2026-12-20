@@ -16,6 +16,7 @@ const supported = [
   'advancedBlendV1',
   'layerStyleV1',
   'smartObjectV1',
+  'pasteMaskV1',
 ]
 export function requiredFeatures(
   layers: Layer[],
@@ -64,6 +65,7 @@ export function requiredFeatures(
   )
     features.push('layerStyleV1')
   if (layers.some((l) => l.smart)) features.push('smartObjectV1')
+  if (layers.some((l) => l.pasteMask)) features.push('pasteMaskV1')
   if (tree) features.push('layerTree')
   return features
 }

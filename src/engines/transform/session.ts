@@ -86,6 +86,7 @@ function defaults(): z.infer<typeof prefs> {
   }
 }
 export type Session = {
+  delta?: Matrix
   id: string
   source: Tab
   draft: EditState
@@ -177,7 +178,15 @@ export function preview(
     quality,
     s.free || (action !== 'moveLayer' && action !== 'duplicateMove'),
   )
-  return { ...s, draft, pivot, custom, action, quad: s.quad.map((p) => project(m, p)) as Quad }
+  return {
+    ...s,
+    delta: mul(m, s.delta ?? identity),
+    draft,
+    pivot,
+    custom,
+    action,
+    quad: s.quad.map((p) => project(m, p)) as Quad,
+  }
 }
 export function changed(a: EditState, b: EditState) {
   return (
@@ -231,6 +240,7 @@ export function apply(s = move().active, gesture?: string) {
       useHistoryPrefs.getState().coalesce ? gesture : undefined,
     )
     guard(workspace().record(t.session, command))
+    if (s.delta) workspace().patch(t.session, (tab) => ({ ...tab, repeatMatrix: s.delta }))
   }
   cancel()
 }

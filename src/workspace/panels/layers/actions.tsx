@@ -1,3 +1,4 @@
+import { Chains } from '../../../core/layer/clipping'
 import { useState } from 'react'
 import { Dialog } from '../../../components/Dialog'
 import { messages, useText, type TextKey } from '../../../i18n'
@@ -54,6 +55,8 @@ export function useLayerMenus(
     groups = !none && roots.every((l) => l.type === 'group')
   const locked = roots.some((l) => !tree!.allowed(l))
   const allLocked = !none && roots.every((l) => l.locked)
+  const orphans =
+    tree && roots.some((l) => new Chains(tree).byBase.get(l.id)?.some((v) => !roots.includes(v)))
   const lock = () => notice(messages().protectedLayer)
   item('newLayer', () => open('newLayer'), 'Ctrl+Shift+N')
   item('insert', insert, undefined, busy)
@@ -67,7 +70,10 @@ export function useLayerMenus(
         ? lock()
         : roots.some((l) => l.type === 'group')
           ? open('deleteLayer')
-          : perform({ kind: 'deleteLayer' }),
+          : (() => {
+              if (orphans) notice(messages().clipBreak)
+              perform({ kind: 'deleteLayer' })
+            })(),
     'Delete',
     none,
   )

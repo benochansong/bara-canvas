@@ -9,6 +9,7 @@ import { useWorkspace, current } from '../../stores/workspace'
 
 export interface MenuItem {
   title?: string
+  hint?: TextKey
   section?:
     | 'automate'
     | 'exportGroup'
@@ -17,6 +18,8 @@ export interface MenuItem {
     | 'layerLocks'
     | 'propertyTransfer'
     | 'designStates'
+    | 'relations'
+    | 'clipPreview'
   key: TextKey
   run?: (gesture?: string) => void
   shortcut?: string
@@ -174,6 +177,7 @@ export function MenuBar({ menus, preferences }: { menus: Menus; preferences: () 
                       menus[key]!.some((m) => m.section === item.key) ? 'true' : undefined
                     }
                     disabled={!item.run || item.disabled}
+                    title={item.hint && t[item.hint]}
                     className={item.divider ? 'divider' : ''}
                     onClick={(e) => {
                       if (!menus[key]!.some((m) => m.section === item.key)) {

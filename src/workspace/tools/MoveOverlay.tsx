@@ -13,7 +13,7 @@ import {
   length,
   type Quad,
 } from '../../engines/transform/matrix'
-import { hits } from '../../engines/transform/selection'
+import { hits, targets } from '../../engines/transform/selection'
 import {
   move,
   workspace,
@@ -33,6 +33,22 @@ export function MoveOverlay({ tab, menu }: { tab: Tab; menu: MenuItem[] }) {
   const t = useText(),
     { settings, active: s, guides, problem, readout } = useMove()
   const selected = selectedShape(tab)
+  function problemText() {
+    if (!problem) return readout
+    if (problem === 'lockedTransform') {
+      const { tree, leaves } = targets(tab)
+      const locked = leaves
+        .flatMap((l) => [l, ...tree.ancestors(l)])
+        .find((l) => l.locked || l.positionLock || l.transformLock)
+      if (locked)
+        return (
+          locked.name +
+          ' · ' +
+          t[locked.locked ? 'locked' : locked.positionLock ? 'positionLock' : 'transformLock']
+        )
+    }
+    return t[problem]
+  }
   const area = workspace().area
   const point = (p: { x: number; y: number }) => screenPoint(p, tab.doc, area, tab.view)
   const info = s ?? (settings.controlsBox && selected)
@@ -196,7 +212,7 @@ export function MoveOverlay({ tab, menu }: { tab: Tab; menu: MenuItem[] }) {
         />
       )}
       {(readout || problem) && (
-        <output role={problem ? 'alert' : undefined}>{problem ? t[problem] : readout}</output>
+        <output role={problem ? 'alert' : undefined}>{problemText()}</output>
       )}
       {context &&
         createPortal(

@@ -129,3 +129,15 @@ export function compileEffects(stack: Effect[]) {
     for (const pass of passes) pass(data)
   }
 }
+
+export function effectTraits(type: EffectType) {
+  return {
+    type,
+    color: true,
+    alpha: false,
+    bounds: false,
+    coverage: false,
+    space: 'source',
+    padding: 0,
+  } as const
+}

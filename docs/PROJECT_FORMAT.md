@@ -49,3 +49,7 @@ Format 1.0.0 remains unchanged. Image and PSD imports produce normalized RGB8 im
 The container remains 1.0.0. Legacy layers receive schemaVersion 1, Fill 1, false transformLock and effectLock, empty effects and isolated group behavior. Neutral projects omit new layer keys. Non-default data and saved comps require advancedLayerV1. Older readers can reject that requirement before loading. Unknown effects, versions and malformed records fail validation. Keep the source and reopen in a compatible build.
 
 layers.json stores fillOpacity, locks, optional composition and ordered effects. document.json stores optional comps and activeComp. Comps use layer UUID keys and carry no bitmap payload. Missing historical IDs remain admissible. Strict schema, duplicate ID, matrix, feature and resource checks run before tab creation. Isolation, effect bypass, numeric drafts, caches, property clipboard and previous-comp view stay session-only.
+
+## layerRelationsV1
+
+App 1.2.0-alpha retains .bcanvas and .bworkspace 1.0.0. The manifest requires layerRelationsV1 for links in document.json, clip records in layers.json or new relation capture keys in comps. The reader validates UUIDs, membership, references, sibling contiguity and supported versions. The flag lets older readers reject unsupported records before editing. Legacy files open without relationships. Recovery uses the same codec. Cache tiles, temporary bypass and preview flags are excluded. See [link fields](LAYER_LINKING.md) and [clip rules](CLIPPING_MASK.md).

@@ -1,3 +1,4 @@
+import type { Link } from '../layer/links'
 import type { LayerComp } from '../layer/comps'
 import { layerDefaults, type Layer } from '../layer/model'
 import type { Size } from '../types/geometry'
@@ -26,6 +27,7 @@ export interface RasterDocument extends Size {
   bitDepth: 8
   background: Background
   layers: Layer[]
+  links?: Link[]
   comps?: LayerComp[]
   activeComp?: string
   activeLayerId: string

@@ -11,3 +11,7 @@ A tab owns one reference per unique bitmap across current layers and reachable [
 ## Phase 011 · Advanced layers
 
 See [advanced model](ADVANCED_LAYER_ENGINE.md), [capabilities](LAYER_CAPABILITIES.md), [isolation](LAYER_ISOLATION.md) and [comps](LAYER_COMPS.md). The conservative visual envelope unions transformed group members. Transparent margins remain part of the geometric bounds. Use export trim for actual alpha bounds.
+
+## Relationships
+
+Select at least two members to [link movement](LAYER_LINKING.md). The chain icon pauses a group. A [clipping arrow](CLIPPING_MASK.md) locates the base. A count on the base describes the run above it. Select the whole chain before a move that should preserve every reference. Properties shows the group and base. The relationship diagnostics section reports live counts and timing samples.

@@ -11,8 +11,9 @@ const supported = [
   'transformV1',
   'canvasGeometry',
   'advancedLayerV1',
+  'layerRelationsV1',
 ]
-export function requiredFeatures(layers: Layer[], tree = true, comps = false) {
+export function requiredFeatures(layers: Layer[], tree = true, comps = false, relations = false) {
   const features = [...REQUIRED]
   if (layers.some((l) => l.blendMode !== 'normal')) features.push('blendModes')
   if (layers.some((l) => !isIdentity(l.transform))) features.push('affine')
@@ -37,6 +38,7 @@ export function requiredFeatures(layers: Layer[], tree = true, comps = false) {
     )
   )
     features.push('advancedLayerV1')
+  if (relations || layers.some((l) => l.clip)) features.push('layerRelationsV1')
   if (tree) features.push('layerTree')
   return features
 }

@@ -190,6 +190,49 @@ try {
         await expect(p.locator('.status')).toContainText('Recovered')
         await expect(p.locator('.status')).toContainText('32 × 48')
       })
+      await step('link-clip', async () => {
+        const act = async (t) => {
+          await menu('Layer', 'Layer relationships')
+          await p.getByRole('menuitem').filter({ hasText: t }).first().click()
+        }
+        const file = await p.evaluate(() => {
+          const c = document.createElement('canvas')
+          c.width = 100
+          c.height = 100
+          const g = c.getContext('2d')
+          g.fillStyle = '#2683ed80'
+          g.fillRect(25, 25, 50, 50)
+          return c.toDataURL().split(',')[1]
+        })
+        await input.setInputFiles({
+          name: 'blue-square.png',
+          mimeType: 'image/png',
+          buffer: Buffer.from(file, 'base64'),
+        })
+        await expect(p.locator('.layer')).toHaveCount(2)
+        await p.keyboard.press('Control+j')
+        await expect(p.locator('.layer')).toHaveCount(3)
+        const top = p.locator('.layer').first()
+        const r = await top.boundingBox()
+        await top.click({ position: { x: 86, y: r.height - 6 }, modifiers: ['Alt'] })
+        await expect(p.locator('.clip-mark')).toHaveCount(1)
+        const row = p.locator('.select-layer')
+        await row.nth(1).click({ modifiers: ['Control'] })
+        await menu('Layer', 'Link Layers')
+        await expect(p.locator('.link-mark')).toHaveCount(2)
+        await row.first().click()
+        await act('Manage layer links')
+        const dlg = p.getByRole('dialog')
+        await dlg.getByRole('textbox').fill('Fabric')
+        await dlg.locator('.primary').click()
+        await expect(p.locator('.link-mark').first()).toHaveAttribute('title', /Fabric/)
+        await act('Select Linked Layers')
+        await expect(p.locator('.select-layer[aria-pressed=true]')).toHaveCount(2)
+        await act('Release entire clipping chain')
+        await expect(p.locator('.clip-mark')).toHaveCount(0)
+        await p.keyboard.press('Control+z')
+        await expect(p.locator('.clip-mark')).toHaveCount(1)
+      })
       report.failed = null
     } catch (e) {
       report.issue = e.message.split('\n').slice(0, 4).join(' ').slice(0, 320)

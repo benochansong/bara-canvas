@@ -17,7 +17,13 @@ export async function encode(snapshot: Snapshot) {
   const { doc, view, appVersion, assets, preview } = snapshot
   const { layers, ...persisted } = doc
   const data = { ...persisted, dirty: undefined }
-  const features = requiredFeatures(layers, true, !!doc.comps?.length)
+  const features = requiredFeatures(
+    layers,
+    true,
+    !!doc.comps?.length,
+    !!doc.links ||
+      doc.comps?.some((c) => c.capture.links !== undefined || c.capture.clipping !== undefined),
+  )
   const files: Entries = {
     'manifest.json': json({
       format: MAGIC,

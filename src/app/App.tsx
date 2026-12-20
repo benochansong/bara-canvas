@@ -1,3 +1,4 @@
+import { useRelations, PreviewExit } from '../workspace/panels/layers/Relations'
 import { Isolation, useAdvanced } from '../workspace/panels/layers/Advanced'
 import { direct, pasteImage } from '../services/exportFiles'
 import '../workspace/dialogs/files/files.css'
@@ -116,6 +117,7 @@ export function App() {
   const rename = (id: string) => show({ type: 'rename', id })
   const close = (id: string) => void closeDocuments([id])
   const advanced = useAdvanced(tab)
+  const relations = useRelations(tab, () => show({ type: 'exportSelected' }))
   const layers = useLayerMenus(tab, rename, () => insert.current?.click(), busy)
   const history = historyMenus(tab),
     historyModal = useHistoryUI((s) => s.request)
@@ -252,7 +254,12 @@ export function App() {
       },
       ...imageMenus(tab),
     ],
-    layer: [...layers.menu, ...advanced.menu],
+    layer: [
+      ...layers.menu.slice(0, 6),
+      ...relations.menu,
+      ...layers.menu.slice(6),
+      ...advanced.menu,
+    ],
     select: layers.select,
     filter: [{ key: 'gaussian' }],
     view: [
@@ -347,6 +354,7 @@ export function App() {
     !!modal ||
       !!ui.modal ||
       !!prompt ||
+      !!relations.dialog ||
       !!advanced.dialog ||
       !!layers.dialog ||
       !!historyModal ||
@@ -427,6 +435,7 @@ export function App() {
                     <CropOverlay s={imaging.crop} tab={tab} />
                   )}
                   <Isolation tab={tab} />
+                  <PreviewExit tab={tab} />
                   {settings.diagnostics && <Monitor tab={tab} />}
                 </div>
               </>
@@ -477,6 +486,7 @@ export function App() {
       <HistoryDialogs />
       {layers.dialog}
       {advanced.dialog}
+      {relations.dialog}
       {(modal?.type === 'open' || modal?.type === 'recent') && (
         <OpenDialog recent={modal.type === 'recent'} dismiss={dismiss} browse={browse} />
       )}

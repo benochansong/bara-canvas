@@ -1,3 +1,5 @@
+import { copyLinks, trimLinks } from './links'
+import { reconcileClips, Chains } from './clipping'
 import { cloneEffects } from './effects'
 import type { RasterDocument } from '../document/model'
 import { layerDefaults, type Layer, type Lock } from './model'
@@ -18,6 +20,7 @@ export type Edit =
   | { kind: 'duplicateLayer' | 'deleteLayer' | 'groupLayers' | 'ungroup' | Move }
   | { kind: 'drop'; target: string; where: Destination }
 export interface Stack {
+  links?: RasterDocument['links']
   layers: Layer[]
   activeLayerId: string
   selected: string[]
@@ -43,7 +46,9 @@ export function stackCommand(
   action: StackCommand['action'],
   activeId?: string,
 ): StackCommand | undefined {
+  layers = reconcileClips(layers)
   const tree = new LayerTree(layers)
+  new Chains(tree)
   for (const id of next) tree.get(id)
   if (doc.layers.length === layers.length && layers.every((l, i) => l === doc.layers[i])) return
   const activeLayerId = activeId ?? next.at(-1) ?? layers.at(-1)!.id
@@ -51,8 +56,13 @@ export function stackCommand(
   return {
     key: 'stack',
     action,
-    before: { layers: doc.layers, activeLayerId: doc.activeLayerId, selected },
-    after: { layers, activeLayerId, selected: next },
+    before: { links: doc.links, layers: doc.layers, activeLayerId: doc.activeLayerId, selected },
+    after: {
+      links: trimLinks(doc.links, (id) => tree.byId.has(id)),
+      layers,
+      activeLayerId,
+      selected: next,
+    },
   }
 }
 function attributes(l: Layer, v: Attributes): Layer {
@@ -119,7 +129,8 @@ export function plan(doc: RasterDocument, selected: string[], edit: Edit, ids = 
         : attributes(fresh(edit.kind === 'newGroup'), edit.values ?? {})
     const item = { ...l, parentId: group ? active.id : active.parentId }
     const layers = doc.layers.slice()
-    layers.splice(layers.indexOf(active) + (group ? 0 : 1), 0, item)
+    const anchor = group ? active : new Chains(tree).chain(active).at(-1)!
+    layers.splice(layers.indexOf(anchor) + (group ? 0 : 1), 0, item)
     return complete(layers, [l.id])
   }
   requireLayer(roots.length)
@@ -146,9 +157,11 @@ export function plan(doc: RasterDocument, selected: string[], edit: Edit, ids = 
   if (edit.kind === 'duplicateLayer') {
     const names = new Set(doc.layers.map((l) => l.name))
     const next: string[] = [],
-      layers: Layer[] = []
+      layers: Layer[] = [],
+      copies = new Map(moving.map((l) => [l.id, crypto.randomUUID()])),
+      chains = new Chains(tree),
+      blocks = new Map<Layer, Layer[]>()
     for (const l of doc.layers) {
-      layers.push(l)
       if (!chosen.has(l)) continue
       guard(l, 'lock')
       const base = l.name.replace(/ copy( \d+)?$/, '').slice(0, 240) + ' copy'
@@ -156,21 +169,31 @@ export function plan(doc: RasterDocument, selected: string[], edit: Edit, ids = 
         i = 2
       while (names.has(name)) name = base + ' ' + i++
       names.add(name)
-      const branch = tree.branch(l),
-        map = new Map(branch.map((n) => [n.id, crypto.randomUUID()]))
-      for (const item of branch)
-        layers.push({
+      const anchor = chains.chain(l).at(-1)!,
+        block = blocks.get(anchor) ?? []
+      blocks.set(anchor, block)
+      for (const item of tree.branch(l))
+        block.push({
           ...item,
           ...(item.effects ? { effects: cloneEffects(item.effects) } : {}),
           name: item === l ? name : item.name,
-          id: map.get(item.id)!,
-          parentId: item === l ? l.parentId : map.get(item.parentId!)!,
+          clip: item.clip
+            ? { ...item.clip, base: copies.get(item.clip.base) ?? item.clip.base }
+            : undefined,
+          id: copies.get(item.id)!,
+          parentId: item === l ? l.parentId : copies.get(item.parentId!)!,
           createdAt: now,
           modifiedAt: now,
         })
-      next.push(map.get(l.id)!)
+      next.push(copies.get(l.id)!)
     }
-    return complete(layers, next)
+    for (const l of doc.layers) {
+      layers.push(l)
+      layers.push(...(blocks.get(l) ?? []))
+    }
+    const result = complete(layers, next)
+    if (result) result.after.links = copyLinks(doc.links, copies)
+    return result
   }
   for (const l of moving) guard(l, edit.kind === 'deleteLayer' ? 'edit' : 'position')
   if (edit.kind === 'deleteLayer') {
@@ -216,7 +239,7 @@ export function plan(doc: RasterDocument, selected: string[], edit: Edit, ids = 
         chosen.has(l) && l.parentId !== parentId ? { ...l, parentId, modifiedAt: now } : l,
       ),
     )
-    return complete(kept, selected, edit.kind, active.id)
+    return complete(reconcileClips(kept, new Set(ids)), selected, edit.kind, active.id)
   }
   const parent = roots[0]!.parentId,
     siblings = tree.list(parent)
@@ -256,5 +279,5 @@ export function plan(doc: RasterDocument, selected: string[], edit: Edit, ids = 
   const result = doc.layers.slice(),
     block = sorted.flatMap((l) => tree.branch(l))
   result.splice(result.indexOf(tree.branch(siblings[0]!)[0]!), block.length, ...block)
-  return complete(result, selected, edit.kind, active.id)
+  return complete(reconcileClips(result, new Set(ids)), selected, edit.kind, active.id)
 }

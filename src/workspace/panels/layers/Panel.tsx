@@ -1,3 +1,9 @@
+import { Chains, clipImpact, baseBelow } from '../../../core/layer/clipping'
+import { linkIndex } from '../../../core/layer/links'
+import { toggleIndependent, clip } from '../../../services/relationships'
+import { notice } from '../../../services/lifecycle'
+import { attempt } from './Effects'
+import { Link2, Unlink2, CornerDownRight } from 'lucide-react'
 import { Fragment } from 'react'
 import { Scaling, Sparkles } from 'lucide-react'
 import { Effects, Fill } from './Effects'
@@ -175,7 +181,7 @@ const colors = {
 }
 const sizes = { small: 34, medium: 44, large: 62 }
 type Popup = { x: number; y: number }
-type Drop = { id: string; where: Destination; valid: boolean }
+type Drop = { id: string; where: Destination; valid: boolean; hint?: TextKey }
 interface Props {
   tab: Tab
   menu: MenuItem[]
@@ -198,6 +204,10 @@ export function LayerList({ tab, menu, screen }: Props) {
     { doc, selected } = tab,
     tree = useMemo(() => new LayerTree(doc.layers), [doc.layers])
   const state = useWorkspace.getState()
+  const links = linkIndex(doc.links),
+    chains = new Chains(tree)
+  const highlighted = new Set(selected.map((id) => links.get(id)))
+  const [edge, hover] = useState('')
   const last = memory.get(tab.session)
   const [query, search] = useState(last?.query ?? ''),
     [filter, setFilter] = useState(last?.filter ?? '')
@@ -318,14 +328,25 @@ export function LayerList({ tab, menu, screen }: Props) {
     const y = (e.clientY - e.currentTarget.getBoundingClientRect().top) / height
     const where =
       l.type === 'group' && y > 0.25 && y < 0.75 ? 'inside' : y < 0.5 ? 'above' : 'below'
-    let valid = true
+    let valid = true,
+      hint: TextKey | undefined
     try {
-      plan(doc, selected, { kind: 'drop', target: l.id, where }, drag.current)
+      const result = plan(doc, selected, { kind: 'drop', target: l.id, where }, drag.current)
+      if (result && doc.layers.some((v) => v.clip)) {
+        const impact = clipImpact(doc.layers, result.after.layers)
+        hint = impact.released
+          ? 'clipBreak'
+          : impact.changed
+            ? 'clipSwitch'
+            : drag.current.some((id) => chains.byBase.has(id))
+              ? 'clipMove'
+              : 'clipKeep'
+      }
     } catch {
       valid = false
     }
     e.dataTransfer.dropEffect = valid ? 'move' : 'none'
-    mark({ id: l.id, where, valid })
+    mark({ id: l.id, where, valid, hint: valid ? hint : 'clipInvalid' })
   }
   function select(id: string, add = false, range = false) {
     const ids = rangeSelection(
@@ -344,6 +365,12 @@ export function LayerList({ tab, menu, screen }: Props) {
     ['newLayer', Plus],
     ['newGroup', FolderPlus],
     ['groupLayers', Layers],
+    [
+      selected.some((id) => links.has(id)) && action('linkLayers')?.disabled
+        ? 'unlinkLayers'
+        : 'linkLayers',
+      selected.some((id) => links.has(id)) && action('linkLayers')?.disabled ? Unlink2 : Link2,
+    ],
     ['duplicateLayer', Copy],
     ['deleteLayer', Trash2],
   ] as const
@@ -401,6 +428,7 @@ export function LayerList({ tab, menu, screen }: Props) {
           <Ellipsis />
         </button>
       </div>
+      {drop?.hint && <div className="clip-hint">{t[drop.hint]}</div>}
       <Isolation tab={tab} panel />
       <Controls tab={tab} targets={tree.roots(selected)} />
       {filtering && <small className="filter-note">{t.filteredMove}</small>}
@@ -418,17 +446,34 @@ export function LayerList({ tab, menu, screen }: Props) {
           const Arrow = hidden ? ChevronRight : ChevronDown,
             Icon = l.locked ? Lock : Unlock
           const depth = tree.ancestors(l).length
+          const linked = links.get(id),
+            paused = linked && (!linked.enabled || tab.independent?.includes(linked.id))
+          const border = baseBelow(tree, l)
+          const canClip =
+            border &&
+            border.composition !== 'passThrough' &&
+            l.composition !== 'passThrough' &&
+            tree.allowed(l) &&
+            !tab.pending
+          const relation = l.clip ? tree.get(l.clip.base) : undefined,
+            chain = chains.byBase.get(id)
           const visible = tab.solo ? screen.layers.find((n) => n.id === id)!.visible : l.visible
           const expandedHere = fxIndex >= 0 && id === expanded
           return (
             <Fragment key={id}>
               <div
+                data-linked={
+                  linked && highlighted.has(linked) && !selected.includes(id)
+                    ? 'related'
+                    : undefined
+                }
+                data-clip={relation ? 'member' : chain ? 'base' : undefined}
                 data-only={only ? (only.set.has(id) ? 'inside' : 'outside') : undefined}
                 data-id={id}
                 style={{
                   height,
                   borderLeftColor: colors[l.label],
-                  paddingLeft: 4 + Math.min(depth, 6) * 9,
+                  paddingLeft: 4 + Math.min(depth, 5) * 7 + (relation ? 8 : 0),
                 }}
                 className={
                   'layer ' +
@@ -436,6 +481,25 @@ export function LayerList({ tab, menu, screen }: Props) {
                   (activeId === id ? 'focused ' : '') +
                   (drop?.id === id ? (drop.valid ? drop.where : 'invalid') : '')
                 }
+                onMouseMove={(e) => {
+                  const r = e.currentTarget.getBoundingClientRect()
+                  const next = e.altKey && e.clientY >= r.bottom - 8 ? id : ''
+                  if (next !== edge) hover(next)
+                }}
+                onMouseLeave={() => hover('')}
+                onClickCapture={(e) => {
+                  if (!e.altKey || e.clientY < e.currentTarget.getBoundingClientRect().bottom - 8)
+                    return
+                  e.stopPropagation()
+                  e.preventDefault()
+                  hover('')
+                  if (!canClip) {
+                    notice(t.badClip)
+                    return
+                  }
+                  if (l.clip && chains.chain(l).at(-1) !== l) notice(t.clipShift)
+                  attempt(() => clip(tab, l.clip ? 'releaseClip' : 'createClip', [id]))
+                }}
                 draggable={!filtering}
                 onDragStart={(e) => {
                   if (!selected.includes(id)) select(id)
@@ -452,6 +516,8 @@ export function LayerList({ tab, menu, screen }: Props) {
                   e.preventDefault()
                   if (drop?.valid && drop.id === id && drag.current.length && !filtering) {
                     perform({ kind: 'drop', target: id, where: drop.where }, drag.current)
+                    if (drop.hint === 'clipBreak' || drop.hint === 'clipSwitch')
+                      notice(t[drop.hint])
                     if (drop.where === 'inside') fold(collapsed.filter((n) => n !== id))
                   }
                   mark(undefined)
@@ -482,6 +548,21 @@ export function LayerList({ tab, menu, screen }: Props) {
                 >
                   {visible ? <Eye /> : <EyeOff />}
                 </button>
+                {edge === id && (
+                  <span className="clip-line">
+                    {canClip ? (l.clip ? t.releaseClip : t.createClip) : t.badClip}
+                  </span>
+                )}
+                {relation && (
+                  <button
+                    className="clip-mark"
+                    aria-label={t.selectBase}
+                    title={t.clipBase + ' · ' + relation.name}
+                    onClick={() => select(relation.id)}
+                  >
+                    <CornerDownRight />
+                  </button>
+                )}
                 {group && (
                   <button
                     aria-label={l.name}
@@ -501,6 +582,11 @@ export function LayerList({ tab, menu, screen }: Props) {
                   onDoubleClick={() => action('rename')?.run?.()}
                 >
                   {group && <Folder />}
+                  {chain && (
+                    <b className="clip-base" title={t.clipBase + ' · ' + chain.length}>
+                      {chain.length}
+                    </b>
+                  )}
                   <span className="thumbnail" style={{ height: height - 12, width: height - 5 }}>
                     <Canvas
                       session={tab.session}
@@ -528,6 +614,24 @@ export function LayerList({ tab, menu, screen }: Props) {
                     }}
                   >
                     ƒx
+                  </button>
+                )}
+                {linked && (
+                  <button
+                    className="link-mark"
+                    title={
+                      linked.name +
+                      ' · ' +
+                      linked.ids.length +
+                      ' · ' +
+                      (paused ? t.resumeLink : t.independent)
+                    }
+                    disabled={!linked.enabled || !!tab.pending}
+                    aria-label={linked.name + ' · ' + linked.ids.length}
+                    aria-pressed={!paused}
+                    onClick={() => toggleIndependent(tab, linked.id)}
+                  >
+                    {paused ? <Unlink2 /> : <Link2 />}
                   </button>
                 )}
                 {activeId === id && (
@@ -616,6 +720,7 @@ export function LayerList({ tab, menu, screen }: Props) {
                 <button
                   key={m.key}
                   disabled={m.disabled}
+                  title={m.hint && t[m.hint]}
                   className={m.divider ? 'divider' : ''}
                   onClick={() => {
                     if (!menu.some((v) => v.section === m.key)) show(undefined)

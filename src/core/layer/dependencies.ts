@@ -1,3 +1,5 @@
+import { Chains } from './clipping'
+import { linkIndex, type Link } from './links'
 import { LayerTree, requireLayer } from './tree'
 type Kind = 'children' | 'source' | 'effect' | 'clip' | 'mask' | 'smart' | 'link'
 type Edge = { from: string; to: string; kind: Kind }
@@ -5,13 +7,25 @@ export class Dependencies {
   private outgoing = new Map<string, Edge[]>()
   private incoming = new Map<string, Edge[]>()
   private nodes = new Set<string>()
-  constructor(readonly tree: LayerTree) {
+  constructor(
+    readonly tree: LayerTree,
+    links?: Link[],
+  ) {
+    new Chains(tree)
+    linkIndex(links, tree)
     for (const l of tree.layers) this.nodes.add(l.id)
     for (const l of tree.layers) {
+      if (l.clip) this.register(l.id, l.clip.base, 'clip')
       if (l.parentId) this.register(l.parentId, l.id, 'children')
       if (l.resourceId) this.external(l.id, l.resourceId, 'source')
       for (const e of l.effects ?? []) this.external(l.id, e.id, 'effect')
     }
+    for (const g of links ?? [])
+      for (const id of g.ids)
+        if (id !== g.reference) {
+          this.register(id, g.reference, 'link')
+          this.register(g.reference, id, 'link')
+        }
   }
   external(layer: string, id: string, kind: 'source' | 'effect' | 'mask' | 'smart') {
     requireLayer(id)
@@ -24,6 +38,24 @@ export class Dependencies {
   }
   dependents(id: string) {
     return [...(this.incoming.get(id) ?? [])]
+  }
+  cycles() {
+    let count = 0
+    const path = new Set<string>(),
+      seen = new Set<string>()
+    const visit = (id: string) => {
+      if (path.has(id)) {
+        count++
+        return
+      }
+      if (seen.has(id)) return
+      seen.add(id)
+      path.add(id)
+      for (const e of this.dependencies(id)) if (e.kind !== 'link') visit(e.to)
+      path.delete(id)
+    }
+    for (const id of this.nodes) visit(id)
+    return count
   }
   invalidate(id: string) {
     const set = new Set([id])

@@ -7,3 +7,7 @@ Each apply is a single history command. Missing or type-changed layer IDs are re
 File → Export → Layer Comps to Files supports checked designs, scale, quality, transparency, prefix, suffix, sequence and ZIP. PNG, JPEG and available WebP encoders process an independent state for each comp with shared pinned resources. JPEG uses a white matte. Names are sanitized and disambiguated. Browser permissions can limit multiple downloads. Cancellation releases resource pins. The selection, viewport, dirty marker and history cursor are untouched.
 
 Limits are 100 comps, 14 MiB of UTF-8 comp JSON on edit, 256 MiB combined encoded output and the existing document and codec limits.
+
+## Relationship capture
+
+New comps enable link and clipping capture by default. Either can be skipped. Earlier records with absent flags leave relationships untouched. Applying a version resolves surviving IDs against the current sibling order, prunes short groups, reports missing or incompatible states and rejects locked changes. Comps preserve the current stack order. Use a snapshot to restore an entire prior tree.

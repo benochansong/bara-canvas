@@ -1,3 +1,4 @@
+import { Chains } from '../core/layer/clipping'
 import { startWork, endWork } from './history'
 import { layerEdit } from '../core/commands/layers'
 import type { Tab } from '../stores/workspace'
@@ -37,6 +38,11 @@ export function mergePlan(tab: Tab, kind: Merge) {
         ),
       'mergeUnsafe',
     )
+    const chains = new Chains(tree)
+    requireLayer(
+      targets.every((l) => chains.chain(l).every((v) => targets.includes(v))),
+      'partialClip',
+    )
     const removed = new Set(targets.flatMap((l) => tree.branch(l)))
     requireLayer(
       [...removed].every((l) => l.visible),
@@ -48,6 +54,12 @@ export function mergePlan(tab: Tab, kind: Merge) {
     targets = tree.list(null)
     if (kind === 'mergedCopy') retained.push(...doc.layers)
     if (kind === 'mergeVisible') {
+      requireLayer(
+        !doc.layers.some(
+          (l) => l.clip && (!tree.visible(l) || !tree.visible(tree.get(l.clip.base))),
+        ),
+        'partialClip',
+      )
       requireLayer(
         targets.some((l) => l.visible),
         'mergeUnsafe',

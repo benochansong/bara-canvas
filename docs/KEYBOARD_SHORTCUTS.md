@@ -59,3 +59,7 @@ Extracted from the English Help → Keyboard Shortcuts list in a clean context. 
 | Crop Tool           | `C`                |
 
 Use arrow keys within a menu, Home or End to jump, Enter to run and Escape to go back or dismiss. Ctrl+Y is an additional Windows redo gesture. Space temporarily pans. Transform and crop use Enter and Escape. Editing fields and IME composition are excluded from global commands. Browser-reserved combinations such as Ctrl+N may require File → New Document. Ctrl+T and Ctrl+W are reserved by the shortcut editor. Use menus when the browser takes priority. Actual macOS keyboard handling remains unverified.
+
+## Layer relationships
+
+Ctrl+Alt+G toggles clipping. Ctrl and Alt map to Command and Option on macOS. Alt-click the lower 8 px of a Layers row for the row action. V activates Move. Arrows nudge by 1 px and Shift+arrows by 10 px with default preferences. Escape exits a preview or clears temporary suspension. The shortcut editor also lists link, unlink, member and chain selection, suspension, full release and alpha preview. Use the menu when the OS reserves a key.

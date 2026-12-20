@@ -78,7 +78,12 @@ export function pointer(e: ReactEvent, handle = -1) {
   const duplicate = (): EditState => {
     const c = plan(tab.doc, tab.selected, { kind: 'duplicateLayer' })!
     return {
-      doc: { ...tab.doc, layers: c.after.layers, activeLayerId: c.after.activeLayerId },
+      doc: {
+        ...tab.doc,
+        links: c.after.links,
+        layers: c.after.layers,
+        activeLayerId: c.after.activeLayerId,
+      },
       selected: c.after.selected,
     }
   }
@@ -110,7 +115,7 @@ export function pointer(e: ReactEvent, handle = -1) {
     dragged = true
     safe(() => {
       if (!base) {
-        base = initial ?? begin(tab, false, 'transformScale', alt ? duplicate() : tab)
+        base = initial ?? begin(tab, false, 'transformScale', alt ? duplicate() : tab, handle >= 0)
         candidates = snapTargets(base.draft)
         lastAngle = angle(sub(p, base.pivot))
       }
@@ -263,7 +268,7 @@ export function pointer(e: ReactEvent, handle = -1) {
   )
 }
 export function selectedShape(state: EditState) {
-  const { quad, leaves, allowed, canTransform } = targets(state)
+  const { quad, leaves, allowed, canTransform } = targets(state, true)
   return leaves.length
     ? {
         quad,

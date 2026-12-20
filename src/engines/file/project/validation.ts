@@ -1,3 +1,5 @@
+import { clipSchema } from '../../../core/layer/clipping'
+import { linksSchema, linkIndex } from '../../../core/layer/links'
 import { layerRegistry } from '../../../core/layer/registry'
 import { stackSchema, effectTypes } from '../../../core/layer/effects'
 import { compSchema } from '../../../core/layer/comps'
@@ -64,6 +66,7 @@ const documentSchema = z.strictObject({
   background: z.enum(['transparent', 'white', 'black', 'customColor']),
   backgroundColor: color,
   activeLayerId: id,
+  links: linksSchema.optional(),
   comps: z.array(compSchema).min(1).max(100).optional(),
   activeComp: id.optional(),
   createdAt: time,
@@ -87,6 +90,7 @@ const base = {
   effectLock: z.boolean().default(false),
   composition: z.enum(['isolated', 'passThrough']).optional(),
   effects: stackSchema.optional(),
+  clip: clipSchema.optional(),
   id,
   name,
   visible: z.boolean(),
@@ -179,7 +183,7 @@ export async function validate(files: Entries, limit: number) {
   const layers = layersSchema.parse(records)
   const hierarchy = manifest.requiredFeatures.includes('layerTree')
   const tree = new LayerTree(layers)
-  new Dependencies(tree)
+  new Dependencies(tree, data.links)
   const comps = data.comps ?? []
   check(
     new Set(comps.map((c) => c.id)).size === comps.length &&
@@ -187,7 +191,14 @@ export async function validate(files: Entries, limit: number) {
   )
   for (const c of comps) {
     check(Object.values(c.capture).some(Boolean) && Object.keys(c.states).length <= MAX_LAYERS)
+    check(!!c.links === !!c.capture.links)
+    for (const id of linkIndex(c.links).keys()) check(!!c.states[id])
     for (const [id, s] of Object.entries(c.states)) {
+      check(
+        (s.clip !== undefined) === !!c.capture.clipping &&
+          (!s.clip ||
+            (c.states[s.clip.base] && s.clip.base !== id && !c.states[s.clip.base]?.clip)),
+      )
       const l = tree.byId.get(id)
       check(
         (s.visible !== undefined) === c.capture.visibility &&
@@ -202,9 +213,13 @@ export async function validate(files: Entries, limit: number) {
   }
   for (const l of layers) layerRegistry[l.type].validate(l)
   check(
-    requiredFeatures(layers, hierarchy, !!comps.length).every((feature) =>
-      manifest.requiredFeatures.includes(feature),
-    ),
+    requiredFeatures(
+      layers,
+      hierarchy,
+      !!comps.length,
+      !!data.links ||
+        comps.some((c) => c.capture.links !== undefined || c.capture.clipping !== undefined),
+    ).every((feature) => manifest.requiredFeatures.includes(feature)),
   )
   const view = workspaceSchema.parse(read(files, 'workspace.json'))
   check(

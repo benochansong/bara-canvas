@@ -1,3 +1,4 @@
+import { clipBlocks, stamp } from './clipping'
 import { applySurface, painted, paintColor } from './effects'
 import { layerRegistry } from '../../core/layer/registry'
 import { corners } from '../transform/matrix'
@@ -7,7 +8,7 @@ import type { Layer } from '../../core/layer/model'
 import { isIdentity, type BlendMode } from '../../core/layer/blend'
 import type { Bounds } from '../../core/types/geometry'
 import { resources } from '../../services/resources'
-import { intersects, layerBounds } from './regions'
+import { intersects, layerBounds, layerRegions } from './regions'
 
 export const operations: Record<BlendMode, GlobalCompositeOperation> = {
   normal: 'source-over',
@@ -51,9 +52,34 @@ export function composite(
       group.push(l)
       children.set(l.parentId, group)
     }
+  function drawList(out: CanvasRenderingContext2D, list: Layer[]) {
+    for (let i = 0; i < list.length; i++) {
+      const base = list[i]!
+      if (base.clip) throw Error('badClip')
+      const items: Layer[] = []
+      while (list[i + 1]?.clip?.base === base.id) items.push(list[++i]!)
+      if (!items.length && !base.clipView) {
+        draw(out, base)
+        continue
+      }
+      if (base.composition === 'passThrough' || items.some((l) => l.composition === 'passThrough'))
+        throw Error('badClip')
+      const area = base.type === 'group' ? layerRegions(doc, base).transform : layerBounds(base)
+      if (region && base.clipView !== 'alphaPreview' && !intersects(region, area)) continue
+      clipBlocks(
+        out,
+        base,
+        items,
+        doc.id + stamp(base, children) + JSON.stringify(region),
+        operations[base.blendMode],
+        draw,
+        area,
+      )
+    }
+  }
   function draw(out: CanvasRenderingContext2D, l: Layer) {
     if ((l !== single && !l.visible) || !l.opacity || !l.fillOpacity) return
-    if (region && !intersects(region, layerBounds(l))) return
+    if (region && l.type !== 'group' && !intersects(region, layerBounds(l))) return
     out.save()
     try {
       out.globalAlpha = l.opacity * l.fillOpacity
@@ -66,7 +92,7 @@ export function composite(
         const list = children.get(l.id)
         if (!list) return
         if (l.composition === 'passThrough') {
-          for (const child of list) draw(out, child)
+          drawList(out, list)
           return
         }
         const transform = out.getTransform()
@@ -92,7 +118,7 @@ export function composite(
                 transform.e,
                 transform.f,
               )
-              for (const child of list) draw(inner, child)
+              drawList(inner, list)
               applySurface(inner, l.effects)
               if (inner.isContextLost?.()) throw new Error('canvasError')
               out.drawImage(temp, x, y)
@@ -136,7 +162,8 @@ export function composite(
     ctx.beginPath()
     ctx.rect(0, 0, doc.width, doc.height)
     ctx.clip()
-    for (const l of single ? [single] : (children.get(null) ?? [])) draw(ctx, l)
+    if (single) draw(ctx, single)
+    else drawList(ctx, children.get(null) ?? [])
   } finally {
     ctx.restore()
   }

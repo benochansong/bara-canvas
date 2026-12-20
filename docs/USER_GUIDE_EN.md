@@ -1,4 +1,4 @@
-# BARA CANVAS 1.0.0-alpha · Getting started
+# BARA CANVAS 1.2.0-alpha · Getting started
 
 Use a current desktop browser at 1280 × 720 or larger. Keep the original files. Alpha works locally and stores recovery copies in this browser profile.
 
@@ -16,3 +16,7 @@ Use a current desktop browser at 1280 × 720 or larger. Keep the original files.
 12. Use the language selector at the top for English or Korean. Names you entered stay unchanged. **Help** includes the shortcut editor, format guide, diagnostics, licenses and limitations.
 
 When the editor reports a storage failure, save a file immediately. For memory limits, close unused documents after saving them or use smaller images. Keep a .bcanvas master when exchanging PSD files.
+
+## Linked and clipped layers
+
+Select two layers and choose Layer → Link Layers for shared motion. Select a texture above a silhouette and press Ctrl+Alt+G to clip it. Use Layer → Clipping preview to inspect the coverage and Escape to exit. Save a .bcanvas master to retain both relationships.

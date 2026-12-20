@@ -47,6 +47,8 @@ function samePaint(a: Layer, b: Layer) {
       a.parentId === b.parentId &&
       a.contentRevision === b.contentRevision &&
       a.resourceId === b.resourceId &&
+      a.clip?.base === b.clip?.base &&
+      a.clipView === b.clipView &&
       a.opacity === b.opacity &&
       a.fillOpacity === b.fillOpacity &&
       a.composition === b.composition &&
@@ -75,6 +77,8 @@ export function documentDamage(
   )
     return { kind: 'document' }
   if (previous.layers === doc.layers) return null
+  if ([...previous.layers, ...doc.layers].some((l) => l.clipView === 'alphaPreview'))
+    return { kind: 'document' }
   const rects: Bounds[] = [],
     layers = new Set<string>()
   const max = Math.max(previous.layers.length, doc.layers.length)
@@ -92,7 +96,7 @@ export function documentDamage(
       }
     }
   }
-  if (rects.length && doc.layers.some((l) => l.parentId)) {
+  if (rects.length && doc.layers.some((l) => l.parentId || l.clip)) {
     const graph = new Dependencies(new LayerTree(doc.layers))
     for (const id of [...layers]) for (const dep of graph.invalidate(id)) layers.add(dep)
   }

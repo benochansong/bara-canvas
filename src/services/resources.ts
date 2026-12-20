@@ -1,3 +1,4 @@
+import { releaseClips } from '../engines/render/clipping'
 import { releaseEffects } from '../engines/render/effects'
 import { forgetSource } from '../engines/transform/sampling'
 import type { RasterDocument } from '../core/document/model'
@@ -42,6 +43,7 @@ export class ImageResources {
     const item = this.entries.get(id)
     if (item && --item.refs === 0) {
       try {
+        releaseClips()
         releaseEffects(item.bitmap)
         forgetSource(item.bitmap)
         item.bitmap.close()

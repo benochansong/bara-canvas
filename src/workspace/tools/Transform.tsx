@@ -1,3 +1,4 @@
+import { LinkSwitch } from '../panels/layers/Relations'
 import { useState } from 'react'
 import { Check, X, RotateCcw, Link2, Move, Settings2 } from 'lucide-react'
 import { Dialog } from '../../components/Dialog'
@@ -30,7 +31,7 @@ import type { MenuItem } from '../menus/MenuBar'
 import './transform.css'
 
 export function moveMenus(tab?: Tab): MenuItem[] {
-  const disabled = !tab || !!tab.pending || !targets(tab).canTransform
+  const disabled = !tab || !!tab.pending || !targets(tab, true).canTransform
   return [
     { key: 'freeTransform', run: () => start(), disabled, shortcut: 'Ctrl+Alt+T', divider: true },
     ...modes.slice(1).map((key) => ({ key, run: () => start(key), disabled })),
@@ -102,7 +103,7 @@ export function TransformFields({ s, details = false }: { s: Session; details?: 
   const t = useText(),
     prefs = useMove((v) => v.settings),
     d = decompose(s.quad)
-  const leaves = targets(s.draft).leaves,
+  const leaves = targets(s.draft, true).leaves,
     quality = leaves[0]?.interpolation ?? 'automatic'
   const projected = leaves.some((l) => l.projection)
   const field = (id: string, label: string, v: number, disabled = false) => (
@@ -240,6 +241,7 @@ export function MoveOptions({ tab }: { tab?: Tab }) {
       ) : (
         <>
           <Move />
+          {tab && <LinkSwitch tab={tab} />}
           <label>
             {t.autoSelect}
             <select
@@ -259,7 +261,10 @@ export function MoveOptions({ tab }: { tab?: Tab }) {
               {t[k]}
             </label>
           ))}
-          <button disabled={disabled || !tab || !targets(tab).canTransform} onClick={() => start()}>
+          <button
+            disabled={disabled || !tab || !targets(tab, true).canTransform}
+            onClick={() => start()}
+          >
             {t.freeTransform}
           </button>
           <button disabled={disabled} onClick={() => change({ panel: 'alignLayers' })}>

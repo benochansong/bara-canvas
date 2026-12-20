@@ -9,3 +9,7 @@ History is scoped to one open tab. Opening, recovering or duplicating starts a n
 ## Phase 011 · Advanced layers
 
 Command contents now include comps and activeComp. Snapshot restore and stale-state checks compare these fields even when the layer array is unchanged. Comp application, multi-target property paste, effect changes and rasterization each publish one state. Drag drafts, isolation and bypass are transient. Steps and snapshots retain referenced bitmap IDs under the existing timeline ownership model. Memory figures are estimates and shared properties can be counted more than once.
+
+## Relationship history
+
+The command boundary checks both the layer array and motion group array identities. Old and new snapshots carry membership and base references with selection and hierarchy. Reorder, release, deletion and linked transforms restore all affected members together. Temporary link suspension and clipping previews live only in the tab. A bake pins resources and verifies the originating state before publishing a new bitmap.

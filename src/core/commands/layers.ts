@@ -1,3 +1,5 @@
+import { Chains, clipImpact } from '../layer/clipping'
+import { linkIndex } from '../layer/links'
 import type { RasterDocument } from '../document/model'
 import type { BlendMode } from '../layer/blend'
 import type { StackCommand } from '../layer/operations'
@@ -6,7 +8,7 @@ import { LayerTree, requireLayer } from '../layer/tree'
 import type { Bounds } from '../types/geometry'
 import { layerBounds } from '../../engines/render/regions'
 export type LayerValue = string | boolean | number | { blendMode: BlendMode }
-export type EditState = { doc: RasterDocument; selected: string[] }
+export type EditState = { independent?: string[]; doc: RasterDocument; selected: string[] }
 export interface Reversible<T> {
   validate(state: T): void
   execute(state: T): T
@@ -16,6 +18,23 @@ export interface Reversible<T> {
   dispose(): void
 }
 export type Action =
+  | 'linkLayers'
+  | 'unlinkLayers'
+  | 'unlinkActive'
+  | 'unlinkGroup'
+  | 'clearLinks'
+  | 'updateLink'
+  | 'extendLink'
+  | 'mergeLinks'
+  | 'moveLinked'
+  | 'transformLinked'
+  | 'createClip'
+  | 'releaseClip'
+  | 'releaseChain'
+  | 'reorderClip'
+  | 'moveChain'
+  | 'changeBase'
+  | 'rasterChain'
   | 'fillOpacity'
   | 'effectLock'
   | 'transformLock'
@@ -75,6 +94,23 @@ export type Action =
   | 'restoreSnapshot'
   | 'batch'
 export const registry = {
+  linkLayers: 'linkLayers',
+  unlinkLayers: 'unlinkLayers',
+  unlinkActive: 'unlinkActive',
+  unlinkGroup: 'unlinkGroup',
+  clearLinks: 'clearLinks',
+  updateLink: 'updateLink',
+  extendLink: 'extendLink',
+  mergeLinks: 'mergeLinks',
+  moveLinked: 'moveLinked',
+  transformLinked: 'transformLinked',
+  createClip: 'createClip',
+  releaseClip: 'releaseClip',
+  releaseChain: 'releaseChain',
+  reorderClip: 'reorderClip',
+  moveChain: 'moveChain',
+  changeBase: 'changeBase',
+  rasterChain: 'rasterChain',
   fillOpacity: 'fillOpacity',
   effectLock: 'effectLock',
   transformLock: 'transformLock',
@@ -175,6 +211,7 @@ function contents({ doc, selected }: EditState) {
     metadata,
   } = doc
   return {
+    links: doc.links,
     comps: doc.comps,
     activeComp: doc.activeComp,
     name,
@@ -195,6 +232,7 @@ function apply(state: EditState, content: Content) {
   return { selected, doc: { ...state.doc, ...data } }
 }
 const mergeable = new Set<Action>([
+  'moveLinked',
   'moveLayer',
   'opacity',
   'blendMode',
@@ -257,6 +295,9 @@ export class Command implements Reversible<EditState> {
       }
     }
     for (const child of children) for (const id of child.resources) this.resources.add(id)
+    if (this.before.links !== this.after.links)
+      for (const g of [...(this.before.links ?? []), ...(this.after.links ?? [])])
+        for (const id of g.ids) ids.add(id)
     this.affected = [...ids]
     this.params = {
       name:
@@ -271,6 +312,7 @@ export class Command implements Reversible<EditState> {
       !this.disposed &&
         state.doc.id === this.documentId &&
         state.doc.layers === this.before.layers &&
+        state.doc.links === this.before.links &&
         state.doc.comps === this.before.comps &&
         state.doc.activeComp === this.before.activeComp &&
         state.doc.name === this.before.name &&
@@ -278,6 +320,8 @@ export class Command implements Reversible<EditState> {
       'historyError',
     )
     const tree = new LayerTree(this.after.layers)
+    linkIndex(this.after.links, tree)
+    new Chains(tree)
     tree.get(this.after.activeLayerId)
     for (const id of this.after.selected) tree.get(id)
     requireLayer(
@@ -295,7 +339,10 @@ export class Command implements Reversible<EditState> {
   }
   undo(state: EditState): EditState {
     requireLayer(
-      !this.disposed && state.doc.id === this.documentId && state.doc.layers === this.after.layers,
+      !this.disposed &&
+        state.doc.id === this.documentId &&
+        state.doc.layers === this.after.layers &&
+        state.doc.links === this.after.links,
       'historyError',
     )
     return this.children.length
@@ -314,6 +361,7 @@ export class Command implements Reversible<EditState> {
       this.type === other.type &&
       mergeable.has(this.type) &&
       this.documentId === other.documentId &&
+      this.after.links === other.before.links &&
       this.after.layers === other.before.layers &&
       (this.type === 'moveUp' ||
         this.type === 'moveDown' ||
@@ -337,6 +385,9 @@ export class Command implements Reversible<EditState> {
       this.params.name.length * 2 +
       (this.before.layers.length + this.after.layers.length) * 8 +
       this.affected.length * 320 +
+      (this.before.links === this.after.links
+        ? 0
+        : JSON.stringify(this.after.links ?? []).length * 2) +
       (this.before.comps === this.after.comps
         ? 0
         : (this.after.comps ?? []).reduce(
@@ -353,12 +404,24 @@ export class Command implements Reversible<EditState> {
   }
 }
 export function layerEdit(source: EditState, stack: StackCommand, gesture?: string) {
-  requireLayer(stack.before.layers === source.doc.layers, 'historyError')
-  const { selected, layers, activeLayerId } = stack.after
+  requireLayer(
+    stack.before.layers === source.doc.layers && stack.before.links === source.doc.links,
+    'historyError',
+  )
+  const { selected, layers, activeLayerId, links } = stack.after
+  let type: Action = stack.action
+  if (['drop', 'moveUp', 'moveDown', 'front', 'back'].includes(type)) {
+    const impact = clipImpact(source.doc.layers, layers)
+    if (impact.changed || impact.released) type = 'changeBase'
+    else if (source.doc.layers.some((l) => l.clip && source.selected.includes(l.id)))
+      type = source.doc.layers.some((l) => l.clip && source.selected.includes(l.clip.base))
+        ? 'moveChain'
+        : 'reorderClip'
+  }
   return new Command(
-    stack.action,
+    type,
     source,
-    { selected, doc: { ...source.doc, layers, activeLayerId } },
+    { selected, doc: { ...source.doc, links, layers, activeLayerId } },
     [],
     gesture,
   )

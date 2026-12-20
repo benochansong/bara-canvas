@@ -1,11 +1,12 @@
-# BARA CANVAS · Digital Image Studio · 1.0.0-alpha
+# BARA CANVAS · Digital Image Studio · 1.2.0-alpha
 
 Alpha channel for local evaluation. Open the web app from a local HTTP server. See README.md in the extracted folder and the English or Korean user guide.
 
 - Edit RGB/8 images in multiple tabs. Arrange and group layers, adjust opacity and blend, reposition panels, edit shortcuts and switch languages.
 - Move, align, transform, crop, straighten, resize and resample images. Compare real export previews, export individual layers and prepare game textures or batch conversions.
-- Keep editable masters as .bcanvas 1.0.0. Save layouts separately as .bworkspace 1.0.0. Neither format changed in this build.
-- This build fixes native saves and common raster exports in the tested WebKit engine, retries local storage failures, keeps large export controls within the viewport and adds keyboard menu navigation, local diagnostics, help and panel recovery.
+- Keep editable masters as .bcanvas 1.0.0. Save layouts separately as .bworkspace 1.0.0. New layer features use required feature flags. Open linked or clipped projects in version 1.2.0-alpha or later.
+- Link layers for common motion and transform, clip a texture above a silhouette with Ctrl+Alt+G, preview coverage and export alternate designs from Layer Comps. PSD output flattens clipped documents and omits links.
+- This build includes editable effects, Fill, isolation and locks. It fixes native saves and common raster exports in the tested WebKit engine, retries local storage failures, keeps large export controls within the viewport and adds keyboard menu navigation, local diagnostics, help and panel recovery.
 - Use PNG or JPEG for routine exchange. Verify PSD, TIFF, GIF, SVG, AVIF and WebP results before sharing. Read KNOWN_ISSUES.md. Confirm downloaded files on disk. Keep originals and make frequent manual saves. Recovery depends on the browser profile.
 
 No public deployment or installer accompanies this build.

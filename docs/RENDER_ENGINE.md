@@ -23,3 +23,7 @@ Children compose in device-space scratch blocks no larger than 1024². Each grou
 ## Phase 011 · Advanced layers
 
 The [effect processor](LAYER_EFFECT_STACK.md) reads source pixels before sampling. Group surfaces receive effects after their children. Fill multiplies opacity once. Point effects have no outward halo. Old and new projected extents invalidate affected tiles. A changed subtree invalidates group thumbnails. New Layer Diagnostics separates source, thumbnail and [effect cache](LAYER_RESOURCES.md) estimates. CPU processing of a cold large source is synchronous.
+
+## Clip blocks
+
+[Composition and cache](CLIPPING_COMPOSITION.md) describe the 512 px neutral base surfaces, translucent color workflow and device-space key. A 32 MiB mask cache is separate from effect and display caches. A new upper transform can reuse a base while an edit to a descendant of a group base changes its key.

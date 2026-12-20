@@ -397,3 +397,138 @@
   cursor: pointer;
   color: var(--text);
 }
+
+.layer-list {
+  container-type: inline-size;
+}
+.dock .layer[data-linked] {
+  background: color-mix(in srgb, var(--accent) 10%, var(--panel));
+}
+.layer[data-clip='member']::before {
+  position: absolute;
+  content: '';
+  left: 6px;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid var(--accent);
+}
+.layer[data-clip='base'] .layer-title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--accent);
+}
+.layer .link-mark[aria-pressed='true'],
+.layer .clip-mark,
+.clip-base {
+  color: var(--accent);
+}
+.dock .layer .link-mark,
+.dock .layer .clip-mark,
+.dock .layer .fx-badge {
+  padding: 0 1px;
+  --icon: 13px;
+  min-width: 14px;
+  width: 16px;
+  flex: none;
+}
+.clip-base {
+  font-size: 10px;
+  font-weight: 500;
+}
+.clip-line,
+.clip-hint {
+  position: absolute;
+  pointer-events: none;
+  z-index: 5;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--panel);
+  font-size: 11px;
+  padding: 3px 6px;
+  border-bottom: 2px solid var(--accent);
+  color: var(--accent);
+}
+.clip-hint {
+  bottom: 32px;
+  white-space: normal;
+}
+.layer-tools {
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.layer-tools button {
+  padding-inline: 4px;
+}
+.clip-exit {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  z-index: 7;
+  background: var(--panel);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  font-size: 11px;
+}
+.relations {
+  overflow-wrap: anywhere;
+  background: var(--field);
+  border: 1px solid var(--border);
+  padding: 7px;
+  border-radius: 5px;
+}
+.relations > * {
+  max-width: 100%;
+  font-size: 11px;
+}
+.relations small {
+  display: block;
+  color: var(--sub);
+  margin: 4px 0;
+}
+.relations div {
+  padding-block: 4px;
+}
+.relations button,
+.link-names button {
+  min-height: 25px;
+  white-space: normal;
+  padding: 3px 5px;
+  text-align: left;
+}
+.link-names {
+  max-height: 162px;
+  overflow: auto;
+  display: grid;
+  gap: 3px;
+}
+@container (max-width:250px) {
+  .dock .layer .thumbnail {
+    max-width: 30px;
+    max-height: 28px;
+  }
+  .dock .layer[data-clip],
+  .dock .layer:has(.link-mark) {
+    padding-left: 7px !important;
+    gap: 1px;
+  }
+  .layer .select-layer {
+    gap: 3px;
+  }
+  .dock .layer:has(.link-mark) .select-layer > svg,
+  .dock .layer:has(.clip-mark) .select-layer > svg {
+    display: none;
+  }
+}
+@container (max-width:205px) {
+  .dock .layer:has(.link-mark) .thumbnail,
+  .dock .layer:has(.clip-mark) .thumbnail {
+    display: none;
+  }
+  .dock .layer button:not(.select-layer) {
+    min-width: 15px;
+    padding: 0 1px;
+    width: 16px;
+    --icon: 13px;
+  }
+}

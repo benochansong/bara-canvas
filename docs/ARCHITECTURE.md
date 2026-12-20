@@ -59,3 +59,7 @@ The static import audit covers local TS/TSX edges. Dynamic imports, callback dir
 ## Phase 011 · Advanced layers
 
 [Advanced layer engine](ADVANCED_LAYER_ENGINE.md) describes the registry, dependency indexes, appearance, snapshot ownership and display projections. src/services/advanced.ts plans atomic recordable edits. src/services/rasterize.ts owns the async pixel handoff. src/engines/file/comps.ts builds independent export documents.
+
+## Layer relationships
+
+The document owns motion groups and the layer stores an optional base reference. Link expansion precedes transform planning. The sibling index resolves [visual chains](CLIPPING_MASK.md) during composition. Relationship services publish validated Commands. The workspace projects alpha, isolation and independent editing without mutating project state. See [linked editing](LAYER_LINKING.md) and [tile math](CLIPPING_COMPOSITION.md).

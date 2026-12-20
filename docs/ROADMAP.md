@@ -129,4 +129,8 @@ Delivered [advanced layers](ADVANCED_LAYER_ENGINE.md) and their [validation repo
 
 ## 012 · Professional Layer Linking & Clipping
 
-Extend validated motion relations and alpha tests into linked editing, clip chains, history, file exchange and dependency-aware previews. Preserve legacy output and keep UI-only state outside project data.
+Delivered [linked editing](LAYER_LINKING.md), [clipping](CLIPPING_MASK.md) and the [validation report](PHASE_012_REPORT.md).
+
+## 013 · Advanced Blend Modes & Blend If Engine
+
+Proposed work includes reference pixels for blend families, per-channel controls, split ranges, live previews and fallback checks across browsers. Keep legacy Normal, group isolation and clip coverage fixtures.

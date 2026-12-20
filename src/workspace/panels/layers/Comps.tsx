@@ -189,6 +189,8 @@ export function Editor({ tab, sheet, dismiss, c }: Props & { sheet: Sheet; c?: L
   if (sheet === 'exportComps') return <CompExport tab={tab} dismiss={dismiss} />
   const labels = {
     visibility: t.visible,
+    links: t.linkLayers,
+    clipping: t.clippingMask,
     position: t.compPosition,
     appearance: t.compAppearance,
     effects: t.effects,

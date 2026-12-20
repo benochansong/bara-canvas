@@ -1,3 +1,4 @@
+import { LayerTree } from '../../core/layer/tree'
 import { recordFault } from '../../services/faults'
 import { create } from 'zustand'
 import { z } from 'zod'
@@ -134,8 +135,9 @@ export function begin(
   free = true,
   mode: Mode = 'transformScale',
   state: EditState = tab,
+  transform = free,
 ) {
-  const { allowed, canTransform, leaves, quad } = targets(state)
+  const { allowed, canTransform, leaves, quad } = targets(state, transform)
   if (!allowed || (free && !canTransform) || tab.pending) throw Error('lockedTransform')
   const custom = leaves.length === 1 ? leaves[0]!.pivot : undefined
   return {
@@ -168,7 +170,13 @@ export function preview(
   custom = s.custom,
   quality?: Layer['interpolation'],
 ): Session {
-  const draft = applyMatrix(s.draft, m, custom ? pivot : undefined, quality)
+  const draft = applyMatrix(
+    s.draft,
+    m,
+    custom ? pivot : undefined,
+    quality,
+    s.free || (action !== 'moveLayer' && action !== 'duplicateMove'),
+  )
   return { ...s, draft, pivot, custom, action, quad: s.quad.map((p) => project(m, p)) as Quad }
 }
 export function changed(a: EditState, b: EditState) {
@@ -206,8 +214,17 @@ export function apply(s = move().active, gesture?: string) {
   const t = current(workspace())
   guard(t?.session === s.source.session && t.doc.layers === s.source.doc.layers && !t.pending)
   if (changed(s.source, s.draft)) {
+    const tree = new LayerTree(s.source.doc.layers)
+    const direct = new Set(tree.roots(s.source.selected).flatMap((r) => tree.branch(r)))
     const command = new Command(
-      s.free ? 'freeTransform' : s.action,
+      s.action !== 'duplicateMove' &&
+        targets(s.source, s.free || s.action !== 'moveLayer').leaves.some((l) => !direct.has(l))
+        ? s.action === 'moveLayer'
+          ? 'moveLinked'
+          : 'transformLinked'
+        : s.free
+          ? 'freeTransform'
+          : s.action,
       s.source,
       s.draft,
       [],
@@ -232,7 +249,7 @@ export function runPreset(op: (typeof presets)[number]) {
   safe(() => {
     const t = current(workspace())
     if (!t) return
-    const s = move().active ?? begin(t, false),
+    const s = move().active ?? begin(t, false, 'transformScale', t, true),
       q = s.quad,
       d = decompose(q)
     let m: Matrix,

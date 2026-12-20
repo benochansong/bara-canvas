@@ -1,3 +1,4 @@
+import { resolveLinks, motionSets } from '../../core/layer/links'
 import type { EditState } from '../../core/commands/layers'
 import type { Layer } from '../../core/layer/model'
 import { LayerTree } from '../../core/layer/tree'
@@ -27,10 +28,35 @@ export function hits(
 ) {
   const tree = new LayerTree(layers),
     result = new Set<Layer>()
+  const memo = new Map<string, number>()
+  function alpha(l: Layer): number {
+    if (!l.visible) return 0
+    if (memo.has(l.id)) return memo.get(l.id)!
+    let a = 0
+    if (l.type === 'group') {
+      for (const child of tree.list(l.id)) if (!child.clip) a += alpha(child) * (1 - a)
+    } else {
+      const local = project(inverse(matrix(l)), p)
+      if (local.x >= 0 && local.y >= 0 && local.x < l.width && local.y < l.height)
+        a = l.resourceId ? read(l, local) / 255 : l.type === 'background' && l.color ? 1 : 0
+    }
+    a *= l.fillOpacity * l.opacity
+    memo.set(l.id, a)
+    return a
+  }
+  function effective(l: Layer) {
+    let a = alpha(l)
+    for (const n of [l, ...tree.ancestors(l)]) {
+      if (n !== l) a *= n.fillOpacity * n.opacity
+      if (n.clip) a *= alpha(tree.get(n.clip.base))
+    }
+    return a * 255
+  }
   for (const l of layers.slice().reverse()) {
     if (
       !l.resourceId ||
       !tree.visible(l) ||
+      [l, ...tree.ancestors(l)].some((n) => n.clipView === 'clippedResult') ||
       !l.opacity ||
       !l.fillOpacity ||
       tree.ancestors(l).some((v) => !v.opacity || !v.fillOpacity)
@@ -45,7 +71,8 @@ export function hits(
         local.y >= 0 &&
         local.x < l.width &&
         local.y < l.height &&
-        read(l, local) >= threshold
+        effective(l) > 0 &&
+        effective(l) >= threshold
       )
         result.add(groups ? (tree.ancestors(l).at(-1) ?? l) : l)
     } catch {
@@ -54,9 +81,9 @@ export function hits(
   }
   return Array.from(result)
 }
-export function targets({ doc, selected }: EditState) {
+export function targets({ doc, selected, independent }: EditState, transform = false) {
   const tree = new LayerTree(doc.layers)
-  const roots = tree.roots(selected)
+  const roots = resolveLinks(tree, selected, doc.links, independent, transform)
   const leaves = roots.flatMap((r) => tree.branch(r)).filter((l) => l.resourceId)
   const allowed =
     !!leaves.length &&
@@ -79,13 +106,27 @@ export function targets({ doc, selected }: EditState) {
     quad,
   }
 }
+export const linkStats = { lastMs: 0 }
 export function applyMatrix(
   state: EditState,
   m: Matrix,
   pivot?: Point,
   quality?: Layer['interpolation'],
+  transform?: boolean,
 ): EditState {
-  const { allowed, ids, leaves, canTransform } = targets(state)
+  const start = performance.now()
+  const changing = !!(
+    m[0] !== 1 ||
+    m[4] !== 1 ||
+    m[8] !== 1 ||
+    m[1] ||
+    m[3] ||
+    m[6] ||
+    m[7] ||
+    quality ||
+    pivot
+  )
+  const { allowed, ids, leaves, canTransform } = targets(state, transform ?? changing)
   if (
     !canTransform &&
     (m[0] !== 1 || m[4] !== 1 || m[8] !== 1 || m[1] || m[3] || m[6] || m[7] || quality)
@@ -98,6 +139,7 @@ export function applyMatrix(
     if (quality) next.interpolation = quality
     return next
   })
+  if (state.doc.links?.length && leaves.length > 1) linkStats.lastMs = performance.now() - start
   return { ...state, doc: { ...state.doc, layers } }
 }
 export function snapTargets(
@@ -169,8 +211,7 @@ export function arrange(state: EditState, op: Alignment, relative: Relative, gap
   const { tree, roots, area, allowed } = targets(state)
   if (!allowed) throw Error('lockedTransform')
   const index = alignments.indexOf(op)
-  const items = roots.map((l) => {
-    const members = tree.branch(l).filter((c) => c.resourceId)
+  const items = motionSets(tree, roots, state.doc.links, state.independent).map((members) => {
     return { members, box: bounds(members.flatMap(corners)), shift: { x: 0, y: 0 } }
   })
   const key =

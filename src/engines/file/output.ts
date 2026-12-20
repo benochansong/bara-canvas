@@ -1,3 +1,4 @@
+import { clipSelection } from '../../core/layer/clipping'
 import { layerDefaults } from '../../core/layer/model'
 import { surface, snapshot } from './surface'
 import type { RasterDocument } from '../../core/document/model'
@@ -14,6 +15,7 @@ import { encoded, codec, verify } from './pipeline'
 import { hasAlpha, header, registry, type Options, sideLimit } from './registry'
 
 export const scopeDefaults = {
+  clipping: 'clippedResult' as 'originalContent' | 'clippedResult' | 'fullChain',
   bounds: 'documentBounds' as 'documentBounds' | 'layerBounds' | 'trimBounds',
   hidden: false,
   parent: true,
@@ -38,19 +40,21 @@ export async function isolate(
   signal: AbortSignal,
 ) {
   const tree = new LayerTree(doc.layers)
-  const selected = new Set(tree.roots(ids).flatMap((l) => tree.branch(l)))
-  const parents = new Set([...selected].flatMap((l) => tree.ancestors(l)))
-  const layers = doc.layers
-    .filter((l) => selected.has(l) || parents.has(l))
-    .map((l) => ({
-      ...l,
-      visible: scope.hidden || l.visible,
-      fillOpacity: scope.parent || selected.has(l) ? l.fillOpacity : 1,
-      effects: scope.parent || selected.has(l) ? l.effects : undefined,
-      opacity: scope.parent || selected.has(l) ? l.opacity : 1,
-    }))
+  const { selected, layers: projected } = clipSelection(
+    tree,
+    ids,
+    scope.clipping ?? 'clippedResult',
+  )
+  const layers = projected.map((l) => ({
+    ...l,
+    visible: scope.hidden || l.visible,
+    fillOpacity: scope.parent || selected.has(l) ? l.fillOpacity : 1,
+    effects: scope.parent || selected.has(l) ? l.effects : undefined,
+    opacity: scope.parent || selected.has(l) ? l.opacity : 1,
+  }))
   const sub = { ...doc, layers }
-  const visible = layers.filter((l) => scope.hidden || tree.visible(l))
+  const outputTree = new LayerTree(layers)
+  const visible = layers.filter((l) => scope.hidden || outputTree.visible(l))
   check(
     visible.some((l) => l.type !== 'group'),
     'noPixels',
@@ -151,8 +155,10 @@ async function writeLayers(
   if (
     doc.layers.some(
       (l) =>
-        l.type === 'group' &&
-        (l.effects?.length || l.fillOpacity !== 1 || l.composition === 'passThrough'),
+        !!l.clip ||
+        !!l.clipView ||
+        (l.type === 'group' &&
+          (l.effects?.length || l.fillOpacity !== 1 || l.composition === 'passThrough')),
     )
   ) {
     check(bytes * 2 <= 192 * MiB, 'tooLarge')

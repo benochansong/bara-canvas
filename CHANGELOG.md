@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0-alpha · PHASE 012
+
+- Added cross-group movement, shared transforms, temporary link suspension, member selection, partial unlink and independent duplicates.
+- Added editable clipping chains, group clipping, alpha and source previews, coverage-aware picking, selected export modes and chain rasterization.
+- Saved links and clip references in projects, recovery and layer comps using layerRelationsV1. PSD export warns before flattening clipped documents and omitting motion links.
+- [Korean validation report](docs/PHASE_012_REPORT.md) · [Linked editing](docs/LAYER_LINKING.md) · [Clipping](docs/CLIPPING_MASK.md)
+
 ## 1.1.0-alpha · PHASE 011
 
 - Added editable RGB effects, Fill, transform and effect locks, view isolation, property transfer, rasterization, layer diagnostics and neutral Pass Through groups.

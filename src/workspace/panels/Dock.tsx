@@ -1,3 +1,4 @@
+import { Relations } from './layers/Relations'
 import { LayerTree } from '../../core/layer/tree'
 import { Comps } from './layers/Comps'
 import { Effects, LayerInfo, LayerDiagnostics } from './layers/Effects'
@@ -185,6 +186,7 @@ function Properties({ tab, menu }: PanelProps) {
         <TransformProperties tab={tab} />
       )}
       <strong>{l.name}</strong>
+      <Relations tab={tab} menu={menu} />
       <Controls tab={tab} targets={new LayerTree(doc.layers).roots(tab.selected)} props />
       {tab.selected.length === 1 && (
         <>

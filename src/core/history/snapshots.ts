@@ -1,3 +1,4 @@
+import { forkLinks } from '../layer/links'
 import { Command, type EditState } from '../commands/layers'
 import { requireLayer } from '../layer/tree'
 import type { Timeline } from './timeline'
@@ -34,6 +35,7 @@ export function takeSnapshot(t: Timeline, name: string, copy?: Snapshot): Snapsh
 export function restoreSnapshot(t: Timeline, s: Snapshot) {
   requireLayer(s.doc.id === t.doc.id, 'historyError')
   if (
+    t.doc.links === s.doc.links &&
     t.doc.comps === s.doc.comps &&
     t.doc.activeComp === s.doc.activeComp &&
     t.doc.layers === s.doc.layers &&
@@ -48,7 +50,7 @@ export function restoreSnapshot(t: Timeline, s: Snapshot) {
 export function fromSnapshot(s: Snapshot) {
   const now = Date.now()
   return {
-    ...s.doc,
+    ...forkLinks(s.doc),
     id: crypto.randomUUID(),
     projectId: crypto.randomUUID(),
     name: s.name,

@@ -39,7 +39,12 @@ for (const [out, src] of Object.entries({
   USER_GUIDE_KO: 'USER_GUIDE_KO',
   USER_GUIDE_EN: 'USER_GUIDE_EN',
 }))
-  files[out + '.md'] = readFileSync('docs/' + src + '.md')
+  files[out + '.md'] = strToU8(
+    readFileSync('docs/' + src + '.md', 'utf8').replace(
+      /\]\((PHASE_\d+_REPORT\.md)\)/g,
+      '](https://github.com/benochansong/bara-canvas/blob/main/docs/$1)',
+    ),
+  )
 files['LICENSES/THIRD_PARTY_NOTICES.txt'] = files['app/THIRD_PARTY_NOTICES.txt']
 files['README.md'] = strToU8(
   '# BARA CANVAS ' +

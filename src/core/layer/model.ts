@@ -1,3 +1,4 @@
+import type { ClipRef, ClipMode } from './clipping'
 import type { Effect } from './effects'
 import type { Bounds } from '../types/geometry'
 import type { Affine, BlendMode } from './blend'
@@ -30,6 +31,8 @@ interface LayerBase extends Bounds {
   fillOpacity: number
   schemaVersion: 1
   effects?: Effect[]
+  clip?: ClipRef
+  clipView?: ClipMode
   composition?: 'isolated' | 'passThrough'
   transformLock: boolean
   effectLock: boolean

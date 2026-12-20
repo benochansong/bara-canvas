@@ -32,6 +32,12 @@ export function ScopeFields({ scope: s, on }: { scope: Scope; on: (p: Scope) => 
         items={['documentBounds', 'layerBounds', 'trimBounds']}
         on={(bounds) => on({ ...s, bounds })}
       />
+      <Choice
+        name="clippingMask"
+        value={s.clipping}
+        items={['originalContent', 'clippedResult', 'fullChain']}
+        on={(clipping) => on({ ...s, clipping })}
+      />
       <Num name="padding" value={s.padding} on={(padding) => on({ ...s, padding })} />
       <Toggle name="includeHidden" value={s.hidden} on={(hidden) => on({ ...s, hidden })} />
       <Toggle name="includeParents" value={s.parent} on={(parent) => on({ ...s, parent })} />

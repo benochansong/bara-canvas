@@ -1,3 +1,6 @@
+import { clipSelection } from '../core/layer/clipping'
+import { releaseClips } from '../engines/render/clipping'
+import { forkLinks } from '../core/layer/links'
 import type { LayerComp } from '../core/layer/comps'
 import type { Effect } from '../core/layer/effects'
 import { create } from 'zustand'
@@ -17,6 +20,8 @@ import { releaseRenderSession } from '../engines/render/engine'
 import { resources, ownedIds, imageIds } from '../services/resources'
 
 export interface Tab extends Timeline {
+  independent?: string[]
+  clipPreview?: { id: string; mode: import('../core/layer/clipping').ClipMode }
   isolation?: { ids: string[]; mode: 'hideOthers' | 'dimOthers' }
   previousComp?: LayerComp
   previewFill?: number
@@ -96,6 +101,7 @@ export function isolated(tree: LayerTree, tab: Tab) {
 export function displayDoc(tab: Tab, pick = false): RasterDocument {
   const { doc, solo, previewOpacity, previewFill, fxDraft, bypassEffects, isolation } = tab
   if (
+    !tab.clipPreview &&
     !solo &&
     !isolation &&
     previewOpacity === undefined &&
@@ -107,7 +113,7 @@ export function displayDoc(tab: Tab, pick = false): RasterDocument {
   const tree = new LayerTree(doc.layers),
     only = isolated(tree, tab)
   const targets = new Set(tree.roots(tab.selected).map((l) => l.id))
-  const layers = (solo ? soloLayers(tree, solo) : doc.layers).map((l) => {
+  const layers = (solo && !tab.clipPreview ? soloLayers(tree, solo) : doc.layers).map((l) => {
     let next = l
     if (targets.has(l.id)) {
       if (previewOpacity !== undefined) next = { ...next, opacity: previewOpacity }
@@ -115,7 +121,7 @@ export function displayDoc(tab: Tab, pick = false): RasterDocument {
     }
     if (fxDraft?.layerId === l.id) next = { ...next, effects: fxDraft.stack }
     if (bypassEffects && next.effects) next = { ...next, effects: undefined }
-    if (!solo && only && !only.set.has(l.id) && !only.path.has(l.id)) {
+    if (!tab.clipPreview && !solo && only && !only.set.has(l.id) && !only.path.has(l.id)) {
       if (pick || isolation?.mode === 'hideOthers') return { ...next, visible: false }
       if (!l.parentId || only.path.has(l.parentId))
         return {
@@ -126,6 +132,48 @@ export function displayDoc(tab: Tab, pick = false): RasterDocument {
     }
     return next
   })
+  const view = tab.clipPreview
+  if (view && tree.byId.has(view.id)) {
+    const shown = clipSelection(new LayerTree(layers), [view.id], view.mode).layers
+    const index = new Map(shown.map((l) => [l.id, l]))
+    return {
+      ...doc,
+      layers: layers.map(
+        (l) =>
+          index.get(l.id) ?? {
+            ...l,
+            clip:
+              view.mode === 'originalContent' || view.mode === 'alphaPreview' ? undefined : l.clip,
+            visible: false,
+          },
+      ),
+    }
+  }
+  if ((only || solo) && doc.layers.some((l) => l.clip)) {
+    const ids = solo ? [solo] : only!.roots.map((l) => l.id)
+    const projected = clipSelection(tree, ids, solo ? 'originalContent' : 'clippedResult')
+    if (solo) {
+      const shown = new Map(projected.layers.map((l) => [l.id, l]))
+      return {
+        ...doc,
+        layers: layers.map((l) =>
+          l.clip && !shown.get(l.id)?.clip ? { ...l, clip: undefined } : l,
+        ),
+      }
+    }
+    const masks = new Set(projected.layers.filter((l) => l.clipView).map((l) => l.id))
+    const reveal = new Set([...masks].flatMap((id) => tree.branch(tree.get(id)).map((l) => l.id)))
+    return {
+      ...doc,
+      layers: layers.map((l) =>
+        masks.has(l.id)
+          ? { ...tree.get(l.id), clipView: 'clippedResult' }
+          : reveal.has(l.id)
+            ? tree.get(l.id)
+            : l,
+      ),
+    }
+  }
   return { ...doc, layers }
 }
 export const current = (s: Workspace) => s.tabs.find((tab) => tab.doc.id === s.activeId)
@@ -180,7 +228,7 @@ export const useWorkspace = create<Workspace>((set, get) => {
         if (!source) return s
         const now = Date.now()
         const doc: RasterDocument = {
-          ...structuredClone(source.doc),
+          ...forkLinks(structuredClone(source.doc)),
           id: crypto.randomUUID(),
           projectId: crypto.randomUUID(),
           name: source.doc.name.slice(0, 230) + ' ' + suffix,
@@ -237,7 +285,13 @@ export const useWorkspace = create<Workspace>((set, get) => {
     },
     applyStack: (session, command) => {
       const tab = current(get())
-      if (!tab || tab.session !== session || tab.doc.layers !== command.before.layers) return false
+      if (
+        !tab ||
+        tab.session !== session ||
+        tab.doc.layers !== command.before.layers ||
+        tab.doc.links !== command.before.links
+      )
+        return false
       return get().record(session, layerEdit(tab, command))
     },
     activate: (id) => set((s) => (s.tabs.some((tab) => tab.doc.id === id) ? { activeId: id } : s)),
@@ -247,6 +301,7 @@ export const useWorkspace = create<Workspace>((set, get) => {
         if (index === -1) return s
         const closing = s.tabs[index]!
         for (const step of [...closing.past, ...closing.future]) step.command.dispose()
+        releaseClips()
         releaseRenderSession(closing.session)
         const tabs = s.tabs.filter((tab) => tab.doc.id !== id)
         for (const resource of ownedIds(s.tabs[index]!)) resources.release(resource)

@@ -38,6 +38,14 @@ export function useKeys(menus: Menus, blocked: boolean, dirty: boolean) {
         !document.querySelector('dialog[open]')
       ) {
         const tab = current(useWorkspace.getState())
+        if (tab?.clipPreview || tab?.independent?.length) {
+          useWorkspace
+            .getState()
+            .patch(tab.session, (v) =>
+              v.clipPreview ? { ...v, clipPreview: undefined } : { ...v, independent: undefined },
+            )
+          return
+        }
         if (tab?.isolation || tab?.bypassEffects) {
           useWorkspace
             .getState()

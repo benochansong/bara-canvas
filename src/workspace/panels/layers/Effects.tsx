@@ -1,3 +1,6 @@
+import { clipStats } from '../../../engines/render/clipping'
+import { linkStats } from '../../../engines/transform/selection'
+import { Chains } from '../../../core/layer/clipping'
 import { useSyncExternalStore } from 'react'
 import { diagnostics } from '../../../engines/render/diagnostics'
 import { cache } from '../../../engines/render/cache'
@@ -325,7 +328,7 @@ export function LayerInfo({ tab, l }: Props) {
   const t = useText(),
     tree = new LayerTree(tab.doc.layers),
     can = access(tab, tree, l),
-    graph = new Dependencies(tree)
+    graph = new Dependencies(tree, tab.doc.links)
   const b = layerRegions(tab.doc, l).visual
   const keys: TextKey[] = []
   if (can.move) keys.push('moveLayer')
@@ -377,11 +380,47 @@ export function LayerInfo({ tab, l }: Props) {
 export function LayerDiagnostics({ tab }: { tab: Tab }) {
   const t = useText(),
     tree = new LayerTree(tab.doc.layers),
-    graph = new Dependencies(tree),
+    graph = new Dependencies(tree, tab.doc.links),
     fx = tree.layers.flatMap((l) => l.effects ?? [])
   const metrics = useSyncExternalStore(diagnostics.subscribe, () => diagnostics.get(tab.session))
   const sources = [...imageIds(tab.doc)]
+  const chains = new Chains(tree),
+    groups = tab.doc.links ?? [],
+    items = [...chains.byBase.values()],
+    clips = items.flat()
+  const attempts = clipStats.hits + clipStats.misses
   const rows = [
+    [t.linkMembers, groups.reduce((n, g) => n + g.ids.length, 0)],
+    [
+      t.linkCount,
+      [
+        groups.length,
+        Math.max(0, ...groups.map((g) => g.ids.length)),
+        groups.filter((g) => !g.enabled || tab.independent?.includes(g.id)).length,
+      ].join(' / '),
+    ],
+    [t.clipLayers, clips.length],
+    [t.clipCount, items.length + ' / ' + Math.max(0, ...items.map((list) => list.length))],
+    [
+      t.clipGroups,
+      tree.layers.filter((l) => l.type === 'group' && (l.clip || chains.byBase.has(l.id))).length,
+    ],
+    [
+      t.clipCheck,
+      tree.layers.filter((l) => l.clip && !tree.byId.has(l.clip.base)).length +
+        ' / ' +
+        graph.cycles(),
+    ],
+    [
+      t.clipCache,
+      clipStats.count +
+        ' / ' +
+        (clipStats.bytes / 1048576).toFixed(1) +
+        ' MiB / ' +
+        (attempts ? ((100 * clipStats.hits) / attempts).toFixed(1) + '%' : '—'),
+    ],
+    [t.clipTiming, clipStats.lastMs.toFixed(1) + ' / ' + clipStats.alphaMs.toFixed(1) + ' ms'],
+    [t.linkTiming, linkStats.lastMs.toFixed(2) + ' ms'],
     [t.docIdentifier, tab.doc.id],
     [t.docRevision, tab.doc.revision],
     [t.raster, tree.layers.filter((l) => !!l.resourceId).length],

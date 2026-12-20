@@ -1,14 +1,10 @@
 import { LayerTree, requireLayer } from './tree'
 import type { Layer } from './model'
 import { compileEffects, type Effect } from './effects'
-export type LinkGroup = {
-  id: string
-  ids: string[]
-  enabled: boolean
-  type: 'motion'
-  policy: 'move' | 'transform'
-  reference: string
-}
+export type LinkGroup = Pick<
+  import('./links').Link,
+  'id' | 'ids' | 'enabled' | 'type' | 'policy' | 'reference'
+>
 export function linkedRoots(tree: LayerTree, g: LinkGroup) {
   requireLayer(
     g.id && g.ids.includes(g.reference) && new Set(g.ids).size === g.ids.length && g.ids.length > 1,
@@ -16,7 +12,7 @@ export function linkedRoots(tree: LayerTree, g: LinkGroup) {
   )
   return tree.roots(g.ids)
 }
-export type Clip = { enabled: boolean; base: string; group: string; order: number; policy: 'alpha' }
+export type Clip = import('./clipping').ClipRef
 export type Mask = {
   id: string
   type: 'raster' | 'vector' | 'group' | 'filter' | 'ai'

@@ -37,3 +37,7 @@ Run type checking, lint, unit tests, the serialized browser suite and a producti
 ## Phase 011 · Advanced layers
 
 Preserve layer and source identities across non-destructive edits. Validate a candidate stack and all targets before committing. Cover neutral, disabled, re-ordered and round-trip states with independent pixel fixtures. Register persisted semantics as required features. Keep preview flags out of ordinary save and export.
+
+## Relationship changes
+
+Validate candidate siblings and link membership before publishing a command. Preserve immutable layer identities and source ownership, check stale asynchronous results and update feature requirements for new persisted fields. Run the relationship unit and browser suites, including semitransparent pixel checks, source recovery and cache disposal. Keep measured timings separate from byte estimates.

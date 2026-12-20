@@ -11,3 +11,7 @@ The active model is a canonical postorder array. Every layer has a stable ID, sc
 5. Use [layer comps](LAYER_COMPS.md) for alternate designs. Use snapshots to keep a prior tree and sources in the session.
 
 See [pipeline](NON_DESTRUCTIVE_EDITING.md), [effects](LAYER_EFFECT_STACK.md), [resources](LAYER_RESOURCES.md), [relations](LAYER_DEPENDENCIES.md) and [evidence](PHASE_011_REPORT.md).
+
+## Linked and clipped designs
+
+The [relationship model](LAYER_DEPENDENCIES.md) distinguishes movement from rendering. Isolated group output can supply a base or clipped content. A Pass Through endpoint has no independent surface. Change its composition before clipping. [Comps](LAYER_COMPS.md) can restore links and base references by ID.

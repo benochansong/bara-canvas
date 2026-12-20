@@ -1,3 +1,5 @@
+import { trimLinks } from '../core/layer/links'
+import { Chains } from '../core/layer/clipping'
 import { startWork, endWork } from './history'
 import { Command } from '../core/commands/layers'
 import { LayerTree, requireLayer } from '../core/layer/tree'
@@ -20,6 +22,7 @@ export type RasterAction = (typeof rasterActions)[number]
 export async function rasterize(tab: Tab, op: RasterAction, documentBounds = false) {
   const tree = new LayerTree(tab.doc.layers),
     l = tree.get(tab.doc.activeLayerId)
+  requireLayer(new Chains(tree).chain(l).length === 1, 'partialClip')
   const fresh = op === 'rasterizeNew',
     fx = op === 'rasterizeEffects',
     transform = op === 'rasterizeTransform'
@@ -38,7 +41,11 @@ export async function rasterize(tab: Tab, op: RasterAction, documentBounds = fal
       : extent([...branch])
   const { x, y, width, height } = rect
   header('png', width, height)
-  const doc = { ...tab.doc, layers: retained }
+  const doc = {
+    ...tab.doc,
+    links: trimLinks(tab.doc.links, (id) => id === l.id || retained.some((v) => v.id === id)),
+    layers: retained,
+  }
   requireLayer(
     imageIds(doc).size < 64 && resources.bytes(doc) + width * height * 4 <= MAX_DECODED,
     'tooLarge',

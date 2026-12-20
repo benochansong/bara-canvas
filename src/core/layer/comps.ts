@@ -1,3 +1,5 @@
+import { clipSchema, Chains, reconcileClips } from './clipping'
+import { linksSchema, linkIndex, trimLinks } from './links'
 import type { RasterDocument } from '../document/model'
 import { z } from 'zod'
 import { modes } from './blend'
@@ -24,6 +26,8 @@ const appearance = z.strictObject({
 })
 const capture = z.strictObject({
   visibility: z.boolean(),
+  links: z.boolean().optional(),
+  clipping: z.boolean().optional(),
   position: z.boolean(),
   appearance: z.boolean(),
   effects: z.boolean(),
@@ -34,6 +38,7 @@ const entry = z.strictObject({
   position: position.optional(),
   appearance: appearance.optional(),
   effects: stackSchema.optional(),
+  clip: clipSchema.nullable().optional(),
 })
 export const compSchema = z.strictObject({
   id: z.uuid(),
@@ -44,12 +49,15 @@ export const compSchema = z.strictObject({
   revision: z.int().positive(),
   version: z.literal(1),
   capture,
+  links: linksSchema.optional(),
   states: z.record(z.uuid(), entry),
 })
 export type LayerComp = z.infer<typeof compSchema>
 export type Capture = LayerComp['capture']
 export const captureAll: Capture = {
   visibility: true,
+  links: true,
+  clipping: true,
   position: true,
   appearance: true,
   effects: true,
@@ -78,6 +86,7 @@ function read(l: Layer, c: Capture): z.infer<typeof entry> {
       : {}),
     ...(c.appearance ? { appearance: { opacity, fillOpacity, blendMode, composition } } : {}),
     ...(c.effects ? { effects: effects ?? [] } : {}),
+    ...(c.clipping ? { clip: l.clip ?? null } : {}),
   }
 }
 export function captureComp(
@@ -102,20 +111,30 @@ export function captureComp(
     modifiedAt: now,
     revision: (old?.revision ?? 0) + 1,
     version: 1,
+    ...(capture.links ? { links: doc.links ?? [] } : {}),
     states: Object.fromEntries(doc.layers.map((l) => [l.id, read(l, capture)])),
   }
 }
 export function compStatus(doc: RasterDocument, c: LayerComp) {
   const ids = new Set(doc.layers.map((l) => l.id))
   const missing = Object.keys(c.states).filter((id) => !ids.has(id)).length
-  const incompatible = doc.layers.filter(
-    (l) => c.states[l.id] && c.states[l.id]!.type !== l.type,
-  ).length
+  const bases = new Map<string | null, string>()
+  let incompatible = 0
+  for (const l of doc.layers) {
+    const saved = c.states[l.id]
+    const mismatch = saved && saved.type !== l.type
+    const clip = !mismatch && saved?.clip !== undefined ? saved.clip : l.clip
+    const gap = clip && clip.base !== bases.get(l.parentId)
+    if (mismatch || gap) incompatible++
+    if (!clip || gap) bases.set(l.parentId, l.id)
+  }
   return {
     missing,
     incompatible,
     modified:
       !!missing ||
+      !!incompatible ||
+      (c.capture.links && JSON.stringify(c.links) !== JSON.stringify(doc.links ?? [])) ||
       doc.layers.some((l) => JSON.stringify(read(l, c.capture)) !== JSON.stringify(c.states[l.id])),
   }
 }
@@ -133,6 +152,7 @@ export function materialize(doc: RasterDocument, c: LayerComp, commit = false): 
         s.position,
       )
     if (s.appearance) Object.assign(patch, { composition: undefined }, s.appearance)
+    if (s.clip !== undefined) patch.clip = s.clip ?? undefined
     if (s.effects) patch.effects = s.effects.length ? s.effects : undefined
     const next = { ...l, ...patch } as Layer
     if (JSON.stringify(read(l, c.capture)) === JSON.stringify(s)) return l
@@ -145,7 +165,10 @@ export function materialize(doc: RasterDocument, c: LayerComp, commit = false): 
           next.blendMode === 'normal'),
       'passLimit',
     )
-    if (commit) assertTransition(tree, l, next)
+    if (commit) {
+      assertTransition(tree, l, next)
+      if (next.clip?.base !== l.clip?.base) requireLayer(tree.allowed(l), 'protectedLayer')
+    }
     return {
       ...next,
       modifiedAt: commit ? Date.now() : l.modifiedAt,
@@ -153,7 +176,28 @@ export function materialize(doc: RasterDocument, c: LayerComp, commit = false): 
       transformRevision: (l.transformRevision ?? 0) + Number(!!s.position),
     }
   })
-  return { ...doc, layers, activeComp: c.id }
+  let links = doc.links
+  if (c.capture.links) {
+    const live = (id: string) => tree.byId.has(id) && c.states[id]?.type === tree.get(id).type
+    const saved = trimLinks(c.links, live) ?? []
+    const extra = trimLinks(doc.links, (id) => !live(id)) ?? []
+    const ids = new Set(saved.map((g) => g.id))
+    const all = [
+      ...saved,
+      ...extra.map((g) => (ids.has(g.id) ? { ...g, id: crypto.randomUUID() } : g)),
+    ]
+    links = all.length ? all : undefined
+    if (commit) {
+      const old = linkIndex(doc.links),
+        next = linkIndex(links)
+      for (const l of layers)
+        if (JSON.stringify(old.get(l.id)) !== JSON.stringify(next.get(l.id)))
+          requireLayer(tree.allowed(l), 'protectedLayer')
+    }
+  }
+  const resolved = c.capture.clipping ? reconcileClips(layers) : layers
+  new Chains(new LayerTree(resolved))
+  return { ...doc, links, layers: resolved, activeComp: c.id }
 }
 export type CompEdit =
   | { op: 'createComp'; name: string; description: string; capture: Capture }

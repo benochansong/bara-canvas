@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.0-alpha · PHASE 016
+
+Smart objects support shared and independent copies, editable nested projects, cached external sources, replacement, smart filters and portable packages.
+
+[Korean validation report](docs/PHASE_016_REPORT.md)
+
 ## 1.5.0-alpha · PHASE 015
 
 Enabled seven advanced effects, 40 professional presets, custom curves, interactive shadow placement and worker previews.

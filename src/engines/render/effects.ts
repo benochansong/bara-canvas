@@ -1,3 +1,4 @@
+import { filterSurface } from '../smart/filters'
 import { activeEffects, compileEffects, type Effect } from '../../core/layer/effects'
 import type { Layer } from '../../core/layer/model'
 import { forgetSource } from '../transform/sampling'
@@ -34,8 +35,13 @@ export function paintColor(color: string, stack?: Effect[]) {
 }
 export function painted(source: ImageBitmap, l: Layer) {
   const stack = activeEffects(l.effects)
-  if (!stack.length) return source
-  const key = [l.contentRevision, ...stack.map((e) => e.type + e.amount)].join('/')
+  const filters = l.smart?.filters.filter((f) => f.enabled && f.opacity)
+  if (!stack.length && !filters?.length) return source
+  const key = [
+    JSON.stringify(filters),
+    l.contentRevision,
+    ...stack.map((e) => e.type + e.amount),
+  ].join('/')
   for (const item of cache)
     if (item.source === source && item.key === key) {
       cache.delete(item)
@@ -56,6 +62,7 @@ export function painted(source: ImageBitmap, l: Layer) {
     const ctx = canvas.getContext('2d', { willReadFrequently: true })
     if (!ctx) throw Error('canvasError')
     ctx.drawImage(source, 0, 0)
+    if (filters?.length) filterSurface(ctx, filters)
     applySurface(ctx, stack)
     if (ctx.isContextLost?.()) throw Error('canvasError')
     cache.add({ source, canvas, size, key })

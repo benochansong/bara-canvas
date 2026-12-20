@@ -1,3 +1,6 @@
+import { saveRecoveryCopies } from './autosave'
+import { useSettings } from './storage/preferences'
+import { saveContents, pathOf } from './smart'
 import { recordFault } from './faults'
 import { Transaction } from '../core/commands/transaction'
 import { Command, layerEdit } from '../core/commands/layers'
@@ -46,6 +49,11 @@ export function errorMessage(error: unknown, fallback: TextKey) {
   const t = messages()
   const code = error instanceof Error ? error.message : ''
   const known: TextKey[] = [
+    'smartStale',
+    'smartBoundary',
+    'smartDepth',
+    'smartCycle',
+    'smartUnavailable',
     'badLink',
     'badClip',
     'partialClip',
@@ -113,6 +121,7 @@ async function sequence(fn: () => Promise<void>) {
 export function status(tab: Tab): TextKey {
   if (tab.saving) return 'saving'
   if (tab.failed) return 'saveFailed'
+  if (tab.owner && !tab.doc.dirty) return 'smartApplied'
   if (tab.recovered) return 'recovered'
   if (tab.doc.dirty)
     return !tab.doc.lastSavedAt && tab.savedId === null && !tab.past.length ? 'fresh' : 'changed'
@@ -127,6 +136,14 @@ async function saveOne(tab: Tab, as = false): Promise<Outcome> {
   const progress = progressFor(tab.doc.name, controller)
   const release = resources.pin(tab.doc)
   try {
+    if (!as && tab.owner) {
+      patch((t) => ({ ...t, saving: true, barrier: true }))
+      progress('packing')
+      await saveContents(tab, controller.signal)
+      if (useSettings.getState().seconds) await saveRecoveryCopies()
+      receipt(messages().smartChanged)
+      return 'saved'
+    }
     if (!as && tab.handle && !confirm(messages().confirmOverwrite + '\n' + tab.handle.name))
       return 'cancelled'
     const target = await chooseTarget(tab, as, (name) => ask('saveAs', name))
@@ -145,6 +162,7 @@ async function saveOne(tab: Tab, as = false): Promise<Outcome> {
     }
     patch((t) => ({
       ...markSaved(t, tab, time),
+      owner: as ? undefined : t.owner,
       recovered: false,
       fileName: target.name,
       fileSize: file.size,
@@ -171,7 +189,10 @@ export function saveCurrent(as = false) {
 }
 export function saveAll() {
   return sequence(async () => {
-    const list = useWorkspace.getState().tabs.filter((t) => t.doc.dirty)
+    const list = useWorkspace
+      .getState()
+      .tabs.slice()
+      .sort((a, b) => pathOf(b).length - pathOf(a).length)
     const t = messages()
     const summary: string[] = []
     let stop = false
@@ -181,7 +202,13 @@ export function saveAll() {
         summary.push(item.doc.name + ' — ' + t.skipped)
         continue
       }
-      if (i && nativeSave() && !tab.handle && !(await ask('continueSave', tab.doc.name))) {
+      if (
+        i &&
+        !tab.owner &&
+        nativeSave() &&
+        !tab.handle &&
+        !(await ask('continueSave', tab.doc.name))
+      ) {
         summary.push(tab.doc.name + ' — ' + t.cancelled)
         stop = true
         continue
@@ -195,7 +222,14 @@ export function saveAll() {
 }
 export function closeDocuments(ids: string[]) {
   return sequence(async () => {
-    for (const id of ids) {
+    const all = useWorkspace.getState().tabs
+    const closing = new Set(all.filter((t) => ids.includes(t.doc.id)).map((t) => t.session))
+    for (const t of all) if (t.owner && closing.has(t.owner.parent)) closing.add(t.session)
+    for (const {
+      doc: { id },
+    } of all
+      .filter((t) => closing.has(t.session))
+      .sort((a, b) => pathOf(b).length - pathOf(a).length)) {
       const tab = useWorkspace.getState().tabs.find((t) => t.doc.id === id)
       if (!tab) continue
       if (tab.doc.dirty) {
@@ -272,6 +306,18 @@ export function openSources(sources: Source[], insert = false, settings = false,
                   handle: native ? handle : undefined,
                 }
             useWorkspace.getState().add({ ...doc, dirty: !!backup }, options)
+            if (backup?.owner) {
+              const owner = backup.owner
+              const state = useWorkspace.getState()
+              const asset = state.tabs
+                .find((t) => t.session === owner.parent)
+                ?.doc.layers.find((l) => l.smart?.asset.id === owner.asset)?.smart?.asset
+              if (asset?.revision === owner.revision)
+                state.patch(backup.id, (t) => ({
+                  ...t,
+                  owner: { ...owner, source: asset.content },
+                }))
+            }
             if (!backup && native) await remember(doc, preview, file.size, source.name, handle)
             if (!native && !backup)
               notice(source.name + ' — ' + messages().detectedFormat + ' .bcanvas')

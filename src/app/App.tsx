@@ -1,3 +1,4 @@
+import { useSmart } from '../workspace/panels/smart/Smart'
 import { useStyles } from '../workspace/panels/styles/Editor'
 import { useBlending } from '../workspace/panels/blending/Blending'
 import { useRelations, PreviewExit } from '../workspace/panels/layers/Relations'
@@ -120,6 +121,7 @@ export function App() {
   const close = (id: string) => void closeDocuments([id])
   const advanced = useAdvanced(tab)
   const styles = useStyles(tab)
+  const smart = useSmart(tab, busy || editing)
   const blending = useBlending(tab)
   const relations = useRelations(tab, () => show({ type: 'exportSelected' }))
   const layers = useLayerMenus(tab, rename, () => insert.current?.click(), busy)
@@ -150,6 +152,7 @@ export function App() {
         disabled: busy,
       },
       { key: 'placeImage', run: () => selectFiles('place'), disabled: !doc || busy },
+      ...smart.file,
       { key: 'importSettings', run: () => selectFiles('preview'), disabled: busy },
       { key: 'pasteNew', run: () => void pasteImage(true), disabled: busy },
       {
@@ -262,6 +265,7 @@ export function App() {
       ...layers.menu.slice(0, 6),
       ...blending.menu,
       ...styles.menu,
+      ...smart.layer,
       ...relations.menu,
       ...layers.menu.slice(6),
       ...advanced.menu,
@@ -323,6 +327,7 @@ export function App() {
       ...layout.view,
     ],
     window: [
+      smart.item,
       ...layout.windowItems.map((item) =>
         item.key === 'historyDiagnostics' ? history.window[1]! : item,
       ),
@@ -360,6 +365,7 @@ export function App() {
     !!modal ||
       !!ui.modal ||
       !!prompt ||
+      !!smart.dialog ||
       !!styles.dialog ||
       !!blending.dialog ||
       !!relations.dialog ||
@@ -494,6 +500,7 @@ export function App() {
       <HistoryDialogs />
       {layers.dialog}
       {advanced.dialog}
+      {smart.dialog}
       {styles.dialog}
       {blending.dialog}
       {relations.dialog}

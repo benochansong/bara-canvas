@@ -18,6 +18,26 @@ export interface Reversible<T> {
   dispose(): void
 }
 export type Action =
+  | 'smartConvert'
+  | 'placeEmbedded'
+  | 'placeLinked'
+  | 'smartEdit'
+  | 'smartSave'
+  | 'smartReplace'
+  | 'smartCopy'
+  | 'smartRelink'
+  | 'smartUpdate'
+  | 'smartAll'
+  | 'smartEmbed'
+  | 'smartLink'
+  | 'smartReset'
+  | 'smartScale'
+  | 'smartRotation'
+  | 'smartPerspective'
+  | 'smartSize'
+  | 'smartFilters'
+  | 'smartRename'
+  | 'smartRaster'
   | 'layerStyle'
   | 'copyStyle'
   | 'pasteStyle'
@@ -140,6 +160,26 @@ export const registry = {
   applyStyle: 'applyStyle',
   duplicateStyleFx: 'duplicateStyleFx',
   addStyleFx: 'addStyleFx',
+  smartConvert: 'smartConvert',
+  placeEmbedded: 'placeEmbedded',
+  placeLinked: 'placeLinked',
+  smartEdit: 'smartEdit',
+  smartSave: 'smartSave',
+  smartReplace: 'smartReplace',
+  smartCopy: 'smartCopy',
+  smartRelink: 'smartRelink',
+  smartUpdate: 'smartUpdate',
+  smartAll: 'smartAll',
+  smartEmbed: 'smartEmbed',
+  smartLink: 'smartLink',
+  smartReset: 'smartReset',
+  smartScale: 'smartScale',
+  smartRotation: 'smartRotation',
+  smartPerspective: 'smartPerspective',
+  smartSize: 'smartSize',
+  smartFilters: 'smartFilters',
+  smartRename: 'smartRename',
+  smartRaster: 'smartRaster',
   applyBlendPreset: 'applyBlendPreset',
   advancedBlend: 'advancedBlend',
   updateGroupBlend: 'updateGroupBlend',

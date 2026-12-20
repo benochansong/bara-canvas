@@ -1,3 +1,5 @@
+import { Badge } from '../smart/Details'
+import { filterKey } from '../smart/Editors'
 import { StyleList } from '../styles/Editor'
 import { BlendSelector } from '../blending/Selector'
 import { Chains, clipImpact, baseBelow } from '../../../core/layer/clipping'
@@ -249,7 +251,7 @@ export function LayerList({ tab, menu, screen }: Props) {
     fxIndex = rows.findIndex(
       (l) =>
         l.id === expanded &&
-        (!!l.effects?.length || !!l.style?.effects.length) &&
+        (!!l.effects?.length || !!l.style?.effects.length || !!l.smart?.filters.length) &&
         selected.length === 1 &&
         selected[0] === l.id,
     )
@@ -574,7 +576,11 @@ export function LayerList({ tab, menu, screen }: Props) {
                   onClick={(e) => select(id, e.ctrlKey || e.metaKey, e.shiftKey)}
                   onDoubleClick={(e) =>
                     action(
-                      (e.target as HTMLElement).closest('.layer-title') ? 'rename' : 'layerStyle',
+                      (e.target as HTMLElement).closest('.layer-title')
+                        ? 'rename'
+                        : l.smart && (e.target as HTMLElement).closest('.thumbnail')
+                          ? 'smartEdit'
+                          : 'layerStyle',
                     )?.run?.()
                   }
                 >
@@ -585,6 +591,7 @@ export function LayerList({ tab, menu, screen }: Props) {
                     </b>
                   )}
                   <span className="thumbnail" style={{ height: height - 12, width: height - 5 }}>
+                    {l.smart && <Badge a={l.smart.asset} />}
                     <Canvas
                       session={tab.session}
                       doc={screen}
@@ -593,7 +600,9 @@ export function LayerList({ tab, menu, screen }: Props) {
                   </span>
                   <span className="layer-title">{l.name}</span>
                 </button>
-                {(!!l.effects?.length || !!l.style?.effects.length) && (
+                {(!!l.effects?.length ||
+                  !!l.style?.effects.length ||
+                  !!l.smart?.filters.length) && (
                   <button
                     className="fx-badge"
                     title={
@@ -661,6 +670,19 @@ export function LayerList({ tab, menu, screen }: Props) {
               </div>
               {expandedHere && (
                 <div style={{ height: extra }} className="fx-drawer">
+                  {!!l.smart?.filters.length && (
+                    <div className="so-filters">
+                      {t.smartFilters}
+                      {l.smart.filters.map((f) => (
+                        <button
+                          key={f.id}
+                          onDoubleClick={() => action('smartFilters')?.run?.(f.id)}
+                        >
+                          {f.enabled ? '●' : '○'} {t[filterKey(f.type)]}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   {l.style && (
                     <StyleList tab={tab} l={l} edit={(id) => action('layerStyle')?.run?.(id)} />
                   )}

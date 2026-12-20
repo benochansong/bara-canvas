@@ -28,7 +28,17 @@ async function backup(tab: Tab) {
     return
   await storage.put(
     'recovery',
-    { ...summary(session, doc, preview, file.size), stateId, file },
+    {
+      ...summary(session, doc, preview, file.size),
+      stateId,
+      file,
+      owner: tab.owner && {
+        parent: tab.owner.parent,
+        path: tab.owner.path,
+        asset: tab.owner.asset,
+        revision: tab.owner.revision,
+      },
+    },
     controller.signal,
   )
   if (!controller.signal.aborted) previous.set(session, stateId)

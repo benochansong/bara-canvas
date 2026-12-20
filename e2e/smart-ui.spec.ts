@@ -1,0 +1,116 @@
+import { test, expect, type Page } from '@playwright/test'
+import { menu, fixture, button } from './helpers'
+async function smart(p: Page, action: string) {
+  await menu(p, 'Layer', 'Smart Objects')
+  await p.getByRole('menuitem').filter({ hasText: action }).first().click()
+}
+async function init(p: Page) {
+  p.setDefaultTimeout(6000)
+  const errors: string[] = []
+  p.on('pageerror', (e) => errors.push(e.message))
+  p.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text())
+  })
+  await p.addInitScript(() =>
+    Object.defineProperty(window, 'showOpenFilePicker', { value: undefined, configurable: true }),
+  )
+  await p.goto('/')
+  await p
+    .locator('input[type=file]')
+    .first()
+    .setInputFiles(await fixture(p))
+  await expect(p.locator('.layer')).toHaveCount(2)
+  return errors
+}
+test('Smart objects · shared commits, filters, independent copy, asset panel and raster undo', async ({
+  page: p,
+}) => {
+  test.setTimeout(80000)
+  await p.setViewportSize({ width: 1280, height: 720 })
+  const errors = await init(p)
+  const badges = p.locator('.layer .so-badge'),
+    d = p.locator('.so-dialog')
+  await smart(p, 'Convert to Smart Object')
+  await expect(badges).toHaveCount(1)
+  await p.keyboard.press('Control+j')
+  await expect(badges).toHaveCount(2)
+  await p.locator('.layer.chosen .thumbnail').dblclick()
+  await expect(p.locator('.tabs .active')).toContainText('Smart Object')
+  await p.keyboard.press('Control+j')
+  await p.keyboard.press('Control+s')
+  await expect(p.locator('.tabs .active')).toContainText('Applied to parent', { timeout: 12000 })
+  await p.locator('.tabs>div').first().locator('button').first().click()
+  await smart(p, 'New Smart Object via Copy')
+  await expect(badges).toHaveCount(3)
+  await smart(p, 'Smart Filters')
+  await d.getByText('+ Gaussian Blur', { exact: true }).click()
+  await d.getByText('+ Invert', { exact: true }).click()
+  await d.getByTitle('Move Up').click()
+  await d.getByRole('button', { name: /Apply/ }).click()
+  await p.locator('.layer.chosen .fx-badge').click()
+  await expect(p.locator('.so-filters button')).toHaveCount(2)
+  await p.locator('.so-filters button').first().dblclick()
+  await expect(d).toBeVisible()
+  await p.keyboard.press('Escape')
+  await menu(p, 'Window', 'Assets')
+  await expect(d.locator('.so-assets section').first().locator('button')).toHaveCount(2)
+  await expect(d.locator('.so-assets canvas').first()).toHaveCSS('width', '48px')
+  await p.screenshot({ path: '.tmp/assets16.png' })
+  await p.keyboard.press('Escape')
+  await smart(p, 'Rasterize Smart Object')
+  await d.getByText('Rasterize Content', { exact: true }).click()
+  await expect(badges).toHaveCount(2)
+  await p.keyboard.press('Control+z')
+  await expect(badges).toHaveCount(3)
+  await p.setViewportSize({ width: 1366, height: 768 })
+  await p.locator('.layer.chosen').click({ button: 'right' })
+  await p.getByText('Smart Objects', { exact: false }).last().click()
+  await expect(p.getByText('Edit Contents', { exact: true }).last()).toBeVisible()
+  await p.keyboard.press('Escape')
+  expect(errors).toEqual([])
+})
+test('Smart files · preview cancel, linked fallback, replace, embedded package and locale', async ({
+  page: p,
+}) => {
+  test.setTimeout(60000)
+  const errors = await init(p)
+  const file = await fixture(p)
+  const d = p.locator('.so-dialog')
+  async function select(action: string, layer = false) {
+    const chooser = p.waitForEvent('filechooser')
+    if (layer) await smart(p, action)
+    else await menu(p, 'File', action)
+    await (await chooser).setFiles(file)
+    await expect(d).toBeVisible()
+  }
+  await p.setViewportSize({ width: 1920, height: 1080 })
+  await select('Place Embedded')
+  await p.keyboard.press('Escape')
+  await expect(p.locator('.layer')).toHaveCount(2)
+  await select('Place Linked')
+  await p.keyboard.press('Enter')
+  await expect(p.locator('.layer .so-badge')).toHaveCount(1)
+  await smart(p, 'Smart Object Properties')
+  await expect(d).toContainText('Linked Smart Object')
+  await p.keyboard.press('Escape')
+  await smart(p, 'Embed Linked')
+  await select('Replace Contents', true)
+  await d.locator('select').last().selectOption('fill')
+  await d.getByRole('button', { name: /Apply/ }).click()
+  await expect(d).toHaveCount(0)
+  await menu(p, 'File', 'Package Project')
+  const download = p.waitForEvent('download')
+  await d.getByRole('button', { name: 'Package Project' }).click()
+  expect((await download).suggestedFilename()).toContain('.zip')
+  await p.setViewportSize({ width: 2560, height: 1440 })
+  await menu(p, 'Window', 'Assets')
+  await p.evaluate(async () => {
+    const load = (s: string) => import(s)
+    ;(await load('/src/i18n/index.ts')).setLanguage('ko')
+  })
+  await expect(d).toContainText('에셋 관리자')
+  await expect(d).toContainText('포함된 스마트 오브젝트')
+  await p.keyboard.press('Escape')
+  await expect(button(p, '파일')).toBeVisible()
+  expect(errors).toEqual([])
+})

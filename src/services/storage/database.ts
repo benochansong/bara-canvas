@@ -14,6 +14,7 @@ export interface Recent extends Summary {
   handle?: FileSystemFileHandle
 }
 export interface Recovery extends Summary {
+  owner?: Omit<NonNullable<import('../../stores/workspace').Tab['owner']>, 'source'>
   file: Blob
   stateId: string
 }

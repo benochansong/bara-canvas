@@ -1,4 +1,4 @@
-# BARA CANVAS 1.5.0-alpha · Getting started
+# BARA CANVAS 1.6.0-alpha · Getting started
 
 Use a current desktop browser at 1280 × 720 or larger. Keep the original files. Alpha works locally and stores recovery copies in this browser profile.
 
@@ -32,3 +32,7 @@ Open Layer → Layer Style or use ƒx in the Layers panel. Click a preset or add
 ## PHASE 015
 
 Use Layer Style to add strokes, lighting and shadows. Drag a shadow on the canvas with Shift for 15° increments. Choose a contour, add texture or set Fill to zero to keep the outline alone.
+
+## PHASE 016
+
+Use Layer → Smart Objects to convert a layer or adjacent siblings. Double-click its thumbnail, edit in the new tab, and press Ctrl+S. Save the parent project separately. Ctrl+J shares a source. New Smart Object via Copy starts an independent document. File → Place Embedded or Place Linked opens a placement preview. Use Window → Assets to inspect, export or repair sources.

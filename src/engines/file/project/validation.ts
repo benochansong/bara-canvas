@@ -1,3 +1,5 @@
+import { entry, wireSmart, type Smart, type Asset } from '../../smart/model'
+import { directory } from './compression'
 import { styleSchema, lightSchema } from '../../styles/model'
 import { blendingSchema, active } from '../../blend/settings'
 import { clipSchema } from '../../../core/layer/clipping'
@@ -124,17 +126,23 @@ const base = {
   transformRevision: z.int().nonnegative().optional(),
   transform: z.tuple([pan, pan, pan, pan, pan, pan]),
 }
-const layersSchema = z
-  .array(
-    z.discriminatedUnion('type', [
-      z.strictObject({ ...base, type: z.literal('group'), resourceId: z.null() }),
-      z.strictObject({ ...base, type: z.literal('raster'), resourceId: id.nullable() }),
-      z.strictObject({ ...base, type: z.literal('image'), resourceId: id }),
-      z.strictObject({ ...base, type: z.literal('background'), color, resourceId: z.null() }),
-    ]),
-  )
-  .min(1)
-  .max(MAX_LAYERS)
+const layersSchema = (smart: z.ZodType<Smart>) =>
+  z
+    .array(
+      z.discriminatedUnion('type', [
+        z.strictObject({ ...base, type: z.literal('group'), resourceId: z.null() }),
+        z.strictObject({ ...base, type: z.literal('raster'), resourceId: id.nullable() }),
+        z.strictObject({
+          ...base,
+          type: z.literal('image'),
+          resourceId: id,
+          smart: smart.optional(),
+        }),
+        z.strictObject({ ...base, type: z.literal('background'), color, resourceId: z.null() }),
+      ]),
+    )
+    .min(1)
+    .max(MAX_LAYERS)
 
 export function json(data: unknown) {
   return new TextEncoder().encode(JSON.stringify(data))
@@ -185,7 +193,41 @@ export async function validate(files: Entries, limit: number) {
         for (const e of l.effects)
           check(e && effectTypes.includes(e.type) && e.version === 1, 'unsupportedFeature')
     }
-  const layers = layersSchema.parse(records)
+  const smartFiles = new Set<string>(),
+    catalog = new Map<string, Asset>()
+  const smart = wireSmart.transform((s): Smart => {
+    const meta = s.asset,
+      key = meta.id,
+      existing = catalog.get(key)
+    check(!meta.children.includes(key) && (!meta.children.length || meta.depth > 1), 'smartCycle')
+    if (existing) {
+      check(
+        JSON.stringify({ ...existing, content: undefined, source: undefined }) ===
+          JSON.stringify(meta),
+      )
+      return { ...s, asset: existing }
+    }
+    const bytes = files[entry(key)],
+      source = files[entry(key, true)]
+    check(
+      bytes &&
+        bytes.length > 0 &&
+        !!source === meta.original &&
+        (!source || source.length === meta.bytes),
+    )
+    check(catalog.size < 64, 'tooLarge')
+    directory(bytes.slice().buffer)
+    smartFiles.add(entry(key))
+    if (source) smartFiles.add(entry(key, true))
+    const asset = {
+      ...meta,
+      content: new Blob([bytes]),
+      source: source ? new Blob([source]) : undefined,
+    }
+    catalog.set(key, asset)
+    return { ...s, asset }
+  })
+  const layers = layersSchema(smart).parse(records)
   const hierarchy = manifest.requiredFeatures.includes('layerTree')
   const tree = new LayerTree(layers)
   new Dependencies(tree, data.links)
@@ -278,7 +320,7 @@ export async function validate(files: Entries, limit: number) {
   check(
     layerIds.has(data.activeLayerId) &&
       assets.size === manifest.assetCount &&
-      Object.keys(files).length === 6 + assets.size,
+      Object.keys(files).length === 6 + assets.size + smartFiles.size,
   )
   const preview = png(files['preview.png'], 512)
   const scale = Math.min(1, 512 / data.width, 512 / data.height)

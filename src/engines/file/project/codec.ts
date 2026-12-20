@@ -1,3 +1,4 @@
+import { packInstance, entry, uniqueAssets } from '../../smart/model'
 import { layerRegistry } from '../../../core/layer/registry'
 import type { RasterDocument } from '../../../core/document/model'
 import type { View } from '../../render/coordinates'
@@ -45,7 +46,10 @@ export async function encode(snapshot: Snapshot) {
     'document.json': json(data),
     'layers.json': json(
       layers.map((layer, order) => {
-        const data = layerRegistry[layer.type].serialize(layer, order)
+        const data = {
+          ...layerRegistry[layer.type].serialize(layer, order),
+          smart: layer.smart ? packInstance(layer.smart) : undefined,
+        }
         return features.includes('advancedLayerV1')
           ? data
           : {
@@ -62,6 +66,12 @@ export async function encode(snapshot: Snapshot) {
     'preview.png': new Uint8Array(await preview.arrayBuffer()),
   }
   let size = 0
+  for (const a of uniqueAssets(layers)) {
+    size += a.content.size + (a.source?.size ?? 0)
+    check(size <= MAX_ARCHIVE, 'tooLarge')
+    files[entry(a.id)] = new Uint8Array(await a.content.arrayBuffer())
+    if (a.source) files[entry(a.id, true)] = new Uint8Array(await a.source.arrayBuffer())
+  }
   for (const [id, blob] of Object.entries(assets)) {
     size += blob.size
     check(size <= MAX_ARCHIVE, 'tooLarge')

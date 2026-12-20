@@ -190,6 +190,7 @@ async function writeLayers(
   if (
     doc.layers.some(
       (l) =>
+        !!l.smart ||
         !!l.style ||
         active(l.blending) ||
         l.blendMode === 'dissolve' ||

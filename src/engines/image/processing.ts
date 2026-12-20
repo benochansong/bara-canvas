@@ -75,9 +75,9 @@ export function plans(doc: RasterDocument, to: Size, fit: Fit) {
   let bytes = 0
   const work = Array.from(imageIds(doc)).map((id) => {
     const source = resources.get(id)
-    const target = roundSize(
-      size(Math.max(1, source.width * s.width), Math.max(1, source.height * s.height)),
-    )
+    const target = doc.layers.some((l) => l.resourceId === id && l.smart)
+      ? { width: source.width, height: source.height }
+      : roundSize(size(Math.max(1, source.width * s.width), Math.max(1, source.height * s.height)))
     if (!validSize(target, sideLimit())) throw Error('invalidSize')
     bytes += target.width * target.height * 4
     return { id, source, target }

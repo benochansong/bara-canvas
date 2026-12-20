@@ -1,4 +1,4 @@
-# BARA CANVAS · Digital Image Studio · 1.5.0-alpha
+# BARA CANVAS · Digital Image Studio · 1.6.0-alpha
 
 Alpha channel for local evaluation. Open the web app from a local HTTP server. See README.md in the extracted folder and the English or Korean user guide.
 
@@ -22,3 +22,7 @@ Added independent layer styles, gradient and pattern editors, reusable .bstyle l
 ## PHASE 015
 
 Enabled seven advanced effects, 40 professional presets, custom curves, interactive shadow placement and worker previews.
+
+## PHASE 016
+
+Smart objects support shared and independent copies, editable nested projects, cached external sources, replacement, smart filters and portable packages.

@@ -4,7 +4,7 @@ import { clipBlocks, stamp } from './clipping'
 import { applySurface, painted, paintColor } from './effects'
 import { layerRegistry } from '../../core/layer/registry'
 import { corners } from '../transform/matrix'
-import { drawMapped } from '../transform/sampling'
+import { reduced, drawMapped } from '../transform/sampling'
 import type { RasterDocument } from '../../core/document/model'
 import type { Layer } from '../../core/layer/model'
 import { operation, software, blendStats, surface } from '../blend/renderer'
@@ -270,9 +270,17 @@ export function composite(
         }
         out.translate(l.x, l.y)
         if (!isIdentity(l.transform)) out.transform(...l.transform)
-        if (l.resourceId)
-          out.drawImage(painted(resources.get(l.resourceId), l), 0, 0, l.width, l.height)
-        else if (l.type === 'background' && l.color) {
+        if (l.resourceId) {
+          const img = painted(resources.get(l.resourceId), l)
+          const { a, b, c, d } = out.getTransform()
+          out.drawImage(
+            l.smart ? reduced(img, Math.max(Math.hypot(a, b), Math.hypot(c, d)), l) : img,
+            0,
+            0,
+            l.width,
+            l.height,
+          )
+        } else if (l.type === 'background' && l.color) {
           out.fillStyle = paintColor(l.color, l.effects)
           out.fillRect(0, 0, l.width, l.height)
         }

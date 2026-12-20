@@ -1,0 +1,140 @@
+.so-dialog {
+  width: min(420px, 95vw);
+  padding: 18px;
+}
+.so-dialog.so-side {
+  margin: auto 12px auto auto;
+  width: min(324px, 92vw);
+}
+.so-side::backdrop {
+  background: transparent;
+}
+.so-dialog.so-wide {
+  width: min(800px, 95vw);
+}
+.so-tools,
+.so-dialog footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 10px;
+}
+.so-tools > * {
+  min-width: 0;
+  max-width: 100%;
+  flex: auto;
+}
+.so-dialog button,
+.so-tools button,
+.so-stack button,
+.so-filters button {
+  font-size: 12px;
+  height: auto;
+  white-space: normal;
+  min-height: 26px;
+  padding: 5px 9px;
+}
+.so-tools button,
+.so-dialog button:not(.primary),
+.so-filters {
+  background: var(--field);
+}
+.so-dialog button:hover,
+.so-tools button:hover,
+.so-stack button:hover,
+.so-assets [aria-pressed='true'],
+.so-stack [aria-pressed='true'] {
+  background: #325471;
+  color: white;
+}
+.so-dialog label.so-check {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+.so-dialog input[type='checkbox'] {
+  width: auto;
+}
+.so-stack,
+.so-details,
+.so-assets section,
+.so-filters {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0;
+  align-content: start;
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.so-stack {
+  max-height: 130px;
+  overflow: auto;
+}
+.so-assets {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 14px;
+}
+.so-assets section {
+  overflow: auto;
+  max-height: 55vh;
+  min-width: 0;
+}
+.so-assets section:first-child button {
+  display: flex;
+  text-align: left;
+  gap: 10px;
+  align-items: center;
+}
+.so-assets canvas {
+  position: static;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  background: var(--panel);
+  border-radius: 4px;
+}
+.so-details small,
+.so-assets small {
+  color: var(--sub);
+  font-size: 11px;
+}
+.so-warning {
+  color: #feb970;
+}
+.thumbnail {
+  position: relative;
+}
+.so-badge {
+  display: inline-flex;
+  color: #e2effe;
+  background: #18232e;
+  border-radius: 3px;
+  vertical-align: middle;
+  padding: 2px;
+}
+.thumbnail .so-badge {
+  z-index: 1;
+  position: absolute;
+  bottom: 0;
+  right: 0;
+}
+.so-badge[data-state]:not([data-state='embedded'], [data-state='AVAILABLE']) {
+  color: #feb970;
+}
+.so-badge svg {
+  width: 12px;
+  height: 12px;
+}
+.so-filters {
+  padding: 4px;
+}
+@media (max-width: 610px) {
+  .so-assets {
+    grid-template-columns: 1fr;
+  }
+  .so-assets section {
+    max-height: 32vh;
+  }
+}

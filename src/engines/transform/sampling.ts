@@ -7,7 +7,45 @@ type Tile = { source: PixelSource; data: Uint8ClampedArray }
 const tiles = new Map<string, Tile>()
 const keys = new WeakMap<PixelSource, number>()
 let id = 0
+const levels = new Set<{ image: PixelSource; canvas: HTMLCanvasElement; bytes: number }>()
+export let pyramidBytes = 0
+function drop(level: typeof levels extends Set<infer V> ? V : never) {
+  levels.delete(level)
+  pyramidBytes -= level.bytes
+  forgetSource(level.canvas)
+  level.canvas.width = 0
+}
+export function reduced(image: PixelSource, ratio: number, l: Layer) {
+  if (!l.smart || l.interpolation === 'nearest' || ratio > 0.5 || ratio <= 0) return image
+  const k = 2 ** Math.floor(Math.log2(1 / ratio))
+  const w = Math.max(1, Math.ceil(image.width / k)),
+    h = Math.max(1, Math.ceil(image.height / k)),
+    bytes = w * h * 4
+  if (bytes > 48 * 1024 ** 2) return image
+  for (const v of levels)
+    if (v.image === image && v.canvas.width === w && v.canvas.height === h) {
+      levels.delete(v)
+      levels.add(v)
+      return v.canvas
+    }
+  for (const v of levels) {
+    if (pyramidBytes + bytes <= 48 * 1024 ** 2 && levels.size < 48) break
+    drop(v)
+  }
+  const canvas = document.createElement('canvas')
+  canvas.width = w
+  canvas.height = h
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return image
+  ctx.imageSmoothingQuality = 'high'
+  ctx.drawImage(image, 0, 0, w, h)
+  if (ctx.isContextLost?.()) return image
+  levels.add({ image, canvas, bytes })
+  pyramidBytes += bytes
+  return canvas
+}
 export function forgetSource(image: PixelSource) {
+  for (const v of levels) if (v.image === image) drop(v)
   for (const [key, tile] of tiles) if (tile.source === image) tiles.delete(key)
 }
 export const samplingStats = () => ({
@@ -122,6 +160,7 @@ export function drawMapped(out: CanvasRenderingContext2D, l: Layer, image: Pixel
   buffer.width = buffer.height = side
   const ctx = buffer.getContext('2d')
   if (!ctx) throw Error('canvasError')
+  image = reduced(image, Math.max(box.width / l.width, box.height / l.height), l)
   const source = sampler(image),
     sx = image.width / l.width,
     sy = image.height / l.height

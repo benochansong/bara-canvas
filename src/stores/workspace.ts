@@ -1,3 +1,4 @@
+import { clearOpenHandles } from '../engines/smart/links'
 import { releaseStyles } from '../engines/styles/renderer'
 import type { Style, Light } from '../engines/styles/model'
 import { releaseBlends } from '../engines/blend/renderer'
@@ -25,6 +26,8 @@ import { resources, ownedIds, imageIds } from '../services/resources'
 
 export interface Tab extends Timeline {
   independent?: string[]
+  owner?: { parent: string; asset: string; revision: number; path: string[]; source?: Blob }
+  smartPreview?: RasterDocument
   styleDraft?: {
     id: string
     style?: Style
@@ -93,7 +96,7 @@ export function reconcile(tab: Tab, next: Tab): Tab {
   for (const id of ownedIds(tab)) if (!kept.has(id)) resources.release(id)
   return next
 }
-function commit(tab: Tab, command: Command) {
+export function commit(tab: Tab, command: Command) {
   return reconcile(tab, {
     ...execute(tab, command),
     solo: undefined,
@@ -112,6 +115,7 @@ export function isolated(tree: LayerTree, tab: Tab) {
   return { set, path, roots }
 }
 export function displayDoc(tab: Tab, pick = false): RasterDocument {
+  if (tab.smartPreview) return tab.smartPreview
   const doc = tab.styleDraft ? { ...tab.doc, globalLight: tab.styleDraft.light } : tab.doc
   const { solo, previewOpacity, previewFill, fxDraft, bypassEffects, isolation } = tab
   if (
@@ -328,6 +332,7 @@ export const useWorkspace = create<Workspace>((set, get) => {
         releaseBlends()
         releaseRenderSession(closing.session)
         const tabs = s.tabs.filter((tab) => tab.doc.id !== id)
+        if (!tabs.length) clearOpenHandles()
         for (const resource of ownedIds(s.tabs[index]!)) resources.release(resource)
         return {
           tabs,

@@ -27,10 +27,13 @@ export function Tabs({ create, close }: { create: () => void; close: (id: string
             ref={doc.id === activeId ? selected : null}
           >
             <button title={doc.name} onClick={() => activate(doc.id)}>
-              <span>{doc.name}</span>
+              <span>
+                {doc.name}
+                {tab.owner ? ' — ' + t.smartObject : ''}
+              </span>
               {doc.dirty && <i aria-label={t.unsaved} />}
               <small>{percent(view.zoom)}</small>
-              {(tab.recovered || tab.saving || tab.failed || doc.lastSavedAt) && (
+              {(tab.owner || tab.recovered || tab.saving || tab.failed || doc.lastSavedAt) && (
                 <small className="save-state">{t[status(tab)]}</small>
               )}
             </button>

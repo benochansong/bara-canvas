@@ -1,3 +1,5 @@
+import { Details } from './smart/Details'
+import { smartLayer } from '../../engines/smart/model'
 import { Relations } from './layers/Relations'
 import { LayerTree } from '../../core/layer/tree'
 import { Comps } from './layers/Comps'
@@ -186,6 +188,7 @@ function Properties({ tab, menu }: PanelProps) {
         <TransformProperties tab={tab} />
       )}
       <strong>{l.name}</strong>
+      {smartLayer(l) && <Details tab={tab} l={l} menu={menu} />}
       <button
         disabled={menu.find((m) => m.key === 'blendingOptions')?.disabled}
         onClick={() => menu.find((m) => m.key === 'blendingOptions')?.run?.()}

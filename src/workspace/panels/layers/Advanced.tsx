@@ -80,6 +80,10 @@ function SheetDialog({
           ))
         ) : (
           <>
+            {sheet !== 'rasterizeNew' &&
+              tab.doc.layers.some((l) => l.smart && tab.selected.includes(l.id)) && (
+                <p>{t.smartLoss}</p>
+              )}
             <p>{sheet === 'rasterizeNew' ? t.rasterNewHint : t.rasterWarning}</p>
             {sheet !== 'rasterizeEffects' && (
               <label>

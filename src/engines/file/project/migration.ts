@@ -15,6 +15,7 @@ const supported = [
   'layerRelationsV1',
   'advancedBlendV1',
   'layerStyleV1',
+  'smartObjectV1',
 ]
 export function requiredFeatures(
   layers: Layer[],
@@ -62,6 +63,7 @@ export function requiredFeatures(
     versions?.some((c) => Object.values(c.states).some((s) => s.style))
   )
     features.push('layerStyleV1')
+  if (layers.some((l) => l.smart)) features.push('smartObjectV1')
   if (tree) features.push('layerTree')
   return features
 }

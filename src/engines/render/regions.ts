@@ -53,6 +53,7 @@ function samePaint(a: Layer, b: Layer) {
       a.opacity === b.opacity &&
       a.fillOpacity === b.fillOpacity &&
       a.composition === b.composition &&
+      a.smart === b.smart &&
       a.style === b.style &&
       a.effects === b.effects &&
       a.blendMode === b.blendMode &&

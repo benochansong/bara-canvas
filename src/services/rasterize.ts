@@ -31,7 +31,10 @@ export async function rasterize(tab: Tab, op: RasterAction, documentBounds = fal
     'protectedLayer',
   )
   requireLayer(!fx || (l.resourceId && l.effects?.length), 'unsupportedFeature')
-  requireLayer(!transform || (l.resourceId && !l.effects?.length), 'unsupportedFeature')
+  requireLayer(
+    !transform || (l.resourceId && (l.smart || !l.effects?.length)),
+    'unsupportedFeature',
+  )
   const branch = new Set(tree.branch(l))
   const retained = tree.layers.filter((v) => fresh || !branch.has(v))
   const rect = fx
@@ -91,6 +94,7 @@ export async function rasterize(tab: Tab, op: RasterAction, documentBounds = fal
       visible: fresh || l.visible,
       label: l.label,
       metadata: { ...l.metadata },
+      smart: undefined,
       effects: undefined,
       style: fx || transform ? l.style : undefined,
       x,

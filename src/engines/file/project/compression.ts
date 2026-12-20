@@ -19,7 +19,7 @@ export function pack(files: Entries) {
     total += data.length
     check(total <= MAX_ARCHIVE, 'tooLarge')
     // Raster PNGs are already compressed.
-    input[path] = [data, { level: path.endsWith('.png') ? 0 : 6 }]
+    input[path] = [data, { level: path.endsWith('.json') ? 6 : 0 }]
   }
   const zip = zipSync(input)
   check(zip.byteLength <= MAX_ARCHIVE, 'tooLarge')

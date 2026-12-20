@@ -1,7 +1,7 @@
 {
   "name": "bara-canvas",
   "private": true,
-  "version": "0.1.0-alpha",
+  "version": "0.2.0-alpha",
   "type": "module",
   "packageManager": "pnpm@11.25.0",
   "engines": {
@@ -14,16 +14,18 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "lint": "eslint . --max-warnings 0",
-    "format": "prettier . --write",
-    "format:check": "prettier . --check"
+    "lint": "eslint src e2e eslint.config.js vite.config.ts playwright.config.ts --max-warnings 0",
+    "format": "prettier src e2e docs README.md CHANGELOG.md vite.config.ts playwright.config.ts eslint.config.js package.json tsconfig.json index.html .prettierrc.json --write",
+    "format:check": "prettier src e2e docs README.md CHANGELOG.md vite.config.ts playwright.config.ts eslint.config.js package.json tsconfig.json index.html .prettierrc.json --check"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.6",
     "@fontsource-variable/space-grotesk": "^5.2.6",
+    "fflate": "0.8.4",
     "lucide-react": "^0.562.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
+    "zod": "4.6.7",
     "zustand": "^5.0.9"
   },
   "devDependencies": {

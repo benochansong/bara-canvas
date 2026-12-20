@@ -11,13 +11,22 @@ import {
   Boxes,
   TvMinimal,
 } from 'lucide-react'
+import { Recents } from '../dialogs/Library'
 import { Wordmark } from '../../assets/brand/Wordmark'
 import { SLOGAN, SUBTITLE } from '../../app/identity'
 import { presets, type PresetKey } from '../../core/document/presets'
 import { useText } from '../../i18n'
 
 const icons = [Monitor, TvMinimal, Square, Smartphone, File, Box, Boxes] as const
-export function Start({ create, open }: { create: (key?: PresetKey) => void; open: () => void }) {
+export function Start({
+  create,
+  open,
+  browse,
+}: {
+  browse: (fileName?: string) => void
+  create: (key?: PresetKey) => void
+  open: () => void
+}) {
   const t = useText()
   return (
     <div className="start">
@@ -66,8 +75,9 @@ export function Start({ create, open }: { create: (key?: PresetKey) => void; ope
         <button className="drop" onClick={open}>
           <ImageUp />
           {t.drop}
-          <span>PNG, JPEG, WebP</span>
+          <span>.bcanvas · PNG · JPEG · WebP</span>
         </button>
+        <Recents browse={browse} inline dismiss={() => {}} />
       </section>
     </div>
   )

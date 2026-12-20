@@ -1,0 +1,83 @@
+import { serialize } from '../engines/file/project/io'
+import { useWorkspace, type Tab } from '../stores/workspace'
+import { storage } from './storage/database'
+import { refreshLibrary, storageError, summary, useLibrary } from './storage/library'
+import { useSettings } from './storage/preferences'
+
+let busy = false
+let running: { session: string; controller: AbortController } | undefined
+const previous = new Map<string, string>()
+export function invalidateRecovery(session?: string) {
+  if (running && (!session || running.session === session)) running.controller.abort()
+  if (session) previous.delete(session)
+  else previous.clear()
+}
+
+async function backup(tab: Tab) {
+  const { session, doc, stateId, view } = tab
+  const controller = new AbortController()
+  running = { session, controller }
+  const { file, preview } = await serialize(doc, view, controller.signal)
+  const latest = useWorkspace.getState().tabs.find((t) => t.session === session)
+  if (
+    controller.signal.aborted ||
+    !latest?.doc.dirty ||
+    latest.saving ||
+    latest.stateId !== stateId
+  )
+    return
+  await storage.put('recovery', { ...summary(session, doc, preview, file.size), stateId, file })
+  if (!controller.signal.aborted) previous.set(session, stateId)
+  await refreshLibrary()
+}
+export async function autosave() {
+  if (busy || !useSettings.getState().seconds) return
+  busy = true
+  try {
+    const sessions = useWorkspace.getState().tabs.map((t) => t.session)
+    for (const session of sessions) {
+      const tab = useWorkspace.getState().tabs.find((t) => t.session === session)
+      if (
+        !tab?.doc.dirty ||
+        tab.saving ||
+        previous.get(session) === tab.stateId ||
+        !useSettings.getState().seconds
+      )
+        continue
+      try {
+        await backup(tab)
+      } catch (e) {
+        if (!running?.controller.signal.aborted) {
+          if (e instanceof DOMException) storageError(e)
+          else useLibrary.setState({ errors: ['failedAuto'] })
+        }
+      } finally {
+        running = undefined
+      }
+    }
+  } finally {
+    busy = false
+  }
+}
+
+export function watchChanges() {
+  return useWorkspace.subscribe((state, old) => {
+    if (state.tabs === old.tabs) return
+    for (const tab of old.tabs) {
+      const next = state.tabs.find((t) => t.session === tab.session)
+      if (
+        !next ||
+        (tab.doc.dirty && !next.doc.dirty) ||
+        (tab.savedId !== next.savedId && previous.get(tab.session) === next.savedId)
+      ) {
+        const exists =
+          previous.has(tab.session) ||
+          running?.session === tab.session ||
+          useLibrary.getState().recovery.some((r) => r.id === tab.session)
+        invalidateRecovery(tab.session)
+        if (exists)
+          void storage.remove('recovery', tab.session).then(refreshLibrary).catch(storageError)
+      }
+    }
+  })
+}

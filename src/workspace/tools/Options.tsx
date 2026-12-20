@@ -3,6 +3,7 @@ import { current, useWorkspace } from '../../stores/workspace'
 import { percent } from '../../engines/render/coordinates'
 import { useText } from '../../i18n'
 import { tools } from './Toolbar'
+import { status } from '../../services/lifecycle'
 import { VERSION } from '../../app/identity'
 
 export function Options() {
@@ -105,7 +106,7 @@ export function Status() {
     <footer className="status">
       <span>
         <i />
-        {t.ready}
+        {tab ? t[status(tab)] : t.ready}
       </span>
       {tab && (
         <>

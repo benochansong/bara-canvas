@@ -4,5 +4,11 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
   plugins: [react()],
   base: './',
+  optimizeDeps: { entries: ['index.html'] },
+  server: {
+    watch: {
+      ignored: ['**/test-results/**', '**/e2e/**', '**/docs/**', '**/.tmp/**', '**/src/tests/**'],
+    },
+  },
   test: { include: ['src/tests/**/*.test.ts'] },
 })

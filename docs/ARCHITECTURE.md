@@ -4,13 +4,21 @@
 
 React renders the shell and dialogs in app, components and workspace. Hooks bridge DOM events and layout. Zustand owns a list of independent tabs, the active ID, viewport size and tool selection. The i18n store reads a local language preference. The domain under core has no React or DOM dependency.
 
-Each tab owns a RasterDocument, command timeline and View. Documents have IDs, timestamps, name, dimensions, RGB depth, background, ordered layers, selection, dirty flag and version. Layer variants share visibility, opacity, lock, normal blending and bounds. A solid or transparent base carries a color. Image layers refer to an immutable decoded ImageBitmap by ID. The resource service closes unreferenced bitmaps on tab disposal. Changes copy only metadata. Undo and redo replay reversible changes against IDs and never record navigation.
+Each tab owns a RasterDocument, command timeline and View. Documents have IDs, timestamps, name, dimensions, RGB depth, background, ordered layers, selection, dirty flag, project and format IDs, resolution metadata, edit revision and saved revision. Layer variants share visibility, opacity, lock, normal blending and bounds. A solid or transparent base carries a color. Image layers refer to an immutable decoded ImageBitmap by ID. The resource service closes unreferenced bitmaps on tab disposal. Changes copy only metadata. Undo and redo replay reversible changes against IDs and never record navigation.
 
 ## Drawing
 
 The viewport maps the document center to the CSS viewport center plus pan. Pointer zoom preserves the document point under the cursor. ResizeObserver measures the canvas. A resolution media query refreshes device-pixel scaling. A scheduled frame redraws changed views and cancels superseded work. The Renderer contract accepts document, view, viewport, scale and an optional isolated layer for thumbnails. Future GPU adapters should preserve this mapping.
 
 The Canvas 2D compositor draws visible layers bottom to top. Transparency checks are display-only. Export uses the same compositor on a separate native-size canvas and discards that backing store after encoding. JPEG starts on white. Files are checked for raster signatures and dimensions before decode and again after decode. JPEG headers beyond the first MiB may be rejected. Browser decoding determines orientation, color conversion and the still frame of animated images.
+
+## Projects and persistence
+
+- The store tracks one session per tab. History uses stable state IDs and a monotonic document revision. Rendering and navigation are independent of serialization. Refer to [document lifecycle](DOCUMENT_LIFECYCLE.md).
+- services/lifecycle.ts coordinates asynchronous reads, writes, prompts and closing. File handles are runtime-only. services/files.ts is the browser picker and writable stream adapter. The download fallback asks for confirmation before selecting a saved baseline.
+- engines/file/project owns the [format](PROJECT_FORMAT.md), metadata validation, previews, compression and project IO. The worker handles ZIP work and SHA-256 checks away from the UI. A separate worker uses an independent bitmap handle for large PNG encodes on supported browsers. Decoded images are registered after archive checks. Validation or decode failure releases partial registrations.
+- services/resources.ts owns immutable bitmaps, reference counts and cached PNG Blobs. Tabs, undoable insertions and temporary serialization pins determine lifetime. A duplicate shares pixels and copies metadata.
+- services/autosave.ts coordinates browser-local copies. services/storage owns IndexedDB records, library lists and preferences. See [storage behavior](AUTOSAVE_RECOVERY.md).
 
 ## Extension points
 

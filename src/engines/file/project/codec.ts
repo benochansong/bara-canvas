@@ -1,0 +1,71 @@
+import type { RasterDocument } from '../../../core/document/model'
+import type { View } from '../../render/coordinates'
+import { APP_NAME, MAGIC, REQUIRED, assetPath, check, MAX_ARCHIVE, type Entries } from './limits'
+import { checksums, json, validate } from './validation'
+import { directory, pack, unpack } from './compression'
+
+export interface Snapshot {
+  doc: RasterDocument
+  view: View
+  appVersion: string
+  assets: Record<string, Blob>
+  preview: Blob
+}
+export async function encode(snapshot: Snapshot) {
+  const { doc, view, appVersion, assets, preview } = snapshot
+  const { layers, ...persisted } = doc
+  const data = { ...persisted, dirty: undefined }
+  const files: Entries = {
+    'manifest.json': json({
+      format: MAGIC,
+      formatVersion: data.formatVersion,
+      applicationName: APP_NAME,
+      applicationVersion: appVersion,
+      projectId: data.projectId,
+      projectName: data.name,
+      createdAt: data.createdAt,
+      modifiedAt: data.modifiedAt,
+      requiredFeatures: REQUIRED,
+      optionalFeatures: ['workspace'],
+      assetCount: Object.keys(assets).length,
+      documentEntry: 'document.json',
+      previewEntry: 'preview.png',
+    }),
+    'document.json': json(data),
+    'layers.json': json(layers.map((layer, order) => ({ ...layer, order }))),
+    'workspace.json': json(view),
+    'preview.png': new Uint8Array(await preview.arrayBuffer()),
+  }
+  let size = 0
+  for (const [id, blob] of Object.entries(assets)) {
+    size += blob.size
+    check(size <= MAX_ARCHIVE, 'tooLarge')
+    files[assetPath(id)] = new Uint8Array(await blob.arrayBuffer())
+  }
+  files['checksums.json'] = json(await checksums(files))
+  await validate(files, 8192)
+  const zip = pack(files)
+  directory(zip.buffer as ArrayBuffer)
+  return new Blob([zip as Uint8Array<ArrayBuffer>], { type: 'application/octet-stream' })
+}
+export async function decode(file: Blob, limit: number) {
+  check(file.size <= MAX_ARCHIVE, 'tooLarge')
+  const files = await unpack(await file.arrayBuffer())
+  const { data, layers, view, assets, preview } = await validate(files, limit)
+  const raster: Record<string, Blob> = {}
+  for (const id of assets) raster[id] = new Blob([files[assetPath(id)]!], { type: 'image/png' })
+  const clean = layers.map(({ order, ...layer }, index) => {
+    check(order === index)
+    return layer
+  })
+  const doc: RasterDocument = { ...data, layers: clean, dirty: false }
+  return {
+    doc,
+    view,
+    assets: raster,
+    dimensions: preview,
+    preview: new Blob([files['preview.png']!], { type: 'image/png' }),
+  }
+}
+export type Decoded = Awaited<ReturnType<typeof decode>>
+export type Job = { op: 'encode'; snapshot: Snapshot } | { op: 'decode'; file: Blob; limit: number }

@@ -1,0 +1,29 @@
+# BARA CANVAS Native Project Format
+
+Extension `.bcanvas`, format version `1.0.0`. Application releases are versioned independently. The authoritative schemas live in src/engines/file/project/validation.ts. The reader validates the internal identifier regardless of extension.
+
+## ZIP profile
+
+Single-disk ZIP32, contiguous local records in central-directory order, UTF-8 ASCII paths, stored or raw DEFLATE entries, no comments, extra fields, descriptors, encryption or ZIP64. No directories are emitted. Unknown or duplicate paths are rejected. The importer never extracts files to disk. JSON entries use UTF-8. The writer compresses JSON and stores existing PNG data without another compression pass.
+
+| Path                     | Contents                                                                                                                                                                                                                                    |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| manifest.json            | format = org.bara-canvas.project, formatVersion, applicationName, applicationVersion, projectId, projectName, createdAt, modifiedAt, requiredFeatures, optionalFeatures, assetCount, documentEntry and previewEntry                         |
+| document.json            | Document and project UUIDs, name, integer pixel width and height, resolution and resolutionUnit (ppi), RGB 8, background and color, active layer ID, times in Unix milliseconds, revision, savedRevision, formatVersion and string metadata |
+| layers.json              | Ordered bottom-to-top array with zero-based order, layer UUID and name, type, visible, opacity in [0,1], locked, blendMode, x/y, dimensions, identity transform, metadata, resourceId and background color where applicable                 |
+| workspace.json           | Zoom scalar, center-relative CSS pixel pan and autoFit flag                                                                                                                                                                                 |
+| preview.png              | Visible composite fitted into 512 × 512, preserving aspect ratio without enlargement                                                                                                                                                        |
+| assets/raster/{uuid}.png | One lossless 8-bit RGB or RGBA PNG per referenced image resource                                                                                                                                                                            |
+| checksums.json           | Map from every other exact path to the lowercase SHA-256 hex digest of its uncompressed bytes                                                                                                                                               |
+
+The working color model is the browser-decoded raster. Source EXIF, original compressed bytes, invisible RGB under zero alpha and external color profiles are outside the format. Each project contains a base background and optional images. Multiple layers may reference the same asset. Runtime handles, dirty flags, history, local paths and browser credentials are excluded.
+
+## Reader and integrity
+
+Before decoding, enforce a 320 MiB archive and aggregate expanded limit, 70 entries, 200:1 expansion per entry, 2 MiB per JSON and preview, up to 64 assets, 128 layers, 384 MiB decoded raster payload and the device pixel limit. Walk the central directory and cross-check local headers, offsets, flags and sizes before inflating. Bound actual streamed output as well as declared sizes. Check CRC-32, JSON schema, unique layer IDs, order, active ID, supported identity transforms, normal blend mode, referenced resources, PNG header dimensions and SHA-256. Decode previews and each bitmap before publishing a tab. A failure releases partial resources. Metadata is inert text. No embedded code, external references or automatic URL requests are supported.
+
+Checksums detect damage. They do not establish authorship, provenance or trust. An author can recompute them. This format is unencrypted. Limits constrain resource use but cannot guarantee that the browser has enough free memory.
+
+## Compatibility
+
+Required features are raster, rgb8 and normal. The 1.0.0 reader rejects unknown required features, unrecognized payloads and other versions. migration.ts defines the copy-based migration contract. No historical conversion is claimed. A future converter must work on a separate copy, validate both versions, preserve unsupported content or refuse the conversion, and leave the source untouched until an explicit save.

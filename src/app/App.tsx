@@ -1,13 +1,20 @@
-import { useEffect, useRef, useState } from 'react'
-import { X, ImageUp } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { ImageUp } from 'lucide-react'
 import { VERSION, SLOGAN, SUBTITLE } from './identity'
-import { messages, useLocale, useText } from '../i18n'
+import { useLocale, useText } from '../i18n'
 import { current, useWorkspace } from '../stores/workspace'
 import type { PresetKey } from '../core/document/presets'
-import { estimatedMiB } from '../core/document/model'
-import { loadImage, sideLimit } from '../engines/file/images'
+import { useProjects } from '../hooks/useProjects'
+import {
+  useOperation,
+  saveCurrent,
+  saveAll,
+  openSources,
+  closeDocuments,
+} from '../services/lifecycle'
+import { OperationUI } from '../workspace/dialogs/OperationUI'
+import { Preferences, Information, RecoveryCenter, OpenDialog } from '../workspace/dialogs/Library'
 import { useKeys } from '../hooks/useKeys'
-import { Language } from '../components/Language'
 import { Dialog } from '../components/Dialog'
 import { NewDocument, ExportDialog, Rename } from '../workspace/dialogs/DocumentDialogs'
 import { MenuBar, type Menus } from '../workspace/menus/MenuBar'
@@ -20,8 +27,11 @@ import { Start } from '../workspace/viewport/Start'
 
 type Modal =
   | { type: 'newDoc'; preset: PresetKey }
-  | { type: 'preferences' | 'about' | 'shortcuts' | 'export' }
-  | { type: 'rename' | 'close'; id: string }
+  | {
+      type:
+        'preferences' | 'about' | 'shortcuts' | 'export' | 'open' | 'recent' | 'info' | 'recovery'
+    }
+  | { type: 'rename'; id: string }
 export function App() {
   const t = useText()
   const { language } = useLocale()
@@ -29,54 +39,58 @@ export function App() {
     document.documentElement.lang = language
   }, [language])
   const state = useWorkspace()
-  const { add, zoom, history, dock, tabs } = state
+  const { zoom, history, dock, tabs } = state
   const tab = current(state)
   const doc = tab?.doc
   const active = doc?.layers.find((l) => l.id === doc.activeLayerId)
   const [modal, show] = useState<Modal>()
   const [drag, setDrag] = useState(false)
-  const [errors, setErrors] = useState<string[]>([])
-  const [loading, setLoading] = useState(false)
-  const input = useRef<HTMLInputElement>(null)
+  const { input, insert, browse, choose } = useProjects(() => show({ type: 'recovery' }))
+  const busy = useOperation((s) => s.busy)
+  const prompt = useOperation((s) => s.prompt)
   const dismiss = () => show(undefined)
   const create = (preset: PresetKey = 'fullHD') => show({ type: 'newDoc', preset })
-  const open = () => input.current?.click()
+  const open = () => show({ type: 'open' })
   const preferences = () => show({ type: 'preferences' })
   const rename = (id: string) => show({ type: 'rename', id })
-  const close = (id: string) => {
-    if (tabs.find((tab) => tab.doc.id === id)?.doc.dirty) show({ type: 'close', id })
-    else state.close(id)
-  }
-  async function importFiles(files: File[]) {
-    setLoading(true)
-    for (const file of files) {
-      const text = messages()
-      try {
-        const opened = await loadImage(
-          file,
-          (s) => estimatedMiB(s) < 128 || confirm(text.memory + ' ' + estimatedMiB(s) + ' MiB'),
-        )
-        if (opened) add(opened)
-      } catch (error) {
-        const key = error instanceof Error ? error.message : ''
-        const detail =
-          key === 'invalidSize'
-            ? text.invalidSize + ' ' + sideLimit()
-            : key === 'unsupported'
-              ? text.unsupported
-              : text.decodeError
-        setErrors((list) => [...list, file.name + ' — ' + detail])
-      }
-    }
-    setLoading(false)
-  }
+  const close = (id: string) => void closeDocuments([id])
   const menus: Menus = {
     file: [
       { key: 'newDoc', run: () => create(), shortcut: 'Ctrl+N' },
-      { key: 'open', run: open, shortcut: 'Ctrl+O' },
-      { key: 'save', divider: true },
+      { key: 'openFile', run: open, shortcut: 'Ctrl+O', disabled: busy },
+      { key: 'openRecent', run: () => show({ type: 'recent' }), disabled: busy },
+      {
+        key: 'save',
+        run: () => void saveCurrent(),
+        disabled: !doc || busy,
+        shortcut: 'Ctrl+S',
+        divider: true,
+      },
+      {
+        key: 'saveAs',
+        run: () => void saveCurrent(true),
+        disabled: !doc || busy,
+        shortcut: 'Ctrl+Shift+S',
+      },
+      {
+        key: 'saveAll',
+        run: () => void saveAll(),
+        disabled: !tabs.some((t) => t.doc.dirty) || busy,
+      },
       { key: 'export', run: () => show({ type: 'export' }), disabled: !doc },
-      { key: 'close', run: () => doc && close(doc.id), disabled: !doc, divider: true },
+      { key: 'duplicate', run: () => state.duplicate(t.copy), disabled: !doc, divider: true },
+      { key: 'info', run: () => show({ type: 'info' }), disabled: !doc },
+      { key: 'close', run: () => doc && close(doc.id), disabled: !doc || busy, divider: true },
+      {
+        key: 'closeOthers',
+        run: () => void closeDocuments(tabs.filter((t) => t !== tab).map((t) => t.doc.id)),
+        disabled: tabs.length < 2 || busy,
+      },
+      {
+        key: 'closeAll',
+        run: () => void closeDocuments(tabs.map((t) => t.doc.id)),
+        disabled: !doc || busy,
+      },
     ],
     edit: [
       { key: 'undo', run: () => history('undo'), disabled: !tab?.past.length, shortcut: 'Ctrl+Z' },
@@ -90,6 +104,7 @@ export function App() {
     ],
     image: [{ key: 'size' }],
     layer: [
+      { key: 'insert', run: () => insert.current?.click(), disabled: !doc || busy },
       { key: 'newLayer' },
       { key: 'rename', run: () => active && rename(active.id), disabled: !active },
       {
@@ -124,7 +139,7 @@ export function App() {
   }
   useKeys(
     menus,
-    !!modal || loading,
+    !!modal || !!prompt,
     tabs.some((t) => t.doc.dirty),
   )
   return (
@@ -136,7 +151,7 @@ export function App() {
         <main
           onDragOver={(e) => {
             e.preventDefault()
-            if (!loading && e.dataTransfer.types.includes('Files')) setDrag(true)
+            if (!busy && e.dataTransfer.types.includes('Files')) setDrag(true)
           }}
           onDragLeave={(e) => {
             if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDrag(false)
@@ -144,7 +159,7 @@ export function App() {
           onDrop={(e) => {
             e.preventDefault()
             setDrag(false)
-            if (!loading) void importFiles(Array.from(e.dataTransfer.files))
+            if (!busy) void openSources(Array.from(e.dataTransfer.files))
           }}
         >
           {tab ? (
@@ -155,12 +170,12 @@ export function App() {
               </div>
             </>
           ) : (
-            <Start create={create} open={open} />
+            <Start create={create} open={open} browse={browse} />
           )}
-          {(loading || drag) && (
+          {drag && (
             <div className="overlay">
               <ImageUp />
-              {loading ? t.loading : t.drop}
+              {t.drop}
             </div>
           )}
         </main>
@@ -172,22 +187,33 @@ export function App() {
         ref={input}
         type="file"
         multiple
-        accept="image/png,image/jpeg,image/webp"
+        accept=".bcanvas,image/png,image/jpeg,image/webp"
         onChange={(e) => {
-          void importFiles(Array.from(e.target.files ?? []))
+          choose(Array.from(e.target.files ?? []))
           e.target.value = ''
         }}
       />
+      <input
+        type="file"
+        hidden
+        ref={insert}
+        accept="image/png,image/jpeg,image/webp"
+        onChange={(e) => {
+          void openSources(Array.from(e.target.files ?? []), true)
+          e.target.value = ''
+        }}
+      />
+      <OperationUI />
+      {(modal?.type === 'open' || modal?.type === 'recent') && (
+        <OpenDialog recent={modal.type === 'recent'} dismiss={dismiss} browse={browse} />
+      )}
+      {modal?.type === 'recovery' && <RecoveryCenter dismiss={dismiss} />}
+      {modal?.type === 'info' && tab && <Information tab={tab} dismiss={dismiss} />}
       {modal?.type === 'newDoc' && <NewDocument preset={modal.preset} dismiss={dismiss} />}
       {modal?.type === 'export' && doc && <ExportDialog doc={doc} dismiss={dismiss} />}
       {modal?.type === 'rename' && doc && <Rename id={modal.id} doc={doc} dismiss={dismiss} />}
       {modal?.type === 'preferences' && (
-        <Dialog title={t.preferences} dismiss={dismiss}>
-          <div className="setting">
-            {t.language}
-            <Language />
-          </div>
-        </Dialog>
+        <Preferences dismiss={dismiss} manage={() => show({ type: 'recovery' })} />
       )}
       {modal?.type === 'about' && (
         <Dialog title={t.about} dismiss={dismiss}>
@@ -222,37 +248,6 @@ export function App() {
             <kbd>Space</kbd>
           </div>
         </Dialog>
-      )}
-      {modal?.type === 'close' && (
-        <Dialog title={t.close} dismiss={dismiss}>
-          <h3>{tabs.find((tab) => tab.doc.id === modal.id)?.doc.name}</h3>
-          <p>{t.lose}</p>
-          <p>{t.noSave}</p>
-          <footer>
-            <button onClick={dismiss}>{t.cancel}</button>
-            <button
-              className="danger"
-              onClick={() => {
-                state.close(modal.id)
-                dismiss()
-              }}
-            >
-              {t.discard}
-            </button>
-          </footer>
-        </Dialog>
-      )}
-      {!!errors.length && (
-        <div className="toast" role="alert">
-          <div>
-            {errors.map((message, i) => (
-              <p key={i}>{message}</p>
-            ))}
-          </div>
-          <button aria-label={t.close} onClick={() => setErrors([])}>
-            <X />
-          </button>
-        </div>
       )}
     </>
   )

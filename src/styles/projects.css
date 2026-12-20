@@ -1,0 +1,134 @@
+.file-progress {
+  position: fixed;
+  bottom: 38px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 16px;
+  border: 1px solid #3b4759;
+  background: var(--raised);
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  box-shadow: 0 4px 18px #0006;
+  z-index: 15;
+}
+.file-progress span {
+  max-width: 180px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.toast p {
+  white-space: pre-wrap;
+}
+dialog:has(.library),
+dialog:has(.record) {
+  width: min(560px, 90vw);
+}
+dialog h3 {
+  font-size: 13px;
+  margin: 16px 0 6px;
+  color: var(--accent);
+}
+.setting {
+  font-size: 12px;
+}
+.setting span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  text-align: right;
+  max-width: 60%;
+  word-break: break-word;
+  color: #ccd7ee;
+}
+.setting input {
+  height: 18px;
+  accent-color: var(--blue);
+}
+.setting select,
+.library select {
+  height: 28px;
+}
+.library {
+  padding-top: 14px;
+}
+.library-header,
+.record,
+.record-open,
+.browse {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.library-header {
+  justify-content: flex-end;
+  font-size: 12px;
+  color: var(--sub);
+  margin: 5px 0;
+}
+.library-header h2 {
+  margin: 0 auto 0 0;
+  color: var(--text);
+}
+.record {
+  border-top: 1px solid var(--border);
+  padding: 8px 0;
+}
+.record-open {
+  min-width: 0;
+  flex: 1;
+  text-align: left;
+  padding: 6px;
+  white-space: normal;
+}
+.record .entry-details {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: 1px;
+  flex-direction: column;
+}
+.record strong {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font-weight: 600;
+}
+.record-actions {
+  display: grid;
+}
+.project-preview {
+  display: block;
+  width: 100%;
+  height: 110px;
+  object-fit: contain;
+  background: #13151b;
+  border-radius: 5px;
+}
+.record .project-preview {
+  width: 78px;
+  height: 66px;
+}
+.browse {
+  justify-content: flex-start;
+  border: 1px solid var(--border);
+  height: 48px;
+  width: 100%;
+  padding: 0 15px;
+}
+.browse small {
+  margin-left: auto;
+}
+.tabs .save-state {
+  color: var(--accent);
+  font-size: 10px;
+}
+@media (max-width: 1350px) {
+  .tabs .save-state {
+    max-width: 105px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

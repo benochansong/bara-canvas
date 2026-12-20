@@ -52,7 +52,7 @@ export function Canvas({ doc, view, layer, navigatorView }: Props) {
   }, [area, doc, view, layer])
   useLayoutEffect(() => {
     const canvas = ref.current!
-    if (!view) return
+    if (!isStage) return
     function wheel(e: WheelEvent) {
       e.preventDefault()
       const rect = canvas.getBoundingClientRect()
@@ -67,7 +67,7 @@ export function Canvas({ doc, view, layer, navigatorView }: Props) {
     }
     canvas.addEventListener('wheel', wheel, { passive: false })
     return () => canvas.removeEventListener('wheel', wheel)
-  }, [zoom, view, area])
+  }, [zoom, isStage, area])
   function navigate(x: number, y: number) {
     if (!navigatorView) return
     const point = documentPoint({ x, y }, doc, area, preview)

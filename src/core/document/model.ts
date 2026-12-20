@@ -6,8 +6,19 @@ export interface DocumentSpec extends Size {
   name: string
   background: Background
   color: string
+  resolution?: number
 }
+export const FORMAT = '1.0.0' as const
 export interface RasterDocument extends Size {
+  projectId: string
+  resolution: number
+  resolutionUnit: 'ppi'
+  backgroundColor: string | null
+  lastSavedAt: number | null
+  revision: number
+  savedRevision: number | null
+  formatVersion: typeof FORMAT
+  metadata: Record<string, string>
   id: string
   name: string
   colorMode: 'RGB'
@@ -18,7 +29,6 @@ export interface RasterDocument extends Size {
   createdAt: number
   modifiedAt: number
   dirty: boolean
-  version: number
 }
 
 export const MAX_SIDE = 8192
@@ -57,6 +67,14 @@ export function createDocument(spec: DocumentSpec, resourceId?: string): RasterD
     createdAt: now,
     modifiedAt: now,
     dirty: !resourceId,
-    version: 1,
+    projectId: crypto.randomUUID(),
+    resolution: spec.resolution ?? 72,
+    resolutionUnit: 'ppi',
+    backgroundColor: colors[background],
+    lastSavedAt: null,
+    revision: 1,
+    savedRevision: null,
+    formatVersion: FORMAT,
+    metadata: {},
   }
 }

@@ -5,6 +5,7 @@ import '@fontsource-variable/space-grotesk/index.css'
 import './styles/base.css'
 import './styles/workspace.css'
 import './styles/dialogs.css'
+import './styles/projects.css'
 import { App } from './app/App'
 
 createRoot(document.getElementById('root')!).render(

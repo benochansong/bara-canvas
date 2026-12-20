@@ -1,0 +1,191 @@
+import { z } from 'zod'
+import { FORMAT, MAX_SIDE } from '../../../core/document/model'
+import { MAX_ZOOM, MIN_ZOOM } from '../../render/coordinates'
+import { APP_NAME, assetPath, check, MAX_DECODED, MAX_LAYERS, type Entries } from './limits'
+import { checkVersion } from './migration'
+
+const id = z.uuid()
+const name = z
+  .string()
+  .min(1)
+  .max(255)
+  .refine((v) => !!v.trim())
+const time = z.int().min(0).max(8640000000000000)
+const side = z.int().min(1).max(MAX_SIDE)
+const color = z
+  .string()
+  .regex(/^#[\da-fA-F]{6}$/)
+  .nullable()
+const metadata = z.record(
+  z
+    .string()
+    .max(100)
+    .regex(/^[a-zA-Z0-9_.-]+$/),
+  z.string().max(4096),
+)
+const header = z.object({
+  format: z.string(),
+  formatVersion: z.string(),
+  requiredFeatures: z.array(z.string()).max(64),
+})
+const manifestSchema = header
+  .extend({
+    applicationName: z.literal(APP_NAME),
+    applicationVersion: z.string().max(64),
+    projectId: id,
+    projectName: name,
+    createdAt: time,
+    modifiedAt: time,
+    optionalFeatures: z.array(z.string()).max(64),
+    assetCount: z.int().min(0).max(64),
+    documentEntry: z.literal('document.json'),
+    previewEntry: z.literal('preview.png'),
+  })
+  .strict()
+const documentSchema = z.strictObject({
+  id,
+  projectId: id,
+  name,
+  width: side,
+  height: side,
+  resolution: z.number().positive().max(100000),
+  resolutionUnit: z.literal('ppi'),
+  colorMode: z.literal('RGB'),
+  bitDepth: z.literal(8),
+  background: z.enum(['transparent', 'white', 'black', 'customColor']),
+  backgroundColor: color,
+  activeLayerId: id,
+  createdAt: time,
+  modifiedAt: time,
+  lastSavedAt: time.nullable(),
+  revision: z.int().positive(),
+  savedRevision: z.int().positive().nullable(),
+  formatVersion: z.literal(FORMAT),
+  metadata,
+})
+const pan = z.number().min(-1e9).max(1e9)
+const workspaceSchema = z.strictObject({
+  zoom: z.number().min(MIN_ZOOM).max(MAX_ZOOM),
+  pan: z.strictObject({ x: pan, y: pan }),
+  autoFit: z.boolean(),
+})
+const base = {
+  id,
+  name,
+  visible: z.boolean(),
+  opacity: z.number().min(0).max(1),
+  locked: z.boolean(),
+  blendMode: z.literal('normal'),
+  x: pan,
+  y: pan,
+  width: side,
+  height: side,
+  metadata,
+  order: z.int().nonnegative(),
+  transform: z.tuple([
+    z.literal(1),
+    z.literal(0),
+    z.literal(0),
+    z.literal(1),
+    z.literal(0),
+    z.literal(0),
+  ]),
+}
+const layersSchema = z
+  .array(
+    z.discriminatedUnion('type', [
+      z.strictObject({ ...base, type: z.literal('image'), resourceId: id }),
+      z.strictObject({ ...base, type: z.literal('background'), color, resourceId: z.null() }),
+    ]),
+  )
+  .min(1)
+  .max(MAX_LAYERS)
+
+export function json(data: unknown) {
+  return new TextEncoder().encode(JSON.stringify(data))
+}
+function read(files: Entries, key: string): unknown {
+  check(files[key])
+  return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(files[key]))
+}
+export async function checksums(files: Entries) {
+  const result: Record<string, string> = {}
+  for (const [key, bytes] of Object.entries(files)) {
+    if (key === 'checksums.json') continue
+    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))
+    result[key] = Array.from(digest, (n) => n.toString(16).padStart(2, '0')).join('')
+  }
+  return result
+}
+function png(bytes: Uint8Array<ArrayBuffer> | undefined, limit: number) {
+  check(bytes && bytes.length > 32)
+  const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.length)
+  check(
+    v.getUint32(0) === 0x89504e47 &&
+      v.getUint32(4) === 0x0d0a1a0a &&
+      v.getUint32(8) === 13 &&
+      v.getUint32(12) === 0x49484452,
+  )
+  const width = v.getUint32(16),
+    height = v.getUint32(20)
+  check(width && height && width <= limit && height <= limit, 'tooLarge')
+  check(v.getUint8(24) === 8 && [2, 6].includes(v.getUint8(25)))
+  return { width, height }
+}
+export async function validate(files: Entries, limit: number) {
+  const raw = read(files, 'manifest.json')
+  checkVersion(header.parse(raw))
+  const manifest = manifestSchema.parse(raw)
+  const data = documentSchema.parse(read(files, 'document.json'))
+  const layers = layersSchema.parse(read(files, 'layers.json'))
+  const view = workspaceSchema.parse(read(files, 'workspace.json'))
+  check(
+    data.projectId === manifest.projectId &&
+      data.name === manifest.projectName &&
+      data.createdAt === manifest.createdAt &&
+      data.modifiedAt === manifest.modifiedAt,
+  )
+  check(data.width <= limit && data.height <= limit, 'tooLarge')
+  check(data.savedRevision === null || data.savedRevision <= data.revision)
+  check(layers[0]?.type === 'background' && layers[0].color === data.backgroundColor)
+  check((data.background === 'transparent') === (data.backgroundColor === null))
+  if (data.background === 'white') check(data.backgroundColor?.toLowerCase() === '#ffffff')
+  if (data.background === 'black') check(data.backgroundColor === '#000000')
+  const layerIds = new Set<string>(),
+    assets = new Set<string>()
+  let decoded = 0
+  for (const [index, layer] of layers.entries()) {
+    check(layer.order === index && !layerIds.has(layer.id))
+    layerIds.add(layer.id)
+    if (layer.type === 'background') {
+      check(index === 0 && layer.width === data.width && layer.height === data.height)
+    } else {
+      const { width, height } = png(files[assetPath(layer.resourceId)], limit)
+      check(layer.width === width && layer.height === height)
+      if (!assets.has(layer.resourceId)) decoded += width * height * 4
+      assets.add(layer.resourceId)
+    }
+  }
+  check(decoded <= MAX_DECODED, 'tooLarge')
+  check(
+    layerIds.has(data.activeLayerId) &&
+      assets.size === manifest.assetCount &&
+      Object.keys(files).length === 6 + assets.size,
+  )
+  const preview = png(files['preview.png'], 512)
+  const scale = Math.min(1, 512 / data.width, 512 / data.height)
+  check(
+    preview.width === Math.max(1, Math.round(data.width * scale)) &&
+      preview.height === Math.max(1, Math.round(data.height * scale)),
+  )
+  const hashes = z
+    .record(z.string(), z.string().regex(/^[0-9a-f]{64}$/))
+    .parse(read(files, 'checksums.json'))
+  const actual = await checksums(files)
+  check(
+    Object.keys(hashes).length === Object.keys(actual).length &&
+      Object.entries(actual).every(([path, value]) => hashes[path] === value),
+    'integrityError',
+  )
+  return { data, layers, view, assets: [...assets], preview }
+}

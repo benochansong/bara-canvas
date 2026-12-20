@@ -43,7 +43,16 @@ export function NewDocument({ preset, dismiss }: Props & { preset: PresetKey }) 
         onSubmit={(e) => {
           e.preventDefault()
           if (valid && name.trim()) {
-            add(createDocument({ name, width, height, background, color }))
+            add(
+              createDocument({
+                name,
+                width,
+                height,
+                background,
+                color,
+                resolution: selection === 'a4' ? 300 : 72,
+              }),
+            )
             counter++
             dismiss()
           }

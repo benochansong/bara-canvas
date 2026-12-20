@@ -2,9 +2,9 @@
 
 The sequence is a development proposal. Check CHANGELOG for shipped behavior. Each phase includes migration review, regression tests and documentation.
 
-1. Desktop browser workspace
-2. Native projects and recovery
-3. Layer creation and deletion
+1. Desktop browser workspace · shipped in 0.1.0-alpha
+2. Native projects and recovery · shipped in 0.2.0-alpha
+3. Blank layers, deletion and safe layer duplication
 4. Layer reordering
 5. Opacity and locking
 6. Layer groups

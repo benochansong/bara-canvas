@@ -68,7 +68,7 @@ export async function loadImage(
   try {
     return createDocument(
       {
-        name: file.name,
+        name: file.name.slice(0, 255),
         width: bitmap.width,
         height: bitmap.height,
         background: 'transparent',

@@ -6,3 +6,5 @@
 4. Keep strict TypeScript, typed translations, keyboard alternatives and visible disabled states. Check both languages at 1280 × 720 and a larger desktop size.
 5. Test each change at the narrowest useful level and add browser coverage for user flows. Verify transparency, native resolution and independent tabs. Run type checking, ESLint, Prettier, Vitest, Playwright and a production build. Report actual results and limitations.
 6. Pin compatible packages in the lockfile, review licenses and preserve notices. Update documentation and the changelog with behavior changes. Keep generated build output, tests' artifacts and local secrets out of Git.
+7. For format changes, update the schema and compatibility tests together. Exercise corrupt and over-limit inputs. Check pixel and alpha round trips, cancellation, save-during-edit races, retained resources, manual baselines and recovery. Keep the 1.0.0 reader until a documented migration is tested.
+8. Keep project commands and staging scoped to tracked source directories and explicit new files. Exclude unrelated nested workspaces. Run the performance suite with one worker to avoid competing raster allocations.

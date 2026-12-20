@@ -7,7 +7,8 @@ type Change<K extends 'name' | 'visible'> = {
   before: Layer[K]
   after: Layer[K]
 }
-export type Command = Change<'name'> | Change<'visible'>
+export type Command =
+  Change<'name'> | Change<'visible'> | { key: 'insert'; layer: Layer; previous: string }
 
 export function layerCommand(layer: Layer, value: string | boolean): Command | undefined {
   if (typeof value === 'boolean') {
@@ -24,8 +25,25 @@ export function apply(
   direction: 'before' | 'after',
   dirty: boolean,
 ): RasterDocument {
-  const layers = doc.layers.map((layer) =>
-    layer.id === command.id ? { ...layer, [command.key]: command[direction] } : layer,
-  )
-  return { ...doc, layers, dirty, version: doc.version + 1, modifiedAt: Date.now() }
+  let activeLayerId = doc.activeLayerId
+  let layers: Layer[]
+  if (command.key === 'insert') {
+    const undo = direction === 'before'
+    layers = undo
+      ? doc.layers.filter((l) => l.id !== command.layer.id)
+      : [...doc.layers, command.layer]
+    activeLayerId = undo ? command.previous : command.layer.id
+  } else {
+    layers = doc.layers.map((layer) =>
+      layer.id === command.id ? { ...layer, [command.key]: command[direction] } : layer,
+    )
+  }
+  return {
+    ...doc,
+    layers,
+    activeLayerId,
+    dirty,
+    revision: doc.revision + 1,
+    modifiedAt: Date.now(),
+  }
 }

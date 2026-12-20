@@ -5,6 +5,8 @@ interface LayerBase extends Bounds {
   visible: boolean
   opacity: number
   locked: boolean
+  transform: [1, 0, 0, 1, 0, 0]
+  metadata: Record<string, string>
   blendMode: 'normal'
 }
 export type Layer = LayerBase &
@@ -23,6 +25,8 @@ export function layerDefaults(name: string, width: number, height: number): Laye
     visible: true,
     opacity: 1,
     locked: false,
+    transform: [1, 0, 0, 1, 0, 0],
+    metadata: {},
     blendMode: 'normal',
   }
 }

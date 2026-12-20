@@ -65,7 +65,10 @@ export const canvasRenderer: Renderer = {
     patterns.set(canvas, pattern)
     ctx.save()
     try {
-      ctx.translate(o.x, o.y)
+      // Avoid half-pixel interpolation at actual size on odd-sized viewports.
+      if (Number.isInteger(view.zoom * dpr))
+        ctx.translate(Math.floor(o.x * dpr) / dpr, Math.floor(o.y * dpr) / dpr)
+      else ctx.translate(o.x, o.y)
       ctx.fillStyle = pattern
       ctx.fillRect(0, 0, doc.width * view.zoom, doc.height * view.zoom)
       ctx.scale(view.zoom, view.zoom)

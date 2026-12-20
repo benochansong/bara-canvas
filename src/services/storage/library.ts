@@ -1,0 +1,81 @@
+import { create } from 'zustand'
+import type { RasterDocument } from '../../core/document/model'
+import type { TextKey } from '../../i18n'
+import { storage, type Recent, type Recovery, type Summary } from './database'
+import { useSettings } from './preferences'
+
+interface Library {
+  recent: Recent[]
+  recovery: Recovery[]
+  errors: TextKey[]
+  ready: boolean
+}
+export const useLibrary = create<Library>(() => ({
+  recent: [],
+  recovery: [],
+  errors: [],
+  ready: false,
+}))
+export function storageError(e: unknown) {
+  const code =
+    e instanceof DOMException && e.name === 'QuotaExceededError' ? 'quotaError' : 'storageError'
+  useLibrary.setState((s) => ({ errors: [...new Set<TextKey>([...s.errors, code])] }))
+}
+export function summary(id: string, doc: RasterDocument, preview: Blob, size: number): Summary {
+  const { name, width, height, lastSavedAt, modifiedAt } = doc
+  return { id, name, width, height, lastSavedAt, modifiedAt, preview, size, at: Date.now() }
+}
+export async function refreshLibrary() {
+  try {
+    const [recent, recovery] = await Promise.all([storage.list('recent'), storage.list('recovery')])
+    useLibrary.setState({
+      recent: recent.sort((a, b) => b.at - a.at),
+      recovery: recovery.sort((a, b) => b.at - a.at),
+      ready: true,
+    })
+  } catch (e) {
+    storageError(e)
+    useLibrary.setState({ ready: true })
+  }
+}
+export async function trimRecent() {
+  try {
+    const recent = (await storage.list('recent')).sort((a, b) => b.at - a.at)
+    for (const item of recent.slice(useSettings.getState().limit))
+      await storage.remove('recent', item.id)
+    await refreshLibrary()
+  } catch (e) {
+    storageError(e)
+  }
+}
+export async function remember(
+  doc: RasterDocument,
+  preview: Blob,
+  size: number,
+  fileName: string,
+  handle?: FileSystemFileHandle,
+) {
+  const entry = { ...summary(doc.projectId, doc, preview, size), fileName }
+  try {
+    try {
+      await storage.put('recent', { ...entry, handle })
+    } catch (e) {
+      if (!handle) throw e
+      await storage.put('recent', entry)
+    }
+    await trimRecent()
+  } catch (e) {
+    storageError(e)
+  }
+}
+export async function removeRecord(table: 'recent' | 'recovery', id?: string) {
+  try {
+    if (id) await storage.remove(table, id)
+    else await storage.clear(table)
+    await refreshLibrary()
+    return true
+  } catch (e) {
+    storageError(e)
+    return false
+  }
+}

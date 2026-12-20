@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check, Settings } from 'lucide-react'
+import { status } from '../../services/lifecycle'
 import { Wordmark } from '../../assets/brand/Wordmark'
 import { Language } from '../../components/Language'
 import { useText, type TextKey } from '../../i18n'
@@ -18,7 +19,8 @@ export function MenuBar({ menus, preferences }: { menus: Menus; preferences: () 
   const t = useText()
   const [open, setOpen] = useState<TextKey>()
   const ref = useRef<HTMLElement>(null)
-  const doc = useWorkspace(current)?.doc
+  const tab = useWorkspace(current)
+  const doc = tab?.doc
   useEffect(() => {
     function outside(e: PointerEvent) {
       if (!ref.current?.contains(e.target as Node)) setOpen(undefined)
@@ -72,7 +74,7 @@ export function MenuBar({ menus, preferences }: { menus: Menus; preferences: () 
       {doc && (
         <div className="current-title">
           <span>{doc.name}</span>
-          <small>{doc.dirty ? t.unsaved : t.original}</small>
+          <small>{t[status(tab)]}</small>
         </div>
       )}
       <div className="spacer" />

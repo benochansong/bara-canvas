@@ -17,7 +17,8 @@ import {
   type Light,
   sunlight,
 } from '../../../engines/styles/model'
-import { processStyle } from '../../../engines/styles/renderer'
+import { enqueue } from '../../../engines/styles/queue'
+import { professional } from '../../../engines/styles/professional'
 import { defaultStyles, packStyle, readStyle } from '../../../engines/styles/library'
 import { composite } from '../../../engines/render/compositor'
 import { layerRegions } from '../../../engines/render/regions'
@@ -59,6 +60,9 @@ export const useShelf = create<
 }))
 export function Swatch({
   style,
+  shape = 'stRect',
+  zoom = 1,
+  current,
   light = sunlight,
   w = 60,
   h = 40,
@@ -66,6 +70,9 @@ export function Swatch({
   opacity = 1,
 }: {
   style: Style
+  shape?: string
+  zoom?: number
+  current?: { tab: Tab; l: Layer }
   light?: Light
   w?: number
   h?: number
@@ -75,14 +82,39 @@ export function Swatch({
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const g = ref.current!.getContext('2d', { willReadFrequently: true })!
+    g.save()
     g.clearRect(0, 0, w, h)
+    g.translate(w / 2, h / 2)
+    g.scale(zoom, zoom)
+    g.translate(-w / 2, -h / 2)
     g.beginPath()
-    g.roundRect(0.15 * w, 0.18 * h, 0.7 * w, 0.64 * h, h * 0.14)
-    g.fillStyle = '#8495af'
-    g.fill()
+    if (shape === 'stCurrent' && current) {
+      const { tab, l } = current,
+        b = layerRegions(tab.doc, l).transform
+      const k = Math.min((0.78 * w) / Math.max(1, b.width), (0.78 * h) / Math.max(1, b.height))
+      g.translate(w / 2, h / 2)
+      g.scale(k, k)
+      g.translate(-b.x - b.width / 2, -b.y - b.height / 2)
+      composite(g, tab.doc, { ...l, style: undefined, visible: true, fillOpacity: 1, opacity: 1 })
+    } else {
+      if (shape === 'stStar') {
+        for (let i = 0; i < 10; i++) {
+          const angle = (i * Math.PI) / 5 - Math.PI / 2,
+            r = (i % 2 ? 0.16 : 0.39) * h
+          g.lineTo(w / 2 + r * Math.cos(angle), h / 2 + r * Math.sin(angle))
+        }
+        g.closePath()
+      } else if (shape === 'stRing' || shape === 'stRound') {
+        g.arc(w / 2, h / 2, h * 0.35, 0, Math.PI * 2)
+        if (shape === 'stRing') g.arc(w / 2, h / 2, h * 0.2, 0, Math.PI * 2, true)
+      } else g.roundRect(0.15 * w, 0.18 * h, 0.7 * w, 0.64 * h, 0.14 * h)
+      g.fillStyle = '#8495af'
+      g.fill('evenodd')
+    }
+    g.restore()
     const im = g.getImageData(0, 0, w, h),
       box = { x: w * 0.15, y: h * 0.18, width: w * 0.7, height: h * 0.64 }
-    processStyle(
+    return enqueue(
       {
         data: im.data,
         width: w,
@@ -94,9 +126,12 @@ export function Swatch({
       },
       style.enabled ? style : makeStyle(),
       fill,
+      (a) => {
+        im.data.set(a)
+        g.putImageData(im, 0, 0)
+      },
     )
-    g.putImageData(im, 0, 0)
-  }, [style, light, fill, w, h])
+  }, [style, light, fill, w, h, shape, zoom, current])
   return <canvas width={w} height={h} ref={ref} style={{ opacity }} />
 }
 export function Library({ apply }: { apply: (s: Style) => void }) {
@@ -104,7 +139,7 @@ export function Library({ apply }: { apply: (s: Style) => void }) {
     s = useShelf(),
     [q, search] = useState(''),
     [category, filter] = useState(''),
-    [built] = useState(defaultStyles),
+    [built] = useState(() => [...defaultStyles(), ...professional()]),
     [err, report] = useState(false)
   const input = useRef<HTMLInputElement>(null)
   const items = [...built, ...s.styles]
@@ -113,7 +148,7 @@ export function Library({ apply }: { apply: (s: Style) => void }) {
     index = selected - built.length
   const [title, edit] = useState(v.name)
   const custom = index >= 0 && !!s.styles[index],
-    fav = 's:' + v.name
+    fav = 's:' + ('id' in v ? v.id : v.name)
   return (
     <>
       <div className="st-actions">
@@ -147,7 +182,7 @@ export function Library({ apply }: { apply: (s: Style) => void }) {
             p.name.toLowerCase().includes(q.toLowerCase()) &&
             (!category ||
               (category === 'fav'
-                ? s.favorites.includes('s:' + p.name)
+                ? s.favorites.includes('s:' + ('id' in p ? p.id : p.name))
                 : category === p.category)) && (
               <button
                 key={i}
@@ -342,9 +377,11 @@ export function Patterns({
             rename('')
           }}
         >
-          <option value="-1" disabled>
-            {names(value)}
-          </option>
+          {!all.some((p) => names(p) === names(value)) && (
+            <option value="-1" disabled>
+              {names(value)}
+            </option>
+          )}
           {all.map((p, i) => (
             <option key={i} value={i}>
               {s.favorites.includes('p:' + names(p)) ? '★ ' : ''}

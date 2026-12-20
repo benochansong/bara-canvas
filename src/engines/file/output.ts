@@ -1,3 +1,4 @@
+import { overflow } from '../styles/model'
 import { active } from '../blend/settings'
 import { clipSelection } from '../../core/layer/clipping'
 import { layerDefaults } from '../../core/layer/model'
@@ -26,7 +27,9 @@ export const scopeDefaults = {
 }
 export type Scope = typeof scopeDefaults
 export function extent(layers: Layer[]) {
-  const boxes = layers.filter((l) => l.type !== 'group').map(layerBounds)
+  const boxes = layers
+    .filter((l) => l.type !== 'group')
+    .map((l) => expand(layerBounds(l), overflow(l.style)))
   const x = Math.floor(Math.min(...boxes.map((b) => b.x))),
     y = Math.floor(Math.min(...boxes.map((b) => b.y)))
   return {

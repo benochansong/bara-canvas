@@ -1,3 +1,4 @@
+import { overflow } from '../styles/model'
 import { LayerTree } from '../../core/layer/tree'
 import { Dependencies } from '../../core/layer/dependencies'
 import { bounds as envelope, corners } from '../transform/matrix'
@@ -81,6 +82,8 @@ export function documentDamage(
   )
     return { kind: 'document' }
   if (previous.layers === doc.layers) return null
+  if ([...previous.layers, ...doc.layers].some((l) => l.type === 'group' && l.style))
+    return { kind: 'document' }
   if ([...previous.layers, ...doc.layers].some((l) => l.clipView === 'alphaPreview' || l.blendView))
     return { kind: 'document' }
   const rects: Bounds[] = [],
@@ -92,7 +95,8 @@ export function documentDamage(
     if (a && b && samePaint(a, b) && a.visible === b.visible) continue
     for (const layer of [a, b]) {
       if (!layer?.visible) continue
-      const rect = intersection(bounds(doc), layerBounds(layer))
+      if (layer.type === 'group' && layer.style) return { kind: 'document' }
+      const rect = intersection(bounds(doc), expand(layerBounds(layer), overflow(layer.style)))
       if (!Object.values(rect).every(Number.isFinite)) return { kind: 'document' }
       if (nonempty(rect)) {
         rects.push(rect)
@@ -147,7 +151,7 @@ export function layerRegions(
         )
       : undefined
   const transform = group ?? layerBounds(l)
-  const visual = nonempty(transform) ? expand(transform, halo) : transform
+  const visual = nonempty(transform) ? expand(transform, halo + overflow(l.style)) : transform
   return {
     source: bounds(l),
     local: bounds(l),

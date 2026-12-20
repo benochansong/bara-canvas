@@ -2,7 +2,7 @@
 
 **DIGITAL IMAGE STUDIO** · Imagine. Create. Transform.
 
-Desktop browser raster editor · 1.4.0-alpha · Alpha channel. The app processes images locally.
+Desktop browser raster editor · 1.5.0-alpha · Alpha channel. The app processes images locally.
 
 [English guide](docs/USER_GUIDE_EN.md) · [한국어 사용법](docs/USER_GUIDE_KO.md) · [Alpha release notes](docs/ALPHA_RELEASE_NOTES.md) · [Known limitations](docs/KNOWN_ISSUES.md) · [Phase 011 validation](docs/PHASE_011_REPORT.md) · [Phase 012 validation](docs/PHASE_012_REPORT.md)
 
@@ -19,6 +19,12 @@ Open Layer → Blending Options. Choose a mode, split either slider with Alt-dra
 Open Layer → Layer Style or use ƒx in the Layers panel. Click a preset or add an overlay, then compare with Preview. OK records one edit. Layer Style Tools copies, pastes and scales effects. A .bstyle file includes custom tiles.
 
 [한국어 검증 보고서](docs/PHASE_014_REPORT.md)
+
+## PHASE 015
+
+Use Layer Style to add strokes, lighting and shadows. Drag a shadow on the canvas with Shift for 15° increments. Choose a contour, add texture or set Fill to zero to keep the outline alone.
+
+[한국어 검증 보고서](docs/PHASE_015_REPORT.md)
 
 ## Layer workflow
 
@@ -95,6 +101,6 @@ With Chrome already installed, use `$env:BARA_BROWSER='chrome'` in PowerShell be
 
 ## Local Alpha candidate
 
-Run `pnpm build` and then `pnpm package:web`. Extract `release/BARA-CANVAS-1.4.0-alpha-web.zip` and run `python -m http.server 4173 --bind 127.0.0.1 --directory app` from the extracted folder. Visit [localhost](http://127.0.0.1:4173/). Opening the HTML file directly can block module workers. The package contains no installer. ZIPs, build output and test profiles stay local.
+Run `pnpm build` and then `pnpm package:web`. Extract `release/BARA-CANVAS-1.5.0-alpha-web.zip` and run `python -m http.server 4173 --bind 127.0.0.1 --directory app` from the extracted folder. Visit [localhost](http://127.0.0.1:4173/). Opening the HTML file directly can block module workers. The package contains no installer. ZIPs, build output and test profiles stay local.
 
 For browser coverage and reproducible visual checks see the [QA report](docs/QA_REPORT.md) and [browser results](docs/BROWSER_COMPATIBILITY.md).

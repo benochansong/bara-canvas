@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0-alpha · PHASE 015
+
+Enabled seven advanced effects, 40 professional presets, custom curves, interactive shadow placement and worker previews.
+
+[Korean validation report](docs/PHASE_015_REPORT.md)
+
 ## 1.4.0-alpha · PHASE 014
 
 Added independent layer styles, gradient and pattern editors, reusable .bstyle libraries and per-document lighting.

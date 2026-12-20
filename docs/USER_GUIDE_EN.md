@@ -1,4 +1,4 @@
-# BARA CANVAS 1.4.0-alpha · Getting started
+# BARA CANVAS 1.5.0-alpha · Getting started
 
 Use a current desktop browser at 1280 × 720 or larger. Keep the original files. Alpha works locally and stores recovery copies in this browser profile.
 
@@ -28,3 +28,7 @@ Open Layer → Blending Options. Choose a mode, split either slider with Alt-dra
 ## PHASE 014
 
 Open Layer → Layer Style or use ƒx in the Layers panel. Click a preset or add an overlay, then compare with Preview. OK records one edit. Layer Style Tools copies, pastes and scales effects. A .bstyle file includes custom tiles.
+
+## PHASE 015
+
+Use Layer Style to add strokes, lighting and shadows. Drag a shadow on the canvas with Shift for 15° increments. Choose a contour, add texture or set Fill to zero to keep the outline alone.

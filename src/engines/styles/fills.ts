@@ -70,6 +70,22 @@ export function procedural(name: string, x: number, y: number) {
       return 100 + 45 * r + 35 * noise(x >> 2, y >> 2, 27)
     case 'Brushed Metal':
       return 90 + 64 * noise(0, y, 33) + 17 * r + 40 * Math.cos((x * Math.PI) / 32)
+    case 'Hammered Metal':
+      return 122 + 60 * Math.sin(dot(x, y, 8) * 0.9) + 24 * r
+    case 'Fine Leather':
+      return 67 + 75 * r + 20 * Math.cos(x + y)
+    case 'Rough Leather':
+      return 48 + 72 * noise(x >> 1, y >> 1, 9) + 45 * r
+    case 'Sandstone':
+      return 164 + 40 * r + 24 * Math.sin((y * Math.PI) / 8 + 0.7 * Math.cos((x * Math.PI) / 8))
+    case 'Polished Stone':
+      return (
+        122 + 78 * Math.sin(((x + y) * Math.PI) / 16 + 3 * Math.sin((x * Math.PI) / 32)) + 20 * r
+      )
+    case 'Wood Grain':
+      return 126 + 63 * Math.sin((y * Math.PI) / 4 + 2 * Math.sin((x * Math.PI) / 32)) + 24 * r
+    case 'Diamond Plate':
+      return Math.abs(a + b - 15) < 3 && Math.abs(a - b) < 9 ? 206 : 88
     case 'Geometric Lines':
       return a === b || a === 15 - b || b === 0 ? 198 : 57
     default:

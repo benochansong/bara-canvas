@@ -1,3 +1,4 @@
+import { field, clearMasks, shade, padding } from './shading'
 import { blend, noise, type RGB, type Mapping } from '../blend/math'
 import { seedFor } from '../blend/settings'
 import type { Bounds } from '../../core/types/geometry'
@@ -22,6 +23,7 @@ export type Plane = {
   space: Space
   light: Light
   zoom: number
+  field?: ReturnType<typeof field>
 }
 export type Stage = { fx: Fx; sample: Sample; seed: number }
 export const styleRegistry = kinds.map((type, i) => ({
@@ -50,7 +52,8 @@ export function processStyle(p: Plane, s: Style, fill: number) {
   const stages = stack.map((e) =>
     stage(e, styleRegistry.find((r) => r.type === e.type)!.render!(e, p.space)),
   )
-  compose(p, stages, fill)
+  if (stages.some((s) => 'size' in s.fx)) shade(p, stages, fill, p.field ?? field(p.data, p.width))
+  else compose(p, stages, fill)
 }
 export function compose({ data, width, inverse: m }: Plane, stages: Stage[], fill: number) {
   const c: RGB = [0, 0, 0],
@@ -82,6 +85,7 @@ export function compose({ data, width, inverse: m }: Plane, stages: Stage[], fil
 export const styleStats = { bytes: 0, hits: 0, misses: 0, peak: 0, ms: 0, cache: true }
 const recent = new Map<string, { original: Uint8ClampedArray; image: ImageData }>()
 export function releaseStyles() {
+  clearMasks()
   recent.clear()
   styleStats.bytes = 0
 }
@@ -94,6 +98,7 @@ export function renderStyle(
   page: Bounds,
   fill: number,
   light: Light = sunlight,
+  paintSource?: (g: Context) => void,
 ) {
   const start = performance.now(),
     width = g.canvas.width,
@@ -101,7 +106,35 @@ export function renderStyle(
     m = g.getTransform()
   const inv = m.inverse()
   const data = g.getImageData(0, 0, width, height)
+  let shape: ReturnType<typeof field> | undefined
+  const border = padding(s, Math.hypot(m.a, m.b))
+  if (border && paintSource) {
+    const ratio = 2 ** Math.max(0, Math.ceil(Math.log2(border / 384))),
+      pad = Math.ceil(border / ratio) + 2
+    const tile = document.createElement('canvas')
+    tile.width = Math.ceil(width / ratio) + 2 * pad
+    tile.height = Math.ceil(height / ratio) + 2 * pad
+    try {
+      const q = tile.getContext('2d', { willReadFrequently: true })
+      if (!q) throw Error('canvasError')
+      q.imageSmoothingEnabled = g.imageSmoothingEnabled
+      q.imageSmoothingQuality = g.imageSmoothingQuality
+      q.setTransform(
+        m.a / ratio,
+        m.b / ratio,
+        m.c / ratio,
+        m.d / ratio,
+        pad + m.e / ratio,
+        pad + m.f / ratio,
+      )
+      paintSource(q)
+      shape = field(q.getImageData(0, 0, tile.width, tile.height).data, tile.width, ratio, pad)
+    } finally {
+      tile.width = 0
+    }
+  }
   const key = JSON.stringify([
+    shape?.serial,
     id,
     s,
     box,
@@ -132,6 +165,7 @@ export function renderStyle(
   const original = styleStats.cache ? data.data.slice() : undefined
   processStyle(
     {
+      field: shape,
       data: data.data,
       width,
       height,

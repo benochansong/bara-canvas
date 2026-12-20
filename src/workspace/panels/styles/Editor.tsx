@@ -1,3 +1,5 @@
+import { Advanced } from './Advanced'
+import { vector } from '../../../engines/styles/model'
 import { useEffect, useState } from 'react'
 import { Eye, EyeOff, Trash2 } from 'lucide-react'
 import { Dialog } from '../../../components/Dialog'
@@ -145,6 +147,17 @@ function Sheet({ l, tab, initial, close }: Target & { initial: string; close: ()
   const [d, edit] = useState(original),
     [id, select] = useState(initial),
     [op, setOp] = useState<Action>('layerStyle')
+  const [shape, setShape] = useState('stRect'),
+    [zoom, magnify] = useState(1),
+    [bg, backdrop] = useState('stDark')
+  const [drag, place] = useState(false)
+  const [begin, anchor] = useState<{
+    x: number
+    y: number
+    draft: typeof d
+    dx: number
+    dy: number
+  }>()
   const session = tab.session
   const style = d.style,
     list = style.effects,
@@ -183,7 +196,62 @@ function Sheet({ l, tab, initial, close }: Target & { initial: string; close: ()
     if (attempt(() => changeStyle(tab, op, () => value.style, value))) close()
   }
   return (
-    <Dialog title={t.layerStyle + ' · ' + l.name} className="style-editor" dismiss={close}>
+    <Dialog
+      title={t.layerStyle + ' · ' + l.name}
+      className={'style-editor' + (drag ? ' st-dragging' : '')}
+      dismiss={() => {
+        if (drag) {
+          if (begin) edit(begin.draft)
+          anchor(undefined)
+          place(false)
+        } else close()
+      }}
+    >
+      {drag && e && supported(e) && e.type === 'dropShadow' && (
+        <div
+          className="st-shadow-drag"
+          aria-label={t.stDrag}
+          onPointerDown={(ev) => {
+            const v = vector(e.global ? d.light.angle : e.angle, e.distance)
+            ev.currentTarget.setPointerCapture(ev.pointerId)
+            anchor({ x: ev.clientX, y: ev.clientY, draft: d, dx: v.x, dy: v.y })
+          }}
+          onPointerMove={(ev) => {
+            if (!begin || !ev.currentTarget.hasPointerCapture(ev.pointerId)) return
+            const z = (tab.view.zoom * style.scale) / 100,
+              x = begin.dx + (ev.clientX - begin.x) / z,
+              y = begin.dy + (ev.clientY - begin.y) / z
+            const angle =
+              (Math.round((Math.atan2(y, -x) * 180) / Math.PI / (ev.shiftKey ? 15 : 1)) *
+                (ev.shiftKey ? 15 : 1) +
+                360) %
+              360
+            const distance = Math.min(3000, Math.round(Math.hypot(x, y)))
+            change({
+              light: e.global ? { ...d.light, angle } : d.light,
+              style: {
+                ...style,
+                effects: list.map((q) =>
+                  q === e ? { ...e, distance, angle: e.global ? e.angle : angle } : q,
+                ),
+              },
+            })
+          }}
+          onPointerUp={() => {
+            anchor(undefined)
+            place(false)
+          }}
+          onPointerCancel={() => {
+            if (begin) edit(begin.draft)
+            anchor(undefined)
+            place(false)
+          }}
+        >
+          <span>
+            {t.stDrag} · {e.global ? d.light.angle : e.angle}° · {e.distance}px
+          </span>
+        </div>
+      )}
       <div
         className="st-shell"
         onKeyDown={(ev) => {
@@ -269,7 +337,53 @@ function Sheet({ l, tab, initial, close }: Target & { initial: string; close: ()
                 </button>
                 <button onClick={() => update(makeFx(e.type, { id: e.id }))}>{t.styleReset}</button>
               </div>
+              <div className="st-actions">
+                <input
+                  aria-label={t.styleName}
+                  placeholder={t[e.type]}
+                  value={e.name ?? ''}
+                  maxLength={80}
+                  onChange={(ev) =>
+                    update({ name: ev.target.value.trim() ? ev.target.value : undefined })
+                  }
+                />
+                {[-1, 1].map((dir) => (
+                  <button
+                    key={dir}
+                    disabled={!list[list.indexOf(e) + dir]}
+                    title={dir < 0 ? t.stFirst : t.stLast}
+                    onClick={() => {
+                      const a = list.slice(),
+                        i = a.indexOf(e)
+                      a.splice(i, 1)
+                      a.splice(i + dir, 0, e)
+                      replace(a)
+                    }}
+                  >
+                    {dir < 0 ? '↑' : '↓'}
+                  </button>
+                ))}
+              </div>
+              {e.type === 'dropShadow' && (
+                <button
+                  onClick={() => {
+                    preview(true)
+                    place(true)
+                  }}
+                >
+                  {t.stDrag}
+                </button>
+              )}
               <Params tab={tab} l={l} e={e} patch={update} />
+              <Advanced
+                e={e}
+                tab={tab}
+                l={l}
+                hasStroke={list.some((f) => f.type === 'stroke' && f.enabled)}
+                patch={update}
+                light={d.light}
+                setLight={(light) => change({ light }, 'globalLight')}
+              />
             </>
           )}
           {id === 'styleLibrary' && <Library apply={(style) => change({ style }, 'applyStyle')} />}
@@ -385,14 +499,44 @@ function Sheet({ l, tab, initial, close }: Target & { initial: string; close: ()
             <input type="checkbox" checked={live} onChange={() => preview(!live)} />
             {t.stylePreview}
           </label>
-          <Swatch
-            style={style}
-            light={d.light}
-            w={136}
-            h={112}
-            fill={d.fillOpacity}
-            opacity={d.opacity}
-          />
+          <select
+            aria-label={t.stSample}
+            value={shape}
+            onChange={(ev) => setShape(ev.target.value)}
+          >
+            {(['stRect', 'stRound', 'stStar', 'stRing', 'stCurrent'] as const).map((k) => (
+              <option key={k} value={k}>
+                {t[k]}
+              </option>
+            ))}
+          </select>
+          <div className={bg}>
+            <Swatch
+              shape={shape}
+              zoom={zoom}
+              current={shape === 'stCurrent' ? { tab, l } : undefined}
+              style={live ? style : original.style}
+              light={live ? d.light : original.light}
+              w={136}
+              h={112}
+              fill={live ? d.fillOpacity : original.fillOpacity}
+              opacity={live ? d.opacity : original.opacity}
+            />
+          </div>
+          <select aria-label={t.stView} value={zoom} onChange={(ev) => magnify(+ev.target.value)}>
+            {[1, 2, 4].map((k) => (
+              <option key={k} value={k}>
+                {k * 100}%
+              </option>
+            ))}
+          </select>
+          <select aria-label={t.stBG} value={bg} onChange={(ev) => backdrop(ev.target.value)}>
+            {(['stClear', 'stBright', 'stDark'] as const).map((k) => (
+              <option key={k} value={k}>
+                {t[k]}
+              </option>
+            ))}
+          </select>
         </aside>
       </div>
     </Dialog>
@@ -414,8 +558,29 @@ export function StyleList({ l, tab, edit }: Target & { edit: (id: string) => voi
         {s.enabled ? <Eye /> : <EyeOff />}
         {t.layerStyle}
       </button>
-      {s.effects.map((e) => (
-        <div key={e.id}>
+      {s.effects.map((e, i) => (
+        <div
+          key={e.id}
+          draggable
+          onDragStart={(ev) => {
+            ev.stopPropagation()
+            ev.dataTransfer.setData('application/bara-style', e.id)
+          }}
+          onDragOver={(ev) => ev.preventDefault()}
+          onDrop={(ev) => {
+            ev.preventDefault()
+            ev.stopPropagation()
+            const index = s.effects.findIndex(
+              (f) => f.id === ev.dataTransfer.getData('application/bara-style'),
+            )
+            if (index < 0) return
+            const effects = s.effects.slice(),
+              item = effects[index]!
+            if (!ev.altKey) effects.splice(index, 1)
+            effects.splice(i, 0, ev.altKey ? { ...item, id: crypto.randomUUID() } : item)
+            set({ ...s, effects }, ev.altKey ? 'duplicateStyleFx' : 'layerStyle')
+          }}
+        >
           {supported(e) ? (
             <>
               <button
@@ -433,6 +598,17 @@ export function StyleList({ l, tab, edit }: Target & { edit: (id: string) => voi
                 {e.enabled ? <Eye /> : <EyeOff />}
               </button>
               <button onDoubleClick={() => edit(e.id)}>{e.name ?? t[e.type]}</button>
+              <button
+                title={t.styleCopy}
+                disabled={s.effects.length >= 32}
+                onClick={() => {
+                  const effects = s.effects.slice()
+                  effects.splice(i + 1, 0, { ...e, id: crypto.randomUUID() })
+                  set({ ...s, effects }, 'duplicateStyleFx')
+                }}
+              >
+                ＋
+              </button>
               <button
                 title={t.styleRemove}
                 onClick={() =>

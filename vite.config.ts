@@ -10,6 +10,7 @@ export default defineConfig({
         manualChunks: {
           framework: ['react', 'react-dom/client'],
           schema: ['zod'],
+          language: ['./src/i18n/messages.ts'],
           appearance: [
             './src/engines/styles/renderer.ts',
             './src/engines/styles/library.ts',

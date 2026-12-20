@@ -1,4 +1,4 @@
-# BARA CANVAS 1.4.0-alpha · Known limitations
+# BARA CANVAS 1.5.0-alpha · Known limitations
 
 - **Persistence**. Download confirmation requires a manual disk check. Recent entries may require reselecting the file. Browser profile, origin, quota, permissions and private mode affect local backups. Last unsaved edits, undo stacks and session snapshots may be lost on reload. Save a separate .bcanvas before closing.
 - **Compatibility**. Desktop localhost or HTTPS is required for the complete workflow. Browser chrome can intercept shortcuts. Access to clipboard, fullscreen and direct file writes varies. Use menus, file input and downloads. Windows Playwright WebKit coverage does not establish Safari compatibility.
@@ -23,3 +23,7 @@ RGB/8 sRGB only. Native canvas noise and rounding vary by platform. Exclusion fa
 ## PHASE 014
 
 Custom pattern imports fit within 256×256 px. Store an external .bstyle backup before clearing browser storage. Isolate a group before styling it. PSD copies of styled projects are flattened.
+
+## PHASE 015
+
+Extreme effect halos use lower-resolution masks. Style effects blend within an isolated source before final layer blending. Large composites may block interaction. Only sample previews are offloaded. Use .bcanvas to retain editable effects.

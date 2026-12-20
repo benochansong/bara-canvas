@@ -39,6 +39,13 @@ export const patternNames = [
   'Concrete',
   'Brushed Metal',
   'Geometric Lines',
+  'Hammered Metal',
+  'Fine Leather',
+  'Rough Leather',
+  'Sandstone',
+  'Polished Stone',
+  'Wood Grain',
+  'Diamond Plate',
 ] as const
 const side = z.int().min(1).max(256)
 export const bitmapSchema = z
@@ -82,14 +89,21 @@ const gradient = {
   dither: flag,
 }
 const pattern = { ...layout, pattern: patternSchema }
-const contour = z
-  .array(z.strictObject({ x: pct, y: pct }))
+export const contour = z
+  .array(z.strictObject({ x: pct, y: pct, smooth: flag.optional() }))
   .min(2)
   .max(32)
   .refine(
     (a) => a[0]?.x === 0 && a.at(-1)?.x === 100 && a.every((p, i) => i === 0 || p.x > a[i - 1]!.x),
   )
-const shade = { ...common, size, color, contour, aa: flag }
+const shade = {
+  ...common,
+  size,
+  color,
+  contour,
+  aa: flag,
+  seed: z.int().min(0).max(4294967295).optional(),
+}
 const cast = { ...shade, angle, global: flag, distance, spread: pct, noise: pct }
 const glow = {
   ...shade,
@@ -133,8 +147,8 @@ export const effectSchema = z.discriminatedUnion('type', [
     technique: z.enum(['smooth', 'chiselHard', 'chiselSoft']),
     depth: scale,
     down: flag,
-    size: scale,
-    soften: size,
+    size,
+    soften: pct,
     contour,
     gloss: contour,
     highlightMode: blendMode,
@@ -151,7 +165,7 @@ export const effectSchema = z.discriminatedUnion('type', [
 export type Fx = z.infer<typeof effectSchema>
 export type Kind = Fx['type']
 export const kinds = effectSchema.options.map((s) => s.shape.type.value)
-export const ready: Kind[] = ['colorOverlay', 'gradientOverlay', 'patternOverlay']
+export const ready: Kind[] = kinds.slice()
 export const unknownSchema = z
   .looseObject({
     type: z.string().min(1).max(80),

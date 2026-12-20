@@ -42,6 +42,7 @@ export function composite(
     const m = g.getTransform()
     mask.drawImage(g.canvas, Math.round(initial.e - m.e), Math.round(initial.f - m.f))
   }
+  let sampling = 0
   function styled(
     out: CanvasRenderingContext2D,
     l: Layer,
@@ -66,6 +67,14 @@ export function composite(
           { x: 0, y: 0, width: doc.width, height: doc.height },
           l.fillOpacity,
           doc.globalLight,
+          (q) => {
+            sampling++
+            try {
+              paint(q)
+            } finally {
+              sampling--
+            }
+          },
         )
       },
       coverage,
@@ -84,7 +93,13 @@ export function composite(
       if (base.composition === 'passThrough' || items.some((l) => l.composition === 'passThrough'))
         throw Error('badClip')
       const area = base.type === 'group' ? layerRegions(doc, base).transform : layerBounds(base)
-      if (region && base.clipView !== 'alphaPreview' && !intersects(region, area)) continue
+      if (
+        !sampling &&
+        region &&
+        base.clipView !== 'alphaPreview' &&
+        !intersects(region, layerRegions(doc, base).visual)
+      )
+        continue
       const key = doc.id + stamp(base, children) + JSON.stringify([region, doc.globalLight])
       if (base.visible && !base.clipView && visibleStyle(base.style)) {
         styled(out, base, (g) =>
@@ -136,6 +151,13 @@ export function composite(
   function draw(out: CanvasRenderingContext2D, l: Layer) {
     if (l !== single && !l.visible) return
     if (visibleStyle(l.style)) {
+      if (
+        !sampling &&
+        region &&
+        l.type !== 'group' &&
+        !intersects(region, layerRegions(doc, l).visual)
+      )
+        return
       styled(out, l, (g) => raw(g, { ...l, opacity: 1, fillOpacity: 1 }, 'source-over'))
       return
     }
@@ -145,7 +167,13 @@ export function composite(
       raw(out, l, op)
     } else {
       if (!l.blendView && (!l.opacity || !l.fillOpacity)) return
-      if (region && !l.blendView && l.type !== 'group' && !intersects(region, layerBounds(l)))
+      if (
+        !sampling &&
+        region &&
+        !l.blendView &&
+        l.type !== 'group' &&
+        !intersects(region, layerBounds(l))
+      )
         return
       software(
         out,
@@ -176,7 +204,7 @@ export function composite(
     precise = false,
   ) {
     if ((l !== single && !l.visible) || !l.opacity || !l.fillOpacity) return
-    if (region && l.type !== 'group' && !intersects(region, layerBounds(l))) return
+    if (!sampling && region && l.type !== 'group' && !intersects(region, layerBounds(l))) return
     out.save()
     try {
       out.globalAlpha = l.opacity * l.fillOpacity

@@ -1,3 +1,5 @@
+import { SelectionOptions } from '../selection/Options'
+import { SelectionStats } from '../selection/Overlay'
 import { MeasureOptions } from '../precision/Menus'
 import { CropOptions } from './Crop'
 import { useImage } from '../../engines/image/controller'
@@ -20,6 +22,7 @@ export function Options() {
   const crop = useImage((s) => s.crop)
   if (crop && active === 'crop') return <CropOptions s={crop} />
   if (active === 'measureTool' && tab) return <MeasureOptions tab={tab} />
+  if (active === 'marquee' && tab) return <SelectionOptions tab={tab} />
   if (active === 'move') return <MoveOptions tab={tab} />
   const Icon = tools[active]
   const value = tab?.view.zoom ?? 1
@@ -124,15 +127,19 @@ export function Status() {
       </span>
       {tab && (
         <small>
-          {tool === 'hand'
-            ? t.handHint
-            : tool === 'move'
-              ? t.moveHint
-              : tool === 'crop'
-                ? t.cropHint
-                : tool === 'measureTool'
-                  ? t.precMeasureHint
-                  : t.zoomHint}
+          {tool === 'marquee' ? (
+            <SelectionStats tab={tab} small />
+          ) : tool === 'hand' ? (
+            t.handHint
+          ) : tool === 'move' ? (
+            t.moveHint
+          ) : tool === 'crop' ? (
+            t.cropHint
+          ) : tool === 'measureTool' ? (
+            t.precMeasureHint
+          ) : (
+            t.zoomHint
+          )}
         </small>
       )}
       <div className="spacer" />

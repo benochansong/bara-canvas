@@ -1,4 +1,4 @@
-# BARA CANVAS · Digital Image Studio · 2.0.0-alpha
+# BARA CANVAS · Digital Image Studio · 2.1.0-alpha
 
 Alpha channel for local evaluation. Open the web app from a local HTTP server. See README.md in the extracted folder and the English or Korean user guide.
 
@@ -42,3 +42,7 @@ Added the Align dock, immutable layout solver, live move, spacing, path and circ
 ## PHASE 020
 
 Protect nested content recovery until its parent is durable. Validate library rows independently, isolate transient renders and bound sparse effect passes. Added end-to-end design, recovery, display and load checks.
+
+## PHASE 021
+
+Document alpha selections, marquee input, saved masks, feather, transform handles, overlays and selection-aware raster edits with undo.

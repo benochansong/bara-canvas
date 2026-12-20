@@ -1,3 +1,4 @@
+import { cost as selectionCost } from '../../engines/selection/mask'
 import { Chains, clipImpact } from '../layer/clipping'
 import { linkIndex } from '../layer/links'
 import type { RasterDocument } from '../document/model'
@@ -18,6 +19,25 @@ export interface Reversible<T> {
   dispose(): void
 }
 export type Action =
+  | 'selNew'
+  | 'selAdd'
+  | 'selSubtract'
+  | 'selIntersect'
+  | 'selAll'
+  | 'selClear'
+  | 'selBack'
+  | 'selInvert'
+  | 'selMove'
+  | 'selTransform'
+  | 'selFeather'
+  | 'selAlpha'
+  | 'selSave'
+  | 'selLoad'
+  | 'selManage'
+  | 'selCrop'
+  | 'selDelete'
+  | 'selFill'
+  | 'selEdit'
   | 'alToGuide'
   | 'alSpace'
   | 'alMove'
@@ -179,6 +199,25 @@ export type Action =
   | 'restoreSnapshot'
   | 'batch'
 export const registry = {
+  selNew: 'selNew',
+  selAdd: 'selAdd',
+  selSubtract: 'selSubtract',
+  selIntersect: 'selIntersect',
+  selAll: 'selAll',
+  selClear: 'selClear',
+  selBack: 'selBack',
+  selInvert: 'selInvert',
+  selMove: 'selMove',
+  selTransform: 'selTransform',
+  selFeather: 'selFeather',
+  selAlpha: 'selAlpha',
+  selSave: 'selSave',
+  selLoad: 'selLoad',
+  selManage: 'selManage',
+  selCrop: 'selCrop',
+  selDelete: 'selDelete',
+  selFill: 'selFill',
+  selEdit: 'selEdit',
   alToGuide: 'alToGuide',
   alSpace: 'alSpace',
   alMove: 'alMove',
@@ -381,6 +420,7 @@ function contents({ doc, selected }: EditState) {
     metadata,
   } = doc
   return {
+    marquee: doc.marquee,
     precision: doc.precision,
     globalLight: doc.globalLight,
     links: doc.links,
@@ -485,6 +525,7 @@ export class Command implements Reversible<EditState> {
       !this.disposed &&
         state.doc.id === this.documentId &&
         state.doc.layers === this.before.layers &&
+        state.doc.marquee === this.before.marquee &&
         state.doc.precision === this.before.precision &&
         state.doc.globalLight === this.before.globalLight &&
         state.doc.links === this.before.links &&
@@ -557,6 +598,7 @@ export class Command implements Reversible<EditState> {
   estimateMemoryUsage(): number {
     return (
       512 +
+      selectionCost(this.before.marquee, this.after.marquee) +
       this.params.name.length * 2 +
       (this.before.precision === this.after.precision
         ? 0

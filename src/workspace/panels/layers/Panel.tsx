@@ -1,3 +1,5 @@
+import { run as selectRun } from '../../../services/selection'
+import { transparency } from '../../../services/selectedPixels'
 import { Badge } from '../smart/Details'
 import { filterKey } from '../smart/Editors'
 import { StyleList } from '../styles/Editor'
@@ -573,7 +575,11 @@ export function LayerList({ tab, menu, screen }: Props) {
                   className={'select-layer' + (tab.keyObject === id ? ' is-key' : '')}
                   title={[...tree.ancestors(l).reverse(), l].map((n) => n.name).join(' / ')}
                   aria-pressed={selected.includes(id)}
-                  onClick={(e) => select(id, e.ctrlKey || e.metaKey, e.shiftKey)}
+                  onClick={(e) => {
+                    if ((e.ctrlKey || e.metaKey) && (e.target as HTMLElement).closest('.thumbnail'))
+                      selectRun(() => transparency(tab, id, e.shiftKey))
+                    else select(id, e.ctrlKey || e.metaKey, e.shiftKey)
+                  }}
                   onDoubleClick={(e) =>
                     action(
                       (e.target as HTMLElement).closest('.layer-title')

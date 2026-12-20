@@ -67,3 +67,9 @@ layerStyleV1 covers layer and comp styles and document globalLight. The archive 
 The 1.0.0 file contract remains in place. Optional fields absent from older files use their existing defaults. Unknown required structures and invalid references fail during validation before publication. Recovery metadata belongs to IndexedDB. A child saved into a parent can still need its recovery snapshot until a parent save succeeds.
 
 [검증 시나리오, 측정값과 제한](PHASE_020_REPORT.md)
+
+## 021 · selectionV1
+
+The optional marquee field references checksummed alpha tiles by UUID for active, previous and named selections. Multiple slots can reference a single asset. Loading rebuilds derived statistics and validates dimensions, ordered tile indices, content length and aggregate memory. Recovery uses the same codec. See [binary layout](SELECTION_MASK.md).
+
+[검증 시나리오, 측정값과 제한](PHASE_021_REPORT.md)

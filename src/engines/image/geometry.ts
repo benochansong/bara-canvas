@@ -1,3 +1,4 @@
+import { reframeSelection } from '../selection/filters'
 import { mapMask } from '../clipboard/mask'
 import { scaled } from '../styles/model'
 import { type RasterDocument } from '../../core/document/model'
@@ -45,6 +46,7 @@ export function reframe(
     width,
     height,
     layers,
+    ...(doc.marquee ? { marquee: reframeSelection(doc.marquee, target, m) } : {}),
     metadata: { ...doc.metadata, ...meta, geometryVersion: '1', lastMapping: JSON.stringify(m) },
   }
 }

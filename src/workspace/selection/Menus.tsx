@@ -1,0 +1,186 @@
+import { useRef, useEffect } from 'react'
+import { createPortal } from 'react-dom'
+import { SquareDashed, CircleDashed, SeparatorHorizontal, SeparatorVertical } from 'lucide-react'
+import { useText } from '../../i18n'
+import { useWorkspace, type Tab } from '../../stores/workspace'
+import {
+  beginTransform,
+  prefs,
+  setTool,
+  ui,
+  useSelection,
+  type Panel,
+} from '../../stores/selection'
+import { active, base, command, run, soften, cancel } from '../../services/selection'
+import { paintSelection, transparency } from '../../services/selectedPixels'
+import { shapes, type Shape } from '../../engines/selection/shapes'
+import { requestEdit } from '../../engines/image/controller'
+import type { MenuItem } from '../menus/MenuBar'
+const icons = {
+  selRect: SquareDashed,
+  selEllipse: CircleDashed,
+  selRow: SeparatorHorizontal,
+  selColumn: SeparatorVertical,
+}
+export function choose(shape: Shape = prefs().tool.shape) {
+  requestEdit(() => {
+    useWorkspace.getState().selectTool('marquee')
+    setTool({ shape })
+    ui({ menu: undefined })
+  })
+}
+export function MarqueeButton({ binding }: { binding?: string }) {
+  const t = useText(),
+    a = useWorkspace(),
+    shape = useSelection((s) => s.tool.shape),
+    menu = useSelection((s) => s.menu)
+  const timer = useRef(0),
+    Icon = icons[shape]
+  const clear = () => clearTimeout(timer.current)
+  useEffect(() => {
+    const close = (e: PointerEvent) => {
+      if (!(e.target as Element).closest('.sel-flyout')) ui({ menu: undefined })
+    }
+    if (menu) window.addEventListener('pointerdown', close, true)
+    return () => {
+      clear()
+      window.removeEventListener('pointerdown', close, true)
+    }
+  }, [menu])
+  function open(b: DOMRect) {
+    ui({ menu: { x: b.right + 3, y: Math.max(2, Math.min(innerHeight - 230, b.top)) } })
+  }
+  const tip = t[shape] + ' · ' + (binding ?? 'M')
+  return (
+    <>
+      <button
+        aria-label={t[shape]}
+        title={tip}
+        aria-pressed={a.tool === 'marquee' && !a.temporaryHand}
+        disabled={!a.activeId}
+        className="sel-group"
+        onPointerDown={(e) => {
+          if (e.button === 0) {
+            const b = e.currentTarget.getBoundingClientRect()
+            timer.current = window.setTimeout(() => open(b), 410)
+          }
+        }}
+        onPointerLeave={clear}
+        onPointerUp={clear}
+        onPointerCancel={clear}
+        onContextMenu={(e) => {
+          e.preventDefault()
+          open(e.currentTarget.getBoundingClientRect())
+        }}
+        onClick={() => {
+          if (!prefs().menu) choose()
+        }}
+      >
+        <Icon />
+        <span className="tip">{tip}</span>
+      </button>
+      {menu &&
+        createPortal(
+          <div className="sel-flyout" role="menu" style={{ left: menu.x, top: menu.y }}>
+            {shapes.map((key, i) => {
+              const Glyph = icons[key]
+              return (
+                <button
+                  role="menuitemradio"
+                  aria-checked={key === shape}
+                  key={key}
+                  onClick={() => choose(key)}
+                >
+                  <Glyph />
+                  <span>
+                    {t[key]}
+                    <small>{i < 2 ? t.selHint : t.selLineHint}</small>
+                  </span>
+                  <kbd>{shape === key ? 'M' : '⇧ M'}</kbd>
+                </button>
+              )
+            })}
+          </div>,
+          document.body,
+        )}
+    </>
+  )
+}
+export const show = (panel: Panel) => {
+  cancel()
+  ui({ panel })
+}
+export function startTransform(t: Tab) {
+  if (active(t)?.count) {
+    useWorkspace.getState().selectTool('marquee')
+    cancel()
+    beginTransform()
+  }
+}
+export function startFeather(t: Tab) {
+  useWorkspace.getState().selectTool('marquee')
+  cancel()
+  run(() => soften(t, 0))
+}
+export const quick = () => ui({ quick: !prefs().quick, hidden: false })
+export function selectionMenus(tab: Tab | undefined, busy: boolean) {
+  const off = busy || !tab || !!tab.pending,
+    m = tab && active(tab),
+    no = off || !m?.count
+  function item(
+    key: MenuItem['key'],
+    f: (t: Tab) => unknown,
+    disabled = off,
+    shortcut?: string,
+  ): MenuItem {
+    return {
+      key,
+      disabled,
+      shortcut,
+      run: () => {
+        if (tab && !disabled) run(() => f(tab))
+      },
+    }
+  }
+  const select = [
+    item('selAll', (t) => command(t, 'selAll'), off, 'Ctrl+A'),
+    item('selClear', (t) => command(t, 'selClear'), off || !tab?.selectionMask, 'Ctrl+D'),
+    item(
+      'selBack',
+      (t) => command(t, 'selBack'),
+      off || !tab || !base(tab).previous,
+      'Ctrl+Shift+D',
+    ),
+    item('selInvert', (t) => command(t, 'selInvert'), off || !m, 'Ctrl+Shift+I'),
+    item('selFeather', startFeather, no, 'Shift+F6'),
+    item('selTransform', startTransform, no),
+    item('selAlpha', (t) => transparency(t)),
+    item('selAlphaFx', (t) => transparency(t, undefined, true)),
+    item('selSave', () => show('selSave'), no),
+    item('selLoad', () => show('selLoad')),
+    item('selQuick', quick, off || !m, 'Q'),
+    item('selHide', () => ui({ hidden: !prefs().hidden }), off || !m),
+    item('selView', () => show('selMore')),
+  ]
+  const edit = [
+    item('selFill', () => show('selFill'), no),
+    item('selEdit', () => show('selEdit'), no),
+    item('selDelete', (t) => paintSelection(t, 'selDelete'), no),
+    item('selOutside', (t) => paintSelection(t, 'selOutside'), no),
+  ]
+  return {
+    select,
+    edit,
+    window: item('selManage', () => show('selManage')),
+    image: item('selCrop', () => show('selCrop'), no),
+    tools: [
+      item('marquee', () => choose(), off, 'M'),
+      item(
+        'selCycle',
+        () => choose(shapes[(shapes.indexOf(prefs().tool.shape) + 1) % 4]),
+        off,
+        'Shift+M',
+      ),
+    ],
+  }
+}

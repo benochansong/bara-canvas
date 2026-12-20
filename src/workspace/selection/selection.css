@@ -1,0 +1,204 @@
+.sel-ink {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+.sel-cursor {
+  cursor: crosshair;
+}
+.sel-note,
+.sel-hud {
+  position: absolute;
+  z-index: 12;
+  border-radius: 4px;
+  padding: 5px 8px;
+  background: #10141eee;
+  color: #eff6ff;
+  font-size: 12px;
+  box-shadow: 0 1px 7px #0004;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+.sel-note {
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 92%;
+}
+.sel-note button {
+  pointer-events: auto;
+  margin-left: 6px;
+}
+.sel-group {
+  position: relative;
+}
+.sel-group:after {
+  position: absolute;
+  bottom: 3px;
+  right: 3px;
+  content: '';
+  border: 3px solid transparent;
+  border-bottom-color: currentColor;
+  border-right-color: currentColor;
+}
+.sel-flyout {
+  position: fixed;
+  z-index: 2050;
+  display: grid;
+  width: min(335px, 75vw);
+  padding: 4px;
+  background: var(--panel, #1a202a);
+  border: 1px solid #435168;
+  box-shadow: 0 7px 30px #0008;
+  border-radius: 6px;
+}
+.sel-flyout button,
+.sel-list button {
+  height: auto;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  text-align: left;
+  padding: 7px;
+  white-space: normal;
+  justify-content: flex-start;
+}
+.sel-flyout button[aria-checked='true'],
+.sel-list button[aria-pressed='true'],
+.sel-modes button[aria-pressed='true'] {
+  background: #225293;
+  color: white;
+}
+.sel-flyout svg,
+.sel-list canvas {
+  flex: none;
+}
+.sel-flyout kbd {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.sel-flyout small,
+.sel-list small {
+  display: block;
+  margin-top: 2px;
+  opacity: 0.76;
+  line-height: 1.3;
+}
+.sel-list span {
+  overflow-wrap: anywhere;
+}
+.options.sel-options {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  white-space: nowrap;
+  min-width: 0;
+}
+.sel-options > * {
+  flex: none;
+}
+.sel-options select {
+  max-width: 170px;
+}
+.sel-options input[type='number'] {
+  width: 62px;
+}
+.sel-options input[type='range'] {
+  max-width: 110px;
+}
+.sel-modes,
+.sel-row,
+.sel-options label,
+.sel-dialog label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.sel-row,
+.sel-dialog label {
+  flex-wrap: wrap;
+}
+.sel-modes button,
+.sel-options button {
+  padding: 4px 6px;
+}
+.sel-options svg,
+.sel-modes svg {
+  width: 16px;
+  height: 16px;
+}
+dialog.sel-dialog {
+  width: min(390px, 94vw);
+  margin: auto 24px auto auto;
+  max-height: 90vh;
+  overflow: auto;
+}
+.sel-dialog > :not(header) {
+  margin: 10px 14px;
+}
+.sel-dialog label,
+.sel-dialog footer {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.sel-dialog footer {
+  justify-content: flex-end;
+}
+.sel-dialog button {
+  border: 1px solid #52617c55;
+  padding: 6px 10px;
+  min-height: 26px;
+}
+.sel-dialog input,
+.sel-dialog select {
+  max-width: 100%;
+}
+.sel-dialog [role='alert'] {
+  color: #ffae90;
+  display: block;
+}
+.sel-list {
+  display: grid;
+  gap: 4px;
+  max-height: 33vh;
+  overflow: auto;
+}
+.sel-list canvas,
+.sel-row canvas {
+  width: 84px;
+  height: 60px;
+  position: static;
+}
+.sel-stats {
+  display: grid;
+  gap: 4px;
+  line-height: 1.3;
+  white-space: normal;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+}
+.sel-stats strong {
+  color: #85baff;
+}
+@media (max-width: 1450px) {
+  .options.sel-options {
+    gap: 3px;
+    font-size: 11px;
+  }
+  .sel-options select {
+    max-width: 135px;
+  }
+  .sel-options input[type='number'] {
+    width: 52px;
+  }
+  .sel-options button {
+    padding: 3px 4px;
+  }
+}

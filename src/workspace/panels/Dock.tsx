@@ -1,3 +1,4 @@
+import { SelectionStats } from '../selection/Overlay'
 import { AlignHorizontalJustifyCenter } from 'lucide-react'
 import { Panel as AlignPanel, KeyPicker } from '../alignment/Panel'
 import { Ruler, Info as InfoIcon } from 'lucide-react'
@@ -215,6 +216,7 @@ function Properties({ tab, menu }: PanelProps) {
     l = doc.layers.find((l) => l.id === doc.activeLayerId)!
   return (
     <div className="selected-props">
+      <SelectionStats tab={tab} />
       {tab.selected.length > 1 && <KeyPicker tab={tab} />}
       <span>
         {doc.width} × {doc.height} · {+doc.resolution.toFixed(3)} PPI ·{' '}

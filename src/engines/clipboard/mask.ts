@@ -1,3 +1,5 @@
+import { at, type Mask } from '../selection/mask'
+import { maskValue } from '../selection/persistence'
 import { z } from 'zod'
 import type { Point } from '../../core/types/geometry'
 import {
@@ -15,6 +17,7 @@ const coord = z.number().min(-1e9).max(1e9),
 export const maskSchema = z
   .strictObject({
     id: z.uuid(),
+    pixels: maskValue.optional(),
     shape: z.enum(['rectangle', 'ellipse', 'polygon']),
     width: z.number().positive().max(8192),
     height: z.number().positive().max(8192),
@@ -60,7 +63,8 @@ export const mapMask = (mask: AlphaMask, m: Matrix) => ({
   transform: mul(m, mask.transform),
 })
 export function maskBounds(mask: AlphaMask) {
-  return bounds(mapQuad(mask.transform, rect(mask)))
+  const b = mask.pixels?.box
+  return bounds(mapQuad(mask.transform, b ? rect(b, b) : rect(mask)))
 }
 function poly(p: Point, points: Point[]) {
   let inside = false,
@@ -80,6 +84,13 @@ export function coverage(m: AlphaMask, screen: Matrix = identity) {
   const back = inverse(mul(screen, m.transform)),
     a = m.width / 2,
     b = m.height / 2
+  const raster = m.pixels
+  if (raster)
+    return (x: number, y: number) => {
+      const p = project(back, { x, y })
+      const v = at(raster, Math.floor(p.x), Math.floor(p.y)) / 255
+      return m.inverted ? 1 - v : v
+    }
   const pts = m.points.map((p) => ({ x: p.x * m.width, y: p.y * m.height }))
   return (x: number, y: number) => {
     const p = project(back, { x, y }),
@@ -111,4 +122,8 @@ export function applyMask(g: CanvasRenderingContext2D, mask: AlphaMask) {
 export function splitAlpha(a: number, m: number) {
   const part = a * m
   return { part, left: part >= 1 ? 0 : (a - part) / (1 - part) }
+}
+
+export function adapter(m?: Mask): AlphaMask | undefined {
+  return m ? { ...selection(m.width, m.height), id: m.id, pixels: m } : undefined
 }

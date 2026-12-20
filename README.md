@@ -2,7 +2,7 @@
 
 **DIGITAL IMAGE STUDIO** · Imagine. Create. Transform.
 
-Desktop browser raster editor · 2.0.0-alpha · Alpha channel. The app processes images locally.
+Desktop browser raster editor · 2.1.0-alpha · Alpha channel. The app processes images locally.
 
 [English guide](docs/USER_GUIDE_EN.md) · [한국어 사용법](docs/USER_GUIDE_KO.md) · [Alpha release notes](docs/ALPHA_RELEASE_NOTES.md) · [Known limitations](docs/KNOWN_ISSUES.md) · [Phase 011 validation](docs/PHASE_011_REPORT.md) · [Phase 012 validation](docs/PHASE_012_REPORT.md)
 
@@ -55,6 +55,12 @@ Open Window → Align. With Move active, click an already selected object on the
 Use Help to clear derived caches. Save embedded edits back to the parent and save the parent project to disk. On recovery open the parent before a nested edit. A startup error offers a retry, workspace reset and recovery bypass. Bypassing leaves backups in storage.
 
 [한국어 검증 보고서](docs/PHASE_020_REPORT.md)
+
+## PHASE 021
+
+Press M to draw, Shift+M to cycle shapes, Q for a mask preview. Ctrl-click a layer thumbnail to load alpha. Use Select → Save Selection and Window → Selections to reuse a mask. Edit → Adjust Selected Pixels applies supported adjustments to the selected area.
+
+[한국어 검증 보고서](docs/PHASE_021_REPORT.md)
 
 ## Layer workflow
 
@@ -131,6 +137,6 @@ With Chrome already installed, use `$env:BARA_BROWSER='chrome'` in PowerShell be
 
 ## Local Alpha candidate
 
-Run `pnpm build` and then `pnpm package:web`. Extract `release/BARA-CANVAS-2.0.0-alpha-web.zip` and run `python -m http.server 4173 --bind 127.0.0.1 --directory app` from the extracted folder. Visit [localhost](http://127.0.0.1:4173/). Opening the HTML file directly can block module workers. The package contains no installer. ZIPs, build output and test profiles stay local.
+Run `pnpm build` and then `pnpm package:web`. Extract `release/BARA-CANVAS-2.1.0-alpha-web.zip` and run `python -m http.server 4173 --bind 127.0.0.1 --directory app` from the extracted folder. Visit [localhost](http://127.0.0.1:4173/). Opening the HTML file directly can block module workers. The package contains no installer. ZIPs, build output and test profiles stay local.
 
 For browser coverage and reproducible visual checks see the [QA report](docs/QA_REPORT.md) and [browser results](docs/BROWSER_COMPATIBILITY.md).

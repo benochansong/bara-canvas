@@ -1,3 +1,4 @@
+import { writer } from '../../selection/persistence'
 import { packInstance, entry, uniqueAssets } from '../../smart/model'
 import { layerRegistry } from '../../../core/layer/registry'
 import type { RasterDocument } from '../../../core/document/model'
@@ -27,7 +28,10 @@ export async function encode(snapshot: Snapshot) {
     doc.comps,
     !!doc.globalLight,
     !!doc.precision,
+    !!doc.marquee,
   )
+  const binary: Entries = {},
+    persist = writer(binary)
   const files: Entries = {
     'manifest.json': json({
       format: MAGIC,
@@ -44,8 +48,8 @@ export async function encode(snapshot: Snapshot) {
       documentEntry: 'document.json',
       previewEntry: 'preview.png',
     }),
-    'document.json': json(data),
-    'layers.json': json(
+    'document.json': persist(data),
+    'layers.json': persist(
       layers.map((layer, order) => {
         const data = {
           ...layerRegistry[layer.type].serialize(layer, order),
@@ -66,7 +70,8 @@ export async function encode(snapshot: Snapshot) {
     'workspace.json': json(view),
     'preview.png': new Uint8Array(await preview.arrayBuffer()),
   }
-  let size = 0
+  Object.assign(files, binary)
+  let size = Object.values(binary).reduce((n, t) => n + t.length, 0)
   for (const a of uniqueAssets(layers)) {
     size += a.content.size + (a.source?.size ?? 0)
     check(size <= MAX_ARCHIVE, 'tooLarge')

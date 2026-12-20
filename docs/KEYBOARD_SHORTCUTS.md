@@ -69,3 +69,9 @@ Ctrl+Alt+G toggles clipping. Ctrl and Alt map to Command and Option on macOS. Al
 No additional global bindings. Enter and Escape belong to active dialogs or pending tool operations. Text fields keep native editing commands. Workspace recovery and cache cleanup are available through buttons.
 
 [검증 시나리오, 측정값과 제한](PHASE_020_REPORT.md)
+
+## 021 · Marquee
+
+M resumes the last shape. Shift+M cycles shapes. Shift, Alt and Shift+Alt before drag select union, subtraction and intersection. Press Shift or Alt during a drag for equal axes or a centered origin. Space changes the origin. Escape cancels. Ctrl+A, Ctrl+D, Ctrl+Shift+D and Ctrl+Shift+I select all, clear, restore and invert. Use Q to preview, Shift+F6 to feather and Ctrl+click on a layer thumbnail to load transparency.
+
+[검증 시나리오, 측정값과 제한](PHASE_021_REPORT.md)

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.0-alpha · PHASE 021
+
+Document alpha selections, marquee input, saved masks, feather, transform handles, overlays and selection-aware raster edits with undo.
+
+[Korean validation report](docs/PHASE_021_REPORT.md)
+
 ## 2.0.0-alpha · PHASE 020
 
 Protect nested content recovery until its parent is durable. Validate library rows independently, isolate transient renders and bound sparse effect passes. Added end-to-end design, recovery, display and load checks.

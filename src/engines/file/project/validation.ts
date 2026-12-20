@@ -1,3 +1,4 @@
+import { reader, selectionSchema } from '../../selection/persistence'
 import { precisionSchema } from '../../precision/model'
 import { maskSchema } from '../../clipboard/mask'
 import { entry, wireSmart, type Smart, type Asset } from '../../smart/model'
@@ -76,6 +77,7 @@ const documentSchema = z.strictObject({
   comps: z.array(compSchema).min(1).max(100).optional(),
   globalLight: lightSchema.optional(),
   precision: precisionSchema.optional(),
+  marquee: selectionSchema.optional(),
   activeComp: id.optional(),
   createdAt: time,
   modifiedAt: time,
@@ -187,8 +189,19 @@ export async function validate(files: Entries, limit: number) {
   const raw = read(files, 'manifest.json')
   checkVersion(header.parse(raw))
   const manifest = manifestSchema.parse(raw)
-  const data = documentSchema.parse(read(files, 'document.json'))
-  const records = read(files, 'layers.json')
+  const plain = read(files, 'document.json'),
+    records = read(files, 'layers.json')
+  const { hydrate, masks } = reader(files)
+  hydrate(plain, records)
+  const data = documentSchema.parse(plain)
+  if (data.marquee)
+    for (const m of [
+      data.marquee.active,
+      data.marquee.previous,
+      ...data.marquee.saved.map((v) => v.mask),
+    ])
+      if (m) check(m.width === data.width && m.height === data.height)
+  check([...masks.values()].reduce((n, m) => n + m.bytes, 0) <= 192 * 1024 ** 2, 'tooLarge')
   if (Array.isArray(records))
     for (const l of records) {
       check(
@@ -286,6 +299,7 @@ export async function validate(files: Entries, limit: number) {
       comps,
       !!data.globalLight,
       !!data.precision,
+      !!data.marquee,
     ).every((feature) => manifest.requiredFeatures.includes(feature)),
   )
   const view = workspaceSchema.parse(read(files, 'workspace.json'))
@@ -329,7 +343,7 @@ export async function validate(files: Entries, limit: number) {
   check(
     layerIds.has(data.activeLayerId) &&
       assets.size === manifest.assetCount &&
-      Object.keys(files).length === 6 + assets.size + smartFiles.size,
+      Object.keys(files).length === 6 + assets.size + smartFiles.size + masks.size,
   )
   const preview = png(files['preview.png'], 512)
   const scale = Math.min(1, 512 / data.width, 512 / data.height)

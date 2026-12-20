@@ -1,3 +1,4 @@
+import { adapter } from '../engines/clipboard/mask'
 import { clearOpenHandles } from '../engines/smart/links'
 import { releaseStyles } from '../engines/styles/renderer'
 import type { Style, Light } from '../engines/styles/model'
@@ -58,7 +59,7 @@ export interface Tab extends Timeline {
   failed?: boolean
   view: View
 }
-type Tool = 'measureTool' | 'hand' | 'zoom' | 'move' | 'crop'
+type Tool = 'marquee' | 'measureTool' | 'hand' | 'zoom' | 'move' | 'crop'
 interface Workspace {
   tabs: Tab[]
   activeId?: string
@@ -215,6 +216,8 @@ export function displayDoc(tab: Tab, pick = false): RasterDocument {
 export const current = (s: Workspace) => s.tabs.find((tab) => tab.doc.id === s.activeId)
 export const useWorkspace = create<Workspace>((set, get) => {
   function reflow(old: Tab, next: Tab, area: Size) {
+    if (old.doc.marquee !== next.doc.marquee)
+      next = { ...next, selectionMask: adapter(next.doc.marquee?.active) }
     if (old.doc.width === next.doc.width && old.doc.height === next.doc.height) return next
     return {
       ...next,
@@ -250,6 +253,7 @@ export const useWorkspace = create<Workspace>((set, get) => {
             ...s.tabs,
             {
               ...begin(opened, historyLimits()),
+              selectionMask: adapter(opened.marquee?.active),
               session: crypto.randomUUID(),
               view: changeView(opened, s.area, centered(), 'fit'),
               ...options,
@@ -269,6 +273,7 @@ export const useWorkspace = create<Workspace>((set, get) => {
             ...s.tabs,
             {
               ...begin(doc, historyLimits()),
+              selectionMask: adapter(doc.marquee?.active),
               session: crypto.randomUUID(),
               view: structuredClone(source.view),
             },

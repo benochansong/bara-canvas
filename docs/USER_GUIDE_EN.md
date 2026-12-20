@@ -1,4 +1,4 @@
-# BARA CANVAS 2.0.0-alpha · Getting started
+# BARA CANVAS 2.1.0-alpha · Getting started
 
 Use a current desktop browser at 1280 × 720 or larger. Keep the original files. Alpha works locally and stores recovery copies in this browser profile.
 
@@ -52,3 +52,7 @@ Open Window → Align. With Move active, click an already selected object on the
 ## PHASE 020
 
 Use Help to clear derived caches. Save embedded edits back to the parent and save the parent project to disk. On recovery open the parent before a nested edit. A startup error offers a retry, workspace reset and recovery bypass. Bypassing leaves backups in storage.
+
+## PHASE 021
+
+Press M to draw, Shift+M to cycle shapes, Q for a mask preview. Ctrl-click a layer thumbnail to load alpha. Use Select → Save Selection and Window → Selections to reuse a mask. Edit → Adjust Selected Pixels applies supported adjustments to the selected area.

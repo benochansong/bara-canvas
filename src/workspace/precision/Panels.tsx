@@ -1,3 +1,4 @@
+import { SelectionStats } from '../selection/Overlay'
 import { useEffect, useState } from 'react'
 import { useText } from '../../i18n'
 import { type Tab, useWorkspace } from '../../stores/workspace'
@@ -88,6 +89,7 @@ export function Info({ tab }: { tab: Tab }) {
     convert = (v: number, w: number) => n(documentToPhysical(v, s.unit, doc.resolution, w))
   return (
     <div className="prec-panel pr-info">
+      <SelectionStats tab={tab} />
       <b>{t.precCursor}</b>
       <div>{p ? 'X ' + n(p.x) + '  Y ' + n(p.y) + ' px' : '—'}</div>
       <div>

@@ -132,14 +132,24 @@ export function Canvas({ session, doc: base, view, layer, navigatorView, live }:
       <canvas
         ref={ref}
         aria-label={layer?.name ?? doc.name}
-        className={view ? (hand ? 'hand' : 'magnify') : navigatorView ? 'nav-canvas' : ''}
+        className={
+          view
+            ? hand
+              ? 'hand'
+              : tool === 'marquee'
+                ? 'sel-cursor'
+                : 'magnify'
+            : navigatorView
+              ? 'nav-canvas'
+              : ''
+        }
         onPointerDown={(e) => {
           if (e.button !== 0) return
           if (navigatorView) {
             e.currentTarget.setPointerCapture(e.pointerId)
             navigate(e.nativeEvent.offsetX, e.nativeEvent.offsetY, true)
           }
-          if (!view || (tool === 'measureTool' && !temporaryHand)) return
+          if (!view || ((tool === 'marquee' || tool === 'measureTool') && !temporaryHand)) return
           if (hand) {
             e.currentTarget.setPointerCapture(e.pointerId)
             drag.current = {

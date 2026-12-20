@@ -8,7 +8,7 @@ export const APP_NAME = 'BARA CANVAS'
 export const assetPath = (id: string) => 'assets/raster/' + id + '.png'
 export const REQUIRED = ['raster', 'rgb8', 'normal']
 export const pathRule =
-  /^(?:(?:manifest|document|layers|workspace|checksums)\.json|preview\.png|assets\/smart\/[a-f0-9-]{36}\.(?:bcanvas|bin)|assets\/raster\/[a-f0-9-]{36}\.png)$/
+  /^(?:(?:manifest|document|layers|workspace|checksums)\.json|preview\.png|assets\/smart\/[a-f0-9-]{36}\.(?:bcanvas|bin)|assets\/selection\/[a-f0-9-]{36}\.bin|assets\/raster\/[a-f0-9-]{36}\.png)$/
 export function check(ok: unknown, code = 'invalidProject'): asserts ok {
   if (!ok) throw new Error(code)
 }

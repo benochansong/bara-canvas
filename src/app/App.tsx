@@ -1,3 +1,6 @@
+import { selectionMenus } from '../workspace/selection/Menus'
+import { SelectionOverlay } from '../workspace/selection/Overlay'
+import { useSelection } from '../stores/selection'
 import { useAlignment } from '../workspace/alignment/Panel'
 import { SmartInk } from '../workspace/alignment/SmartInk'
 import { Overlay } from '../workspace/precision/Overlay'
@@ -61,6 +64,9 @@ import { useDisplay, display } from '../stores/display'
 import { Start } from '../workspace/viewport/Start'
 
 import type { Topic } from '../workspace/dialogs/Help'
+const SelectionPanel = lazy(() =>
+  import('../workspace/selection/Panel').then((m) => ({ default: m.SelectionPanel })),
+)
 const ExportDialog = lazy(() =>
   import('../workspace/dialogs/files/Export').then((m) => ({ default: m.ExportDialog })),
 )
@@ -148,6 +154,8 @@ export function App() {
       )
     picker.click()
   }
+  const selectionPanel = useSelection((s) => s.panel)
+  const selection = selectionMenus(tab, busy)
   const menus: Menus = {
     file: [
       { key: 'newDoc', run: () => create(), shortcut: 'Ctrl+N' },
@@ -249,6 +257,7 @@ export function App() {
     edit: [
       ...history.edit,
       ...clip.edit,
+      ...selection.edit,
       ...moveMenus(tab),
       { key: 'shortcutEditor', run: () => dialog('shortcutEditor'), divider: true },
       { key: 'preferences', run: preferences, divider: true },
@@ -260,6 +269,7 @@ export function App() {
         disabled: !tab || !!tab.pending,
       },
       clip.image,
+      selection.image,
       ...imageMenus(tab),
     ],
     alObject: alignment.items,
@@ -275,7 +285,11 @@ export function App() {
       ...layers.menu.slice(6),
       ...advanced.menu,
     ],
-    select: [...layers.select, ...clip.select],
+    select: [
+      ...selection.select,
+      ...layers.select,
+      ...clip.select.filter((v) => v.key !== 'clipDeselect'),
+    ],
     filter: [{ key: 'gaussian' }],
     view: [
       {
@@ -335,6 +349,7 @@ export function App() {
     window: [
       smart.item,
       clip.history,
+      selection.window,
       ...layout.windowItems.map((item) =>
         item.key === 'historyDiagnostics' ? history.window[1]! : item,
       ),
@@ -355,7 +370,7 @@ export function App() {
       ).map((key) => ({ key, run: () => show({ type: 'help', topic: key }) })),
     ],
   }
-  const registered = { ...menus, tools: layout.tools }
+  const registered = { ...menus, tools: [...layout.tools, ...selection.tools] }
   if (editing) {
     const allowed = new Set(transform ? moveMenus(tab).map((i) => i.key) : [])
     for (const [id, items] of Object.entries(registered)) {
@@ -481,6 +496,7 @@ export function App() {
                   )}
                   <SmartInk tab={tab} key={'align' + tab.session} />
                   <Outline tab={tab} />
+                  <SelectionOverlay key={'selection-' + tab.session} tab={tab} />
                   <Isolation tab={tab} />
                   <PreviewExit tab={tab} />
                   {settings.diagnostics && <Monitor tab={tab} />}
@@ -536,6 +552,11 @@ export function App() {
       {alignment.dialog}
       {precision.dialog}
       {clip.dialog}
+      {tab && selectionPanel && (
+        <Suspense>
+          <SelectionPanel tab={tab} />
+        </Suspense>
+      )}
       {smart.dialog}
       {styles.dialog}
       {blending.dialog}

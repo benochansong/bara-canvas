@@ -47,6 +47,7 @@ export function fragment(tab: Tab, whole = false): Fragment {
       ...doc,
       layers,
       links,
+      marquee: whole ? doc.marquee : undefined,
       comps: whole ? doc.comps : undefined,
       activeComp: whole ? doc.activeComp : undefined,
       activeLayerId: ids.has(doc.activeLayerId) ? doc.activeLayerId : layers.at(-1)!.id,

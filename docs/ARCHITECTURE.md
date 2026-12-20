@@ -73,3 +73,9 @@ The document owns motion groups and the layer stores an optional base reference.
 App subscribes to document presence and modal targets. Canvas and Navigator read temporary changes. Stable panels update on commit. Compositing skips disjoint 512 px software blocks for bounded sources. Purge discards derived surfaces and lookup tables without releasing pinned source ownership. Recovery is ordered by owner depth and guarded by state IDs in IndexedDB.
 
 [검증 시나리오, 측정값과 제한](PHASE_020_REPORT.md)
+
+## 021 · Pixel selections
+
+The document owns immutable alpha tiles. Selection gestures live outside the layer tree. services/selection.ts validates state and session, commits through history, and supplies the clipboard adapter. services/selectedPixels.ts applies destructive pixel edits only after checking the active mask. The viewport owns its preview and outline surfaces.
+
+[검증 시나리오, 측정값과 제한](PHASE_021_REPORT.md)

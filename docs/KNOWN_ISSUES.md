@@ -1,4 +1,4 @@
-# BARA CANVAS 2.0.0-alpha · Known limitations
+# BARA CANVAS 2.1.0-alpha · Known limitations
 
 - **Persistence**. Download confirmation requires a manual disk check. Recent entries may require reselecting the file. Browser profile, origin, quota, permissions and private mode affect local backups. Last unsaved edits, undo stacks and session snapshots may be lost on reload. Save a separate .bcanvas before closing.
 - **Compatibility**. Desktop localhost or HTTPS is required for the complete workflow. Browser chrome can intercept shortcuts. Access to clipboard, fullscreen and direct file writes varies. Use menus, file input and downloads. Windows Playwright WebKit coverage does not establish Safari compatibility.
@@ -47,3 +47,7 @@ Flow places group children once. Key, repeat and sampled snap path are temporary
 ## PHASE 020
 
 Startup and native write failures use fault injection. No physical power loss, real linked drive, system-wide clipboard, DPI or multi-hour soak certification. Shared layer counts are distinct from full-resolution bitmap counts.
+
+## PHASE 021
+
+Selection edits are saved to .bcanvas and mark the document dirty. Pixel writing on smart objects requires a separate raster layer. Complex contours are capped for display. Quick Mask is a preview. Large copies and some shape operations run on the main thread.

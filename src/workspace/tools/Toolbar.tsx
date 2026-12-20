@@ -1,3 +1,4 @@
+import { MarqueeButton } from '../selection/Menus'
 import { requestEdit, selectEditorTool } from '../../engines/image/controller'
 import {
   Ruler,
@@ -27,7 +28,14 @@ import { useStudio, cycleScreen } from '../layout/store'
 import { useInk } from '../panels/Dock'
 import { useWorkspace } from '../../stores/workspace'
 
-export const tools = { measureTool: Ruler, hand: Hand, zoom: ZoomIn, move: Move, crop: Crop }
+export const tools = {
+  marquee: SquareDashed,
+  measureTool: Ruler,
+  hand: Hand,
+  zoom: ZoomIn,
+  move: Move,
+  crop: Crop,
+}
 const groups: [TextKey, LucideIcon][][] = [
   [
     ['move', Move],
@@ -73,6 +81,7 @@ export function Toolbar() {
       {order.map((group, i) => (
         <div key={i}>
           {group.map(([key, Icon]) => {
+            if (key === 'marquee') return <MarqueeButton key={key} binding={bindings[key]} />
             const enabled = key === 'hand' || key === 'zoom' || key === 'move' || key === 'crop'
             const tip =
               t[key] +

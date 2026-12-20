@@ -70,6 +70,7 @@ function asPart(doc: RasterDocument, l: Layer, box = extent([l])): Fragment {
   return {
     doc: {
       ...doc,
+      marquee: undefined,
       layers: [l],
       links: undefined,
       comps: undefined,
@@ -173,9 +174,10 @@ export async function copy(tab: Tab, mode: CopyMode, system = true) {
     let part: Fragment,
       doc = tab.doc,
       selected = tab.selected
+    if (tab.selectionMask?.pixels && !tab.selectionMask.pixels.count) throw Error('noPixels')
     if (tab.selectionMask && cut) {
       const result = await split(tab, ids, via)
-      part = result.part
+      part = !via && tab.selectionMask.pixels ? await single(tab, false, ids) : result.part
       doc = result.doc
     } else if (merged || tab.selectionMask) part = await single(tab, merged, ids)
     else {
@@ -382,7 +384,11 @@ export async function paste(
     }
     const delta = offset(tab, part, op, fit)
     const inside = op === 'pasteInto' || op === 'pasteOutside'
-    check(!inside || tab.selectionMask, 'pasteNoSelection')
+    check(
+      !inside ||
+        (tab.selectionMask && (!tab.selectionMask.pixels || tab.selectionMask.pixels.count)),
+      'pasteNoSelection',
+    )
     const mask = inside
       ? { ...tab.selectionMask!, id: crypto.randomUUID(), inverted: op === 'pasteOutside' }
       : undefined

@@ -1,3 +1,6 @@
+import { apply as selectMask } from '../../services/selection'
+import { pixels } from '../../engines/selection/mask'
+import { coverage, maskBounds } from '../../engines/clipboard/mask'
 import { useMemo, useState, useRef, useEffect } from 'react'
 import { useText, type TextKey } from '../../i18n'
 import { useClipboard, memory, updateHistory, type Entry } from '../../services/clipHistory'
@@ -162,7 +165,7 @@ export function History({ close, choose }: { close: () => void; choose: (e: Entr
 }
 export function Outline({ tab, mask = tab.selectionMask }: { tab: Tab; mask?: AlphaMask }) {
   const area = useWorkspace((s) => s.area)
-  if (!mask) return null
+  if (!mask || mask.pixels) return null
   const shape =
     mask.shape === 'polygon'
       ? mask.points
@@ -200,7 +203,11 @@ export function Select({ tab, close }: { tab: Tab; close: () => void }) {
     w = tab.doc.width,
     h = tab.doc.height
   const [m, set] = useState<AlphaMask>(
-    () => tab.selectionMask ?? { ...selection(w / 2, h / 2), transform: translate(w / 4, h / 4) },
+    () =>
+      (tab.selectionMask?.pixels ? undefined : tab.selectionMask) ?? {
+        ...selection(w / 2, h / 2),
+        transform: translate(w / 4, h / 4),
+      },
   )
   const [path, edit] = useState(m.points.map((p) => p.x * 100 + ',' + p.y * 100).join(' '))
   const out = useMemo(() => {
@@ -265,7 +272,15 @@ export function Select({ tab, close }: { tab: Tab; close: () => void }) {
           className="primary"
           onClick={() => {
             committed.current = true
-            useWorkspace.getState().patch(tab.session, (v) => ({ ...v, selectionMask: out.data }))
+            if (out.success) {
+              const alpha = coverage(out.data)
+              selectMask(
+                tab,
+                pixels(tab.doc, maskBounds(out.data), (x, y) =>
+                  Math.round(alpha(x + 0.5, y + 0.5) * 255),
+                ),
+              )
+            }
             close()
           }}
         >

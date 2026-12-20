@@ -13,3 +13,7 @@
 Validate parent and ordering changes with LayerTree before committing. Use immutable bitmap IDs and never release an asset referenced by another tab, save or undo step. Check group opacity on overlapping content and verify merges by rendering before, after and following undo.
 
 Register edit labels by key, keep gestures bounded by explicit save and snapshot barriers, and test both travel directions. Never deserialize executable commands. Validate resource ownership after trimming and after a failed or cancelled transaction.
+
+## Layout lifecycle
+
+Use stable IDs for bindings, tools and panels. Validate a complete candidate before replacing state. Keep user gestures cancellable and detach observers when unmounting. Exercise compact mode and zoom on both themes. Never pass UI configuration into project or undo payloads.

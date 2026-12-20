@@ -25,7 +25,17 @@ import { Options, Status } from '../workspace/tools/Options'
 import { Toolbar } from '../workspace/tools/Toolbar'
 import { Canvas } from '../workspace/viewport/Canvas'
 import { Tabs } from '../workspace/viewport/Tabs'
-import { Dock } from '../workspace/panels/Dock'
+import { Studio } from '../workspace/layout/Studio'
+import {
+  useInterface,
+  workspaceMenus,
+  WorkspaceNotice,
+  checkPanel,
+} from '../workspace/layout/menus'
+import { dialog, showPanel, screenMode, updateLayout } from '../workspace/layout/store'
+import { relocate } from '../workspace/layout/docking'
+import { bindMenus } from '../workspace/layout/shortcuts'
+import { WorkspaceDialogs } from '../workspace/layout/Dialogs'
 import { Monitor } from '../workspace/dialogs/Display'
 import { useDisplay, display } from '../stores/display'
 import { Start } from '../workspace/viewport/Start'
@@ -44,6 +54,11 @@ export function App() {
     document.documentElement.lang = language
   }, [language])
   const settings = useDisplay()
+  const ui = useInterface(),
+    space = ui.data.active,
+    layout = workspaceMenus()
+  const focus = ui.mode === 'fullCanvas' || ui.mode === 'focusMode'
+  const bars = !focus && !ui.hidden
   const state = useWorkspace()
   const { zoom, dock, tabs } = state
   const tab = current(state)
@@ -101,7 +116,11 @@ export function App() {
         disabled: !doc || busy,
       },
     ],
-    edit: [...history.edit, { key: 'preferences', run: preferences, divider: true }],
+    edit: [
+      ...history.edit,
+      { key: 'shortcutEditor', run: () => dialog('shortcutEditor'), divider: true },
+      { key: 'preferences', run: preferences, divider: true },
+    ],
     image: [
       {
         key: 'documentProperties',
@@ -153,11 +172,11 @@ export function App() {
       },
       {
         key: 'navigator',
-        checked: settings.navigator && dock,
-        run: () => {
-          display({ navigator: !settings.navigator || !dock })
-          useWorkspace.setState({ dock: true })
-        },
+        checked: checkPanel(space, 'navigator') && dock,
+        run: () =>
+          checkPanel(space, 'navigator') && dock
+            ? updateLayout((l) => relocate(l, 'navigator', { kind: 'close' }))
+            : showPanel('navigator'),
       },
       {
         key: 'diagnostics',
@@ -165,62 +184,78 @@ export function App() {
         run: () => display({ diagnostics: !settings.diagnostics }),
         divider: true,
       },
+      ...layout.view,
     ],
     window: [
-      ...history.window,
+      ...layout.windowItems.map((item) =>
+        item.key === 'historyDiagnostics' ? history.window[1]! : item,
+      ),
       { key: 'panels', checked: dock, run: () => useWorkspace.setState({ dock: !dock }) },
     ],
     help: [
-      { key: 'shortcuts', run: () => show({ type: 'shortcuts' }) },
+      { key: 'shortcuts', run: () => dialog('shortcutEditor') },
       { key: 'about', run: () => show({ type: 'about' }) },
     ],
   }
+  const registered = { ...menus, tools: layout.tools }
+  const bound = bindMenus(registered, ui.data.bindings)
   useKeys(
-    menus,
-    !!modal || !!prompt || !!layers.dialog || !!historyModal || !!tab?.pending,
+    bound,
+    !!modal || !!ui.modal || !!prompt || !!layers.dialog || !!historyModal || !!tab?.pending,
     tabs.some((t) => t.doc.dirty),
   )
   return (
     <>
-      <MenuBar menus={menus} preferences={preferences} />
-      <Options />
+      {!focus ? (
+        <MenuBar menus={bindMenus(menus, ui.data.bindings)} preferences={preferences} />
+      ) : (
+        <button className="exit-focus" onClick={() => void screenMode('standard')}>
+          {t.standard} · Esc
+        </button>
+      )}
+      {bars && space.chrome.optionsBar && <Options />}
       <div className="workspace">
-        <Toolbar />
-        <main
-          onDragOver={(e) => {
-            e.preventDefault()
-            if (!busy && e.dataTransfer.types.includes('Files')) setDrag(true)
-          }}
-          onDragLeave={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDrag(false)
-          }}
-          onDrop={(e) => {
-            e.preventDefault()
-            setDrag(false)
-            if (!busy) void openSources(Array.from(e.dataTransfer.files), !!tab && e.shiftKey)
-          }}
-        >
-          {tab ? (
-            <>
-              <Tabs create={() => create()} close={close} />
-              <div className="stage" style={{ background: settings.background }}>
-                <Canvas key={tab.session} session={tab.session} doc={screen!} view={tab.view} />
-                {settings.diagnostics && <Monitor tab={tab} />}
+        {bars && space.chrome.tools && <Toolbar />}
+        <Studio tab={tab} menu={bound.layer!} screen={screen}>
+          <main
+            onDragOver={(e) => {
+              e.preventDefault()
+              if (!busy && e.dataTransfer.types.includes('Files')) setDrag(true)
+            }}
+            onDragLeave={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDrag(false)
+            }}
+            onDrop={(e) => {
+              e.preventDefault()
+              setDrag(false)
+              if (!busy) void openSources(Array.from(e.dataTransfer.files), !!tab && e.shiftKey)
+            }}
+          >
+            {tab ? (
+              <>
+                {!focus && space.chrome.documentTabs && (
+                  <Tabs create={() => create()} close={close} />
+                )}
+                <div className="stage" style={{ background: settings.background }}>
+                  <Canvas key={tab.session} session={tab.session} doc={screen!} view={tab.view} />
+                  {settings.diagnostics && <Monitor tab={tab} />}
+                </div>
+              </>
+            ) : (
+              <Start create={create} open={open} browse={browse} />
+            )}
+            {drag && (
+              <div className="overlay">
+                <ImageUp />
+                {tab ? t.placeDrop : t.drop}
               </div>
-            </>
-          ) : (
-            <Start create={create} open={open} browse={browse} />
-          )}
-          {drag && (
-            <div className="overlay">
-              <ImageUp />
-              {tab ? t.placeDrop : t.drop}
-            </div>
-          )}
-        </main>
-        {dock && <Dock menu={layers.menu} screen={screen} />}
+            )}
+          </main>
+        </Studio>
       </div>
-      <Status />
+      {!focus && space.chrome.statusBar && <Status />}
+      <WorkspaceDialogs menus={registered} />
+      <WorkspaceNotice />
       <input
         hidden
         ref={input}
@@ -264,31 +299,6 @@ export function App() {
           </h3>
           <p>{SLOGAN}</p>
           <p>{t.noSave}</p>
-        </Dialog>
-      )}
-      {modal?.type === 'shortcuts' && (
-        <Dialog title={t.shortcuts} dismiss={dismiss}>
-          {Object.values(menus)
-            .flat()
-            .filter((item) => item.shortcut)
-            .map((item) => (
-              <div className="setting" key={item.key}>
-                {t[item.key]}
-                <kbd>{item.shortcut?.replace('Ctrl', 'Ctrl / ⌘')}</kbd>
-              </div>
-            ))}
-          <div className="setting">
-            {t.hand}
-            <kbd>H</kbd>
-          </div>
-          <div className="setting">
-            {t.zoom}
-            <kbd>Z</kbd>
-          </div>
-          <div className="setting">
-            {t.temporary}
-            <kbd>Space</kbd>
-          </div>
         </Dialog>
       )}
     </>

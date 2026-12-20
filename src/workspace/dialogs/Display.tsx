@@ -88,7 +88,7 @@ export function DisplayPreferences() {
     </details>
   )
 }
-export function Monitor({ tab }: { tab: Tab }) {
+export function Monitor({ tab, embedded }: { tab: Tab; embedded?: boolean }) {
   const t = useText()
   const m = useSyncExternalStore(diagnostics.subscribe, () => diagnostics.get(tab.session))
   const ratio = m && m.hits + m.misses ? percent(m.hits / (m.hits + m.misses)) : '—'
@@ -97,9 +97,11 @@ export function Monitor({ tab }: { tab: Tab }) {
     <aside className="metrics">
       <header>
         {t.diagnostics}
-        <button aria-label={t.close} onClick={() => display({ diagnostics: false })}>
-          <X />
-        </button>
+        {!embedded && (
+          <button aria-label={t.close} onClick={() => display({ diagnostics: false })}>
+            <X />
+          </button>
+        )}
       </header>
       <div>
         {m?.backend ?? 'Canvas 2D'} · {tab.doc.width} × {tab.doc.height}

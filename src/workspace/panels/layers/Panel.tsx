@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { useMemo, useState, useRef, useEffect, useLayoutEffect, type DragEvent } from 'react'
 import {
   ChevronRight,
@@ -161,22 +162,41 @@ interface Props {
   menu: MenuItem[]
   screen: RasterDocument
 }
+type ListMemory = {
+  query: string
+  filter: string
+  collapsed: string[]
+  size: keyof typeof sizes
+  offset: number
+}
+const memory = new Map<string, ListMemory>()
+useWorkspace.subscribe(({ tabs }, old) => {
+  if (tabs.length < old.tabs.length)
+    for (const key of memory.keys()) if (!tabs.some((t) => t.session === key)) memory.delete(key)
+})
 export function LayerList({ tab, menu, screen }: Props) {
   const t = useText(),
     { doc, selected } = tab,
     tree = useMemo(() => new LayerTree(doc.layers), [doc.layers])
   const state = useWorkspace.getState()
-  const [query, search] = useState(''),
-    [filter, setFilter] = useState('')
-  const [collapsed, fold] = useState<string[]>([])
+  const last = memory.get(tab.session)
+  const [query, search] = useState(last?.query ?? ''),
+    [filter, setFilter] = useState(last?.filter ?? '')
+  const [collapsed, fold] = useState<string[]>(last?.collapsed ?? [])
   const [popup, show] = useState<Popup>()
   const [drop, mark] = useState<Drop>()
-  const [size, resize] = useState<keyof typeof sizes>('medium')
-  const [offset, scroll] = useState(0)
+  const [size, resize] = useState<keyof typeof sizes>(last?.size ?? 'medium')
+  const [offset, scroll] = useState(last?.offset ?? 0)
   const list = useRef<HTMLDivElement>(null),
     context = useRef<HTMLDivElement>(null)
   const anchor = useRef(doc.activeLayerId),
     drag = useRef<string[]>([])
+  useLayoutEffect(() => {
+    if (list.current) list.current.scrollTop = memory.get(tab.session)?.offset ?? 0
+  }, [tab.session])
+  useLayoutEffect(() => {
+    memory.set(tab.session, { query, filter, collapsed, size, offset })
+  }, [query, filter, collapsed, size, offset, tab.session])
   const filtering = !!(query || filter)
   const rows = useMemo(() => {
     function matches(l: Layer) {
@@ -493,41 +513,43 @@ export function LayerList({ tab, menu, screen }: Props) {
           </button>
         ))}
       </div>
-      {popup && (
-        <div
-          className="dropdown layer-popup"
-          ref={context}
-          style={{
-            left: Math.min(innerWidth - 275, popup.x),
-            top: Math.max(8, Math.min(innerHeight - 558, popup.y)),
-          }}
-        >
-          <label>
-            {t.thumbSize}
-            <select value={size} onChange={(e) => resize(e.target.value as keyof typeof sizes)}>
-              {(['small', 'medium', 'large'] as const).map((k) => (
-                <option value={k} key={k}>
-                  {t[k]}
-                </option>
-              ))}
-            </select>
-          </label>
-          {menu.map((m) => (
-            <button
-              key={m.key}
-              disabled={m.disabled}
-              className={m.divider ? 'divider' : ''}
-              onClick={() => {
-                show(undefined)
-                m.run?.()
-              }}
-            >
-              {t[m.key]}
-              <small>{m.shortcut}</small>
-            </button>
-          ))}
-        </div>
-      )}
+      {popup &&
+        createPortal(
+          <div
+            className="dropdown layer-popup"
+            ref={context}
+            style={{
+              left: Math.min(innerWidth - 275, popup.x),
+              top: Math.max(8, Math.min(innerHeight - 558, popup.y)),
+            }}
+          >
+            <label>
+              {t.thumbSize}
+              <select value={size} onChange={(e) => resize(e.target.value as keyof typeof sizes)}>
+                {(['small', 'medium', 'large'] as const).map((k) => (
+                  <option value={k} key={k}>
+                    {t[k]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {menu.map((m) => (
+              <button
+                key={m.key}
+                disabled={m.disabled}
+                className={m.divider ? 'divider' : ''}
+                onClick={() => {
+                  show(undefined)
+                  m.run?.()
+                }}
+              >
+                {t[m.key]}
+                <small>{m.shortcut}</small>
+              </button>
+            ))}
+          </div>,
+          document.body,
+        )}
     </>
   )
 }

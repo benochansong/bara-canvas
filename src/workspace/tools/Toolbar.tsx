@@ -1,4 +1,5 @@
 import {
+  Fullscreen,
   Move,
   SquareDashed,
   Lasso,
@@ -20,6 +21,8 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useText, type TextKey } from '../../i18n'
+import { useStudio, cycleScreen } from '../layout/store'
+import { useInk } from '../panels/Dock'
 import { useWorkspace } from '../../stores/workspace'
 
 export const tools = { hand: Hand, zoom: ZoomIn }
@@ -53,15 +56,26 @@ const groups: [TextKey, LucideIcon][][] = [
 ]
 
 export function Toolbar() {
-  const t = useText()
+  const t = useText(),
+    { active, bindings } = useStudio((s) => s.data),
+    ink = useInk()
+  const order: [TextKey, LucideIcon][][] = []
+  for (const tool of active.toolbar) {
+    if (!tool.visible) continue
+    if (!order.length || tool.breakBefore) order.push([])
+    order.at(-1)!.push(groups.flat().find(([key]) => key === tool.id)!)
+  }
   const { tool, selectTool, temporaryHand } = useWorkspace()
   return (
-    <aside className="toolbar" aria-label={t.tools}>
-      {groups.map((group, i) => (
+    <aside className={'toolbar ' + active.columns} aria-label={t.tools}>
+      {order.map((group, i) => (
         <div key={i}>
           {group.map(([key, Icon]) => {
             const enabled = key === 'hand' || key === 'zoom'
-            const tip = t[key] + ' · ' + (enabled ? (key === 'hand' ? 'H' : 'Z') : t.planned)
+            const tip =
+              t[key] +
+              ' · ' +
+              (enabled ? (bindings[key] ?? (key === 'hand' ? 'H' : 'Z')) : t.planned)
             return (
               <button
                 key={key}
@@ -78,6 +92,25 @@ export function Toolbar() {
           })}
         </div>
       ))}
+      <div className="ink-tools">
+        {(['foreground', 'background'] as const).map((k) => (
+          <input
+            type="color"
+            key={k}
+            title={t[k]}
+            aria-label={t[k]}
+            value={ink[k]}
+            onChange={(e) => useInk.setState({ [k]: e.target.value })}
+          />
+        ))}
+      </div>
+      <button
+        title={t.screenMode + ' · ' + (bindings.screenMode ?? 'F')}
+        aria-label={t.screenMode}
+        onClick={cycleScreen}
+      >
+        <Fullscreen />
+      </button>
     </aside>
   )
 }

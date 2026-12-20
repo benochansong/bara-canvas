@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { WorkspacePicker } from '../layout/menus'
 import { Check, Settings } from 'lucide-react'
 import { status } from '../../services/lifecycle'
 import { Wordmark } from '../../assets/brand/Wordmark'
@@ -79,6 +80,7 @@ export function MenuBar({ menus, preferences }: { menus: Menus; preferences: () 
         </div>
       )}
       <div className="spacer" />
+      <WorkspacePicker />
       <Language />
       <button
         className="settings"

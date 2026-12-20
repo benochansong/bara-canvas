@@ -1,3 +1,6 @@
+import { chord } from '../workspace/layout/shortcuts'
+import { gesture as layoutGesture } from '../workspace/layout/gesture'
+import { screenMode, studio } from '../workspace/layout/store'
 import { useEffect, useRef } from 'react'
 import { useWorkspace } from '../stores/workspace'
 import type { Menus } from '../workspace/menus/MenuBar'
@@ -15,42 +18,35 @@ export function useKeys(menus: Menus, blocked: boolean, dirty: boolean) {
           e.target.closest('input, textarea, select, [contenteditable]'))
       )
         return
-      const mod = e.metaKey || e.ctrlKey
-      if (mod || e.key === 'Delete' || e.key === 'F2') {
-        const key =
-          e.code === 'BracketLeft'
-            ? '['
-            : e.code === 'BracketRight'
-              ? ']'
-              : e.key === 'Delete'
-                ? e.key
-                : e.key.toUpperCase()
-        const shortcut =
-          (mod ? 'Ctrl+' : '') +
-          (key === '=' || key === '+'
-            ? '+'
-            : (e.altKey ? 'Alt+' : '') + (e.shiftKey ? 'Shift+' : '') + key)
-        const item = Object.values(menus)
-          .flat()
-          .find(
-            (item) =>
-              item.shortcut === (shortcut === 'Ctrl+Y' && e.ctrlKey ? 'Ctrl+Shift+Z' : shortcut),
-          )
-        if (item) {
-          e.preventDefault()
-          if (!item.disabled && (item.key === 'moveUp' || item.key === 'moveDown')) {
-            if (!e.repeat || !gesture.current) gesture.current = crypto.randomUUID()
-            item.run?.(gesture.current)
-          } else if (!item.disabled && !e.repeat) item.run?.()
-        }
+      if (layoutGesture || e.defaultPrevented) return
+      if (e.key === 'Escape' && studio().mode !== 'standard') {
+        void screenMode('standard')
         return
       }
-      if (e.code === 'Space') {
+      if (
+        e.key === 'Tab' &&
+        e.target instanceof HTMLElement &&
+        e.target.closest('button,dialog,[role=listbox],[role=separator]')
+      )
+        return
+      const shortcut = chord(e)
+      const item = Object.values(menus)
+        .flat()
+        .find((item) =>
+          shortcut === 'Ctrl+Y' && e.ctrlKey ? item.key === 'redo' : item.shortcut === shortcut,
+        )
+      if (item) {
+        e.preventDefault()
+        if (!item.disabled && (item.key === 'moveUp' || item.key === 'moveDown')) {
+          if (!e.repeat || !gesture.current) gesture.current = crypto.randomUUID()
+          item.run?.(gesture.current)
+        } else if (!item.disabled && !e.repeat) item.run?.()
+      }
+      if (item) return
+      if (e.code === 'Space' && !e.ctrlKey && !e.metaKey) {
         e.preventDefault()
         if (!e.repeat) hand(true)
       }
-      if (e.key.toLowerCase() === 'h') useWorkspace.getState().selectTool('hand')
-      if (e.key.toLowerCase() === 'z') useWorkspace.getState().selectTool('zoom')
     }
     function up(e: KeyboardEvent) {
       gesture.current = ''

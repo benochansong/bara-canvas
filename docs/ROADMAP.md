@@ -102,3 +102,7 @@ The sequence is a development proposal. Check CHANGELOG for shipped behavior. Ea
 98. Native file associations
 99. Cross-platform recovery tests
 100. Release qualification
+
+## 006 delivered
+
+Docking, profile exchange and interface customization are available. The next milestone adds selection and affine editing on the central canvas.

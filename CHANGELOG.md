@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0-alpha · PHASE 006
+
+- Added split docks, grouped and floating panels, compact rails, six workspaces, named layouts, recovery and .bworkspace exchange.
+- Added screen modes, customizable toolbar, keyboard editor, scaling, themes and layout diagnostics.
+
 ## 0.5.0-alpha · PHASE 005
 
 - Added a document command registry, transactions and multi-file placement, timeline navigation, snapshot management, memory limits, diagnostics and a private RGBA patch foundation.

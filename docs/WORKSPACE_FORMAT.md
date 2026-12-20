@@ -1,0 +1,5 @@
+# .bworkspace 1.0.0
+
+UTF-8 JSON up to 128 KiB. The strict envelope contains format "BARA Workspace Configuration", version "1.0.0", layout and optional shortcuts. The layout has a schema version, identity, baseline type, preset, name and timestamps, root document and regions, groups and floats, last positions, toolbar, chrome and appearance. Import parses plain data, checks bounds and recursion before accepting the tree, verifies panel uniqueness, active membership and tool availability. Invalid input keeps the current session. A future version requires an explicit migration.
+
+Small synchronous localStorage records at bara.workspaces.1 hold the active draft, other drafts, up to 48 custom baselines and global key overrides. Each successful interaction writes a complete configuration, keeping a previous copy for recovery. Startup tries the primary, .previous and then Essentials. A quota failure leaves in-memory editing available with a warning. Export a file for portability across origins. Private browsing and cleared storage can lose local layouts. Project data and history never enter this file.

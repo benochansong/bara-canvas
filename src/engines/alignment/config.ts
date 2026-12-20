@@ -1,0 +1,141 @@
+import { z } from 'zod'
+import { units } from '../precision/model'
+export const switches = [
+  'snap',
+  'smart',
+  'edge',
+  'centers',
+  'corners',
+  'pivot',
+  'group',
+  'selection',
+  'guides',
+  'grid',
+  'pixel',
+  'half',
+  'margin',
+  'safe',
+  'intersection',
+  'angles',
+  'spacing',
+  'polar',
+  'iso',
+  'marks',
+  'canvas',
+  'canvasCenter',
+  'locked',
+  'effects',
+  'stroke',
+  'visible',
+  'labels',
+  'sticky',
+  'paths',
+] as const
+export const colors = [
+  'lineColor',
+  'centerColor',
+  'spacingColor',
+  'snapColor',
+  'labelColor',
+  'textColor',
+  'keyColor',
+  'collisionColor',
+] as const
+const color = z.string().regex(/^#[0-9a-f]{6}$/i),
+  priority = z.number().min(0).max(10)
+const shape = <T extends readonly string[], V extends z.ZodType>(keys: T, v: V) =>
+  Object.fromEntries(keys.map((k) => [k, v])) as Record<T[number], V>
+export const schema = z
+  .strictObject({
+    ...shape(switches, z.boolean()),
+    ...shape(colors, color),
+    guidePriority: priority,
+    objectPriority: priority,
+    gridPriority: priority,
+    tolerance: z.number().min(1).max(30),
+    release: z.number().min(1).max(90),
+    angleStep: z.number().min(0.1).max(180),
+    threshold: z.int().min(1).max(255),
+    font: z.number().min(8).max(32),
+    opacity: z.number().min(0.1).max(1),
+    override: z.enum(['Control', 'Shift', 'Backquote']),
+    unit: z.enum(units),
+    nudge: z.number().min(0.00001).max(1000),
+    bigNudge: z.number().min(0.00001).max(1000),
+  })
+  .refine((s) => !s.sticky || s.release >= s.tolerance)
+export type SnapConfig = z.infer<typeof schema>
+export const standard: SnapConfig = {
+  ...(Object.fromEntries(switches.map((k) => [k, true])) as Record<
+    (typeof switches)[number],
+    boolean
+  >),
+  effects: false,
+  stroke: false,
+  visible: false,
+  pixel: false,
+  half: false,
+  paths: false,
+  lineColor: '#ff48c4',
+  centerColor: '#ce72ff',
+  spacingColor: '#37d9ff',
+  snapColor: '#ffd166',
+  labelColor: '#252a35',
+  textColor: '#ffffff',
+  keyColor: '#58d6ff',
+  collisionColor: '#ff8b50',
+  guidePriority: 7,
+  objectPriority: 5,
+  gridPriority: 2,
+  tolerance: 6,
+  release: 9,
+  angleStep: 15,
+  threshold: 1,
+  font: 11,
+  opacity: 0.95,
+  override: 'Control',
+  unit: 'px',
+  nudge: 1,
+  bigNudge: 10,
+}
+export function presets() {
+  const mk = (name: string, o: Partial<SnapConfig>) => ({ name, value: { ...standard, ...o } })
+  return [
+    mk('General Design', {}),
+    mk('Pixel Perfect', {
+      pixel: true,
+      grid: false,
+      tolerance: 2,
+      release: 3,
+      spacing: false,
+      sticky: false,
+    }),
+    mk('UI Design', { gridPriority: 8, bigNudge: 8, pixel: true }),
+    mk('Print Design', { unit: 'mm', nudge: 0.1, bigNudge: 1, guidePriority: 9, stroke: true }),
+    mk('Architecture', {
+      unit: 'mm',
+      gridPriority: 8,
+      angleStep: 45,
+      guidePriority: 10,
+      spacing: false,
+    }),
+    mk('Jewelry Design', {
+      gridPriority: 10,
+      objectPriority: 2,
+      angleStep: 15,
+      spacing: false,
+      grid: true,
+    }),
+    mk('Game Interface', { pixel: true, gridPriority: 8, bigNudge: 16, half: true }),
+    mk('Isometric Design', { gridPriority: 10, angleStep: 30, spacing: false, canvas: false }),
+    mk('Photography', { angles: false, spacing: false, grid: false, threshold: 8 }),
+    mk('Precision Layout', {
+      tolerance: 3,
+      release: 4,
+      nudge: 0.1,
+      bigNudge: 1,
+      font: 13,
+      threshold: 2,
+    }),
+  ]
+}

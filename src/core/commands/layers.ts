@@ -18,6 +18,14 @@ export interface Reversible<T> {
   dispose(): void
 }
 export type Action =
+  | 'alToGuide'
+  | 'alSpace'
+  | 'alMove'
+  | 'alPixel'
+  | 'alMatch'
+  | 'alRadial'
+  | 'alPath'
+  | 'alAuto'
   | 'precNew'
   | 'precMove'
   | 'guideDelete'
@@ -171,6 +179,14 @@ export type Action =
   | 'restoreSnapshot'
   | 'batch'
 export const registry = {
+  alToGuide: 'alToGuide',
+  alSpace: 'alSpace',
+  alMove: 'alMove',
+  alPixel: 'alPixel',
+  alMatch: 'alMatch',
+  alRadial: 'alRadial',
+  alPath: 'alPath',
+  alAuto: 'alAuto',
   changeBlendIf: 'changeBlendIf',
   changeBlendRange: 'changeBlendRange',
   changeBlendChannel: 'changeBlendChannel',
@@ -388,6 +404,7 @@ function apply(state: EditState, content: Content) {
   return { selected, doc: { ...state.doc, ...data } }
 }
 const mergeable = new Set<Action>([
+  'moveLinked',
   'moveLinked',
   'moveLayer',
   'opacity',

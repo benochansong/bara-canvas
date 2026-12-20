@@ -10,6 +10,7 @@ export const panelIds = [
   'historyDiagnostics',
   'layerComps',
   'layerDiagnostics',
+  'alPanel',
   'precInfo',
   'guideManager',
 ] as const

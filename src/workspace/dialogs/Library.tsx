@@ -1,3 +1,4 @@
+import { dialogFor } from '../../stores/alignment'
 import { useEffect, useState } from 'react'
 import { FileBox, FolderOpen, X } from 'lucide-react'
 import { Dialog } from '../../components/Dialog'
@@ -209,6 +210,14 @@ export function Preferences({ dismiss, manage }: Props & { manage: () => void })
         {t.language}
         <Language />
       </div>
+      <button
+        onClick={() => {
+          dismiss()
+          dialogFor(undefined, 'alSettings')
+        }}
+      >
+        {t.alSettings}
+      </button>
       <DisplayPreferences />
       <QuickPreferences />
       <details className="display-prefs">

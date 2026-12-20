@@ -1,4 +1,4 @@
-# BARA CANVAS 1.8.0-alpha · Getting started
+# BARA CANVAS 1.9.0-alpha · Getting started
 
 Use a current desktop browser at 1280 × 720 or larger. Keep the original files. Alpha works locally and stores recovery copies in this browser profile.
 
@@ -44,3 +44,7 @@ Edit → Copy preserves the selected layer structure in Window → Clipboard His
 ## PHASE 018
 
 Open View → Ruler Settings to set PPI, units and origin. Drag guides from either ruler. Use View → Guides or Grids for layout and grid presets. Choose Measure Tool, drag a distance or click vertices. Window → Info shows the sampled composite. Save in .bcanvas. View → Measurements → Export PNG with Dimensions includes only explicit dimensions over the image.
+
+## PHASE 019
+
+Open Window → Align. With Move active, click an already selected object on the canvas to pin it, or choose a key in Align or Properties. Use a blank gap for equal spacing, or enter a length such as 24px or 5mm. Object opens precision movement, arc, path, group layout, matching, pixel alignment and snap settings. Alt hover measures and Ctrl during a drag bypasses snapping by default. Shift constrains the angle. Escape cancels the preview.

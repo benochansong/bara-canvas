@@ -1,0 +1,87 @@
+.al-ink {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.al-gap,
+.al-buttons {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+}
+.al-gap > input {
+  width: 0;
+  min-width: 0;
+  flex: 1;
+}
+.al-buttons button {
+  border-radius: 4px;
+  padding: 4px;
+  flex: 1;
+  background: var(--field);
+  min-width: 20px;
+  --icon: 16px;
+}
+.al-buttons svg {
+  width: 16px;
+  height: 16px;
+}
+.al-buttons button:hover {
+  background: #28516e;
+}
+.al-panel details,
+.al-panel .so-check {
+  margin-top: 10px;
+}
+.al-panel summary {
+  cursor: pointer;
+}
+.al-panel small {
+  display: block;
+  color: var(--sub);
+  margin-top: 5px;
+}
+.select-layer.is-key {
+  box-shadow: inset 3px 0 #58d6ff;
+}
+.select-layer.is-key::before {
+  content: '◆';
+  color: #58d6ff;
+}
+.selected-props label:has(select) {
+  max-width: 100%;
+}
+.selected-props label select {
+  min-width: 0;
+  max-width: 100%;
+}
+.al-settings .pr-fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(148px, 100%), 1fr));
+}
+.prec-form.al-editor {
+  width: min(370px, 94vw);
+}
+.prec-form.al-editor textarea {
+  width: 100%;
+  background: var(--field);
+  color: inherit;
+  border: 1px solid var(--edge);
+  resize: vertical;
+  min-height: 50px;
+}
+.al-warning {
+  color: #ffb068;
+  font-weight: 500;
+}
+.al-anchor {
+  display: grid;
+  grid-template-columns: repeat(3, 24px);
+  gap: 2px;
+  margin: 6px auto;
+}
+.al-anchor button {
+  padding: 0;
+  height: 24px;
+  min-height: 24px;
+}

@@ -1,3 +1,5 @@
+import { AlignHorizontalJustifyCenter } from 'lucide-react'
+import { Panel as AlignPanel, KeyPicker } from '../alignment/Panel'
 import { Ruler, Info as InfoIcon } from 'lucide-react'
 import { Info, GuideManager } from '../precision/Panels'
 import { Overlay } from '../precision/Overlay'
@@ -213,6 +215,7 @@ function Properties({ tab, menu }: PanelProps) {
     l = doc.layers.find((l) => l.id === doc.activeLayerId)!
   return (
     <div className="selected-props">
+      {tab.selected.length > 1 && <KeyPicker tab={tab} />}
       <span>
         {doc.width} × {doc.height} · {+doc.resolution.toFixed(3)} PPI ·{' '}
         {(doc.width / doc.resolution).toFixed(2)} × {(doc.height / doc.resolution).toFixed(2)} in ·
@@ -271,6 +274,10 @@ function Properties({ tab, menu }: PanelProps) {
   )
 }
 const panels = {
+  alPanel: [
+    AlignHorizontalJustifyCenter,
+    ({ tab }: PanelProps) => (tab ? <AlignPanel key={tab.session} tab={tab} /> : null),
+  ],
   precInfo: [
     InfoIcon,
     ({ tab }: PanelProps) => (tab ? <Info key={tab.session} tab={tab} /> : null),

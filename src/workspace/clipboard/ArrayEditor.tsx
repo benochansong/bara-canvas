@@ -1,3 +1,5 @@
+import { angleSnap } from '../../engines/alignment/path'
+import { useMove } from '../../engines/transform/session'
 import { useEffect, useMemo, useState, useRef } from 'react'
 import { z } from 'zod'
 import { Dialog } from '../../components/Dialog'
@@ -70,7 +72,7 @@ function Handles({ tab, s, set }: { tab: Tab; s: Settings; set: Set }) {
               return
             }
             let a = (Math.atan2(dy, dx) * 180) / Math.PI
-            if (e.shiftKey) a = Math.round(a / 15) * 15
+            if (e.shiftKey) a = angleSnap(a, useMove.getState().settings.angleStep)
             set(
               name === 'start'
                 ? { start: a }

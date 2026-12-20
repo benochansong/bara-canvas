@@ -570,7 +570,7 @@ export function LayerList({ tab, menu, screen }: Props) {
                   </button>
                 )}
                 <button
-                  className="select-layer"
+                  className={'select-layer' + (tab.keyObject === id ? ' is-key' : '')}
                   title={[...tree.ancestors(l).reverse(), l].map((n) => n.name).join(' / ')}
                   aria-pressed={selected.includes(id)}
                   onClick={(e) => select(id, e.ctrlKey || e.metaKey, e.shiftKey)}

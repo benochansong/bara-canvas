@@ -68,7 +68,7 @@ export function Presets<T>({
   set,
   schema,
 }: {
-  id: 'precLayout' | 'precGridPreset'
+  id: 'precLayout' | 'precGridPreset' | 'alSnapPreset'
   built: { name: string; value: T }[]
   v: T
   set: (p: T) => void

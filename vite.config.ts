@@ -17,8 +17,11 @@ export default defineConfig({
             './src/engines/precision/snap.ts',
             './src/engines/precision/layouts.ts',
             './src/engines/transform/matrix.ts',
-          ],
-          appearance: [
+
+            './src/engines/alignment/solver.ts',
+            './src/engines/alignment/snap.ts',
+            './src/engines/alignment/config.ts',
+
             './src/engines/styles/renderer.ts',
             './src/engines/styles/library.ts',
             './src/engines/blend/renderer.ts',

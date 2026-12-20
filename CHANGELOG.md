@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.0-alpha · PHASE 019
+
+Added the Align dock, immutable layout solver, live move, spacing, path and circular previews, overlap diagnostics and indexed smart guides. Fixed duplicate viewport keys and preserved single selection in the layer list.
+
+[Korean validation report](docs/PHASE_019_REPORT.md)
+
 ## 1.8.0-alpha · PHASE 018
 
 Adds rulers, saved guides, layout and grid presets, measurement and dimension tools, calibrated scales, print frames, snapping, Info and Navigator controls.

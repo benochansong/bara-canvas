@@ -1,4 +1,4 @@
-# BARA CANVAS 1.8.0-alpha · Known limitations
+# BARA CANVAS 1.9.0-alpha · Known limitations
 
 - **Persistence**. Download confirmation requires a manual disk check. Recent entries may require reselecting the file. Browser profile, origin, quota, permissions and private mode affect local backups. Last unsaved edits, undo stacks and session snapshots may be lost on reload. Save a separate .bcanvas before closing.
 - **Compatibility**. Desktop localhost or HTTPS is required for the complete workflow. Browser chrome can intercept shortcuts. Access to clipboard, fullscreen and direct file writes varies. Use menus, file input and downloads. Windows Playwright WebKit coverage does not establish Safari compatibility.
@@ -39,3 +39,7 @@ System clipboard access requires browser support and permission. Choose Clipboar
 ## PHASE 018
 
 A single calibration assumes uniform scale across the image. Perspective guides are construction lines. Verify real dimensions independently. Guides and marks are stored at absolute document coordinates. Advanced presets retain descriptive English names. Very dense grids skip intermediate lines. No simulated bleed pixels are generated.
+
+## PHASE 019
+
+Flow places group children once. Key, repeat and sampled snap path are temporary. Visible bounds use the source alpha extent and conservative effect padding. Occlusion by other layers, full filter compositing, skewed local scale and text baselines are outside that model. Curve spacing uses an adaptive polyline. Dense guides and distant spacing candidates are limited for interaction. The 5000-record benchmark covers spatial queries, not a 5000-layer project.

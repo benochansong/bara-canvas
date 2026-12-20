@@ -25,6 +25,8 @@ import { releaseRenderSession } from '../engines/render/engine'
 import { resources, ownedIds, imageIds } from '../services/resources'
 
 export interface Tab extends Timeline {
+  keyObject?: string
+  snapPath?: import('../core/types/geometry').Point[]
   selectionMask?: import('../engines/clipboard/mask').AlphaMask
   repeatMatrix?: import('../engines/transform/matrix').Matrix
   independent?: string[]
@@ -92,6 +94,12 @@ interface Workspace {
 
 export function reconcile(tab: Tab, next: Tab): Tab {
   if (tab === next) return tab
+  if (
+    next.keyObject &&
+    (!next.selected.includes(next.keyObject) ||
+      !next.doc.layers.some((l) => l.id === next.keyObject))
+  )
+    next = { ...next, keyObject: undefined }
   const kept = ownedIds(next)
   const retained = new Set([...next.past, ...next.future])
   for (const step of [...tab.past, ...tab.future]) if (!retained.has(step)) step.command.dispose()
@@ -355,6 +363,7 @@ export const useWorkspace = create<Workspace>((set, get) => {
         const activeLayerId = id && ids.includes(id) ? id : (ids.at(-1) ?? tab.doc.activeLayerId)
         return {
           ...tab,
+          keyObject: tab.keyObject && ids.includes(tab.keyObject) ? tab.keyObject : undefined,
           previewOpacity: undefined,
           previewFill: undefined,
           fxDraft: undefined,

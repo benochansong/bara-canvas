@@ -1,3 +1,5 @@
+import { angleSnap } from '../../engines/alignment/path'
+import { useMove } from '../../engines/transform/session'
 import { available, guide, indexed, type Mark, type Precision } from '../../engines/precision/model'
 import {
   dimensionSegment,
@@ -209,7 +211,11 @@ export function interact(
             const b = at(v, e),
               d = sub(b, first)
             const end = e.shiftKey
-              ? along(first, direction(Math.round(angle(d) / 15) * 15), length(d))
+              ? along(
+                  first,
+                  direction(angleSnap(angle(d), useMove.getState().settings.angleStep)),
+                  length(d),
+                )
               : b
             return { ...s, marks: [...s.marks, { ...m, points: [first, end] }] }
           })

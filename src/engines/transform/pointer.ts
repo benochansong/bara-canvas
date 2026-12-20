@@ -1,6 +1,9 @@
+import { angleSnap } from '../alignment/path'
+import { direction } from '../precision/math'
 import { settings as precisionSettings } from '../../stores/precision'
-import { available } from '../precision/model'
-import { snapBox } from '../precision/snap'
+import { configFor, updateAlign } from '../../stores/alignment'
+import { registry, resolve, matchingAngle, type Hold } from '../alignment/snap'
+import { getVisibleDocumentBounds } from '../render/coordinates'
 import { displayDoc } from '../../stores/workspace'
 import type { PointerEvent as ReactEvent } from 'react'
 import { current } from '../../stores/workspace'
@@ -19,7 +22,7 @@ import {
   sub,
   translate,
 } from './matrix'
-import { hits, snap, snapTargets, targets } from './selection'
+import { hits, targets } from './selection'
 import {
   apply,
   begin,
@@ -74,7 +77,11 @@ export function pointer(e: ReactEvent, handle = -1) {
     dragged = false
   const controller = new AbortController(),
     opts = { signal: controller.signal }
-  let candidates: ReturnType<typeof snapTargets>,
+  const flags = precisionSettings(),
+    config = configFor(prefs, flags.prefs),
+    hold: Hold = {}
+  let override = false
+  let candidates: ReturnType<typeof registry>,
     lastAngle = 0,
     turn = 0,
     active: Session | undefined
@@ -93,6 +100,7 @@ export function pointer(e: ReactEvent, handle = -1) {
   const restore = () => {
     cancelAnimationFrame(frame)
     controller.abort()
+    updateAlign({ feedback: undefined })
     if (el.hasPointerCapture(id)) el.releasePointerCapture(id)
   }
   function abort() {
@@ -119,11 +127,15 @@ export function pointer(e: ReactEvent, handle = -1) {
     safe(() => {
       if (!base) {
         base = initial ?? begin(tab, false, 'transformScale', alt ? duplicate() : tab, handle >= 0)
-        candidates = snapTargets(base.draft)
-        if (!precisionSettings().prefs.snapDocument) {
-          candidates.x.splice(0, 3)
-          candidates.y.splice(0, 3)
-        }
+        candidates = registry(
+          { ...base.draft, selectionMask: tab.selectionMask },
+          config,
+          flags.prefs,
+          tab.keyObject,
+          flags.selected,
+          getVisibleDocumentBounds(tab.doc, state.area, tab.view),
+          tab.snapPath,
+        )
         lastAngle = angle(sub(p, base.pivot))
       }
       const s = base,
@@ -135,19 +147,31 @@ export function pointer(e: ReactEvent, handle = -1) {
         guides: Partial<Point> = {}
       const { x, y } = delta,
         q = s.quad,
-        box = bounds(q)
+        box = handle < 0 && candidates.moving?.width ? candidates.moving : bounds(q)
       const adjust = (b: typeof box) => {
-        if ((!prefs.snapEnabled && !prefs.smartGuides) || ev.ctrlKey || ev.metaKey) return pt(0, 0)
+        if (
+          (!config.snap && !config.smart) ||
+          override ||
+          (config.override === 'Control' && (ev.ctrlKey || ev.metaKey)) ||
+          (config.override === 'Shift' && ev.shiftKey)
+        ) {
+          hold.x = hold.y = hold.both = undefined
+          updateAlign({ feedback: undefined })
+          return pt(0, 0)
+        }
         const t = performance.now()
-        const f = precisionSettings().prefs
-        if (!f.snap) return pt(0, 0)
-        const fit =
-          (tab.doc.precision?.guides.length || f.grid || f.snapPixel
-            ? snapBox(b, tab.doc, available(tab.doc), tab.view.zoom, f)
-            : undefined) ?? snap(b, candidates, tab.view.zoom, prefs.snapDistance, prefs.snapPixels)
+        const fit = resolve(
+          b,
+          candidates,
+          tab.view.zoom,
+          config,
+          hold,
+          candidates.origin && handle < 0 ? add(candidates.origin, delta) : undefined,
+        )
         metrics.snap = performance.now() - t
-        if (prefs.smartGuides) guides = fit.guides
-        return prefs.snapEnabled ? fit.delta : pt(0, 0)
+        guides = fit.guides
+        if (config.smart) updateAlign({ feedback: fit.feedback })
+        return fit.delta
       }
       if (handle === 4) {
         next = preview(s, identity, 'freeTransform', cur, true)
@@ -156,7 +180,13 @@ export function pointer(e: ReactEvent, handle = -1) {
         const a = angle(sub(cur, s.pivot))
         turn += ((a - lastAngle + 540) % 360) - 180
         lastAngle = a
-        const degrees = ev.shiftKey ? Math.round(turn / prefs.angleStep) * prefs.angleStep : turn
+        const degrees =
+          ev.shiftKey && config.angles
+            ? angleSnap(turn, prefs.angleStep)
+            : config.snap && config.angles && !ev.ctrlKey
+              ? matchingAngle(turn + angle(sub(q[1], q[0])), candidates.rotations) -
+                angle(sub(q[1], q[0]))
+              : turn
         next = preview(s, around(s.pivot, rotate(degrees)), 'transformRotate')
         readout = fmt(degrees) + '°'
       } else if (handle >= 0) {
@@ -190,39 +220,15 @@ export function pointer(e: ReactEvent, handle = -1) {
           fmt((100 * b.height) / box.height) +
           '%'
       } else {
-        const horizontal = Math.abs(x) >= Math.abs(y)
-        if (ev.shiftKey) delta = horizontal ? pt(x, 0) : pt(0, y)
-        delta = add(delta, adjust({ ...box, x: box.x + delta.x, y: box.y + delta.y }))
         if (ev.shiftKey) {
-          if (horizontal) {
-            delta.y = 0
-            delete guides.y
-          } else {
-            delta.x = 0
-            delete guides.x
-          }
-        }
+          const axis = direction(angleSnap(angle(delta), config.angles ? config.angleStep : 90))
+          const len = x * axis.x + y * axis.y
+          delta = pt(axis.x * len, axis.y * len)
+          hold.x = hold.y = hold.both = undefined
+          updateAlign({ feedback: undefined })
+        } else delta = add(delta, adjust({ ...box, x: box.x + delta.x, y: box.y + delta.y }))
         next = preview(s, translate(delta.x, delta.y), alt ? 'duplicateMove' : 'moveLayer')
-        const start = add(box, delta),
-          dx = [start.x, tab.doc.width - start.x - box.width],
-          dy = [start.y, tab.doc.height - start.y - box.height]
-        for (const b of candidates.boxes) {
-          dx.push(b.x - start.x - box.width, start.x - b.x - b.width)
-          dy.push(b.y - start.y - box.height, start.y - b.y - b.height)
-        }
-        const distance = (d: number[]) => {
-          const v = d.filter((n) => n >= 0).sort((a, b) => a - b)
-          return v.length ? (Math.abs(v[0]! - v[1]!) < 0.01 ? '= ' : '') + fmt(v[0]!) : '–'
-        }
-        readout =
-          'ΔX ' +
-          fmt(delta.x) +
-          '  ΔY ' +
-          fmt(delta.y) +
-          ' px · ↔ ' +
-          distance(dx) +
-          ' ↕ ' +
-          distance(dy)
+        readout = 'ΔX ' + fmt(delta.x) + '  ΔY ' + fmt(delta.y) + ' px'
       }
       active = next
       change({
@@ -233,6 +239,22 @@ export function pointer(e: ReactEvent, handle = -1) {
       })
       metrics.preview = performance.now() - now
     })
+  }
+  if (config.override === 'Backquote') {
+    window.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.code === 'Backquote') override = true
+      },
+      opts,
+    )
+    window.addEventListener(
+      'keyup',
+      (e) => {
+        if (e.code === 'Backquote') override = false
+      },
+      opts,
+    )
   }
   el.setPointerCapture(id)
   change({ dragging: true, problem: undefined })
@@ -254,7 +276,12 @@ export function pointer(e: ReactEvent, handle = -1) {
       restore()
       change({ dragging: false, readout: undefined, guides: undefined })
       if (!dragged && toggle)
-        state.selectLayers(down.shiftKey ? tab.selected.filter((k) => k !== toggle) : [toggle])
+        if (down.shiftKey) state.selectLayers(tab.selected.filter((k) => k !== toggle))
+        else
+          state.patch(tab.session, (t) => ({
+            ...t,
+            keyObject: t.keyObject === toggle ? undefined : toggle,
+          }))
       if (!initial && active) {
         const t = performance.now()
         safe(() => apply(active))

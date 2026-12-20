@@ -1,3 +1,5 @@
+import { useAlignment } from '../workspace/alignment/Panel'
+import { SmartInk } from '../workspace/alignment/SmartInk'
 import { Overlay } from '../workspace/precision/Overlay'
 import { usePrecisionMenus } from '../workspace/precision/Menus'
 import { useSmart } from '../workspace/panels/smart/Smart'
@@ -109,11 +111,13 @@ export function App() {
   const transform = moving.active
   const imaging = useImage(),
     editing = !!transform || !!imaging.crop
+  const alignment = useAlignment(tab, editing || !!tab?.pending)
   const screen =
     tab &&
-    displayDoc(
-      transform?.source.session === tab.session ? { ...tab, doc: transform.draft.doc } : tab,
-    )
+    (alignment.screen ??
+      displayDoc(
+        transform?.source.session === tab.session ? { ...tab, doc: transform.draft.doc } : tab,
+      ))
   const [modal, show] = useState<Modal>()
   const [drag, setDrag] = useState(false)
   const { input, insert, browse, choose } = useProjects(() => show({ type: 'recovery' }))
@@ -263,6 +267,7 @@ export function App() {
       clip.image,
       ...imageMenus(tab),
     ],
+    alObject: alignment.items,
     layer: [
       ...layers.menu
         .slice(0, 6)
@@ -372,6 +377,7 @@ export function App() {
     !!modal ||
       !!ui.modal ||
       !!prompt ||
+      !!alignment.dialog ||
       !!precision.dialog ||
       !!clip.dialog ||
       !!smart.dialog ||
@@ -467,12 +473,13 @@ export function App() {
                 >
                   <Canvas key={tab.session} session={tab.session} doc={screen!} view={tab.view} />
                   <Overlay key={'precision-' + tab.session} tab={tab} />
-                  {state.tool === 'move' && !state.temporaryHand && (
-                    <MoveOverlay key={tab.session} tab={tab} menu={bound.layer!} />
+                  {state.tool === 'move' && !state.temporaryHand && !alignment.screen && (
+                    <MoveOverlay key={'move-' + tab.session} tab={tab} menu={bound.layer!} />
                   )}
                   {imaging.crop && !state.temporaryHand && (
                     <CropOverlay s={imaging.crop} tab={tab} />
                   )}
+                  <SmartInk tab={tab} key={'align' + tab.session} />
                   <Outline tab={tab} />
                   <Isolation tab={tab} />
                   <PreviewExit tab={tab} />
@@ -526,6 +533,7 @@ export function App() {
       <HistoryDialogs />
       {layers.dialog}
       {advanced.dialog}
+      {alignment.dialog}
       {precision.dialog}
       {clip.dialog}
       {smart.dialog}

@@ -1,3 +1,6 @@
+import { align } from '../../stores/alignment'
+import { physicalToDocument } from '../precision/math'
+import { objects, plain } from '../alignment/bounds'
 import { LayerTree } from '../../core/layer/tree'
 import { recordFault } from '../../services/faults'
 import { create } from 'zustand'
@@ -56,8 +59,8 @@ const prefs = z.object({
   snapPixels: z.boolean(),
   showMeasure: z.boolean(),
   guideColor: z.string().regex(/^#[a-f0-9]{6}$/i),
-  nudge: z.number().min(0.01).max(1000),
-  bigNudge: z.number().min(0.01).max(1000),
+  nudge: z.number().min(0.00001).max(1000),
+  bigNudge: z.number().min(0.00001).max(1000),
   angleStep: z.number().min(0.1).max(180),
   snapDistance: z.number().min(0).max(60),
   minAlpha: z.number().int().min(1).max(255),
@@ -370,12 +373,27 @@ export function moveKey(e: KeyboardEvent) {
   )
     return false
   safe(() => {
-    const step = e.shiftKey ? prefs.bigNudge : prefs.nudge
+    const step = physicalToDocument(
+      e.shiftKey ? prefs.bigNudge : prefs.nudge,
+      align().config.unit,
+      t.doc.resolution,
+      e.key === 'ArrowUp' || e.key === 'ArrowDown' ? t.doc.height : t.doc.width,
+    )
     const m = translate(
       e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0,
       e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0,
     )
-    const next = preview(s ?? begin(t, false), m, 'moveLayer')
+    const editable = s
+      ? t.selected
+      : objects(t, plain)
+          .items.filter((i) => !i.locked)
+          .flatMap((i) => i.roots.map((l) => l.id))
+    const next = preview(
+      s ?? begin(t, false, 'transformScale', { ...t, selected: editable }),
+      m,
+      'moveLayer',
+    )
+    if (!s) next.draft = { ...next.draft, selected: t.selected }
     if (s) change({ active: next })
     else {
       const code = e.key + step + ':' + t.session

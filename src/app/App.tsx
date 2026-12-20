@@ -1,3 +1,9 @@
+import { ExportDialog } from '../workspace/dialogs/files/Export'
+import { FileBatch } from '../workspace/dialogs/files/Batch'
+import { direct, pasteImage } from '../services/exportFiles'
+import '../workspace/dialogs/files/files.css'
+import { ImportDialog } from '../workspace/dialogs/files/Import'
+import { accept } from '../engines/file/registry'
 import { MoveOverlay } from '../workspace/tools/MoveOverlay'
 import { MoveDialog, moveMenus } from '../workspace/tools/Transform'
 import { ImageDialogs, imageMenus } from '../workspace/dialogs/Image'
@@ -25,7 +31,7 @@ import { OperationUI } from '../workspace/dialogs/OperationUI'
 import { Preferences, Information, RecoveryCenter, OpenDialog } from '../workspace/dialogs/Library'
 import { useKeys } from '../hooks/useKeys'
 import { Dialog } from '../components/Dialog'
-import { NewDocument, ExportDialog, Rename } from '../workspace/dialogs/DocumentDialogs'
+import { NewDocument, Rename } from '../workspace/dialogs/DocumentDialogs'
 import { MenuBar, type Menus } from '../workspace/menus/MenuBar'
 import { Options, Status } from '../workspace/tools/Options'
 import { Toolbar } from '../workspace/tools/Toolbar'
@@ -50,7 +56,21 @@ type Modal =
   | { type: 'newDoc'; preset: PresetKey }
   | {
       type:
-        'preferences' | 'about' | 'shortcuts' | 'export' | 'open' | 'recent' | 'info' | 'recovery'
+        | 'exportAs'
+        | 'exportPSD'
+        | 'exportSelected'
+        | 'batchExport'
+        | 'convertFiles'
+        | 'gameAssets'
+        | 'layersToFiles'
+        | 'preferences'
+        | 'about'
+        | 'shortcuts'
+        | 'export'
+        | 'open'
+        | 'recent'
+        | 'info'
+        | 'recovery'
     }
   | { type: 'rename'; id: string }
 export function App() {
@@ -92,11 +112,33 @@ export function App() {
   const layers = useLayerMenus(tab, rename, () => insert.current?.click(), busy)
   const history = historyMenus(tab),
     historyModal = useHistoryUI((s) => s.request)
+  function selectFiles(mode: 'place' | 'layers' | 'preview') {
+    const picker = document.createElement('input')
+    picker.type = 'file'
+    picker.multiple = true
+    picker.accept = accept
+    picker.onchange = () =>
+      void openSources(
+        Array.from(picker.files ?? []),
+        mode === 'place',
+        mode !== 'layers',
+        mode === 'layers',
+      )
+    picker.click()
+  }
   const menus: Menus = {
     file: [
       { key: 'newDoc', run: () => create(), shortcut: 'Ctrl+N' },
       { key: 'openFile', run: open, shortcut: 'Ctrl+O', disabled: busy },
       { key: 'openRecent', run: () => show({ type: 'recent' }), disabled: busy },
+      {
+        key: 'openLayers',
+        run: () => selectFiles('layers'),
+        disabled: busy,
+      },
+      { key: 'placeImage', run: () => selectFiles('place'), disabled: !doc || busy },
+      { key: 'importSettings', run: () => selectFiles('preview'), disabled: busy },
+      { key: 'pasteNew', run: () => void pasteImage(true), disabled: busy },
       {
         key: 'save',
         run: () => void saveCurrent(),
@@ -114,6 +156,55 @@ export function App() {
         key: 'saveAll',
         run: () => void saveAll(),
         disabled: !tabs.some((t) => t.doc.dirty) || busy,
+      },
+      {
+        key: 'exportAs',
+        section: 'exportGroup',
+        shortcut: 'Ctrl+Alt+Shift+S',
+        run: () => show({ type: 'exportAs' }),
+        disabled: !doc || busy,
+      },
+      {
+        key: 'quickExport',
+        section: 'exportGroup',
+        run: () => void direct('quick'),
+        disabled: !doc || busy,
+      },
+      {
+        key: 'exportSelected',
+        section: 'exportGroup',
+        run: () => show({ type: 'exportSelected' }),
+        disabled: !tab?.selected.length || busy,
+      },
+      {
+        key: 'layersToFiles',
+        section: 'exportGroup',
+        run: () => show({ type: 'layersToFiles' }),
+        disabled: !doc || busy,
+      },
+      {
+        key: 'exportPSD',
+        section: 'exportGroup',
+        run: () => show({ type: 'exportPSD' }),
+        disabled: !doc || busy,
+      },
+      {
+        key: 'gameAssets',
+        section: 'exportGroup',
+        run: () => show({ type: 'gameAssets' }),
+        disabled: !doc || busy,
+      },
+      {
+        key: 'batchExport',
+        section: 'automate',
+        run: () => show({ type: 'batchExport' }),
+        disabled: busy,
+      },
+      {
+        key: 'convertFiles',
+        section: 'automate',
+        run: () => show({ type: 'convertFiles' }),
+        disabled: busy,
       },
       { key: 'batchResize', run: () => openImage('batchResize'), disabled: busy },
       { key: 'export', run: () => show({ type: 'export' }), disabled: !doc },
@@ -133,6 +224,14 @@ export function App() {
     ],
     edit: [
       ...history.edit,
+      {
+        key: 'copyImage',
+        shortcut: 'Ctrl+C',
+        run: () => void direct('selected'),
+        disabled: !tab?.selected.length || busy,
+      },
+      { key: 'copyComposite', run: () => void direct('merged'), disabled: !tab || busy },
+      { key: 'pasteImage', shortcut: 'Ctrl+V', run: () => void pasteImage(), disabled: busy },
       ...moveMenus(tab),
       { key: 'shortcutEditor', run: () => dialog('shortcutEditor'), divider: true },
       { key: 'preferences', run: preferences, divider: true },
@@ -333,7 +432,7 @@ export function App() {
         ref={input}
         type="file"
         multiple
-        accept=".bcanvas,image/png,image/jpeg,image/webp"
+        accept={'.bcanvas,' + accept}
         onChange={(e) => {
           choose(Array.from(e.target.files ?? []))
           e.target.value = ''
@@ -344,7 +443,7 @@ export function App() {
         hidden
         multiple
         ref={insert}
-        accept="image/png,image/jpeg,image/webp"
+        accept={accept}
         onChange={(e) => {
           void openSources(Array.from(e.target.files ?? []), true)
           e.target.value = ''
@@ -359,7 +458,23 @@ export function App() {
       {modal?.type === 'recovery' && <RecoveryCenter dismiss={dismiss} />}
       {modal?.type === 'info' && tab && <Information tab={tab} dismiss={dismiss} />}
       {modal?.type === 'newDoc' && <NewDocument preset={modal.preset} dismiss={dismiss} />}
-      {modal?.type === 'export' && doc && <ExportDialog doc={doc} dismiss={dismiss} />}
+      <ImportDialog />
+      {tab &&
+        modal &&
+        (modal.type === 'export' ||
+          modal.type === 'exportAs' ||
+          modal.type === 'exportSelected' ||
+          modal.type === 'exportPSD') && (
+          <ExportDialog tab={tab} kind={modal.type} dismiss={dismiss} />
+        )}
+      {modal &&
+        (modal.type === 'gameAssets' ||
+          modal.type === 'layersToFiles' ||
+          modal.type === 'batchExport' ||
+          modal.type === 'convertFiles') && (
+          <FileBatch kind={modal.type} tab={tab} dismiss={dismiss} />
+        )}
+
       {modal?.type === 'rename' && doc && <Rename id={modal.id} doc={doc} dismiss={dismiss} />}
       {modal?.type === 'preferences' && (
         <Preferences dismiss={dismiss} manage={() => show({ type: 'recovery' })} />

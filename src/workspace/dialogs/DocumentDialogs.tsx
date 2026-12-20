@@ -11,7 +11,7 @@ import {
   type RasterDocument,
 } from '../../core/document/model'
 import { presets, type PresetKey } from '../../core/document/presets'
-import { download, exportImage, sideLimit, type Format } from '../../engines/file/images'
+import { sideLimit } from '../../engines/file/images'
 
 interface Props {
   dismiss: () => void
@@ -169,71 +169,6 @@ export function NewDocument({ preset, dismiss }: Props & { preset: PresetKey }) 
           </button>
         </footer>
       </form>
-    </Dialog>
-  )
-}
-export function ExportDialog({ doc, dismiss }: Props & { doc: RasterDocument }) {
-  const t = useText()
-  const [format, setFormat] = useState<Format>('png')
-  const [quality, setQuality] = useState(92)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState(false)
-  async function save() {
-    setBusy(true)
-    try {
-      download(await exportImage(doc, format, quality / 100), doc.name, format)
-      dismiss()
-    } catch {
-      setError(true)
-      setBusy(false)
-    }
-  }
-  return (
-    <Dialog title={t.export} dismiss={busy ? undefined : dismiss}>
-      <p>
-        {doc.name} · {doc.width} × {doc.height} px
-      </p>
-      <label>
-        {t.format}
-        <select
-          disabled={busy}
-          value={format}
-          onChange={(e) => setFormat(e.target.value as Format)}
-        >
-          <option value="png">PNG</option>
-          <option value="jpeg">JPEG</option>
-        </select>
-      </label>
-      {format === 'jpeg' && (
-        <>
-          <label>
-            {t.quality} · {quality}%
-            <input
-              type="range"
-              min="1"
-              max="100"
-              value={quality}
-              disabled={busy}
-              onChange={(e) => setQuality(Number(e.target.value))}
-            />
-          </label>
-          <p>{t.jpegHint}</p>
-        </>
-      )}
-      <p>{t.noSave}</p>
-      {error && (
-        <p className="warning" role="alert">
-          {t.exportError}
-        </p>
-      )}
-      <footer>
-        <button onClick={dismiss} disabled={busy}>
-          {t.cancel}
-        </button>
-        <button className="primary" disabled={busy} onClick={save}>
-          {busy ? t.exporting : t.export}
-        </button>
-      </footer>
     </Dialog>
   )
 }

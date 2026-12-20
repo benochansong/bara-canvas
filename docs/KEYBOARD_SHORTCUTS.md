@@ -11,3 +11,7 @@ V selects Move. Ctrl+Alt+T opens Free Transform. Ctrl+T also works if the browse
 ## 008 · Image processing and crop
 
 C enters Crop. Ctrl+Alt+I opens Image Size. Ctrl+Alt+C opens Canvas Size. Crop uses X to swap, O to cycle guides, Shift+O to turn them, arrows for 1 px or Shift for 10 px, Alt-drag for centered sizing and Space to pan. Enter applies, Escape cancels. The Shortcut Editor remaps the three entry points.
+
+## 009 · File import, export and interoperability
+
+Ctrl/Cmd+Alt/Option+Shift+S opens Export As. Ctrl/Cmd+C copies the selected image. Ctrl/Cmd+V uses the native paste event for images. Editable fields and ongoing composition retain normal text handling. File → Export and Edit provide menu access if a browser intercepts a shortcut.

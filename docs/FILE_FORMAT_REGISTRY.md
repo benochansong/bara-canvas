@@ -1,0 +1,5 @@
+# File format registry
+
+`src/engines/file/registry.ts` is the common list for HTML input, native picker filters, Export As and Batch Export. Each row declares display name, extensions, MIME type, signature, codec route, features, support class and size cap. Project save uses a dedicated path. Codec routes reference dispatchers in pipeline and codec.worker. Availability is checked in the browser via actual encoding, content inspection and decoding of four-pixel-wide probes. The browser's native AVIF MIME return is checked separately. Format detection uses the file data and reports conflicting extensions or MIME types. TGA has no reliable initial magic and requires structural validation.
+
+To add a codec, define its registry entry, guarded reader, decoder and optional encoder. Provide bounded work, output readback and failure tests with truncated data. Update [compatibility](FILE_COMPATIBILITY.md) and license notices. Check both dev and built worker URLs. A file extension or a successful canvas call alone cannot establish support.

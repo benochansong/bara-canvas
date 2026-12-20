@@ -1,3 +1,6 @@
+import { openSources } from '../services/lifecycle'
+import { requestEdit } from '../engines/image/controller'
+import { current } from '../stores/workspace'
 import { cropKey, image } from '../engines/image/controller'
 import { moveKey, move } from '../engines/transform/session'
 import { chord } from '../workspace/layout/shortcuts'
@@ -43,6 +46,7 @@ export function useKeys(menus: Menus, blocked: boolean, dirty: boolean) {
         .find((item) =>
           shortcut === 'Ctrl+Y' && e.ctrlKey ? item.key === 'redo' : item.shortcut === shortcut,
         )
+      if (item?.key === 'pasteImage' && shortcut === 'Ctrl+V') return
       if (item) {
         e.preventDefault()
         if (!item.disabled && (item.key === 'moveUp' || item.key === 'moveDown')) {
@@ -56,6 +60,24 @@ export function useKeys(menus: Menus, blocked: boolean, dirty: boolean) {
         if (!e.repeat) hand(true)
       }
     }
+    function paste(e: ClipboardEvent) {
+      if (
+        blocked ||
+        e.defaultPrevented ||
+        (e.target instanceof HTMLElement &&
+          e.target.closest('input,textarea,select,[contenteditable]'))
+      )
+        return
+      const files = Array.from(e.clipboardData?.files ?? []).filter((f) =>
+        f.type.startsWith('image/'),
+      )
+      if (!files.length) return
+      e.preventDefault()
+      const action = menus.edit?.find((m) => m.key === 'pasteImage')
+      if (!action?.disabled)
+        requestEdit(() => void openSources(files, !!current(useWorkspace.getState())))
+    }
+    window.addEventListener('paste', paste)
     function up(e: KeyboardEvent) {
       gesture.current = ''
       if (e.code === 'Space') hand(false)
@@ -68,6 +90,7 @@ export function useKeys(menus: Menus, blocked: boolean, dirty: boolean) {
     window.addEventListener('blur', blur)
     return () => {
       window.removeEventListener('keydown', down)
+      window.removeEventListener('paste', paste)
       window.removeEventListener('keyup', up)
       window.removeEventListener('blur', blur)
     }

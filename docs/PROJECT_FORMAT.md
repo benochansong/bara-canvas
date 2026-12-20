@@ -39,3 +39,7 @@ The 1.0.0 envelope adds required capability transformV1 when a layer carries tra
 ## 008 · Image processing and crop
 
 Version 1.0.0 retains the original source dimensions. canvasGeometry is required for transformed solid backgrounds whose extents can differ from document bounds. Their projected outlines are filled in document coordinates. The visible origin is always (0,0). Each leaf already includes the change of origin. Metadata geometryVersion, lastMapping, lastCrop and displayUnit annotate edits only. Never reapply these values. Missing resolution and unit default to 72 and ppi. Pending crop and resampling jobs stay outside project data.
+
+## 009 · File import, export and interoperability
+
+Format 1.0.0 remains unchanged. Image and PSD imports produce normalized RGB8 images and optional string metadata. Cropped bounds and source geometry remain editable in native documents. See [metadata](IMAGE_METADATA.md) and [color](COLOR_PROFILES.md). Exported raster and PSD copies cannot substitute for native saves.

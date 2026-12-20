@@ -1,0 +1,5 @@
+# Import images
+
+Use File → Open, drag files, or choose File → Preview & Import for an explicit review of regular images. A format mismatch, higher precision, animation, CMYK, PSD, SVG, icons and multipage TIFF request review. The preview represents the initial page or icon. The selected page determines the loaded pixels. SVG uses viewBox, px dimensions, desired scale, alpha or matte and document PPI. Scripts, event handlers, embedded data, styles, external URLs and foreign objects are rejected before blob decoding. Text depends on available local fonts.
+
+File → Open as Layers uses the first successful image as a new canvas. Place Image offers original, fit or fill geometry, centered, top-left or custom coordinates. Shift-drop and the Layer menu use a centered placement. Originals remain intact outside the canvas. Explicit paste inserts image files or creates a new tab. File → New from Clipboard uses browser permission. Clipboard or native picker refusal leaves Open and downloads available. Recent entries are native projects and recovery records.

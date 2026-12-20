@@ -41,3 +41,7 @@ The [transform engine](TRANSFORM_ENGINE.md) previews immutable geometry separate
 ## 008 · Image processing and crop
 
 [Image processing](IMAGE_SIZE_ENGINE.md) uses pure geometry and explicit transactional worker jobs. The [crop](CROP_ENGINE.md) and transform sessions share matrix, viewport and history infrastructure. Raster batch work is isolated from open documents.
+
+## 009 · File import, export and interoperability
+
+[BARA File Engine](FILE_ENGINE.md) owns detection, bounded decoders and exported copies. Keep native saves in the existing project lifecycle. [Image import](IMAGE_IMPORT.md) · [Image export](IMAGE_EXPORT.md) · [Registry](FILE_FORMAT_REGISTRY.md).

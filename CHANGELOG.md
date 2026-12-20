@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.0-alpha · PHASE 009
+
+- Open layered PSD, TIFF pages, SVG and icons. Export As compares real encoded bytes with the source. File → Automate handles conversion. Export layers and [game assets](docs/GAME_ASSET_EXPORT.md) individually or in ZIP files. See the [format matrix](docs/FILE_COMPATIBILITY.md), [file engine](docs/FILE_ENGINE.md) and [license inventory](docs/THIRD_PARTY_LICENSES.md).
+
 ## 0.8.0-alpha · PHASE 008
 
 - Use Image for image and canvas dimensions, resolution, rotation, Trim and Reveal All. C starts a non-destructive crop with straightening and perspective correction. File → Batch Resize processes local files sequentially.

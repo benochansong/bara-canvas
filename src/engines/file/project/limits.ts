@@ -28,7 +28,7 @@ export function validName(name: string) {
 }
 export function defaultName(name: string) {
   const base = name
-    .replace(/\.(?:png|webp|jpe?g|bcanvas)$/i, '')
+    .replace(/\.(?:png|webp|jpe?g|tiff?|tga|gif|avif|bmp|svg|ico|psd|bcanvas)$/i, '')
     .replace(/[<>:"/\\|?*]/g, '-')
     .trim()
     .slice(0, 215)

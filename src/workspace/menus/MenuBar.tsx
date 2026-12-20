@@ -9,6 +9,7 @@ import { useWorkspace, current } from '../../stores/workspace'
 
 export interface MenuItem {
   title?: string
+  section?: 'automate' | 'exportGroup'
   key: TextKey
   run?: (gesture?: string) => void
   shortcut?: string
@@ -19,7 +20,12 @@ export interface MenuItem {
 export type Menus = Partial<Record<TextKey, MenuItem[]>>
 export function MenuBar({ menus, preferences }: { menus: Menus; preferences: () => void }) {
   const t = useText()
-  const [open, setOpen] = useState<TextKey>()
+  const [section, enter] = useState<MenuItem['section']>()
+  const [open, change] = useState<TextKey>()
+  function setOpen(key?: TextKey) {
+    change(key)
+    enter(undefined)
+  }
   const ref = useRef<HTMLElement>(null)
   const tab = useWorkspace(current)
   const doc = tab?.doc
@@ -52,14 +58,30 @@ export function MenuBar({ menus, preferences }: { menus: Menus; preferences: () 
             </button>
             {key === open && (
               <div className="dropdown" role="menu">
-                {menus[key]!.map((item) => (
+                {section && (
+                  <button role="menuitem" onClick={() => enter(undefined)}>
+                    ‹ {t[key]} · {t[section]}
+                  </button>
+                )}
+                {menus[key]!.flatMap((item, i, all) => {
+                  if (section)
+                    return item.section === section ||
+                      (section === 'automate' && item.key === 'batchResize')
+                      ? [item]
+                      : []
+                  if (!item.section) return [item]
+                  const id = item.section
+                  return i === all.findIndex((row) => row.section === id)
+                    ? [{ key: id, title: t[id] + '  ›', run: () => enter(id) } as MenuItem]
+                    : []
+                }).map((item) => (
                   <button
                     role="menuitem"
                     key={item.key}
                     disabled={!item.run || item.disabled}
                     className={item.divider ? 'divider' : ''}
                     onClick={() => {
-                      setOpen(undefined)
+                      if (item.key !== 'automate' && item.key !== 'exportGroup') setOpen(undefined)
                       item.run?.()
                     }}
                   >

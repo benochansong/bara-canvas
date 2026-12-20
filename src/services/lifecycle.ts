@@ -1,11 +1,12 @@
 import { Transaction } from '../core/commands/transaction'
-import { layerEdit } from '../core/commands/layers'
+import { Command, layerEdit } from '../core/commands/layers'
 import { plan } from '../core/layer/operations'
 import { startWork, endWork } from './history'
 import { create } from 'zustand'
 import { markSaved } from '../core/history/timeline'
-import { estimatedMiB, type RasterDocument } from '../core/document/model'
-import { loadImage, sideLimit } from '../engines/file/images'
+import { type RasterDocument } from '../core/document/model'
+import { importImage, place, releaseDoc, type Placement } from '../engines/file/importer'
+import { sideLimit } from '../engines/file/images'
 import { deserialize, serialize, type Stage } from '../engines/file/project/io'
 import { MAX_DECODED, MAX_LAYERS, check } from '../engines/file/project/limits'
 import { messages, type TextKey } from '../i18n'
@@ -27,8 +28,15 @@ interface Operation {
   prompt?: Prompt
   progress?: { stage: Stage; name: string; abort?: () => void }
   notices: string[]
+  receipt?: string
 }
 export const useOperation = create<Operation>(() => ({ busy: false, notices: [] }))
+let receiptTimer: ReturnType<typeof setTimeout>
+export function receipt(receipt: string) {
+  clearTimeout(receiptTimer)
+  useOperation.setState({ receipt })
+  receiptTimer = setTimeout(() => useOperation.setState({ receipt: undefined }), 3200)
+}
 export function notice(text: string) {
   useOperation.setState((s) => ({ notices: [...s.notices, text] }))
 }
@@ -36,6 +44,8 @@ export function errorMessage(error: unknown, fallback: TextKey) {
   const t = messages()
   const code = error instanceof Error ? error.message : ''
   const known: TextKey[] = [
+    'unsafeSvg',
+    'noPixels',
     'unsupported',
     'decodeError',
     'invalidProject',
@@ -188,40 +198,38 @@ export function closeDocuments(ids: string[]) {
   })
 }
 export type Source = File | FileSystemFileHandle | Recovery
-function insertLayer(opened: RasterDocument, tx: Transaction) {
-  const layer = opened.layers[1]!
+function insertLayer(opened: RasterDocument, tx: Transaction, placement: Placement) {
   const active = tx.current
-  if (
-    active.doc.layers.length >= MAX_LAYERS ||
-    imageIds(active.doc).size >= 64 ||
-    resources.bytes(active.doc) + resources.bytes(opened) > MAX_DECODED
-  ) {
-    if (layer.resourceId) resources.release(layer.resourceId)
-    throw new Error('tooLarge')
-  }
-  try {
-    const command = plan(active.doc, active.selected, {
-      kind: 'insert',
-      layer: {
-        ...layer,
-        x: Math.floor((active.doc.width - layer.width) / 2),
-        y: Math.floor((active.doc.height - layer.height) / 2),
-      },
-    })
-    check(command, 'historyError')
-    tx.executeCommand(layerEdit(active, command))
-  } catch (e) {
-    if (layer.resourceId) resources.release(layer.resourceId)
-    throw e
+  const layers = place(opened, active.doc, placement)
+  check(
+    layers.length &&
+      layers.length + active.doc.layers.length <= MAX_LAYERS &&
+      imageIds(active.doc).size + imageIds(opened).size <= 64 &&
+      resources.bytes(active.doc) + resources.bytes(opened) <= MAX_DECODED,
+    'tooLarge',
+  )
+  const command = plan(active.doc, active.selected, { kind: 'insert', layer: layers.at(-1)! })
+  check(command, 'historyError')
+  if (layers.length === 1) tx.executeCommand(layerEdit(active, command))
+  else {
+    const top = command.after.layers.find((l) => l.id === layers.at(-1)!.id)!
+    const next = command.after.layers.flatMap((l) =>
+      l === top ? layers.map((row) => ({ ...row, parentId: row.parentId ?? top.parentId })) : [l],
+    )
+    const doc = { ...active.doc, layers: next, activeLayerId: top.id }
+    const edit = new Command('insert', active, { doc, selected: [top.id] })
+    edit.validate(active)
+    tx.executeCommand(edit)
   }
 }
-export function openSources(sources: Source[], insert = false) {
+export function openSources(sources: Source[], insert = false, settings = false, asLayers = false) {
   return sequence(async () => {
     const tab = insert ? current(useWorkspace.getState()) : undefined
     const tx = new Transaction(),
       staged: string[] = []
     let done = false
     if (insert && !tab) return
+    let first: RasterDocument | undefined
     if (tab) {
       startWork(tab, tx.id)
       tx.beginTransaction(tab)
@@ -234,9 +242,11 @@ export function openSources(sources: Source[], insert = false) {
         try {
           const file = source instanceof File ? source : (backup?.file ?? (await handle!.getFile()))
           const controller = new AbortController()
-          if (backup || /\.bcanvas$/i.test(source.name)) {
+          const zip = new Uint8Array(await file.slice(0, 4).arrayBuffer())
+          const native = /\.bcanvas$/i.test(source.name)
+          if (backup || native || (zip[0] === 80 && zip[1] === 75)) {
             failure = 'invalidProject'
-            check(!insert)
+            check(!insert && !asLayers)
             const { doc, view, preview } = await deserialize(
               file,
               controller.signal,
@@ -244,23 +254,38 @@ export function openSources(sources: Source[], insert = false) {
             )
             const options = backup
               ? { view, recovered: true, session: backup.id }
-              : { view, fileName: source.name, fileSize: file.size, handle }
+              : {
+                  view,
+                  fileName: native ? source.name : undefined,
+                  fileSize: file.size,
+                  handle: native ? handle : undefined,
+                }
             useWorkspace.getState().add({ ...doc, dirty: !!backup }, options)
-            if (!backup) await remember(doc, preview, file.size, source.name, handle)
+            if (!backup && native) await remember(doc, preview, file.size, source.name, handle)
+            if (!native && !backup)
+              notice(source.name + ' — ' + messages().detectedFormat + ' .bcanvas')
           } else {
             failure = 'decodeError'
             progressFor(source.name, controller)('decoding')
-            const doc = await loadImage(
+            const result = await importImage(
               file as File,
-              (size) =>
-                estimatedMiB(size) < 128 ||
-                confirm(messages().memory + ' ' + estimatedMiB(size) + ' MiB'),
               controller.signal,
+              insert || asLayers,
+              settings,
             )
-            if (doc) {
-              if (insert) {
-                insertLayer(doc, tx)
+            for (const doc of result.docs) {
+              if (asLayers && !first) {
+                first = { ...doc, dirty: true }
+                tx.beginTransaction({ doc: first, selected: [first.activeLayerId] })
                 staged.push(...imageIds(doc))
+              } else if (insert || asLayers) {
+                try {
+                  insertLayer(doc, tx, result.placement)
+                  staged.push(...imageIds(doc))
+                } catch (e) {
+                  releaseDoc(doc)
+                  throw e
+                }
               } else useWorkspace.getState().add(doc)
             }
           }
@@ -270,6 +295,11 @@ export function openSources(sources: Source[], insert = false) {
         } finally {
           useOperation.setState({ progress: undefined })
         }
+      }
+      if (first) {
+        const { doc } = tx.current
+        tx.commitTransaction()
+        useWorkspace.getState().add(doc)
       }
       if (tab) {
         const command = tx.commitTransaction()

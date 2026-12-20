@@ -136,7 +136,7 @@ export function OpenDialog({ browse, dismiss, recent }: { recent: boolean } & Pr
       >
         <FolderOpen />
         {t.browse}
-        <small>.bcanvas · PNG · JPEG · WebP</small>
+        <small>.bcanvas · PNG · JPEG · WebP · PSD · TIFF · SVG…</small>
       </button>
       <Recents browse={browse} dismiss={dismiss} />
     </Dialog>
@@ -188,6 +188,9 @@ export function RecoveryCenter({ dismiss }: Props) {
 }
 
 import { HistorySettings } from '../panels/history/Settings'
+import { formats } from '../../engines/file/registry'
+import { fileStats } from '../../engines/file/pipeline'
+import { QuickPreferences } from './files/Options'
 import { DisplayPreferences } from './Display'
 export function Preferences({ dismiss, manage }: Props & { manage: () => void }) {
   const t = useText()
@@ -207,6 +210,22 @@ export function Preferences({ dismiss, manage }: Props & { manage: () => void })
         <Language />
       </div>
       <DisplayPreferences />
+      <QuickPreferences />
+      <details className="display-prefs">
+        <summary>{t.fileDiagnostics}</summary>
+        <p>
+          Workers {fileStats.workers} · ✓ {fileStats.completed} · × {fileStats.failed} ·{' '}
+          {fileStats.ms.toFixed()} ms
+        </p>
+        {formats.map((f) => (
+          <div className="setting" key={f.id}>
+            {f.name} · {t[f.status]}
+            <small>
+              {f.maximum}px · {f.compression}
+            </small>
+          </div>
+        ))}
+      </details>
       <details className="display-prefs">
         <summary>{t.historySettings}</summary>
         <HistorySettings />
@@ -340,6 +359,45 @@ export function Information({ tab, dismiss }: Props & { tab: Tab }) {
   return (
     <Dialog title={t.info} dismiss={dismiss}>
       {preview && <Thumbnail blob={preview} />}
+      <div className="setting">
+        {t.physicalPrint}
+        <span>
+          {(doc.width / doc.resolution).toFixed(2)} × {(doc.height / doc.resolution).toFixed(2)} in
+        </span>
+      </div>
+      {doc.metadata.format && (
+        <details open>
+          <summary>
+            {t.metadata} · {doc.metadata.format}
+          </summary>
+          <p>
+            {doc.metadata.sourceMode} {doc.metadata.sourceDepth} bit · {doc.metadata.sourceSize} B ·{' '}
+            {doc.metadata.profile} · α {doc.metadata.alpha} · {doc.metadata.density} PPI
+          </p>
+          {Object.entries(doc.metadata)
+            .filter(([k]) =>
+              [
+                'author',
+                'copyright',
+                'model',
+                'date',
+                'software',
+                'gps',
+                'exif',
+                'iptc',
+                'xmp',
+                'orientation',
+              ].includes(k),
+            )
+            .map(([k, v]) => (
+              <div className="setting" key={k}>
+                {k}
+                <span>{v}</span>
+              </div>
+            ))}
+          <p>{t.profileNote}</p>
+        </details>
+      )}
       {rows.map(([label, value]) => (
         <div className="setting" key={label}>
           {label}

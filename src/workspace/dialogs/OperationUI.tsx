@@ -1,3 +1,4 @@
+import { useImport } from '../../engines/file/importer'
 import { useState } from 'react'
 import { X } from 'lucide-react'
 import { Dialog } from '../../components/Dialog'
@@ -34,7 +35,8 @@ function DownloadName({ name, finish }: { name: string; finish: (answer: string 
   )
 }
 export function OperationUI() {
-  const { prompt, progress, notices } = useOperation()
+  const importing = useImport((s) => !!s.request)
+  const { prompt, progress, notices, receipt } = useOperation()
   const errors = useLibrary((s) => s.errors)
   const t = useText()
   const cancel = () => prompt?.finish(null)
@@ -64,6 +66,7 @@ export function OperationUI() {
           )}
         </Dialog>
       ) : (
+        !importing &&
         progress && (
           <div className="file-progress" role="status">
             <span>{progress.name}</span>
@@ -72,6 +75,11 @@ export function OperationUI() {
             {progress.abort && <button onClick={progress.abort}>{t.cancel}</button>}
           </div>
         )
+      )}
+      {receipt && (
+        <div role="status" className="file-receipt">
+          {receipt}
+        </div>
       )}
       {!!alerts.length && (
         <div className="toast" role="alert">

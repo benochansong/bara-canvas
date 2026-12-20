@@ -2,7 +2,7 @@
 
 **DIGITAL IMAGE STUDIO** · Imagine. Create. Transform.
 
-Desktop browser raster editor · 0.8.0-alpha. The app processes images locally.
+Desktop browser raster editor · 0.9.0-alpha. The app processes images locally.
 
 ## Run locally
 
@@ -20,8 +20,8 @@ Open the localhost URL printed by Vite. Use a current desktop Chrome browser for
 - Window → History opens the timeline. Click an entry or use arrows and Enter. Ctrl/Cmd+Z undoes, Ctrl/Cmd+Shift+Z or Ctrl+Y redoes. Use Edit to make a session snapshot. Closing or recovering a tab starts fresh. [History](docs/HISTORY_ENGINE.md) · [Phase 005](docs/PHASE_005_REPORT.md).
 
 - Create a document from File or choose one of seven size presets. RGB 8-bit pixels only. Each side is 1–8192 px, reduced to 4096 when a device reports 2 GB RAM or less. A buffer of 128 MiB or more triggers a warning. Browser and GPU limits still apply.
-- Open or drop local .bcanvas, PNG, JPEG or WebP files. Each opens in a separate tab. Use H or Space to pan, Z to zoom, Alt-click to zoom out, or the wheel. View includes fit and actual size. Help lists shortcuts. Browser-reserved shortcuts may require the menu.
-- Select layers, double-click to rename, toggle visibility, undo or redo. Export visible layers at native resolution as PNG with transparency or JPEG with a white matte and adjustable quality.
+- Open or drop .bcanvas or [supported image files](docs/FILE_COMPATIBILITY.md). Each opens in a separate tab. Use H or Space to pan, Z to zoom, Alt-click to zoom out, or the wheel. View includes fit and actual size. Help lists shortcuts. Browser-reserved shortcuts may require the menu.
+- Select layers, double-click to rename, toggle visibility, undo or redo. Export visible layers at native resolution or set a separate output size in Export As.
 - Layer → Import Image as Layer or Shift-drop places images at the center of the current document. Ctrl/Cmd-click toggles selection. Shift-click selects ranges. Use Ctrl/Cmd + G to group, J with Ctrl/Cmd to duplicate and Alt-click an eye for Solo. Use the layer menu for labels, merging and thumbnail size. [Layer guide](docs/LAYER_SYSTEM.md) · [Phase 004](docs/PHASE_004_REPORT.md). File → Duplicate Document creates an independent copy.
 - Save with Ctrl/Cmd + S. Save As uses Ctrl/Cmd + Shift + S. On supporting browsers the file picker selects a target and subsequent saves request overwrite confirmation. Other browsers download a .bcanvas file. Confirm the download only after it succeeds. Save All processes dirty tabs in order and stops on cancellation.
 - Auto saves run every minute by default in this browser. Preferences controls the interval, recovery prompt and recent list. Recovery copies do not update your manual project. Recent entries may need you to select the original file again.
@@ -47,6 +47,10 @@ Use V for canvas selection, drag, duplication, snapping and alignment. Edit → 
 ## Image processing and crop
 
 Use Image for image and canvas dimensions, resolution, rotation, Trim and Reveal All. C starts a non-destructive crop with straightening and perspective correction. File → Batch Resize processes local files sequentially. [Phase 008](docs/PHASE_008_REPORT.md).
+
+## File import, export and interoperability
+
+Open layered PSD, TIFF pages, SVG and icons. Export As compares real encoded bytes with the source. File → Automate handles conversion. Export layers and [game assets](docs/GAME_ASSET_EXPORT.md) individually or in ZIP files. See the [format matrix](docs/FILE_COMPATIBILITY.md), [file engine](docs/FILE_ENGINE.md) and [license inventory](docs/THIRD_PARTY_LICENSES.md). [Phase 009](docs/PHASE_009_REPORT.md).
 
 ## Verification
 

@@ -1,3 +1,4 @@
+import { rasters } from '../engines/file/registry'
 import { check, defaultName, validName } from '../engines/file/project/limits'
 import type { Tab } from '../stores/workspace'
 
@@ -22,8 +23,8 @@ export function pickFiles() {
     types: [
       ...types,
       {
-        description: 'PNG, JPEG, WebP',
-        accept: { 'image/png': ['.png'], 'image/jpeg': ['.jpg', '.jpeg'], 'image/webp': ['.webp'] },
+        description: rasters.map((r) => r.name).join(' · '),
+        accept: Object.fromEntries(rasters.map((r) => [r.mime, r.extensions.map((s) => '.' + s)])),
       },
     ],
   })

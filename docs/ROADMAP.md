@@ -114,3 +114,7 @@ Canvas selection and source-preserving affine and perspective transforms deliver
 ## 008 · Image processing and crop
 
 Document sizing, print units, resampling, crop, straightening, perspective correction, trim and batch resizing delivered. Phase 009 should extend file import, export, metadata and validated format support.
+
+## 009 · File import, export and interoperability
+
+Phase 010 should exercise cross-engine workflows, large and malformed files, resource disposal, shortcuts, browser compatibility and recovery before an alpha candidate.

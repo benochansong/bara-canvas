@@ -25,3 +25,7 @@ Validate the full projected quad before preview and file acceptance. Keep edits 
 ## 008 · Image processing and crop
 
 Separate document bounds from source dimensions. Validate size, memory and geometry before committing. Sample alpha-weighted pixels from original sources, release staged resources on error and never transfer an active bitmap. Test nearest blocks, hidden RGB, density fields, cancellation and reopen.
+
+## 009 · File import, export and interoperability
+
+Require signature and size checks before importing. Verify encoder MIME, bytes and dimensions. Keep native history and dirty state independent of export. For codecs record license texts, negative fixtures and explicit limitations. Avoid remote processing.

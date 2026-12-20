@@ -21,6 +21,7 @@ export interface MenuItem {
     | 'relations'
     | 'clipPreview'
     | 'blendTools'
+    | 'styleTools'
   key: TextKey
   run?: (gesture?: string) => void
   shortcut?: string

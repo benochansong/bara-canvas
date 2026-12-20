@@ -1,4 +1,4 @@
-# BARA CANVAS 1.3.0-alpha · Getting started
+# BARA CANVAS 1.4.0-alpha · Getting started
 
 Use a current desktop browser at 1280 × 720 or larger. Keep the original files. Alpha works locally and stores recovery copies in this browser profile.
 
@@ -24,3 +24,7 @@ Select two layers and choose Layer → Link Layers for shared motion. Select a t
 ## PHASE 013
 
 Open Layer → Blending Options. Choose a mode, split either slider with Alt-drag, inspect Combined Coverage and apply. Save advanced settings in .bcanvas. Shift + plus or minus cycles modes.
+
+## PHASE 014
+
+Open Layer → Layer Style or use ƒx in the Layers panel. Click a preset or add an overlay, then compare with Preview. OK records one edit. Layer Style Tools copies, pastes and scales effects. A .bstyle file includes custom tiles.

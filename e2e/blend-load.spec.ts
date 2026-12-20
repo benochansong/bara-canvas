@@ -174,7 +174,7 @@ test('B–F · design studies, full tile sweep and resource lifecycle', async ({
       blending: u,
     }
     await timed('group', () =>
-      show(layer(base, group, { ...fine, parentId: group.id, blending: b })),
+      show(layer(base, { ...fine, parentId: group.id, blending: b }, group)),
     )
     await timed('effects', () =>
       show(

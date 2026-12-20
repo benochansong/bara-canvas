@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0-alpha · PHASE 014
+
+Added independent layer styles, gradient and pattern editors, reusable .bstyle libraries and per-document lighting.
+
+[Korean validation report](docs/PHASE_014_REPORT.md)
+
 ## 1.3.0-alpha · PHASE 013
 
 Added 27 verified blend modes, conditional channel ranges, coverage previews, local presets and background-aware export.

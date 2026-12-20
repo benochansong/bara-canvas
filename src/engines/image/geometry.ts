@@ -1,3 +1,4 @@
+import { scaled } from '../styles/model'
 import { type RasterDocument } from '../../core/document/model'
 import { layerDefaults, type Layer } from '../../core/layer/model'
 import type { Size, Bounds, Point } from '../../core/types/geometry'
@@ -50,6 +51,11 @@ export function resizedDocument(doc: RasterDocument, to: Size, fit: Fit, ppi: nu
   const { scale: s, x, y, output } = layout(doc, to, fit)
   checkSize(output, ppi)
   const result = reframe(doc, output, mul(translate(x, y), scale(s.width, s.height)))
+  const ratio = Math.sqrt(s.width * s.height)
+  if (result !== doc && ratio !== 1)
+    result.layers = result.layers.map((l) =>
+      l.style?.withGeometry ? { ...l, style: scaled(l.style, ratio) } : l,
+    )
   return ppi === doc.resolution ? result : { ...result, resolution: ppi }
 }
 export function displacement(before: Size, after: Size, anchor: number) {

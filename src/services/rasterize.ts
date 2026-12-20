@@ -66,6 +66,7 @@ export async function rasterize(tab: Tab, op: RasterAction, documentBounds = fal
         blendMode: 'normal',
         blending: undefined,
         visible: true,
+        style: transform ? undefined : l.style,
         fillOpacity: transform ? 1 : l.fillOpacity,
       }
       const sub = framed(
@@ -91,6 +92,7 @@ export async function rasterize(tab: Tab, op: RasterAction, documentBounds = fal
       label: l.label,
       metadata: { ...l.metadata },
       effects: undefined,
+      style: fx || transform ? l.style : undefined,
       x,
       y,
       contentRevision: l.contentRevision + 1,

@@ -1,3 +1,4 @@
+import { useStyles } from '../workspace/panels/styles/Editor'
 import { useBlending } from '../workspace/panels/blending/Blending'
 import { useRelations, PreviewExit } from '../workspace/panels/layers/Relations'
 import { Isolation, useAdvanced } from '../workspace/panels/layers/Advanced'
@@ -118,6 +119,7 @@ export function App() {
   const rename = (id: string) => show({ type: 'rename', id })
   const close = (id: string) => void closeDocuments([id])
   const advanced = useAdvanced(tab)
+  const styles = useStyles(tab)
   const blending = useBlending(tab)
   const relations = useRelations(tab, () => show({ type: 'exportSelected' }))
   const layers = useLayerMenus(tab, rename, () => insert.current?.click(), busy)
@@ -259,6 +261,7 @@ export function App() {
     layer: [
       ...layers.menu.slice(0, 6),
       ...blending.menu,
+      ...styles.menu,
       ...relations.menu,
       ...layers.menu.slice(6),
       ...advanced.menu,
@@ -357,6 +360,7 @@ export function App() {
     !!modal ||
       !!ui.modal ||
       !!prompt ||
+      !!styles.dialog ||
       !!blending.dialog ||
       !!relations.dialog ||
       !!advanced.dialog ||
@@ -490,6 +494,7 @@ export function App() {
       <HistoryDialogs />
       {layers.dialog}
       {advanced.dialog}
+      {styles.dialog}
       {blending.dialog}
       {relations.dialog}
       {(modal?.type === 'open' || modal?.type === 'recent') && (

@@ -1,3 +1,4 @@
+import { copyStyle } from '../../engines/styles/model'
 import { copyLinks, trimLinks } from './links'
 import { reconcileClips, Chains } from './clipping'
 import { cloneEffects } from './effects'
@@ -175,6 +176,7 @@ export function plan(doc: RasterDocument, selected: string[], edit: Edit, ids = 
       for (const item of tree.branch(l))
         block.push({
           ...item,
+          ...(item.style ? { style: copyStyle(item.style) } : {}),
           ...(item.effects ? { effects: cloneEffects(item.effects) } : {}),
           name: item === l ? name : item.name,
           clip: item.clip

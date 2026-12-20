@@ -57,3 +57,7 @@ App 1.2.0-alpha retains .bcanvas and .bworkspace 1.0.0. The manifest requires la
 ## Phase 013
 
 The 1.0.0 envelope requires advancedBlendV1 if layers or appearance comps use a new mode or a blending record. Old records default to neutral output and full ranges. Validate the [versioned ranges](BLEND_IF.md) before opening. No layout migration.
+
+## Phase 014
+
+layerStyleV1 covers layer and comp styles and document globalLight. The archive version stays at 1.0.0. Embedded pattern data is validated before rendering.

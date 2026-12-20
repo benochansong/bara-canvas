@@ -1,3 +1,4 @@
+import { styleSchema, lightSchema } from '../../styles/model'
 import { blendingSchema, active } from '../../blend/settings'
 import { clipSchema } from '../../../core/layer/clipping'
 import { linksSchema, linkIndex } from '../../../core/layer/links'
@@ -69,6 +70,7 @@ const documentSchema = z.strictObject({
   activeLayerId: id,
   links: linksSchema.optional(),
   comps: z.array(compSchema).min(1).max(100).optional(),
+  globalLight: lightSchema.optional(),
   activeComp: id.optional(),
   createdAt: time,
   modifiedAt: time,
@@ -90,6 +92,7 @@ const base = {
   transformLock: z.boolean().default(false),
   effectLock: z.boolean().default(false),
   composition: z.enum(['isolated', 'passThrough']).optional(),
+  style: styleSchema.optional(),
   effects: stackSchema.optional(),
   clip: clipSchema.optional(),
   id,
@@ -204,6 +207,7 @@ export async function validate(files: Entries, limit: number) {
       const l = tree.byId.get(id)
       check(
         (s.visible !== undefined) === c.capture.visibility &&
+          (!s.style || c.capture.effects) &&
           !!s.effects === c.capture.effects &&
           !!s.appearance === c.capture.appearance &&
           !!s.position === (c.capture.position && s.type !== 'group'),
@@ -230,6 +234,7 @@ export async function validate(files: Entries, limit: number) {
       !!data.links ||
         comps.some((c) => c.capture.links !== undefined || c.capture.clipping !== undefined),
       comps,
+      !!data.globalLight,
     ).every((feature) => manifest.requiredFeatures.includes(feature)),
   )
   const view = workspaceSchema.parse(read(files, 'workspace.json'))

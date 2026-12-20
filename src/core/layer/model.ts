@@ -30,6 +30,7 @@ interface LayerBase extends Bounds {
   opacity: number
   fillOpacity: number
   schemaVersion: 1
+  style?: import('../../engines/styles/model').Style
   effects?: Effect[]
   clip?: ClipRef
   clipView?: ClipMode

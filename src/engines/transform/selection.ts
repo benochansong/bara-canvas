@@ -1,3 +1,4 @@
+import { scaled } from '../styles/model'
 import { resolveLinks, motionSets } from '../../core/layer/links'
 import type { EditState } from '../../core/commands/layers'
 import type { Layer } from '../../core/layer/model'
@@ -136,6 +137,8 @@ export function applyMatrix(
   const layers = state.doc.layers.map((l) => {
     if (!ids.has(l.id)) return l
     const next = transformed(l, m, leaves.length === 1 ? pivot : undefined)
+    if (l.style?.withGeometry && changing)
+      next.style = scaled(l.style, Math.sqrt(Math.abs(m[0] * m[4] - m[1] * m[3])))
     if (quality) next.interpolation = quality
     return next
   })

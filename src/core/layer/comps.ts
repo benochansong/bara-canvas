@@ -1,3 +1,4 @@
+import { styleSchema } from '../../engines/styles/model'
 import { active, blendingSchema } from '../../engines/blend/settings'
 import { clipSchema, Chains, reconcileClips } from './clipping'
 import { linksSchema, linkIndex, trimLinks } from './links'
@@ -39,6 +40,7 @@ const entry = z.strictObject({
   visible: z.boolean().optional(),
   position: position.optional(),
   appearance: appearance.optional(),
+  style: styleSchema.optional(),
   effects: stackSchema.optional(),
   clip: clipSchema.nullable().optional(),
 })
@@ -89,7 +91,9 @@ function read(l: Layer, c: Capture): z.infer<typeof entry> {
     ...(c.appearance
       ? { appearance: { opacity, fillOpacity, blendMode, blending: l.blending, composition } }
       : {}),
-    ...(c.effects ? { effects: effects ?? [] } : {}),
+    ...(c.effects
+      ? { effects: effects ?? [], ...(l.style ? { style: structuredClone(l.style) } : {}) }
+      : {}),
     ...(c.clipping ? { clip: l.clip ?? null } : {}),
   }
 }
@@ -162,13 +166,15 @@ export function materialize(doc: RasterDocument, c: LayerComp, commit = false): 
         structuredClone(s.appearance),
       )
     if (s.clip !== undefined) patch.clip = s.clip ?? undefined
+    if (s.effects) patch.style = structuredClone(s.style)
     if (s.effects) patch.effects = s.effects.length ? s.effects : undefined
     const next = { ...l, ...patch } as Layer
     if (JSON.stringify(read(l, c.capture)) === JSON.stringify(s)) return l
     normalized(matrix(next), next)
     requireLayer(
       next.composition !== 'passThrough' ||
-        (!next.effects?.length &&
+        (!next.style &&
+          !next.effects?.length &&
           next.opacity === 1 &&
           next.fillOpacity === 1 &&
           next.blendMode === 'normal' &&

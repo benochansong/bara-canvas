@@ -1,3 +1,4 @@
+import { styleSchema } from '../../engines/styles/model'
 import { active, blendingSchema } from '../../engines/blend/settings'
 import { modes } from './blend'
 import { layerDefaults, type Layer } from './model'
@@ -25,6 +26,7 @@ function register(
       modes.includes(l.blendMode) && (!l.blending || blendingSchema.safeParse(l.blending).success),
       'unsupportedFeature',
     )
+    if (l.style) requireLayer(styleSchema.safeParse(l.style).success, 'unsupportedFeature')
     if (l.effects) requireLayer(stackSchema.safeParse(l.effects).success, 'unsupportedFeature')
     if (l.composition === 'passThrough')
       requireLayer(
@@ -32,6 +34,7 @@ function register(
           l.fillOpacity === 1 &&
           l.blendMode === 'normal' &&
           !active(l.blending) &&
+          !l.style &&
           !l.effects?.length,
         'passLimit',
       )
@@ -134,7 +137,10 @@ export function assertTransition(tree: LayerTree, l: Layer, next: Layer) {
     l.label !== next.label
   )
     requireLayer(can.edit, 'protectedLayer')
-  if (JSON.stringify(l.effects ?? []) !== JSON.stringify(next.effects ?? []))
+  if (
+    l.style !== next.style ||
+    JSON.stringify(l.effects ?? []) !== JSON.stringify(next.effects ?? [])
+  )
     requireLayer(can.edit && tree.allowed(l, 'effects'), 'protectedLayer')
   layerRegistry[l.type].validate(next)
 }

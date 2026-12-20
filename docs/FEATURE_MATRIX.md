@@ -51,3 +51,7 @@
 ## 013 · 혼합
 
 [27종 표](BLEND_MODES.md), 분리 범위, 조건 미리보기, [채널](CHANNEL_BLENDING.md), 프로젝트 복원 및 PNG는 COMPLETE. PSD PARTIAL. 전용 GPU 경로 FOUNDATION ONLY.
+
+## Phase 014
+
+Color, Gradient, Pattern overlays COMPLETE. Shading parameters and margins FOUNDATION ONLY. PSD PARTIAL. [Style engine](LAYER_STYLE_ENGINE.md).

@@ -1,0 +1,292 @@
+dialog.style-editor {
+  width: min(870px, 96vw);
+  height: min(620px, 92vh);
+  padding: 14px;
+  background: var(--panel);
+  overflow: hidden;
+  font-size: 12px;
+  border-radius: 10px;
+}
+dialog.style-editor::backdrop {
+  background: #06091238;
+}
+dialog.style-editor header {
+  height: 34px;
+  padding: 0 0 8px;
+  margin: 0 0 10px;
+}
+dialog.style-editor h2 {
+  font-size: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.st-shell {
+  display: grid;
+  grid-template-columns: minmax(145px, 22%) minmax(0, 1fr) minmax(120px, 18%);
+  gap: 12px;
+  height: calc(100% - 45px);
+}
+.st-shell > aside,
+.st-shell > section {
+  overflow: auto;
+  min-width: 0;
+  scrollbar-width: thin;
+  padding: 4px;
+}
+.st-shell > aside {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.st-shell > aside > * {
+  flex: none;
+}
+.st-shell > section {
+  background: #0c101831;
+  border: 1px solid #79859941;
+  border-radius: 7px;
+  padding: 12px;
+}
+.st-shell h3 {
+  margin: 3px 0 13px;
+  font-size: 14px;
+}
+.style-editor .st-shell label,
+.st-actions,
+.st-entry,
+.st-num > div,
+.st-list > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 5px 0;
+  font-size: 12px;
+}
+.st-shell label select {
+  margin-left: auto;
+}
+.st-shell button,
+.st-shell input:not([type='checkbox'], [type='range']),
+.st-shell select {
+  min-width: 0;
+  max-width: 100%;
+  height: 28px;
+  font: inherit;
+  border: 1px solid #8493a739;
+  border-radius: 5px;
+  padding: 3px 7px;
+}
+.st-shell button:not(.primary) {
+  background: #8897ae12;
+}
+.st-shell button:hover:not(:disabled),
+.st-shell button[aria-pressed='true'] {
+  background: #51c6ff24;
+  color: #88dbff;
+  border-color: #52caff80;
+}
+.st-shell aside:first-child button {
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.st-shell hr {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid #8593a738;
+}
+.st-shell .st-entry {
+  margin: 0;
+}
+.st-entry button {
+  flex: 1;
+}
+.st-actions {
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.st-actions input:not([type='checkbox']) {
+  width: 118px;
+  flex: 1;
+}
+.st-num {
+  display: grid;
+  grid-template-columns: minmax(70px, 24%) 1fr 76px 18px;
+  gap: 6px;
+  align-items: center;
+  margin: 7px 0;
+}
+.st-num input[type='range'] {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+}
+.st-dial {
+  width: 25px;
+  flex: none;
+  height: 25px;
+  border-radius: 50%;
+  border: 1px solid #8392a4;
+  cursor: crosshair;
+  touch-action: none;
+}
+.st-dial:after {
+  content: '';
+  display: block;
+  width: 11px;
+  border-top: 2px solid #54c8ff;
+  position: absolute;
+  top: 11px;
+  right: 1px;
+}
+.st-shell fieldset {
+  border: 1px solid #8895a536;
+  min-width: 0;
+  border-radius: 6px;
+  padding: 10px;
+  margin: 10px 0;
+}
+.st-color {
+  display: grid;
+  grid-template-columns: 1fr 34px 80px repeat(3, minmax(48px, 1fr));
+  align-items: center;
+  gap: 4px;
+}
+.st-shell .st-color input[type='color'] {
+  width: 34px;
+  padding: 0;
+}
+.st-ramp {
+  position: relative;
+  height: 25px;
+  margin: 10px 10px 20px;
+  background: #606d7d;
+  border-radius: 4px;
+}
+.st-shell .st-ramp button {
+  position: absolute;
+  top: 19px;
+  transform: translateX(-50%);
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid white;
+  touch-action: none;
+}
+.st-shell .st-ramp button[aria-pressed='true'] {
+  outline: 2px solid #54c8ff;
+  z-index: 1;
+}
+.st-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+  gap: 5px;
+  max-height: 55%;
+  overflow: auto;
+}
+.st-grid button {
+  height: auto;
+  padding: 4px 2px;
+  display: grid;
+  justify-items: center;
+  font-size: 11px;
+}
+.st-grid span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.st-shell canvas {
+  background: #171b21;
+  border-radius: 5px;
+  max-width: 100%;
+  object-fit: contain;
+}
+.st-commit {
+  gap: 8px;
+}
+.st-list button {
+  font-size: 11px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.st-list > div button:nth-child(2) {
+  flex: 1;
+}
+.fx-drawer:has(.st-list) {
+  overflow: auto;
+  display: block;
+}
+.layer-tools .style-launch {
+  font-style: italic;
+  color: #78cdfa;
+}
+@media (max-width: 780px) {
+  .st-shell {
+    grid-template-columns: 128px minmax(0, 1fr) 105px;
+    gap: 5px;
+  }
+  .st-shell > section {
+    padding: 6px;
+  }
+  .st-color {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.st-shell canvas {
+  position: static;
+  inset: auto;
+  width: auto;
+  height: auto;
+}
+dialog.style-editor .st-shell label:not(.language) {
+  flex-direction: row;
+  margin: 5px 0;
+}
+.style-editor label select {
+  width: auto;
+  max-width: 65%;
+}
+.style-editor input[type='checkbox'] {
+  width: 14px;
+  height: 14px;
+}
+.st-shell input[hidden] {
+  display: none;
+}
+.st-shell .st-grid button {
+  height: auto;
+  place-content: center;
+}
+.st-shell .st-grid canvas {
+  width: 60px;
+  height: 40px;
+}
+.st-commit canvas {
+  width: 100%;
+  height: auto;
+}
+.st-shell .st-actions canvas {
+  width: 60px;
+  height: 40px;
+}
+.st-shell .st-dial {
+  position: relative;
+}
+
+.st-shell .st-ramp button {
+  min-height: 14px;
+}
+.st-grid {
+  max-height: 62%;
+}
+.st-shell .st-actions input[type='search'] {
+  min-width: 100px;
+}

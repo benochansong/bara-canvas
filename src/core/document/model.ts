@@ -29,6 +29,7 @@ export interface RasterDocument extends Size {
   layers: Layer[]
   links?: Link[]
   comps?: LayerComp[]
+  globalLight?: import('../../engines/styles/model').Light
   activeComp?: string
   activeLayerId: string
   createdAt: number

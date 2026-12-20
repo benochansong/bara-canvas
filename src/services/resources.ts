@@ -1,3 +1,4 @@
+import { releaseStyles } from '../engines/styles/renderer'
 import { releaseBlends } from '../engines/blend/renderer'
 import { releaseClips } from '../engines/render/clipping'
 import { releaseEffects } from '../engines/render/effects'
@@ -45,6 +46,7 @@ export class ImageResources {
     if (item && --item.refs === 0) {
       try {
         releaseClips()
+        releaseStyles()
         releaseBlends()
         releaseEffects(item.bitmap)
         forgetSource(item.bitmap)

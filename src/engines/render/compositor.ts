@@ -1,3 +1,5 @@
+import { renderStyle } from '../styles/renderer'
+import { visibleStyle } from '../styles/model'
 import { clipBlocks, stamp } from './clipping'
 import { applySurface, painted, paintColor } from './effects'
 import { layerRegistry } from '../../core/layer/registry'
@@ -40,6 +42,35 @@ export function composite(
     const m = g.getTransform()
     mask.drawImage(g.canvas, Math.round(initial.e - m.e), Math.round(initial.f - m.f))
   }
+  function styled(
+    out: CanvasRenderingContext2D,
+    l: Layer,
+    paint: (g: CanvasRenderingContext2D) => void,
+  ) {
+    const box = l.type === 'group' ? layerRegions(doc, l).transform : layerBounds(l)
+    software(
+      out,
+      {
+        ...l,
+        fillOpacity: 1,
+        ...(l === single ? { blendMode: 'normal' as const, blending: undefined } : {}),
+      },
+      doc.id,
+      (g) => {
+        paint(g)
+        renderStyle(
+          g,
+          doc.id + l.id,
+          l.style!,
+          box,
+          { x: 0, y: 0, width: doc.width, height: doc.height },
+          l.fillOpacity,
+          doc.globalLight,
+        )
+      },
+      coverage,
+    )
+  }
   function drawList(out: CanvasRenderingContext2D, list: Layer[]) {
     for (let i = 0; i < list.length; i++) {
       const base = list[i]!
@@ -54,7 +85,28 @@ export function composite(
         throw Error('badClip')
       const area = base.type === 'group' ? layerRegions(doc, base).transform : layerBounds(base)
       if (region && base.clipView !== 'alphaPreview' && !intersects(region, area)) continue
-      const key = doc.id + stamp(base, children) + JSON.stringify(region)
+      const key = doc.id + stamp(base, children) + JSON.stringify([region, doc.globalLight])
+      if (base.visible && !base.clipView && visibleStyle(base.style)) {
+        styled(out, base, (g) =>
+          clipBlocks(
+            g,
+            {
+              ...base,
+              style: undefined,
+              opacity: 1,
+              fillOpacity: 1,
+              blending: undefined,
+              blendView: undefined,
+            },
+            items,
+            key,
+            'source-over',
+            draw,
+            area,
+          ),
+        )
+        continue
+      }
       const op = base.clipView ? 'source-over' : operation(base)
       if (op) {
         clipBlocks(out, base, items, key, op, draw, area)
@@ -83,6 +135,10 @@ export function composite(
   }
   function draw(out: CanvasRenderingContext2D, l: Layer) {
     if (l !== single && !l.visible) return
+    if (visibleStyle(l.style)) {
+      styled(out, l, (g) => raw(g, { ...l, opacity: 1, fillOpacity: 1 }, 'source-over'))
+      return
+    }
     const op = l === single || l.composition === 'passThrough' ? 'source-over' : operation(l)
     if (op) {
       blendStats.route = 'Native'

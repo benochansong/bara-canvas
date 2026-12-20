@@ -1,4 +1,4 @@
-# BARA CANVAS · Digital Image Studio · 1.3.0-alpha
+# BARA CANVAS · Digital Image Studio · 1.4.0-alpha
 
 Alpha channel for local evaluation. Open the web app from a local HTTP server. See README.md in the extracted folder and the English or Korean user guide.
 
@@ -14,3 +14,7 @@ No public deployment or installer accompanies this build.
 ## PHASE 013
 
 Added 27 verified blend modes, conditional channel ranges, coverage previews, local presets and background-aware export.
+
+## PHASE 014
+
+Added independent layer styles, gradient and pattern editors, reusable .bstyle libraries and per-document lighting.

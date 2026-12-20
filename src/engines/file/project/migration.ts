@@ -14,6 +14,7 @@ const supported = [
   'advancedLayerV1',
   'layerRelationsV1',
   'advancedBlendV1',
+  'layerStyleV1',
 ]
 export function requiredFeatures(
   layers: Layer[],
@@ -21,6 +22,7 @@ export function requiredFeatures(
   comps = false,
   relations = false,
   versions?: LayerComp[],
+  light = false,
 ) {
   const features = [...REQUIRED]
   if (layers.some((l) => l.blendMode !== 'normal')) features.push('blendModes')
@@ -54,6 +56,12 @@ export function requiredFeatures(
     )
   )
     features.push('advancedBlendV1')
+  if (
+    light ||
+    layers.some((l) => l.style) ||
+    versions?.some((c) => Object.values(c.states).some((s) => s.style))
+  )
+    features.push('layerStyleV1')
   if (tree) features.push('layerTree')
   return features
 }

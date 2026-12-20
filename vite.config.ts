@@ -6,7 +6,18 @@ export default defineConfig({
   define: { __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)) },
   build: {
     rollupOptions: {
-      output: { manualChunks: { framework: ['react', 'react-dom/client'], schema: ['zod'] } },
+      output: {
+        manualChunks: {
+          framework: ['react', 'react-dom/client'],
+          schema: ['zod'],
+          appearance: [
+            './src/engines/styles/renderer.ts',
+            './src/engines/styles/library.ts',
+            './src/engines/blend/renderer.ts',
+            './src/engines/blend/presets.ts',
+          ],
+        },
+      },
     },
   },
   base: './',

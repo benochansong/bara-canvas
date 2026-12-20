@@ -1,3 +1,4 @@
+import { StyleList } from '../styles/Editor'
 import { BlendSelector } from '../blending/Selector'
 import { Chains, clipImpact, baseBelow } from '../../../core/layer/clipping'
 import { linkIndex } from '../../../core/layer/links'
@@ -247,7 +248,10 @@ export function LayerList({ tab, menu, screen }: Props) {
   const extra = 152,
     fxIndex = rows.findIndex(
       (l) =>
-        l.id === expanded && !!l.effects?.length && selected.length === 1 && selected[0] === l.id,
+        l.id === expanded &&
+        (!!l.effects?.length || !!l.style?.effects.length) &&
+        selected.length === 1 &&
+        selected[0] === l.id,
     )
   const height = sizes[size]
   const top = (i: number) => i * height + (fxIndex >= 0 && i > fxIndex ? extra : 0)
@@ -568,7 +572,11 @@ export function LayerList({ tab, menu, screen }: Props) {
                   title={[...tree.ancestors(l).reverse(), l].map((n) => n.name).join(' / ')}
                   aria-pressed={selected.includes(id)}
                   onClick={(e) => select(id, e.ctrlKey || e.metaKey, e.shiftKey)}
-                  onDoubleClick={() => action('rename')?.run?.()}
+                  onDoubleClick={(e) =>
+                    action(
+                      (e.target as HTMLElement).closest('.layer-title') ? 'rename' : 'layerStyle',
+                    )?.run?.()
+                  }
                 >
                   {group && <Folder />}
                   {chain && (
@@ -585,15 +593,17 @@ export function LayerList({ tab, menu, screen }: Props) {
                   </span>
                   <span className="layer-title">{l.name}</span>
                 </button>
-                {!!l.effects?.length && (
+                {(!!l.effects?.length || !!l.style?.effects.length) && (
                   <button
                     className="fx-badge"
                     title={
-                      t.effects +
-                      ' · ' +
-                      l.effects.filter((e) => e.enabled).length +
-                      '/' +
-                      l.effects.length
+                      l.style
+                        ? t.layerStyle
+                        : t.effects +
+                          ' · ' +
+                          l.effects?.filter((e) => e.enabled).length +
+                          '/' +
+                          l.effects?.length
                     }
                     aria-label={t.effects}
                     aria-expanded={expandedHere}
@@ -651,7 +661,10 @@ export function LayerList({ tab, menu, screen }: Props) {
               </div>
               {expandedHere && (
                 <div style={{ height: extra }} className="fx-drawer">
-                  <Effects tab={tab} l={l} />
+                  {l.style && (
+                    <StyleList tab={tab} l={l} edit={(id) => action('layerStyle')?.run?.(id)} />
+                  )}
+                  {!!l.effects?.length && <Effects tab={tab} l={l} />}
                 </div>
               )}
             </Fragment>
@@ -663,6 +676,15 @@ export function LayerList({ tab, menu, screen }: Props) {
         <span>
           {selected.length} / {doc.layers.length}
         </span>
+        <button
+          className="style-launch"
+          aria-label={t.layerStyle}
+          title={t.layerStyle}
+          disabled={action('layerStyle')?.disabled}
+          onClick={() => action('layerStyle')?.run?.()}
+        >
+          ƒx
+        </button>
         {tools.map(([key, Icon]) => (
           <button
             key={key}

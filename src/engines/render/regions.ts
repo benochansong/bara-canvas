@@ -52,6 +52,7 @@ function samePaint(a: Layer, b: Layer) {
       a.opacity === b.opacity &&
       a.fillOpacity === b.fillOpacity &&
       a.composition === b.composition &&
+      a.style === b.style &&
       a.effects === b.effects &&
       a.blendMode === b.blendMode &&
       a.blending === b.blending &&
@@ -73,6 +74,7 @@ export function documentDamage(
 ): Damage | null {
   if (
     !previous ||
+    previous.globalLight !== doc.globalLight ||
     previous.id !== doc.id ||
     previous.width !== doc.width ||
     previous.height !== doc.height

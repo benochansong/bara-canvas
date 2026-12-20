@@ -18,6 +18,20 @@ export interface Reversible<T> {
   dispose(): void
 }
 export type Action =
+  | 'layerStyle'
+  | 'copyStyle'
+  | 'pasteStyle'
+  | 'pasteStyles'
+  | 'clearStyle'
+  | 'disableStyles'
+  | 'enableStyles'
+  | 'scaleStyle'
+  | 'globalLight'
+  | 'toggleStyle'
+  | 'removeStyleFx'
+  | 'applyStyle'
+  | 'duplicateStyleFx'
+  | 'addStyleFx'
   | 'changeBlendIf'
   | 'changeBlendRange'
   | 'changeBlendChannel'
@@ -112,6 +126,20 @@ export const registry = {
   splitBlend: 'splitBlend',
   resetRange: 'resetRange',
   resetBlending: 'resetBlending',
+  layerStyle: 'layerStyle',
+  copyStyle: 'copyStyle',
+  pasteStyle: 'pasteStyle',
+  pasteStyles: 'pasteStyles',
+  clearStyle: 'clearStyle',
+  disableStyles: 'disableStyles',
+  enableStyles: 'enableStyles',
+  scaleStyle: 'scaleStyle',
+  globalLight: 'globalLight',
+  toggleStyle: 'toggleStyle',
+  removeStyleFx: 'removeStyleFx',
+  applyStyle: 'applyStyle',
+  duplicateStyleFx: 'duplicateStyleFx',
+  addStyleFx: 'addStyleFx',
   applyBlendPreset: 'applyBlendPreset',
   advancedBlend: 'advancedBlend',
   updateGroupBlend: 'updateGroupBlend',
@@ -233,6 +261,7 @@ function contents({ doc, selected }: EditState) {
     metadata,
   } = doc
   return {
+    globalLight: doc.globalLight,
     links: doc.links,
     comps: doc.comps,
     activeComp: doc.activeComp,
@@ -334,6 +363,7 @@ export class Command implements Reversible<EditState> {
       !this.disposed &&
         state.doc.id === this.documentId &&
         state.doc.layers === this.before.layers &&
+        state.doc.globalLight === this.before.globalLight &&
         state.doc.links === this.before.links &&
         state.doc.comps === this.before.comps &&
         state.doc.activeComp === this.before.activeComp &&

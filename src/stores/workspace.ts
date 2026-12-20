@@ -1,3 +1,5 @@
+import { releaseStyles } from '../engines/styles/renderer'
+import type { Style, Light } from '../engines/styles/model'
 import { releaseBlends } from '../engines/blend/renderer'
 import type { CoverageView, Appearance } from '../engines/blend/settings'
 import { clipSelection } from '../core/layer/clipping'
@@ -23,6 +25,14 @@ import { resources, ownedIds, imageIds } from '../services/resources'
 
 export interface Tab extends Timeline {
   independent?: string[]
+  styleDraft?: {
+    id: string
+    style?: Style
+    light: Light
+    opacity: number
+    fillOpacity: number
+    blendMode: Layer['blendMode']
+  }
   blendDraft?: { ids: string[]; patch: Partial<Appearance>; view?: CoverageView }
   clipPreview?: { id: string; mode: import('../core/layer/clipping').ClipMode }
   isolation?: { ids: string[]; mode: 'hideOthers' | 'dimOthers' }
@@ -102,8 +112,10 @@ export function isolated(tree: LayerTree, tab: Tab) {
   return { set, path, roots }
 }
 export function displayDoc(tab: Tab, pick = false): RasterDocument {
-  const { doc, solo, previewOpacity, previewFill, fxDraft, bypassEffects, isolation } = tab
+  const doc = tab.styleDraft ? { ...tab.doc, globalLight: tab.styleDraft.light } : tab.doc
+  const { solo, previewOpacity, previewFill, fxDraft, bypassEffects, isolation } = tab
   if (
+    !tab.styleDraft &&
     !tab.blendDraft &&
     !tab.clipPreview &&
     !solo &&
@@ -119,6 +131,10 @@ export function displayDoc(tab: Tab, pick = false): RasterDocument {
   const targets = new Set(tree.roots(tab.selected).map((l) => l.id))
   const layers = (solo && !tab.clipPreview ? soloLayers(tree, solo) : doc.layers).map((l) => {
     let next = l
+    if (tab.styleDraft?.id === l.id) {
+      const { style, opacity, fillOpacity, blendMode } = tab.styleDraft
+      next = { ...next, style, opacity, fillOpacity, blendMode }
+    }
     const draft = tab.blendDraft
     if (draft?.ids.includes(l.id)) next = { ...l, ...draft.patch, blendView: draft.view }
     if (targets.has(l.id)) {
@@ -308,6 +324,7 @@ export const useWorkspace = create<Workspace>((set, get) => {
         const closing = s.tabs[index]!
         for (const step of [...closing.past, ...closing.future]) step.command.dispose()
         releaseClips()
+        releaseStyles()
         releaseBlends()
         releaseRenderSession(closing.session)
         const tabs = s.tabs.filter((tab) => tab.doc.id !== id)

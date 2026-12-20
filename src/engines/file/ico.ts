@@ -1,3 +1,4 @@
+import { surface, toBlob } from './surface'
 import { Binary, valid, supported } from './binary'
 import { bmp } from './pixels'
 import { header, iconSizes, mime, type Options } from './registry'
@@ -38,7 +39,7 @@ export async function writeIcon(source: ImageBitmap, o: Options) {
   let offset = b.byteLength
   for (const [i, s] of o.icons.entries()) {
     valid(iconSizes.includes(s))
-    const c = new OffscreenCanvas(s, s),
+    const c = surface(s, s),
       ctx = c.getContext('2d')!
     ctx.imageSmoothingEnabled = o.method !== 'nearest'
     ctx.imageSmoothingQuality = 'high'
@@ -50,7 +51,7 @@ export async function writeIcon(source: ImageBitmap, o: Options) {
     const w = o.fit === 'stretch' ? s : source.width * ratio,
       h = o.fit === 'stretch' ? s : source.height * ratio
     ctx.drawImage(source, (s - w) / 2, (s - h) / 2, w, h)
-    const png = await c.convertToBlob({ type: 'image/png' })
+    const png = await toBlob(c, { type: 'image/png' })
     const p = 6 + 16 * i
     b.bytes[p] = b.bytes[p + 1] = s % 256
     b.w16(p + 4, 1)

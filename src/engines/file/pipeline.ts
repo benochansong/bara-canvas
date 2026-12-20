@@ -1,3 +1,4 @@
+import { surface, toBlob } from './surface'
 import { workerTask } from './project/worker'
 import type { Job } from './codec.worker'
 import { valid } from './binary'
@@ -88,7 +89,11 @@ export async function encoded(
         o.ppi <= (o.format === 'jpeg' || o.format === 'psd' ? 65535 : 100000),
       'invalidSize',
     )
-    const blob = await codec<Blob>({ op: 'encode', source: bitmap, o, metadata }, signal, [bitmap])
+    signal.throwIfAborted()
+    const blob =
+      typeof OffscreenCanvas === 'undefined'
+        ? await (await import('./encoder')).encode(bitmap, o, metadata)
+        : await codec<Blob>({ op: 'encode', source: bitmap, o, metadata }, signal, [bitmap])
     return verify(blob, o, signal)
   } finally {
     bitmap.close()
@@ -108,7 +113,7 @@ export type Available = { avif: boolean; webp: boolean; lossless: boolean; nativ
 let probe: Promise<Available> | undefined
 export function capabilities() {
   return (probe ??= (async () => {
-    const c = new OffscreenCanvas(4, 4)
+    const c = surface(4, 4)
     const ctx = c.getContext('2d')!
     ctx.fillStyle = '#ff000080'
     ctx.fillRect(0, 0, 2, 2)
@@ -128,8 +133,7 @@ export function capabilities() {
         return false
       }
     }
-    const nativeAvif = await c
-      .convertToBlob({ type: mime('avif') })
+    const nativeAvif = await toBlob(c, { type: mime('avif') })
       .then((b) => b.type === mime('avif'))
       .catch(() => false)
     return {

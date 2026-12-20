@@ -1,0 +1,18 @@
+# BARA CANVAS 1.0.0-alpha · Getting started
+
+Use a current desktop browser at 1280 × 720 or larger. Keep the original files. Alpha works locally and stores recovery copies in this browser profile.
+
+1. Choose **File → New Document**. Choose a preset, size and background. A4 starts at 300 PPI. Other presets start at 72 PPI.
+2. Choose **File → Open** or drop an image onto the center to open another document tab. If a file has multiple supported pages, check which one you import.
+3. Use **File → Place Image** or Shift-drop to add layers to the active document.
+4. Select an unlocked image and press **V**. Drag to move or use arrows to nudge. **Edit → Free Transform** offers handles and numeric controls. Enter applies and Esc cancels.
+5. Drag a layer row to change the stacking order. Click its eye to hide it. Ctrl+J duplicates, Ctrl+G groups and Ctrl+Shift+G ungroups. Check opacity and blend mode before export.
+6. Press **C** and adjust the edges. Set the aspect ratio as needed. Enter applies and Esc cancels. Check the crop and use Reveal All to show content outside the document where retained.
+7. **Ctrl+Z** undoes and **Ctrl+Shift+Z** redoes. On macOS use ⌘ for Ctrl. Browser shortcuts may take precedence. Use the menus if needed. History and snapshots belong to the open session.
+8. **Ctrl+S** saves a layered .bcanvas project. Use Save As for another copy. If prompted to download, check the file on disk before confirming File saved. Reopen the project before discarding an original.
+9. Choose **File → Export → Export As**. Compare the preview, dimensions and file size. Use PNG for transparency or choose JPEG quality and a matte. Image export leaves the project save state unchanged.
+10. Set auto save in **Preferences**. Recovery Center opens local copies separately after an interruption. Edits since the last backup may be missing. Use Save As immediately. Clearing site data can remove all local backups.
+11. Choose a workspace at the top. Use Window to restore panels or manage layouts. Export a .bworkspace for another browser profile. It contains layout settings only, with optional shortcuts.
+12. Use the language selector at the top for English or Korean. Names you entered stay unchanged. **Help** includes the shortcut editor, format guide, diagnostics, licenses and limitations.
+
+When the editor reports a storage failure, save a file immediately. For memory limits, close unused documents after saving them or use smaller images. Keep a .bcanvas master when exchanging PSD files.

@@ -1,3 +1,4 @@
+import { surface, snapshot } from './surface'
 import { header } from './registry'
 import { check, MiB } from './project/limits'
 import { supported, valid } from './binary'
@@ -63,14 +64,14 @@ export function vector(text: string) {
         const img = new Image()
         img.src = url
         await img.decode()
-        const c = new OffscreenCanvas(size.width, size.height),
+        const c = surface(size.width, size.height),
           ctx = c.getContext('2d')!
         if (matte) {
           ctx.fillStyle = matte
           ctx.fillRect(0, 0, size.width, size.height)
         }
         ctx.drawImage(img, 0, 0)
-        return c.transferToImageBitmap()
+        return await snapshot(c)
       } finally {
         URL.revokeObjectURL(url)
       }

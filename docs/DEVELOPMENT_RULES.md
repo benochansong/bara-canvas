@@ -29,3 +29,7 @@ Separate document bounds from source dimensions. Validate size, memory and geome
 ## 009 · File import, export and interoperability
 
 Require signature and size checks before importing. Verify encoder MIME, bytes and dimensions. Keep native history and dirty state independent of export. For codecs record license texts, negative fixtures and explicit limitations. Avoid remote processing.
+
+## Candidate verification
+
+Run type checking, lint, unit tests, the serialized browser suite and a production build. Recheck workflows from a fresh extraction using an isolated browser profile. Use generated fixtures. Keep logs, traces, screenshots, ZIPs and local browser profiles out of source control. Review a visual candidate before copying it into a baseline. Retain failure details and distinguish browser engine simulations from installed browsers. Keep version changes in the application separate from document format migrations. Document unsupported inputs, scope and evidence for each fix.

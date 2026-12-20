@@ -1,7 +1,7 @@
 {
   "name": "bara-canvas",
   "private": true,
-  "version": "0.9.0-alpha",
+  "version": "1.0.0-alpha",
   "type": "module",
   "packageManager": "pnpm@11.25.0",
   "engines": {
@@ -9,6 +9,11 @@
   },
   "scripts": {
     "dev": "vite",
+    "qa:audit": "node e2e/audit.mjs",
+    "qa:visual": "node e2e/visual.mjs",
+    "package:web": "node e2e/package.mjs",
+    "qa:platforms": "node e2e/platforms.mjs",
+    "bench:startup": "node e2e/startup.bench.mjs",
     "bench:files": "node e2e/files.bench.mjs",
     "bench:render": "node e2e/render.bench.mjs",
     "build": "tsc --noEmit && vite build",

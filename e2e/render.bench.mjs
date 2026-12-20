@@ -153,7 +153,7 @@ try {
   }
   mkdirSync('.tmp', { recursive: true })
   writeFileSync(
-    '.tmp/' + results.runs[0].version + '-render.json',
+    '.tmp/' + (process.argv[2] === 'alpha' ? 'alpha' : results.runs[0].version) + '-render.json',
     JSON.stringify(results, null, 2),
   )
 } finally {

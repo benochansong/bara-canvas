@@ -1,4 +1,6 @@
-import { inspectImage, sideLimit, type Format } from '../file/images'
+import type { Format } from '../file/images'
+import { sideLimit } from '../file/registry'
+import { inspect } from '../file/pipeline'
 import { validSize } from '../../core/document/model'
 import type { Size } from '../../core/types/geometry'
 import { layout, roundSize, size, type Fit } from './units'
@@ -42,7 +44,8 @@ export async function batchFile(
   progress: Progress,
   info: (source: Size, target: Size) => void,
 ) {
-  const header = await inspectImage(file)
+  const header = await inspect(file, signal)
+  if (!['png', 'jpeg', 'webp'].includes(header.format)) throw Error('unsupported')
   if (!validSize(header, sideLimit())) throw Error('invalidSize')
   signal.throwIfAborted()
   const bitmap = await createImageBitmap(file)
@@ -77,7 +80,7 @@ export async function batchFile(
       Math.floor((c.width - content.width) / 2),
       Math.floor((c.height - content.height) / 2),
     )
-    if (ctx.isContextLost()) throw Error('canvasError')
+    if (ctx.isContextLost?.()) throw Error('canvasError')
     const blob = await new Promise<Blob | null>((r) =>
       c.toBlob(r, 'image/' + options.format, options.quality / 100),
     )

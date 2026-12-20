@@ -132,7 +132,7 @@ function Compare({ value: { source, bitmap, blob, h, ms } }: { value: Preview })
             · {t.sizeRatio} {((blob.size / input) * 100).toFixed(1)}%
           </>
         )}{' '}
-        · {ms.toFixed()} ms
+        · <span className="elapsed">{ms.toFixed()} ms</span>
       </p>
     </div>
   )

@@ -160,6 +160,7 @@ export function useInterface() {
         '--ui': scale,
         '--type-size': app.font + 'px',
         '--bar-scale': Math.min(scale, innerWidth / 1220),
+        '--file-scale': Math.min(scale, innerWidth / 960, innerHeight / 600),
         '--dialog-scale': Math.min(scale, innerWidth / 540, innerHeight / 520),
         '--accent': app.accent,
         '--panel': app.panelColor,

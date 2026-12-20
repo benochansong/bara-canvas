@@ -15,3 +15,47 @@ C enters Crop. Ctrl+Alt+I opens Image Size. Ctrl+Alt+C opens Canvas Size. Crop u
 ## 009 · File import, export and interoperability
 
 Ctrl/Cmd+Alt/Option+Shift+S opens Export As. Ctrl/Cmd+C copies the selected image. Ctrl/Cmd+V uses the native paste event for images. Editable fields and ongoing composition retain normal text handling. File → Export and Edit provide menu access if a browser intercepts a shortcut.
+
+## 1.0.0-alpha · active defaults
+
+Extracted from the English Help → Keyboard Shortcuts list in a clean context. 35 nonempty default bindings appeared with no duplicate chord. Selection, state and customized bindings can change availability.
+
+| Command             | Keys               |
+| ------------------- | ------------------ |
+| New Document        | `Ctrl+N`           |
+| Open                | `Ctrl+O`           |
+| Save                | `Ctrl+S`           |
+| Save As             | `Ctrl+Shift+S`     |
+| Export As           | `Ctrl+Alt+Shift+S` |
+| Undo                | `Ctrl+Z`           |
+| Redo                | `Ctrl+Shift+Z`     |
+| Copy Selected Image | `Ctrl+C`           |
+| Paste as Layer      | `Ctrl+V`           |
+| Free Transform      | `Ctrl+Alt+T`       |
+| Image Size          | `Ctrl+Alt+I`       |
+| Canvas Size         | `Ctrl+Alt+C`       |
+| New Layer           | `Ctrl+Shift+N`     |
+| Duplicate Layer     | `Ctrl+J`           |
+| Rename Layer        | `F2`               |
+| Delete Layer        | `Delete`           |
+| Group Layers        | `Ctrl+G`           |
+| Ungroup Layers      | `Ctrl+Shift+G`     |
+| Bring to Front      | `Ctrl+Shift+]`     |
+| Move Up             | `Ctrl+]`           |
+| Move Down           | `Ctrl+[`           |
+| Send to Back        | `Ctrl+Shift+[`     |
+| Merge Visible       | `Ctrl+Shift+E`     |
+| Create Merged Copy  | `Ctrl+Alt+Shift+E` |
+| Zoom In             | `Ctrl++`           |
+| Zoom Out            | `Ctrl+-`           |
+| Fit to Screen       | `Ctrl+0`           |
+| Actual Size         | `Ctrl+1`           |
+| Cycle Screen Mode   | `F`                |
+| Hide All Panels     | `Tab`              |
+| Toggle Side Panels  | `Shift+Tab`        |
+| Hand Tool           | `H`                |
+| Zoom Tool           | `Z`                |
+| Move Tool           | `V`                |
+| Crop Tool           | `C`                |
+
+Use arrow keys within a menu, Home or End to jump, Enter to run and Escape to go back or dismiss. Ctrl+Y is an additional Windows redo gesture. Space temporarily pans. Transform and crop use Enter and Escape. Editing fields and IME composition are excluded from global commands. Browser-reserved combinations such as Ctrl+N may require File → New Document. Ctrl+T and Ctrl+W are reserved by the shortcut editor. Use menus when the browser takes priority. Actual macOS keyboard handling remains unverified.

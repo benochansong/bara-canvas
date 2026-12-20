@@ -59,7 +59,7 @@ try {
         for (const format of width === 8192
           ? ['png', 'jpeg', 'webp']
           : ['png', 'jpeg', 'webp', 'tiff', 'avif']) {
-          for (let loop = 0; loop < (width === 1920 ? 2 : 1); loop++) {
+          for (let loop = 0; loop < (width === 1920 ? 3 : 1); loop++) {
             const start = performance.now()
             const { blob } = await measure('encode-' + format, () =>
               output(doc, defaults(format), signal),

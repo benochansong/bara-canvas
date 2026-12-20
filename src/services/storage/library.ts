@@ -1,3 +1,4 @@
+import { recordFault } from '../faults'
 import { create } from 'zustand'
 import type { RasterDocument } from '../../core/document/model'
 import type { TextKey } from '../../i18n'
@@ -19,6 +20,7 @@ export const useLibrary = create<Library>(() => ({
 export function storageError(e: unknown) {
   const code =
     e instanceof DOMException && e.name === 'QuotaExceededError' ? 'quotaError' : 'storageError'
+  recordFault(code, 'IndexedDB', e)
   useLibrary.setState((s) => ({ errors: [...new Set<TextKey>([...s.errors, code])] }))
 }
 export function summary(id: string, doc: RasterDocument, preview: Blob, size: number): Summary {

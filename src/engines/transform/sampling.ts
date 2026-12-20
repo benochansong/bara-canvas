@@ -30,7 +30,7 @@ export function sampler(source: ImageBitmap) {
       if (!ctx) throw Error('canvasError')
       ctx.drawImage(source, x, y, side, side, 0, 0, side, side)
       const data = ctx.getImageData(0, 0, side, side).data
-      if (ctx.isContextLost()) throw Error('canvasError')
+      if (ctx.isContextLost?.()) throw Error('canvasError')
       c.width = 0
       if (tiles.size >= 64) tiles.delete(tiles.keys().next().value!)
       tile = { source, data }

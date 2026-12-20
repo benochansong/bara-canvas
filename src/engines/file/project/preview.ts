@@ -11,7 +11,7 @@ async function png(width: number, height: number, paint: (ctx: CanvasRenderingCo
     canvas.height = height
     const ctx = context(canvas)
     paint(ctx)
-    check(!ctx.isContextLost(), 'canvasError')
+    check(!ctx.isContextLost?.(), 'canvasError')
     const result = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
     check(result, 'canvasError')
     return result

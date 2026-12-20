@@ -1,7 +1,9 @@
 dialog:has(.export-layout) {
   width: min(1110px, 94vw);
   padding: 18px 22px;
-  max-height: 94vh;
+  zoom: var(--file-scale, 1);
+  max-width: calc(94vw / var(--file-scale, 1));
+  max-height: calc(94vh / var(--file-scale, 1));
 }
 dialog:has(.export-layout) header {
   margin-bottom: 14px;
@@ -11,7 +13,7 @@ dialog:has(.export-layout) header {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(285px, 32%);
   gap: 20px;
-  height: min(660px, 67vh);
+  height: min(660px, 67vh, calc(94vh / var(--file-scale, 1) - 154px));
   margin: 0;
   padding: 0;
   border: none;
@@ -207,6 +209,10 @@ dialog .file-footer {
   }
 }
 
+.compare .elapsed {
+  display: inline-block;
+  width: 6em;
+}
 .file-receipt {
   position: fixed;
   bottom: 48px;

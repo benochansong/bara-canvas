@@ -26,9 +26,34 @@ async function backup(tab: Tab) {
     latest.stateId !== stateId
   )
     return
-  await storage.put('recovery', { ...summary(session, doc, preview, file.size), stateId, file })
+  await storage.put(
+    'recovery',
+    { ...summary(session, doc, preview, file.size), stateId, file },
+    controller.signal,
+  )
   if (!controller.signal.aborted) previous.set(session, stateId)
   await refreshLibrary()
+}
+export async function saveRecoveryCopies() {
+  if (busy) return false
+  busy = true
+  try {
+    let count = 0
+    for (const tab of useWorkspace.getState().tabs) {
+      if (!tab.doc.dirty) continue
+      if (tab.saving) return false
+      await backup(tab)
+      if (previous.get(tab.session) !== tab.stateId) return false
+      count++
+    }
+    return count > 0
+  } catch (error) {
+    storageError(error)
+    return false
+  } finally {
+    running = undefined
+    busy = false
+  }
 }
 export async function autosave() {
   if (busy || !useSettings.getState().seconds) return

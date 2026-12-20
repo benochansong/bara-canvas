@@ -118,3 +118,11 @@ Document sizing, print units, resampling, crop, straightening, perspective corre
 ## 009 · File import, export and interoperability
 
 Phase 010 should exercise cross-engine workflows, large and malformed files, resource disposal, shortcuts, browser compatibility and recovery before an alpha candidate.
+
+## 010 · Alpha integration
+
+See the [candidate report](PHASE_010_REPORT.md), [coverage matrix](FEATURE_MATRIX.md) and [limitations](KNOWN_ISSUES.md). Keep public distribution separate from local validation.
+
+## 011 · Advanced Layer Architecture & Non-Destructive Editing
+
+Start with layer properties, group invariants, linking, isolation, clipping, fill opacity, lock semantics and layer comps. Define appearance invalidation and history ownership before adding styles, effects, expanded blending, smart object resources, masks and adjustment layers. Require a read strategy for 1.0.0 documents, explicit handling of unsupported features and fixture-based preview/export comparisons. These are future design targets.

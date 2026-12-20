@@ -293,7 +293,7 @@ export function Preferences({ dismiss, manage }: Props & { manage: () => void })
       <h3>{t.storage}</h3>
       <div className="setting">
         {t.storageUse}
-        <small>{usage === undefined ? t.unknown : size(usage)}</small>
+        <small className="storage-use">{usage === undefined ? t.unknown : size(usage)}</small>
       </div>
       <div className="setting">
         {t.autoUse}

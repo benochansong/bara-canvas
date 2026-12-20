@@ -82,7 +82,7 @@ export async function trim(
     ctx.clearRect(0, 0, width, rows)
     ctx.translate(0, -y)
     composite(ctx, doc, undefined, { x: 0, y, width, height: rows })
-    if (ctx.isContextLost()) throw Error('canvasError')
+    if (ctx.isContextLost?.()) throw Error('canvasError')
     return ctx.getImageData(0, 0, width, Math.min(height - y, rows)).data
   }
   try {
@@ -140,7 +140,7 @@ export async function reveal(
             signal.throwIfAborted()
             ctx.drawImage(source, 0, y, l.width, 128, 0, 0, l.width, 128)
             const data = ctx.getImageData(0, 0, l.width, 128).data
-            if (ctx.isContextLost()) throw Error('canvasError')
+            if (ctx.isContextLost?.()) throw Error('canvasError')
             for (let i = 3; i < data.length; i += 4)
               if (data[i]) {
                 visible = true

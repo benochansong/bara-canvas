@@ -11,7 +11,7 @@ import {
   type RasterDocument,
 } from '../../core/document/model'
 import { presets, type PresetKey } from '../../core/document/presets'
-import { sideLimit } from '../../engines/file/images'
+import { sideLimit } from '../../engines/file/registry'
 
 interface Props {
   dismiss: () => void

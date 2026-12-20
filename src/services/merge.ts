@@ -90,7 +90,7 @@ export async function merge(tab: Tab, kind: Merge) {
     const ctx = canvas.getContext('2d')
     requireLayer(ctx, 'canvasError')
     composite(ctx, { ...doc, layers })
-    requireLayer(!ctx.isContextLost(), 'canvasError')
+    requireLayer(!ctx.isContextLost?.(), 'canvasError')
     const bitmap = await createImageBitmap(canvas)
     id = resources.add(bitmap)
     const result: Layer = {

@@ -5,7 +5,7 @@ self.onmessage = async ({ data: image }: MessageEvent<ImageBitmap>) => {
     const ctx = canvas.getContext('2d')
     if (!ctx) throw new Error('context')
     ctx.drawImage(image, 0, 0)
-    if (ctx.isContextLost()) throw new Error('context')
+    if (ctx.isContextLost?.()) throw new Error('context')
     const png = await canvas.convertToBlob({ type: 'image/png' })
     self.postMessage(png)
   } catch {

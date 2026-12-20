@@ -1,7 +1,7 @@
 import { type RasterDocument, validSize } from '../../core/document/model'
 import type { Size } from '../../core/types/geometry'
 import { resources, imageIds } from '../../services/resources'
-import { sideLimit } from '../file/images'
+import { sideLimit } from '../file/registry'
 import { MAX_DECODED } from '../file/project/limits'
 import { matrix, mul, scale, transformed } from '../transform/matrix'
 import { type Filter } from './filters'
@@ -9,6 +9,21 @@ import { checkSize, layout, roundSize, size, type Fit } from './units'
 import { resizedDocument } from './geometry'
 export const processStats = { workers: 0, peakRows: 0, ms: 0, cancelled: 0 }
 export type Progress = (fraction: number) => void
+function copyPixels(source: ImageBitmap) {
+  const canvas = document.createElement('canvas')
+  canvas.width = source.width
+  canvas.height = source.height
+  try {
+    const ctx = canvas.getContext('2d')
+    if (!ctx) throw Error('canvasError')
+    ctx.drawImage(source, 0, 0)
+    const pixels = ctx.getImageData(0, 0, source.width, source.height)
+    if (ctx.isContextLost?.()) throw Error('canvasError')
+    return pixels
+  } finally {
+    canvas.width = 0
+  }
+}
 export async function resample(
   source: ImageBitmap,
   target: Size,
@@ -24,9 +39,10 @@ export async function resample(
   processStats.workers++
   let abort: () => void = () => {}
   try {
-    const copy = await createImageBitmap(source)
+    const copy =
+      typeof OffscreenCanvas === 'undefined' ? copyPixels(source) : await createImageBitmap(source)
     if (signal.aborted) {
-      copy.close()
+      if ('close' in copy) copy.close()
       signal.throwIfAborted()
     }
     return await new Promise<ImageBitmap>((resolve, reject) => {
@@ -35,12 +51,17 @@ export async function resample(
       worker.onerror = () => reject(Error('canvasError'))
       worker.onmessage = (e) => {
         if (e.data.error) reject(Error('canvasError'))
-        else if (e.data.result) {
+        else if (e.data.pixels) {
+          processStats.peakRows = e.data.peak
+          resolve(createImageBitmap(e.data.pixels))
+        } else if (e.data.result) {
           processStats.peakRows = e.data.peak
           resolve(e.data.result)
         } else progress(e.data.progress)
       }
-      worker.postMessage({ source: copy, target, method, linear }, [copy])
+      worker.postMessage({ source: copy, target, method, linear }, [
+        'data' in copy ? copy.data.buffer : copy,
+      ])
     })
   } finally {
     worker.terminate()

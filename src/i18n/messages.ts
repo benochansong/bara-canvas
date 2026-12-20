@@ -1,4 +1,50 @@
 export const en = {
+  getStarted: 'Getting Started',
+  formatsHelp: 'Supported File Formats',
+  limitsHelp: 'Known Limitations',
+  systemHelp: 'System Information',
+  diagnoseHelp: 'Diagnostics',
+  licensesHelp: 'Third Party Licenses',
+  buildInfo: 'Web build',
+  platformInfo:
+    'Use a current desktop browser on localhost or HTTPS. Chrome and Edge are recommended.',
+  licenseInfo:
+    'See the bundled licenses for third-party components. No separate application license is included.',
+  guideNew:
+    'Choose File → New Document. Pick a preset or enter the pixel dimensions and create the document.',
+  guideOpen: 'Use File → Open or drop an image onto the canvas to open a separate tab.',
+  guidePlace: 'Use File → Place Image to add an image as a layer in the current document.',
+  guideMove:
+    'Select an unlocked layer. Press V to move it. Use Edit → Free Transform and press Enter to apply or Esc to cancel.',
+  guideOrder:
+    'Drag a row in Layers to change its stacking order. Click the eye to change visibility.',
+  guideCrop: 'Press C and adjust the edges. Check the crop options before pressing Enter.',
+  guideUndo: 'Use Ctrl+Z to undo and Ctrl+Shift+Z to redo. On macOS use ⌘ in place of Ctrl.',
+  guideSave:
+    'Press Ctrl+S to save an editable .bcanvas file. If prompted, download it and check that the file was saved.',
+  guideExport:
+    'Under File → Export, choose Export As. Select PNG for transparency or JPEG for a flat background.',
+  guideRecover:
+    'Set the auto save interval in Preferences. Recovery Center restores a local copy. Later edits may be missing.',
+  guideLayout: 'Choose a workspace in the top bar. Use Window to reopen a closed panel.',
+  guideLocale:
+    'Switch between English and Korean in the top bar. Your layer and document names stay the same.',
+  formatsDetail:
+    'Open and export PNG, JPEG, WebP, GIF, BMP, TIFF, TGA, ICO, AVIF and experimental RGB/8 PSD. Safe SVG input is rasterized. Some codecs depend on the browser.',
+  limitsDetail:
+    'Keep originals. GIF uses a single frame and TIFF support covers a subset of pages and compression types. PSD may flatten effects or lose editability. Very large images can exceed canvas or memory limits. Save a separate project before closing the tab.',
+  retryPanel: 'Retry',
+  resetPanels: 'Reset current workspace',
+  panelCrash:
+    'This view stopped working. Retry to rebuild its cache. Reloading the browser may lose unsaved edits.',
+  backupNow: 'Save recovery copy',
+  backupDone: 'Recovery copy saved locally.',
+  diagnoseEmpty: 'No recent errors in this session.',
+  rebuildCache: 'Rebuild render cache',
+  deviceDisplay: 'Viewport and pixel ratio',
+  activeWorkers: 'Active file and resize workers',
+  resourceCount: 'Image resources',
+  checkInput: 'Check the input and try again.',
   blankLayer: 'Empty layer',
   fileLimit: 'More than 64 pixel sources',
   unsafeSvg: 'SVG contains unsafe or unsupported content.',
@@ -883,6 +929,50 @@ export const en = {
   libraryHint: 'Select the original file to reopen this project.',
 }
 export const ko: Record<keyof typeof en, string> = {
+  getStarted: '시작하기',
+  formatsHelp: '지원 파일 형식',
+  limitsHelp: '알려진 제한 사항',
+  systemHelp: '시스템 정보',
+  diagnoseHelp: '진단',
+  licensesHelp: '타사 라이선스',
+  buildInfo: '웹 빌드',
+  platformInfo:
+    '로컬 호스트 또는 HTTPS에서 최신 데스크톱 브라우저를 사용하세요. Chrome과 Edge를 권장합니다.',
+  licenseInfo:
+    '타사 구성 요소에는 동봉한 라이선스가 적용됩니다. 별도의 앱 라이선스는 포함되어 있지 않습니다.',
+  guideNew: '파일 → 새 문서에서 프리셋을 고르거나 픽셀 크기를 입력하고 문서를 만드세요.',
+  guideOpen: '파일 → 열기를 사용하거나 이미지를 캔버스에 놓아 새 탭에서 여세요.',
+  guidePlace: '파일 → 이미지 배치로 현재 문서에 이미지 레이어를 추가하세요.',
+  guideMove:
+    '잠금 해제된 레이어를 선택하고 V를 눌러 이동하세요. 편집 → 자유 변형 후 Enter로 적용하거나 Esc로 취소하세요.',
+  guideOrder: '레이어 패널에서 행을 끌어 순서를 바꾸고 눈 아이콘으로 표시 여부를 바꾸세요.',
+  guideCrop: 'C를 누르고 경계를 조절하세요. 자르기 옵션을 확인한 뒤 Enter를 누르세요.',
+  guideUndo:
+    'Ctrl+Z로 실행을 취소하고 Ctrl+Shift+Z로 다시 실행하세요. macOS에서는 Ctrl 대신 ⌘를 사용하세요.',
+  guideSave:
+    'Ctrl+S로 편집 가능한 .bcanvas를 저장하세요. 다운로드를 요청하면 내려받은 파일을 확인하세요.',
+  guideExport:
+    '파일 → 내보내기에서 형식을 지정해 내보내세요. 투명도를 유지하려면 PNG를, 배경을 채우려면 JPEG를 선택하세요.',
+  guideRecover:
+    '환경 설정에서 자동 저장 간격을 설정하세요. 복구 센터는 로컬 사본을 열며 마지막 자동 저장 이후의 편집은 누락될 수 있습니다.',
+  guideLayout: '상단에서 작업 공간을 고르세요. 닫은 패널은 창 메뉴에서 다시 여세요.',
+  guideLocale: '상단에서 영어와 한국어를 전환하세요. 레이어와 문서 이름은 유지됩니다.',
+  formatsDetail:
+    'PNG, JPEG, WebP, GIF, BMP, TIFF, TGA, ICO, AVIF 및 실험적 RGB/8 PSD를 열고 내보낼 수 있습니다. 허용된 SVG는 픽셀로 변환합니다. 일부 코덱은 브라우저에 따라 제한됩니다.',
+  limitsDetail:
+    '원본을 보관하세요. GIF는 한 프레임을 사용하며 TIFF는 일부 페이지와 압축 방식만 지원합니다. PSD는 효과가 병합되거나 편집 정보가 사라질 수 있습니다. 큰 이미지는 캔버스나 메모리 한도를 넘을 수 있습니다. 탭을 닫기 전에 프로젝트를 별도로 저장하세요.',
+  retryPanel: '다시 시도',
+  resetPanels: '현재 작업 공간 초기화',
+  panelCrash:
+    '화면을 표시할 수 없습니다. 다시 시도하면 캐시를 재구성합니다. 브라우저를 새로 고치면 저장하지 않은 변경 사항이 사라질 수 있습니다.',
+  backupNow: '복구 사본 저장',
+  backupDone: '복구 사본을 로컬에 저장했습니다.',
+  diagnoseEmpty: '이 세션에 기록된 최근 오류가 없습니다.',
+  rebuildCache: '렌더링 캐시 재구성',
+  deviceDisplay: '화면 크기와 픽셀 배율',
+  activeWorkers: '실행 중인 파일 및 크기 조절 워커',
+  resourceCount: '이미지 리소스',
+  checkInput: '입력을 확인한 뒤 다시 시도하세요.',
   blankLayer: '빈 레이어',
   fileLimit: '픽셀 원본 64개 초과',
   unsafeSvg: 'SVG에 안전하지 않거나 지원되지 않는 요소가 있습니다.',

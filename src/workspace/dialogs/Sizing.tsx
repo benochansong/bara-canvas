@@ -28,7 +28,7 @@ import {
   type Fit,
   type Unit,
 } from '../../engines/image/units'
-import { sideLimit } from '../../engines/file/images'
+import { sideLimit } from '../../engines/file/registry'
 import { validSize, type RasterDocument } from '../../core/document/model'
 import { resources } from '../../services/resources'
 import type { Tab } from '../../stores/workspace'

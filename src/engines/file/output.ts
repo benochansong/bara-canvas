@@ -1,3 +1,4 @@
+import { surface, snapshot } from './surface'
 import type { RasterDocument } from '../../core/document/model'
 import { LayerTree } from '../../core/layer/tree'
 import type { Layer } from '../../core/layer/model'
@@ -68,7 +69,7 @@ export function render(doc: RasterDocument, single?: Layer) {
   c.height = doc.height
   const ctx = context(c)
   composite(ctx, doc, single)
-  check(!ctx.isContextLost(), 'canvasError')
+  check(!ctx.isContextLost?.(), 'canvasError')
   return ctx
 }
 export function scaleSize(source: Size, scale: number) {
@@ -101,7 +102,7 @@ export async function rasterOutput(
     if (!icon && (!hasAlpha(o) || square)) {
       const w = square ? Math.max(to.width, to.height) : to.width,
         h = square ? w : to.height
-      const c = new OffscreenCanvas(w, h),
+      const c = surface(w, h),
         ctx = c.getContext('2d')!
       if (!hasAlpha(o)) {
         ctx.fillStyle = o.matte
@@ -113,7 +114,7 @@ export async function rasterOutput(
         Math.floor((h - current.height) / 2),
       )
       current.close()
-      current = c.transferToImageBitmap()
+      current = await snapshot(c)
     }
     return await encoded(current, o, metadata, signal)
   } finally {

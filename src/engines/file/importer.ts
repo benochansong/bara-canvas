@@ -1,3 +1,4 @@
+import { surface, toBlob } from './surface'
 import { create } from 'zustand'
 import { createDocument, estimatedMiB, type RasterDocument } from '../../core/document/model'
 import { LayerTree } from '../../core/layer/tree'
@@ -88,12 +89,12 @@ export function releaseDoc(doc: RasterDocument) {
 }
 async function thumbnail(image: ImageBitmap) {
   const k = Math.min(256 / image.width, 154 / image.height, 1)
-  const c = new OffscreenCanvas(
+  const c = surface(
     Math.max(1, Math.round(k * image.width)),
     Math.max(1, Math.round(k * image.height)),
   )
   c.getContext('2d')!.drawImage(image, 0, 0, c.width, c.height)
-  return c.convertToBlob()
+  return toBlob(c)
 }
 function difference(doc: RasterDocument, reference: ImageData) {
   const ctx = render(doc)

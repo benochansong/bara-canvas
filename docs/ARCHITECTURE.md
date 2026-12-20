@@ -45,3 +45,13 @@ The [transform engine](TRANSFORM_ENGINE.md) previews immutable geometry separate
 ## 009 · File import, export and interoperability
 
 [BARA File Engine](FILE_ENGINE.md) owns detection, bounded decoders and exported copies. Keep native saves in the existing project lifecycle. [Image import](IMAGE_IMPORT.md) · [Image export](IMAGE_EXPORT.md) · [Registry](FILE_FORMAT_REGISTRY.md).
+
+## Alpha integration
+
+The app shell routes file, workspace and help dialogs through React lazy imports. Commands still own mutations. A panel boundary isolates each docked, floating or peeked panel. Retry drops disposable render caches. The workspace store and its document sessions live above the React subtree. An emergency recovery write serializes committed, dirty tabs. Modal previews stay outside persistence.
+
+File jobs use module workers. In environments without OffscreenCanvas, the shared surface adapter creates a detached HTML canvas and uses toBlob. The resize worker receives transferred row data and returns ImageData for bitmap creation. The fallback needs full-size readback and may be slower. Native project archives and workspace envelopes have separate, unchanged schemas.
+
+The IndexedDB adapter retries failed connections and closes obsolete handles. Where a transaction rejects Blob storage with UnknownError, the adapter retries with typed payloads stored as ArrayBuffers and restores the Blob types when reading. The session abort signal is checked before retrying a write. Diagnostics retain up to 40 transient entries with stable message keys and exception classes. No raw stack, image content, filenames or external telemetry are added.
+
+The static import audit covers local TS/TSX edges. Dynamic imports, callback direction and runtime ownership require browser checks. For Phase 011, separate layer geometry and referenced image ownership from derived appearance. Include new appearance in damage detection, thumbnails, snapshot lifetime and format capability checks before accepting it into saved documents.

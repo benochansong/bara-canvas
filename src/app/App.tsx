@@ -1,5 +1,3 @@
-import { ExportDialog } from '../workspace/dialogs/files/Export'
-import { FileBatch } from '../workspace/dialogs/files/Batch'
 import { direct, pasteImage } from '../services/exportFiles'
 import '../workspace/dialogs/files/files.css'
 import { ImportDialog } from '../workspace/dialogs/files/Import'
@@ -10,9 +8,8 @@ import { ImageDialogs, imageMenus } from '../workspace/dialogs/Image'
 import { CropOverlay } from '../workspace/tools/Crop'
 import { useImage, openImage, requestEdit } from '../engines/image/controller'
 import { useMove } from '../engines/transform/session'
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { ImageUp } from 'lucide-react'
-import { VERSION, SLOGAN, SUBTITLE } from './identity'
 import { useLocale, useText } from '../i18n'
 import { useLayerMenus } from '../workspace/panels/layers/actions'
 import { current, useWorkspace, displayDoc } from '../stores/workspace'
@@ -30,7 +27,6 @@ import { historyDialog, useHistoryUI } from '../stores/history'
 import { OperationUI } from '../workspace/dialogs/OperationUI'
 import { Preferences, Information, RecoveryCenter, OpenDialog } from '../workspace/dialogs/Library'
 import { useKeys } from '../hooks/useKeys'
-import { Dialog } from '../components/Dialog'
 import { NewDocument, Rename } from '../workspace/dialogs/DocumentDialogs'
 import { MenuBar, type Menus } from '../workspace/menus/MenuBar'
 import { Options, Status } from '../workspace/tools/Options'
@@ -47,12 +43,23 @@ import {
 import { dialog, showPanel, screenMode, updateLayout } from '../workspace/layout/store'
 import { relocate } from '../workspace/layout/docking'
 import { bindMenus } from '../workspace/layout/shortcuts'
-import { WorkspaceDialogs } from '../workspace/layout/Dialogs'
 import { Monitor } from '../workspace/dialogs/Display'
 import { useDisplay, display } from '../stores/display'
 import { Start } from '../workspace/viewport/Start'
 
+import type { Topic } from '../workspace/dialogs/Help'
+const ExportDialog = lazy(() =>
+  import('../workspace/dialogs/files/Export').then((m) => ({ default: m.ExportDialog })),
+)
+const FileBatch = lazy(() =>
+  import('../workspace/dialogs/files/Batch').then((m) => ({ default: m.FileBatch })),
+)
+const WorkspaceDialogs = lazy(() =>
+  import('../workspace/layout/Dialogs').then((m) => ({ default: m.WorkspaceDialogs })),
+)
+const Help = lazy(() => import('../workspace/dialogs/Help').then((m) => ({ default: m.Help })))
 type Modal =
+  | { type: 'help'; topic: Topic }
   | { type: 'newDoc'; preset: PresetKey }
   | {
       type:
@@ -64,8 +71,6 @@ type Modal =
         | 'gameAssets'
         | 'layersToFiles'
         | 'preferences'
-        | 'about'
-        | 'shortcuts'
         | 'export'
         | 'open'
         | 'recent'
@@ -309,7 +314,17 @@ export function App() {
     ],
     help: [
       { key: 'shortcuts', run: () => dialog('shortcutEditor') },
-      { key: 'about', run: () => show({ type: 'about' }) },
+      ...(
+        [
+          'about',
+          'getStarted',
+          'formatsHelp',
+          'limitsHelp',
+          'systemHelp',
+          'diagnoseHelp',
+          'licensesHelp',
+        ] as const
+      ).map((key) => ({ key, run: () => show({ type: 'help', topic: key }) })),
     ],
   }
   const registered = { ...menus, tools: layout.tools }
@@ -423,7 +438,11 @@ export function App() {
         </Studio>
       </div>
       {!focus && space.chrome.statusBar && <Status />}
-      <WorkspaceDialogs menus={registered} />
+      {ui.modal && (
+        <Suspense>
+          <WorkspaceDialogs menus={registered} />
+        </Suspense>
+      )}
       <WorkspaceNotice />
       <MoveDialog />
       <ImageDialogs tab={tab} />
@@ -459,35 +478,31 @@ export function App() {
       {modal?.type === 'info' && tab && <Information tab={tab} dismiss={dismiss} />}
       {modal?.type === 'newDoc' && <NewDocument preset={modal.preset} dismiss={dismiss} />}
       <ImportDialog />
-      {tab &&
-        modal &&
-        (modal.type === 'export' ||
-          modal.type === 'exportAs' ||
-          modal.type === 'exportSelected' ||
-          modal.type === 'exportPSD') && (
-          <ExportDialog tab={tab} kind={modal.type} dismiss={dismiss} />
-        )}
-      {modal &&
-        (modal.type === 'gameAssets' ||
-          modal.type === 'layersToFiles' ||
-          modal.type === 'batchExport' ||
-          modal.type === 'convertFiles') && (
-          <FileBatch kind={modal.type} tab={tab} dismiss={dismiss} />
-        )}
+      <Suspense>
+        {tab &&
+          modal &&
+          (modal.type === 'export' ||
+            modal.type === 'exportAs' ||
+            modal.type === 'exportSelected' ||
+            modal.type === 'exportPSD') && (
+            <ExportDialog tab={tab} kind={modal.type} dismiss={dismiss} />
+          )}
+        {modal &&
+          (modal.type === 'gameAssets' ||
+            modal.type === 'layersToFiles' ||
+            modal.type === 'batchExport' ||
+            modal.type === 'convertFiles') && (
+            <FileBatch kind={modal.type} tab={tab} dismiss={dismiss} />
+          )}
 
-      {modal?.type === 'rename' && doc && <Rename id={modal.id} doc={doc} dismiss={dismiss} />}
-      {modal?.type === 'preferences' && (
-        <Preferences dismiss={dismiss} manage={() => show({ type: 'recovery' })} />
-      )}
-      {modal?.type === 'about' && (
-        <Dialog title={t.about} dismiss={dismiss}>
-          <h3>
-            {SUBTITLE} · v{VERSION}
-          </h3>
-          <p>{SLOGAN}</p>
-          <p>{t.noSave}</p>
-        </Dialog>
-      )}
+        {modal?.type === 'rename' && doc && <Rename id={modal.id} doc={doc} dismiss={dismiss} />}
+        {modal?.type === 'preferences' && (
+          <Preferences dismiss={dismiss} manage={() => show({ type: 'recovery' })} />
+        )}
+        {modal?.type === 'help' && (
+          <Help topic={modal.topic} dismiss={dismiss} recovery={() => show({ type: 'recovery' })} />
+        )}
+      </Suspense>
     </>
   )
 }

@@ -1,3 +1,4 @@
+import { recordFault } from '../../../services/faults'
 import { useEffect, useState } from 'react'
 import { useText, type TextKey } from '../../../i18n'
 import {
@@ -31,7 +32,10 @@ export function FormatFields({
       .then((a) => {
         if (live) set(a)
       })
-      .catch(() => {})
+      .catch((error) => {
+        recordFault('unsupportedFeature', 'codec', error)
+        if (live) set({ webp: false, avif: false, nativeAvif: false, lossless: false })
+      })
     return () => {
       live = false
     }
@@ -317,16 +321,17 @@ export function Presets({ o, on, ppi, quick = false }: Props & { ppi: number; qu
   )
 }
 export function QuickPreferences() {
+  const [expanded, toggle] = useState(false)
   const [data, set] = useState(preferences),
     [status, show] = useState('')
   const t = useText(),
     o = data.quick,
     on = (quick: Options) => set({ ...data, quick })
   return (
-    <details className="display-prefs file-form">
+    <details className="display-prefs file-form" onToggle={(e) => toggle(e.currentTarget.open)}>
       <summary>{t.quickDefaults}</summary>
       <Presets o={o} on={on} ppi={72} quick />
-      <FormatFields o={o} on={on} list={['png', 'jpeg', 'webp']} />
+      {expanded && <FormatFields o={o} on={on} list={['png', 'jpeg', 'webp']} />}
       <Num name="scalePercent" value={o.scale} on={(scale) => on({ ...o, scale })} />
       {(['prefix', 'suffix'] as const).map((k) => (
         <label key={k}>

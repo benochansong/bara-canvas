@@ -1,10 +1,11 @@
+import { recordFault } from '../../services/faults'
 import { create } from 'zustand'
 import { Command, type Action } from '../../core/commands/layers'
 import { validSize, type RasterDocument } from '../../core/document/model'
 import { resources } from '../../services/resources'
 import { startWork, endWork } from '../../services/history'
 import { current, useWorkspace, type Tab } from '../../stores/workspace'
-import { sideLimit } from '../file/images'
+import { sideLimit } from '../file/registry'
 import { move, requestNext } from '../transform/session'
 import { processStats, type Progress } from './processing'
 import type { TextKey } from '../../i18n'
@@ -77,7 +78,8 @@ export const image = useImage.getState,
 export const openImage = (modal?: ImageDialog) => setImage({ modal, problem: undefined })
 export const workspace = useWorkspace.getState
 export function errorKey(e: unknown): TextKey {
-  return e instanceof Error &&
+  const key =
+    e instanceof Error &&
     [
       'invalidSize',
       'tooLarge',
@@ -90,8 +92,10 @@ export function errorKey(e: unknown): TextKey {
       'historyError',
       'badTransform',
     ].includes(e.message)
-    ? (e.message as TextKey)
-    : 'canvasError'
+      ? (e.message as TextKey)
+      : 'canvasError'
+  recordFault(key, 'image', e)
+  return key
 }
 export function recordImage(tab: Tab, action: Action, doc: RasterDocument, pending?: string) {
   const t = current(workspace())

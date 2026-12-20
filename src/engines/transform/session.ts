@@ -1,3 +1,4 @@
+import { recordFault } from '../../services/faults'
 import { create } from 'zustand'
 import { z } from 'zod'
 import { Command, type Action, type EditState } from '../../core/commands/layers'
@@ -122,10 +123,10 @@ export function safe(fn: () => void) {
   try {
     fn()
   } catch (e) {
-    change({
-      problem:
-        e instanceof Error && e.message === 'lockedTransform' ? 'lockedTransform' : 'badTransform',
-    })
+    const problem =
+      e instanceof Error && e.message === 'lockedTransform' ? 'lockedTransform' : 'badTransform'
+    recordFault(problem, 'transform', e)
+    change({ problem })
   }
 }
 export function begin(

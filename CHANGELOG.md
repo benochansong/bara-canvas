@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0-alpha · PHASE 010
+
+- Restored project saves, resize, JPEG/PNG export and backup storage on the tested Windows WebKit build. Retry failed IndexedDB opens.
+- Constrain scaled export dialogs and menus. Added keyboard menu traversal, local diagnostics, recoverable panel boundaries, bilingual in-app guides and build information.
+- Load export, batch, workspace and help dialogs on demand. Keep .bcanvas and .bworkspace at 1.0.0. Added five-browser, visual, data integrity and disposal checks and local web packaging.
+- [Alpha report](docs/PHASE_010_REPORT.md) · [Known issues](docs/KNOWN_ISSUES.md)
+
 ## 0.9.0-alpha · PHASE 009
 
 - Open layered PSD, TIFF pages, SVG and icons. Export As compares real encoded bytes with the source. File → Automate handles conversion. Export layers and [game assets](docs/GAME_ASSET_EXPORT.md) individually or in ZIP files. See the [format matrix](docs/FILE_COMPATIBILITY.md), [file engine](docs/FILE_ENGINE.md) and [license inventory](docs/THIRD_PARTY_LICENSES.md).

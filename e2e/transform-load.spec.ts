@@ -24,6 +24,7 @@ test('A · transform load, source preservation, bounded projective rendering and
     const now = () => performance.now()
     for (const [width, height] of [
       [1920, 1080],
+      [2560, 1440],
       [3840, 2160],
       [4096, 4096],
       [8192, 8192],
@@ -73,7 +74,7 @@ test('A · transform load, source preservation, bounded projective rendering and
         pt(width, height),
         pt(0, height),
       ])
-      for (const count of [1, 10, 50, 100]) {
+      for (const count of [1, 10, 30, 50, 100]) {
         const layers = Array.from({ length: count }, () => ({ ...layer, id: crypto.randomUUID() }))
         const state = begin({ ...doc, layers, activeLayerId: layers[0]!.id })
         const time = (fn: () => unknown, k = 5) => {

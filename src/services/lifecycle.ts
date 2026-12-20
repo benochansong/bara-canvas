@@ -1,3 +1,4 @@
+import { recordFault } from './faults'
 import { Transaction } from '../core/commands/transaction'
 import { Command, layerEdit } from '../core/commands/layers'
 import { plan } from '../core/layer/operations'
@@ -6,7 +7,7 @@ import { create } from 'zustand'
 import { markSaved } from '../core/history/timeline'
 import { type RasterDocument } from '../core/document/model'
 import { importImage, place, releaseDoc, type Placement } from '../engines/file/importer'
-import { sideLimit } from '../engines/file/images'
+import { sideLimit } from '../engines/file/registry'
 import { deserialize, serialize, type Stage } from '../engines/file/project/io'
 import { MAX_DECODED, MAX_LAYERS, check } from '../engines/file/project/limits'
 import { messages, type TextKey } from '../i18n'
@@ -40,6 +41,7 @@ export function receipt(receipt: string) {
 export function notice(text: string) {
   useOperation.setState((s) => ({ notices: [...s.notices, text] }))
 }
+const reported = new WeakSet<Error>()
 export function errorMessage(error: unknown, fallback: TextKey) {
   const t = messages()
   const code = error instanceof Error ? error.message : ''
@@ -62,8 +64,12 @@ export function errorMessage(error: unknown, fallback: TextKey) {
     'sameParent',
     'mergeUnsafe',
   ]
-  if (code === 'invalidSize') return t.invalidSize + ' ' + sideLimit()
-  return t[known.find((k) => k === code) ?? fallback]
+  const key = code === 'invalidSize' ? 'invalidSize' : (known.find((k) => k === code) ?? fallback)
+  if (error instanceof Error && !reported.has(error)) {
+    reported.add(error)
+    recordFault(key, fallback, error)
+  }
+  return key === 'invalidSize' ? t.invalidSize + ' ' + sideLimit() : t[key]
 }
 function ask(kind: PromptKind, name: string) {
   return new Promise<string | null>((resolve) => {

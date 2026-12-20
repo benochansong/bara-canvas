@@ -85,7 +85,7 @@ export function composite(
                 transform.f,
               )
               for (const child of list) draw(inner, child)
-              if (inner.isContextLost()) throw new Error('canvasError')
+              if (inner.isContextLost?.()) throw new Error('canvasError')
               out.drawImage(temp, x, y)
             } finally {
               temp.width = temp.height = 0

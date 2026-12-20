@@ -1,3 +1,4 @@
+import { Boundary } from '../../components/Boundary'
 import {
   useState,
   useRef,
@@ -210,7 +211,9 @@ function Pane({
         </div>
         {!g.collapsed && (
           <div className={'pane-body ' + p + '-body'}>
-            <PanelContent key={p} id={p} {...props} />
+            <Boundary key={p} module={p}>
+              <PanelContent id={p} {...props} />
+            </Boundary>
           </div>
         )}
       </div>
@@ -489,7 +492,9 @@ export function Studio({ children, ...props }: PanelProps & { children: ReactNod
             </button>
           </div>
           <div className={'pane-body ' + peek + '-body'}>
-            <PanelContent id={peek} {...props} />
+            <Boundary key={peek} module={peek}>
+              <PanelContent id={peek} {...props} />
+            </Boundary>
           </div>
         </aside>
       )}

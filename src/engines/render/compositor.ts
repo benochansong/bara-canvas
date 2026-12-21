@@ -1,4 +1,4 @@
-import { applyMask } from '../clipboard/mask'
+import { applyMask, inDocument } from '../clipboard/mask'
 import { renderStyle } from '../styles/renderer'
 import { visibleStyle } from '../styles/model'
 import { clipBlocks, stamp } from './clipping'
@@ -218,10 +218,11 @@ export function composite(
       if (kind === 'empty') return
       out.globalCompositeOperation = op
       if (out.globalCompositeOperation !== op) throw new Error('unsupportedFeature')
-      if (kind === 'children') {
-        const list = children.get(l.id)
-        if (!list) return
-        if (l.composition === 'passThrough' && !l.pasteMask) {
+      const alpha = l.pasteMask?.enabled === false ? undefined : l.pasteMask
+      if (kind === 'children' || alpha) {
+        const list = kind === 'children' ? children.get(l.id) : undefined
+        if (kind === 'children' && !list) return
+        if (list && l.composition === 'passThrough' && !alpha) {
           drawList(out, list)
           return
         }
@@ -248,9 +249,16 @@ export function composite(
                 transform.e,
                 transform.f,
               )
-              drawList(inner, list)
-              if (l.pasteMask) applyMask(inner, l.pasteMask)
-              applySurface(inner, l.effects)
+              if (list) drawList(inner, list)
+              else
+                raw(
+                  inner,
+                  { ...l, pasteMask: undefined, visible: true, opacity: 1, fillOpacity: 1 },
+                  'source-over',
+                  precise,
+                )
+              if (alpha) applyMask(inner, inDocument(l, alpha))
+              if (list) applySurface(inner, l.effects)
               if (inner.isContextLost?.()) throw new Error('canvasError')
               out.drawImage(temp, x, y)
             } finally {

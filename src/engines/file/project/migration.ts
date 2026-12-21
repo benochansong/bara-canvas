@@ -16,6 +16,7 @@ const supported = [
   'advancedBlendV1',
   'layerStyleV1',
   'smartObjectV1',
+  'layerMaskV1',
   'pasteMaskV1',
   'precisionV1',
   'selectionV1',
@@ -41,6 +42,7 @@ export function requiredFeatures(
   range = false,
   quick = false,
   modification = false,
+  alphaSource = false,
 ) {
   const features = [...REQUIRED]
   if (layers.some((l) => l.blendMode !== 'normal')) features.push('blendModes')
@@ -81,6 +83,11 @@ export function requiredFeatures(
   )
     features.push('layerStyleV1')
   if (layers.some((l) => l.smart)) features.push('smartObjectV1')
+  if (
+    alphaSource ||
+    layers.some((l) => l.pasteMask && (l.type !== 'group' || l.pasteMask.enabled !== undefined))
+  )
+    features.push('layerMaskV1')
   if (layers.some((l) => l.pasteMask)) features.push('pasteMaskV1')
   if (marquee || layers.some((l) => l.pasteMask?.pixels)) features.push('selectionV1')
   if (paths) features.push('lassoV1')

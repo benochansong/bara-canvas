@@ -1,3 +1,4 @@
+import { MaskThumb } from '../../refine/Entry'
 import { run as selectRun } from '../../../services/selection'
 import { transparency } from '../../../services/selectedPixels'
 import { Badge } from '../smart/Details'
@@ -604,6 +605,7 @@ export function LayerList({ tab, menu, screen }: Props) {
                       layer={screen.layers.find((n) => n.id === id)!}
                     />
                   </span>
+                  {l.pasteMask && <MaskThumb tab={tab} l={l} />}
                   <span className="layer-title">{l.name}</span>
                 </button>
                 {(!!l.effects?.length ||

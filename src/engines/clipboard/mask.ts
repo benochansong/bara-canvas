@@ -1,3 +1,5 @@
+import type { Layer } from '../../core/layer/model'
+import { matrix } from '../transform/matrix'
 import { at, type Mask } from '../selection/mask'
 import { maskValue } from '../selection/persistence'
 import { z } from 'zod'
@@ -17,6 +19,8 @@ const coord = z.number().min(-1e9).max(1e9),
 export const maskSchema = z
   .strictObject({
     id: z.uuid(),
+    enabled: z.boolean().optional(),
+    linked: z.boolean().optional(),
     pixels: maskValue.optional(),
     shape: z.enum(['rectangle', 'ellipse', 'polygon']),
     width: z.number().positive().max(8192),
@@ -126,4 +130,19 @@ export function splitAlpha(a: number, m: number) {
 
 export function adapter(m?: Mask): AlphaMask | undefined {
   return m ? { ...selection(m.width, m.height), id: m.id, pixels: m } : undefined
+}
+
+// Linked masks store a map from the original document grid into layer coordinates.
+export function inDocument(l: Layer, m: AlphaMask) {
+  return m.linked ? mapMask(m, matrix(l)) : m
+}
+export function attached(l: Layer, pixels: Mask): AlphaMask {
+  const linked = l.type !== 'group'
+  return {
+    ...adapter(pixels)!,
+    id: crypto.randomUUID(),
+    enabled: true,
+    linked,
+    transform: linked ? inverse(matrix(l)) : identity,
+  }
 }

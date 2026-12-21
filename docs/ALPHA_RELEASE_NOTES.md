@@ -1,4 +1,4 @@
-# BARA CANVAS · Digital Image Studio · 2.7.0-alpha
+# BARA CANVAS · Digital Image Studio · 2.8.0-alpha
 
 Alpha channel for local evaluation. Open the web app from a local HTTP server. See README.md in the extracted folder and the English or Korean user guide.
 
@@ -70,3 +70,7 @@ Select → Color Range opens a local image and mask preview. Click in the previe
 ## PHASE 027
 
 Select → Modify Selection opens a non-destructive stack of mask operations. Add a step or use Select → Modify, Cleanup or Cleanup Selection. Adjust the kernel and boundary rules, protect seeds and inspect the difference or trimap. Apply writes one history entry. Layer → Matting creates a separate raster layer for Defringe or known white / black matte correction. Start with a transparent subject and check the edge on both light and dark backgrounds.
+
+## PHASE 028
+
+Open **Select → Select and Mask** or press Ctrl+Alt+R (Cmd+Option+R). Start with a selection or paint with Quick Selection or Brush. Use Refine Edge Brush along an edge, check the result on black, white or a split view, and tune Smooth, Feather, Contrast and Shift Edge. Use Protect Foreground and Protect Background to constrain later passes. Apply returns a selection, adds a layer mask, creates a raster layer or document with or without a mask, or downloads a transparent PNG. Click an active layer’s mask thumbnail to edit it or Shift-click to toggle it. Existing masks can be replaced or multiplied. Use a new layer, document or PNG for color correction. Cancel discards the local history.

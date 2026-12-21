@@ -67,7 +67,7 @@ export function record(t: Tab, type: Action, patch: Partial<Selection>) {
   if (!valid(t)) return
   const marquee = {
     ...base(t),
-    ...('active' in patch ? { recipe: undefined } : {}),
+    ...('active' in patch ? { recipe: undefined, alphaSource: undefined } : {}),
     ...patch,
     revision: base(t).revision + 1,
   }
@@ -93,10 +93,11 @@ export function apply(
   mode: Mode = 'replace',
   action: Action = labels[mode],
   recipe?: Selection['recipe'],
+  alphaSource?: string,
 ) {
   check(m.width === t.doc.width && m.height === t.doc.height)
   const next = combine(active(t), m, mode)
-  record(t, action, { active: next, recipe })
+  record(t, action, { active: next, recipe, alphaSource })
 }
 export function command(t: Tab, a: 'selAll' | 'selClear' | 'selBack' | 'selInvert') {
   const m = active(t)
@@ -116,6 +117,12 @@ export function save(t: Tab, name: string, id?: string, source = active(t)) {
     name: name.trim(),
     id: id ?? crypto.randomUUID(),
     mask: source,
+    alphaSource:
+      source === active(t)
+        ? base(t).alphaSource
+        : old?.mask === source
+          ? old.alphaSource
+          : undefined,
     recipe: source === active(t) ? base(t).recipe : old?.mask === source ? old.recipe : undefined,
     created: old?.created ?? now,
     modified: now,

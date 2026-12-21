@@ -63,7 +63,11 @@ test('Quick · subject, portrait, game, building, ring and low contrast, save an
       c.canvas.width = 0
       a.add(doc)
       a.selectTool('quick')
-      await new Promise((r) => setTimeout(r, 120))
+      const deadline = performance.now() + 10000
+      while (!document.querySelector('.qs-layer') && performance.now() < deadline)
+        await new Promise((r) => requestAnimationFrame(r))
+      ensure(document.querySelector('.qs-layer'), 'quick overlay ready')
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
     }
 
     const { configure } = await load('stores/quick'),

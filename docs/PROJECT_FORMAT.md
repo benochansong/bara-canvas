@@ -99,3 +99,7 @@ A range selection requires colorSelectionV1 and colorRangeV1. Its version 1 reci
 ## PHASE 027
 
 selectionModificationV1 declares marquee.modification version 1. It stores the last applied plan and up to 64 custom presets with names, settings and favorites. Active and saved masks still use selectionV1 and derive bounds during decoding. Distance fields, preview, trimap, intermediate rasters and transient protection points stay outside the archive.
+
+## PHASE 028
+
+Optional layerMaskV1 extends the existing pasteMaskV1 record to individual layers and adds enabled and linked flags. A linked transform maps mask coordinates to layer coordinates. A missing enabled flag means active, and a missing linked flag means document coordinates. Selection and saved selection records can carry alphaSource to identify an existing source alpha. New files declare the additional required feature when using these fields. Older files keep the existing mask behavior. Temporary trimaps, color patches, previews and local undo frames stay out of the archive.

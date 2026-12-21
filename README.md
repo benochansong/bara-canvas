@@ -2,7 +2,7 @@
 
 **DIGITAL IMAGE STUDIO** · Imagine. Create. Transform.
 
-Desktop browser raster editor · 2.7.0-alpha · Alpha channel. The app processes images locally.
+Desktop browser raster editor · 2.8.0-alpha · Alpha channel. The app processes images locally.
 
 [English guide](docs/USER_GUIDE_EN.md) · [한국어 사용법](docs/USER_GUIDE_KO.md) · [Alpha release notes](docs/ALPHA_RELEASE_NOTES.md) · [Known limitations](docs/KNOWN_ISSUES.md) · [Phase 011 validation](docs/PHASE_011_REPORT.md) · [Phase 012 validation](docs/PHASE_012_REPORT.md)
 
@@ -98,6 +98,12 @@ Select → Modify Selection opens a non-destructive stack of mask operations. Ad
 
 [한국어 검증 보고서](docs/PHASE_027_REPORT.md)
 
+## PHASE 028
+
+Open **Select → Select and Mask** or press Ctrl+Alt+R (Cmd+Option+R). Start with a selection or paint with Quick Selection or Brush. Use Refine Edge Brush along an edge, check the result on black, white or a split view, and tune Smooth, Feather, Contrast and Shift Edge. Use Protect Foreground and Protect Background to constrain later passes. Apply returns a selection, adds a layer mask, creates a raster layer or document with or without a mask, or downloads a transparent PNG. Click an active layer’s mask thumbnail to edit it or Shift-click to toggle it. Existing masks can be replaced or multiplied. Use a new layer, document or PNG for color correction. Cancel discards the local history.
+
+[한국어 검증 보고서](docs/PHASE_028_REPORT.md)
+
 ## Layer workflow
 
 Select multiple members and choose Layer → Link Layers. Use V or Free Transform to move them together. To clip a texture, select it above a silhouette and press Ctrl+Alt+G. Layer → Clipping preview shows the base alpha and the isolated result. Press Escape to leave the preview. PSD export flattens clipped documents and omits motion links.
@@ -173,6 +179,6 @@ With Chrome already installed, use `$env:BARA_BROWSER='chrome'` in PowerShell be
 
 ## Local Alpha candidate
 
-Run `pnpm build` and then `pnpm package:web`. Extract `release/BARA-CANVAS-2.7.0-alpha-web.zip` and run `python -m http.server 4173 --bind 127.0.0.1 --directory app` from the extracted folder. Visit [localhost](http://127.0.0.1:4173/). Opening the HTML file directly can block module workers. The package contains no installer. ZIPs, build output and test profiles stay local.
+Run `pnpm build` and then `pnpm package:web`. Extract `release/BARA-CANVAS-2.8.0-alpha-web.zip` and run `python -m http.server 4173 --bind 127.0.0.1 --directory app` from the extracted folder. Visit [localhost](http://127.0.0.1:4173/). Opening the HTML file directly can block module workers. The package contains no installer. ZIPs, build output and test profiles stay local.
 
 For browser coverage and reproducible visual checks see the [QA report](docs/QA_REPORT.md) and [browser results](docs/BROWSER_COMPATIBILITY.md).

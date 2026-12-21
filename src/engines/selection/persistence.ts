@@ -9,6 +9,7 @@ export const maskValue = z.custom<Mask>(
 )
 export const selectionSchema = z
   .strictObject({
+    alphaSource: z.string().max(128).optional(),
     modification: archive.optional(),
     active: maskValue.optional(),
     recipe: recipe.optional(),
@@ -19,6 +20,7 @@ export const selectionSchema = z
       .array(
         z.strictObject({
           id: z.uuid(),
+          alphaSource: z.string().max(128).optional(),
           name: z.string().trim().min(1).max(120),
           created: z.int().nonnegative(),
           modified: z.int().nonnegative(),

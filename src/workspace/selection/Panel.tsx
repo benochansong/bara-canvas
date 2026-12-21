@@ -1,3 +1,4 @@
+import { Entry } from '../refine/Entry'
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { Dialog } from '../../components/Dialog'
 import { effectTypes, type EffectType, minimum } from '../../core/layer/effects'
@@ -216,6 +217,9 @@ function Library({ tab }: { tab: Tab }) {
                         : 'cwLoad'
                     : 'selLoad',
                   !incoming && mode === 'replace' && preview === source ? slot?.recipe : undefined,
+                  !incoming && mode === 'replace' && preview === source
+                    ? slot?.alphaSource
+                    : undefined,
                 ),
             )
           }
@@ -244,6 +248,7 @@ export function SelectionPanel({ tab }: { tab: Tab }) {
       ) : panel === 'selMore' ? (
         <>
           <SelectionStats tab={tab} />
+          <Entry tab={tab} text />
           <label>
             {t.selView}
             <select

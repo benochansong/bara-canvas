@@ -67,8 +67,11 @@ import { useDisplay, display } from '../stores/display'
 import { Start } from '../workspace/viewport/Start'
 
 import type { Topic } from '../workspace/dialogs/Help'
+import { useRefine } from '../stores/refine'
+import { Context as SelectionContext } from '../workspace/refine/Entry'
 import { useModify } from '../stores/modify'
 import { useRange } from '../stores/range'
+const Refine = lazy(() => import('../workspace/refine/Studio'))
 const ModifyDialog = lazy(() => import('../workspace/modify/Editor'))
 const RangeDialog = lazy(() => import('../workspace/range/Editor'))
 const QuickOverlay = lazy(() => import('../workspace/quick/Overlay'))
@@ -164,6 +167,7 @@ export function App() {
       )
     picker.click()
   }
+  const refining = useRefine((s) => s.session?.tab)
   const modifying = useModify((s) => s.tab)
   const rangeTab = useRange((s) => s.tab)
   const selectionPanel = useSelection((s) => s.panel)
@@ -292,6 +296,7 @@ export function App() {
       ...clip.layer,
       ...blending.menu,
       ...styles.menu,
+      ...selection.refine,
       ...selection.matting,
       ...smart.layer,
       ...relations.menu,
@@ -424,7 +429,8 @@ export function App() {
   const bound = bindMenus(registered, ui.data.bindings)
   useKeys(
     bound,
-    !!modal ||
+    !!refining ||
+      !!modal ||
       !!ui.modal ||
       !!prompt ||
       !!alignment.dialog ||
@@ -622,6 +628,12 @@ export function App() {
       {modal?.type === 'recovery' && <RecoveryCenter dismiss={dismiss} />}
       {modal?.type === 'info' && tab && <Information tab={tab} dismiss={dismiss} />}
       {modal?.type === 'newDoc' && <NewDocument preset={modal.preset} dismiss={dismiss} />}
+      {tab && !refining && <SelectionContext tab={tab} />}
+      {refining && (
+        <Suspense fallback={null}>
+          <Refine tab={refining} />
+        </Suspense>
+      )}
       {modifying && (
         <Suspense fallback={null}>
           <ModifyDialog tab={modifying} />

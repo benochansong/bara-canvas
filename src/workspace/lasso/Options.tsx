@@ -1,3 +1,4 @@
+import { Entry } from '../refine/Entry'
 import { MagneticOptions } from '../magnetic/Options'
 import {
   Check,
@@ -59,6 +60,7 @@ export default function LassoOptions({ tab }: { tab: Tab }) {
             if (!v.mode) configure({ mode })
           }}
         />
+        <Entry tab={tab} />
         <i />
         <Num
           label={t.selFeather}

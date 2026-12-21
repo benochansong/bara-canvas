@@ -105,3 +105,7 @@ Range queries share the color sampling and cancellation layer. Source strips, bo
 ## PHASE 027
 
 engines/modify separates typed operations, the tile crop, morphology, distance, topology, matte color estimation and view sampling. services/modify schedules color/tasks workers and guards the session, state ID and settings revision. Only Apply calls record or publish. Preview sampling is capped at 2048 px on the long side, while computation uses document pixels.
+
+## PHASE 028
+
+The Select and Mask dialog owns a Zustand session bound to the original tab revision. Local edits share immutable mask tiles. The worker requests rendered source windows and uses padded 256 px tiles for gradient, trimap, confidence and RGB estimates. Global filters share the Phase 027 pipeline. A temporary downsampled result for eligible sliders is kept separate from the final analysis. Outputs validate the source revision and publish a single command, open a new document, or download a PNG. Mask transforms compose with the layer transform at render time.

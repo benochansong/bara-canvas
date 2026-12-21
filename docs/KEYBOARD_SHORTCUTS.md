@@ -101,3 +101,7 @@ In Color Range, click replaces the sampled color, Shift+click adds and Alt+click
 ## PHASE 027
 
 In Modify Selection, drag to pan or move the divider and scroll to zoom. Shift-click adds a foreground seed and Alt-click a background seed. Hold Original to compare. Escape cancels. Shift+F6 retains the original Feather dialog. Advanced Feather lives in Select → Modify.
+
+## PHASE 028
+
+Ctrl+Alt+R opens Select and Mask. View → Rulers now uses Ctrl+Alt+Shift+R. On macOS use Cmd+Option+R. W, R, B, L, H and Z select Quick Selection, Refine Edge Brush, Brush, Lasso, Hand and Zoom. Brackets change size and Shift+brackets change hardness. Hold Alt for the alternate selection action or Space to pan. P toggles the original. Ctrl+Z and Ctrl+Shift+Z use local history. Ctrl+0 fits the document and Ctrl+1 shows 100%. Enter completes a path or applies. Escape cancels the current operation or exits. Use Command for Ctrl on macOS. Shortcuts are suspended in editable fields.

@@ -4,7 +4,7 @@ import type { Layer } from '../../core/layer/model'
 import { LayerTree } from '../../core/layer/tree'
 import { linkIndex, resolveLinks } from '../../core/layer/links'
 import { expand, unionBounds, nonempty } from '../render/regions'
-import { coverage } from '../clipboard/mask'
+import { coverage, inDocument } from '../clipboard/mask'
 import { overflow } from '../styles/model'
 import {
   bounds,
@@ -77,7 +77,7 @@ export function alphaRect(
 function pixels(l: Layer) {
   const source = resources.get(l.resourceId!),
     sample = sampler(source)
-  const mask = l.pasteMask && coverage(l.pasteMask),
+  const mask = l.pasteMask && l.pasteMask.enabled !== false && coverage(inDocument(l, l.pasteMask)),
     m = matrix(l)
   const alpha = (x: number, y: number) => {
     const a = sample.alpha(x, y)

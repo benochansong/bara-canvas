@@ -39,7 +39,12 @@ test('Modify · product, PNG logo, ring, blueprint, key, path and recovery', asy
       c.canvas.width = 0
       a.add(doc)
       a.selectTool('wand')
-      await new Promise((r) => setTimeout(r, 120))
+      // The lazy wand overlay cancels a pending draft when its previous tab is detached.
+      const deadline = performance.now() + 10000
+      while (!document.querySelector('.cw-cursor') && performance.now() < deadline)
+        await new Promise((r) => requestAnimationFrame(r))
+      ensure(document.querySelector('.cw-cursor'), 'wand overlay ready')
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
     }
     const { step: s, plan } = await load('engines/modify/settings')
     const mod = await load('services/modify'),
@@ -184,6 +189,11 @@ test('Modify · product, PNG logo, ring, blueprint, key, path and recovery', asy
         g.fillRect(155, 244, 10, 6)
       })
       a.selectTool('quick')
+      const deadline = performance.now() + 10000
+      while (!document.querySelector('.qs-layer') && performance.now() < deadline)
+        await new Promise((r) => requestAnimationFrame(r))
+      ensure(document.querySelector('.qs-layer'), 'quick overlay ready')
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
       await select(60, 160, 6, 'replace', presets[11])
       await select(160, 56, 6, 'add', presets[11])
       await select(160, 160, 6, 'subtract', { ...presets[11], holes: 0 })

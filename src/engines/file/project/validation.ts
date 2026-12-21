@@ -101,6 +101,7 @@ const base = {
   composition: z.enum(['isolated', 'passThrough']).optional(),
   style: styleSchema.optional(),
   effects: stackSchema.optional(),
+  pasteMask: maskSchema.optional(),
   clip: clipSchema.optional(),
   id,
   name,
@@ -138,7 +139,6 @@ const layersSchema = (smart: z.ZodType<Smart>) =>
         z.strictObject({
           ...base,
           type: z.literal('group'),
-          pasteMask: maskSchema.optional(),
           resourceId: z.null(),
         }),
         z.strictObject({ ...base, type: z.literal('raster'), resourceId: id.nullable() }),
@@ -308,6 +308,7 @@ export async function validate(files: Entries, limit: number) {
       data.marquee?.recipe?.kind === 'quick' ||
         data.marquee?.saved.some((s) => s.recipe?.kind === 'quick'),
       !!data.marquee?.modification,
+      !!data.marquee?.alphaSource || data.marquee?.saved.some((s) => !!s.alphaSource),
     ).every((feature) => manifest.requiredFeatures.includes(feature)),
   )
   const view = workspaceSchema.parse(read(files, 'workspace.json'))

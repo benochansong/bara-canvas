@@ -72,6 +72,11 @@ export type Action =
   | 'moBlack'
   | 'moTitle'
   | 'moCleanup'
+  | 'smTitle'
+  | 'smMask'
+  | 'smToggle'
+  | 'smNew'
+  | 'smNewMask'
   | 'lpMagnetic'
   | 'mgAdd'
   | 'mgSubtract'
@@ -323,6 +328,11 @@ export const registry = {
   moBlack: 'moBlack',
   moTitle: 'moTitle',
   moCleanup: 'moCleanup',
+  smTitle: 'smTitle',
+  smMask: 'smMask',
+  smToggle: 'smToggle',
+  smNew: 'smNew',
+  smNewMask: 'smNewMask',
   lpMagnetic: 'lpMagnetic',
   mgAdd: 'mgAdd',
   mgSubtract: 'mgSubtract',
@@ -741,6 +751,15 @@ export class Command implements Reversible<EditState> {
     return (
       512 +
       selectionCost(this.before.marquee, this.after.marquee) +
+      this.after.layers.reduce(
+        (sum, l) =>
+          sum +
+          (l.pasteMask?.pixels &&
+          !this.before.layers.some((p) => p.pasteMask?.pixels === l.pasteMask?.pixels)
+            ? l.pasteMask.pixels.bytes
+            : 0),
+        0,
+      ) +
       this.params.name.length * 2 +
       (this.before.precision === this.after.precision
         ? 0

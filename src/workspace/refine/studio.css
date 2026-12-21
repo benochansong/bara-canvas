@@ -1,0 +1,327 @@
+.sm-studio {
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  background: #17191d;
+  color: #f1f3f5;
+  --line: #343840;
+  --sub: #a0a6b0;
+  --accent: #32c5ff;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  font-size: 12px;
+}
+.sm-studio[open] {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+.sm-studio header,
+.sm-studio footer,
+.sm-studio .sm-row,
+.sm-studio .sm-bar,
+.sm-studio button,
+.sm-studio label:not(.language) {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  white-space: nowrap;
+}
+.sm-studio header,
+.sm-studio footer,
+.sm-bar {
+  padding: 7px 12px;
+  background: #21242a;
+  border-bottom: 1px solid var(--line);
+  overflow: auto;
+}
+.sm-studio header h2 {
+  font-size: 14px;
+  margin: 0 8px;
+  border-left: 1px solid #404550;
+  padding-left: 16px;
+}
+.sm-studio small,
+.sm-studio footer {
+  color: var(--sub);
+  font-size: 11.5px;
+}
+.sm-studio header small {
+  min-width: 0;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.sm-studio footer {
+  justify-content: flex-start;
+  min-height: 39px;
+  border-top: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.sm-studio footer button {
+  min-height: 28px;
+}
+.sm-studio footer span {
+  margin-left: 10px;
+}
+.sm-studio footer .sm-warning {
+  white-space: normal;
+}
+.sm-studio progress {
+  accent-color: var(--accent);
+  width: 115px;
+}
+.sm-studio button,
+.sm-studio input,
+.sm-studio select {
+  height: 28px;
+  min-width: 0;
+  padding: 4px 7px;
+  color: inherit;
+  font-size: 12px;
+  flex-shrink: 0;
+  margin: 0;
+  border: 1px solid #3b404a;
+  background: #191c22;
+  border-radius: 5px;
+}
+.sm-studio button {
+  justify-content: center;
+  background: transparent;
+  border-color: transparent;
+}
+.sm-studio button.primary {
+  font-weight: 600;
+  color: #071820;
+  background: var(--accent);
+  min-width: 90px;
+}
+.sm-studio button:not(:disabled):not(.primary):hover {
+  background: #333a45;
+}
+.sm-studio button[aria-pressed='true'] {
+  color: var(--accent);
+  background: #213846;
+  border-color: #28526d;
+}
+.sm-studio :focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+.sm-studio svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.sm-studio input[type='number'] {
+  width: 62px;
+  appearance: textfield;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.sm-studio input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.sm-studio input[type='checkbox'] {
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  accent-color: var(--accent);
+}
+.sm-studio input[type='color'] {
+  padding: 1px;
+  width: 56px;
+}
+.sm-studio input[type='range'] {
+  padding: 0;
+  accent-color: var(--accent);
+  width: 100%;
+  height: 4px;
+  margin: 0;
+}
+.sm-bar strong {
+  font-size: 12px;
+  margin: 0 8px;
+  white-space: nowrap;
+  color: #c8e9ff;
+}
+.sm-studio .sm-bar label {
+  font-size: 11.5px;
+}
+.sm-studio .sm-bar input[type='number'] {
+  width: 54px;
+}
+.sm-main {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 322px;
+}
+.sm-main nav {
+  margin: 0;
+  border-left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-items: center;
+  background: #21242a;
+  padding: 9px 5px;
+  border-right: 1px solid var(--line);
+  overflow: auto;
+}
+.sm-main nav button {
+  height: 35px;
+  width: 35px;
+}
+.sm-main nav svg {
+  width: 19px;
+  height: 19px;
+}
+.sm-main nav button:nth-child(4),
+.sm-main nav button:nth-child(7) {
+  margin-top: 10px;
+}
+.sm-stage {
+  background: #111317;
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+  min-width: 0;
+  isolation: isolate;
+}
+.sm-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.sm-stage canvas + canvas,
+.sm-cursor {
+  pointer-events: none;
+}
+.sm-cursor {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1px solid white;
+  box-shadow: 0 0 0 1px #000c;
+}
+.sm-studio aside {
+  display: block;
+  overflow: auto;
+  min-width: 0;
+  background: #21242a;
+  border-left: 1px solid var(--line);
+  scrollbar-width: thin;
+}
+.sm-studio details {
+  display: block;
+  padding: 0 14px 9px;
+  border-bottom: 1px solid var(--line);
+}
+.sm-studio summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 12px;
+  padding-top: 10px;
+}
+.sm-studio summary::marker {
+  color: var(--sub);
+}
+.sm-studio details > *:not(summary) {
+  margin-top: 10px;
+}
+.sm-studio details > label:not(:has(input[type='checkbox'])) {
+  justify-content: space-between;
+}
+.sm-studio details > label select,
+.sm-studio details > label input:not([type]) {
+  width: 58%;
+}
+.sm-studio details > label:has(.sm-target) {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+}
+.sm-studio details label .sm-target {
+  width: 100%;
+}
+.sm-studio details .sm-row {
+  flex-wrap: wrap;
+}
+.sm-row input:first-child:not([type]) {
+  width: 73px;
+}
+.sm-studio details .sm-row input[type='number'] {
+  width: 56px;
+}
+.sm-studio aside small {
+  display: block;
+  line-height: 1.6;
+}
+.sm-studio .sm-warning {
+  color: #ffbd86;
+}
+.sm-studio .cr-slider,
+.sm-param {
+  display: grid;
+  gap: 6px;
+  align-items: center;
+}
+.sm-param {
+  grid-template-columns: minmax(0, 1fr) 21px;
+}
+.sm-studio .cr-slider {
+  grid-template-columns: 100px minmax(30px, 1fr) 55px;
+  color: #c6cbd4;
+  font-size: 11.5px;
+}
+.sm-studio .cr-slider input[type='number'] {
+  width: 54px !important;
+  padding: 3px;
+}
+.sm-studio .sm-param button {
+  padding: 2px;
+  color: var(--sub);
+  height: 22px;
+}
+.sm-param button svg {
+  width: 12px;
+  height: 12px;
+}
+.sm-entry svg {
+  width: 16px;
+  height: 16px;
+}
+@media (max-height: 800px) {
+  .sm-studio details > *:not(summary) {
+    margin-top: 6px;
+  }
+  .sm-studio aside input[type='number'],
+  .sm-studio aside select {
+    height: 24px;
+  }
+  .sm-studio details {
+    padding-bottom: 8px;
+  }
+  .sm-studio header,
+  .sm-studio footer,
+  .sm-bar {
+    padding-block: 5px;
+  }
+}
+@media (max-width: 1000px) {
+  .sm-main {
+    grid-template-columns: 44px minmax(0, 1fr) 295px;
+  }
+  .sm-studio .sm-bar {
+    gap: 4px;
+  }
+  .sm-studio header small {
+    display: none;
+  }
+}

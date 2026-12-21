@@ -37,6 +37,7 @@ export async function encode(snapshot: Snapshot) {
     doc.marquee?.recipe?.kind === 'quick' ||
       doc.marquee?.saved.some((s) => s.recipe?.kind === 'quick'),
     !!doc.marquee?.modification,
+    !!doc.marquee?.alphaSource || doc.marquee?.saved.some((s) => !!s.alphaSource),
   )
   const binary: Entries = {},
     persist = writer(binary)

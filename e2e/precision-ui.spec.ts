@@ -49,7 +49,7 @@ test('Precision · drag, shift, cancel, protected guides, history, center, layou
   const area = (await p.locator('.stage').boundingBox())!,
     x = area.x + area.width / 2,
     y = area.y + area.height / 2
-  await p.keyboard.press('Control+Alt+r')
+  await p.keyboard.press('Control+Alt+Shift+r')
   await drag(p, x, area.y + 10, x, y)
   await expect.poll(async () => (await state(p)).precision?.guides.length).toBe(1)
   expect((await state(p)).precision!.guides[0]!.point.y).toBeCloseTo(16, 5)
@@ -165,7 +165,7 @@ test('Precision · angled guide, locked exclusions, non-destructive preview, nav
   await d.getByLabel('X', { exact: true }).fill('4px')
   await d.getByLabel('Y', { exact: true }).fill('8px')
   await d.getByLabel('Name', { exact: true }).fill('Accent')
-  await p.keyboard.press('Control+Alt+r')
+  await p.keyboard.press('Control+Alt+Shift+r')
   await d.getByText('Apply', { exact: true }).click()
   expect((await state(p)).precision!.guides[0]).toMatchObject({ angle: 45, point: { x: 4, y: 8 } })
   await sub(p, 'Guides', 'New Guide Layout')

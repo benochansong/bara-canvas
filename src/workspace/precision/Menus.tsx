@@ -29,7 +29,7 @@ export function usePrecisionMenus(tab: Tab | undefined, busy: boolean) {
     view.push({ key, section, shortcut, checked: !!f[k], run: () => configure({ [k]: !f[k] }) })
   const modal = (key: SheetName, block = false) =>
     view.push({ key, section, disabled: disabled || block, run: () => open(key) })
-  toggle('precRulers', 'rulers', 'Ctrl+Alt+R')
+  toggle('precRulers', 'rulers', 'Ctrl+Alt+Shift+R')
   modal('rulerSettings')
   toggle('precExtras', 'extras', 'Ctrl+Alt+H')
   toggle('precSnap', 'snap', 'Ctrl+Shift+;')

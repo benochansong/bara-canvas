@@ -9,7 +9,7 @@ import { crop } from '../engines/image/geometry'
 import { at, build, walk, type Mask } from '../engines/selection/mask'
 import { matrix, project, rect, sub } from '../engines/transform/matrix'
 import type { Tab } from '../stores/workspace'
-import { active, apply, valid } from './selection'
+import { active, record, valid } from './selection'
 import { resources } from './resources'
 import { publish } from './smart'
 export function readMask(g: CanvasRenderingContext2D, channel = 3) {
@@ -35,7 +35,7 @@ export function transparency(t: Tab, id = t.doc.activeLayerId, appearance = fals
   const l = layers.find((l) => l.id === id)!
   const g = render({ ...t.doc, layers }, l)
   try {
-    apply(t, readMask(g), 'replace', 'selAlpha')
+    record(t, 'selAlpha', { active: readMask(g), alphaSource: id })
   } finally {
     g.canvas.width = 0
   }

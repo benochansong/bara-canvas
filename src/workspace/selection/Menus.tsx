@@ -1,3 +1,5 @@
+import { LayerTree } from '../../core/layer/tree'
+import { enter, unavailable } from '../refine/Entry'
 import { useRef, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { SquareDashed, CircleDashed, SeparatorHorizontal, SeparatorVertical } from 'lucide-react'
@@ -126,7 +128,13 @@ export const quick = () => ui({ quick: !prefs().quick, hidden: false })
 export function selectionMenus(tab: Tab | undefined, busy: boolean) {
   const off = busy || !tab || !!tab.pending,
     m = tab && active(tab),
-    no = off || !m?.count
+    no = off || !m?.count,
+    current = tab?.doc.layers.find((l) => l.id === tab.doc.activeLayerId),
+    maskLocked = !!(
+      tab &&
+      current?.pasteMask &&
+      !new LayerTree(tab.doc.layers).allowed(current, 'alpha')
+    )
   function item(
     key: MenuItem['key'],
     f: (t: Tab) => unknown,
@@ -181,6 +189,10 @@ export function selectionMenus(tab: Tab | undefined, busy: boolean) {
       'Ctrl+Shift+D',
     ),
     item('selInvert', (t) => command(t, 'selInvert'), off || !m, 'Ctrl+Shift+I'),
+    {
+      ...item('smCommand', (t) => enter(t), off || unavailable(tab), 'Ctrl+Alt+R'),
+      hint: unavailable(tab) ? ('smNone' as const) : undefined,
+    },
     modify('moTitle'),
     modify('moExpand', 'moMenu'),
     modify('moContract', 'moMenu'),
@@ -230,6 +242,22 @@ export function selectionMenus(tab: Tab | undefined, busy: boolean) {
   return {
     select,
     edit,
+    refine: [
+      item('smTitle', (t) => enter(t), off || unavailable(tab)),
+      item(
+        'smEdit',
+        (t) => enter(t, true),
+        off || !tab?.doc.layers.find((l) => l.id === tab.doc.activeLayerId)?.pasteMask,
+      ),
+      {
+        ...item(
+          'smToggle',
+          async (t) => (await import('../../services/refine')).toggle(t),
+          off || !current?.pasteMask || maskLocked,
+        ),
+        hint: maskLocked ? ('smLocked' as const) : undefined,
+      },
+    ],
     matting: [
       modify('moDefringe', 'moMatting'),
       modify('moWhite', 'moMatting'),

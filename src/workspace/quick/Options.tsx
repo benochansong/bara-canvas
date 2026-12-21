@@ -1,3 +1,4 @@
+import { Entry } from '../refine/Entry'
 import { Settings2, SlidersHorizontal, ScanEye, Undo2, Redo2 } from 'lucide-react'
 import { useText, type TextKey } from '../../i18n'
 import { useSelection, ui } from '../../stores/selection'
@@ -166,6 +167,7 @@ export default function QuickOptions({ tab }: { tab: Tab }) {
             {t[labels[k]]}
           </button>
         ))}
+        <Entry tab={tab} />
         <Num
           label={t.qsSize}
           min={1}

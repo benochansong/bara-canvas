@@ -21,6 +21,9 @@ export function chord(
     (e.code === 'Equal' || e.code === 'Minus')
   )
     return e.code === 'Equal' ? 'Shift++' : 'Shift+-'
+  // Option+R may produce ® on macOS.
+  if (e.code === 'KeyR' && e.altKey && (e.ctrlKey || e.metaKey))
+    return e.shiftKey ? 'Ctrl+Alt+Shift+R' : 'Ctrl+Alt+R'
   const key =
     e.code === 'Semicolon'
       ? ';'

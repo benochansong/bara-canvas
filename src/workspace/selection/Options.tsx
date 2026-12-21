@@ -1,3 +1,4 @@
+import { Entry } from '../refine/Entry'
 import {
   Check,
   X,
@@ -223,6 +224,7 @@ export function SelectionOptions({ tab }: { tab: Tab }) {
             ))}
           </select>
           <Modes value={o.mode} on={(mode) => setTool({ mode })} />
+          <Entry tab={tab} />
           {!one && (
             <>
               <Num

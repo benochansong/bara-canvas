@@ -1,3 +1,4 @@
+import { Entry } from '../refine/Entry'
 import { useState } from 'react'
 import { Settings2, SlidersHorizontal, ScanEye, SwatchBook } from 'lucide-react'
 import type { Tab } from '../../stores/workspace'
@@ -317,6 +318,7 @@ export default function WandOptions({ tab }: { tab: Tab }) {
     <>
       <div className="options sel-options lp-options cw-options">
         <Modes value={draft?.mode ?? o.mode} on={(mode) => change({ mode })} />
+        <Entry tab={tab} />
         <Tolerance />
         <select
           title={t.cwMatch}

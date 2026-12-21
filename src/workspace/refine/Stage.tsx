@@ -272,7 +272,9 @@ export function Stage({ v }: { v: Session }) {
     const { x, y } = point(e),
       c = cursor.current!,
       dia = 2 * radius(brush, e.pointerType === 'pen' ? e.pressure || 1 : 1) * z
-    c.hidden = space.current || !['smQuick', 'smRefine', 'smBrush'].includes(tool)
+    c.hidden =
+      space.current ||
+      (!tool.startsWith('mt') && !['smQuick', 'smRefine', 'smBrush'].includes(tool))
     Object.assign(c.style, { width: dia + 'px', height: dia + 'px', left: x + 'px', top: y + 'px' })
   }
   function trace(s: Stroke, p: Point, dx: number) {

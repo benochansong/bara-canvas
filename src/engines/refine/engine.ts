@@ -1,7 +1,8 @@
+import { createMatting } from '../matting/run'
 import { Budget, Sources } from '../color/cache'
 import { pause, type Execute } from '../color/tasks'
 import { createQuick } from '../quick/engine'
-import { build, walk, disjoint, type Mask, type Tiles } from '../selection/mask'
+import { at, tile, build, walk, disjoint, type Mask, type Tiles } from '../selection/mask'
 import { scale } from '../transform/matrix'
 import { readPlane, writePlane, resample } from '../selection/filters'
 import { operation, workBox } from '../modify/pipeline'
@@ -231,7 +232,8 @@ export function reducedFrame(f: Frame, k: number): Frame {
   }
 }
 export function createEngine(): Execute<Job, Reply> {
-  const quick = createQuick(),
+  const matting = createMatting(),
+    quick = createQuick(),
     sources = new Sources(),
     cache = new Budget<ReturnType<typeof gradients>>(20 * 1024 ** 2)
   return async (q, read, progress, signal) => {
@@ -277,16 +279,29 @@ export function createEngine(): Execute<Job, Reply> {
     }
     let result: Analysis = { mask: m, patches: [], pixels: 0, bytes: m.bytes }
     const guide = q.diagnostic !== 'smOff' && q.diagnostic !== 'smAffected'
-    if (s.radius || guide || s.smart) {
+    if (s.radius || (guide && !f.mat?.enabled) || s.smart) {
       result = await analyze(q, enforce(m, f.fg, f.bg), context(0, 0.5), 'edge')
       if (!s.radius && !s.smart) result.mask = m
     }
-    progress(0.52)
+    if (f.mat?.enabled) {
+      const ctx = context(0.5, 0.78)
+      result = await matting(q, result.mask, ctx.read, signal, ctx.progress, cache)
+    }
+    progress(0.8)
     result.mask = await globalMask({ ...f, working: result.mask }, signal)
-    progress(0.7)
+    if (f.detail?.count) {
+      const keep = f.detail,
+        mask = result.mask
+      result.mask = build(mask, mask.base, (id, x, y, w, h) =>
+        !(keep.tiles[id] ?? keep.base)
+          ? mask.tiles[id]
+          : tile(x, y, w, h, (u, v) => (at(keep, u, v) ? at(m, u, v) : at(mask, u, v))),
+      )
+    }
+    progress(0.85)
     if (hasColor(s)) {
-      const layer = await analyze(q, result.mask, context(0.7, 1), 'color')
-      result.patches = layer.patches
+      const layer = await analyze(q, result.mask, context(0.85, 1), 'color')
+      result.patches.push(...layer.patches)
       result.bytes += layer.bytes
       result.pixels += layer.pixels
     }

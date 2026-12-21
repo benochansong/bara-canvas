@@ -105,3 +105,7 @@ In Modify Selection, drag to pan or move the divider and scroll to zoom. Shift-c
 ## PHASE 028
 
 Ctrl+Alt+R opens Select and Mask. View → Rulers now uses Ctrl+Alt+Shift+R. On macOS use Cmd+Option+R. W, R, B, L, H and Z select Quick Selection, Refine Edge Brush, Brush, Lasso, Hand and Zoom. Brackets change size and Shift+brackets change hardness. Hold Alt for the alternate selection action or Space to pan. P toggles the original. Ctrl+Z and Ctrl+Shift+Z use local history. Ctrl+0 fits the document and Ctrl+1 shows 100%. Enter completes a path or applies. Escape cancels the current operation or exits. Use Command for Ctrl on macOS. Shortcuts are suspended in editable fields.
+
+## PHASE 029
+
+Use the Select and Mask toolbar for Refine Hair, Auto Trimap, hint brushes and Recalculate. The local comparison, zoom and history bindings are shared with Phase 028. The tools do not take over any existing document shortcut.

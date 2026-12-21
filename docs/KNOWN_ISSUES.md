@@ -1,4 +1,4 @@
-# BARA CANVAS 2.8.0-alpha · Known limitations
+# BARA CANVAS 2.9.0-alpha · Known limitations
 
 - **Persistence**. Download confirmation requires a manual disk check. Recent entries may require reselecting the file. Browser profile, origin, quota, permissions and private mode affect local backups. Last unsaved edits, undo stacks and session snapshots may be lost on reload. Save a separate .bcanvas before closing.
 - **Compatibility**. Desktop localhost or HTTPS is required for the complete workflow. Browser chrome can intercept shortcuts. Access to clipboard, fullscreen and direct file writes varies. Use menus, file input and downloads. Windows Playwright WebKit coverage does not establish Safari compatibility.
@@ -79,3 +79,7 @@ Mask analysis covers up to 8192². Large non-binary disks scan one horizontal ch
 ## PHASE 028
 
 Local edge estimation needs distinct foreground and background samples. Hair and fine detail maps are candidate diagnostics. Large grayscale filters, wide analysis radii, densely textured edges and full-resolution raster output can be slow. Document and PNG dimensions including padding and scaling must fit within 8192 px per axis. The profile option copies supported document metadata. Color management and physical pen hardware were not validated.
+
+## PHASE 029
+
+Sampling needs local color separation and visible sample pixels. Similar colors retain the starting mask. Hair candidates can include texture. Confidence is relative. Refraction, reflections and transmission through glass remain ambiguous. Hints and local history are session-only. One custom preset is stored per browser. Very large dense regions may exceed working memory limits.

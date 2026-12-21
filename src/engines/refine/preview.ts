@@ -19,7 +19,11 @@ export function render(src: Pixels, scale: number, v: Session, before: boolean, 
     { tab: t, frame: f, preview: r } = v,
     doc = t.doc,
     mode = d.mode
-  const m = before ? v.initial.working : (r?.mask ?? f.working),
+  const compare =
+    mode === 'smSplit' && f.mat?.enabled && !d.before ? (before ? d.left : d.right) : undefined
+  const old = compare ? compare === 'mtSelection' || compare === 'mtImage' : before
+  const ev = r?.evidence
+  const m = old ? v.initial.working : (r?.mask ?? f.working),
     guide = r?.guide
   const { width, height } = src
   let base = src
@@ -76,10 +80,18 @@ export function render(src: Pixels, scale: number, v: Session, before: boolean, 
     im = g.createImageData(width, height),
     a = im.data
   a.set(base.data)
-  if (!before && r?.patches.length && (mode !== 'smLayers' || d.diagnostic === 'smAffected'))
+  if (mode === 'mtFront' || mode === 'mtBack') {
+    if (ev?.estimates) patchColor({ width, height, data: a }, ev.estimates, scale, ox, oy)
+  } else if (
+    !old &&
+    compare !== 'mtBeforeRGB' &&
+    r?.patches.length &&
+    (mode !== 'smLayers' || d.diagnostic === 'smAffected')
+  )
     patchColor({ width, height, data: a }, r.patches, scale, ox, oy)
   const oldEnabled = layer(t).pasteMask?.enabled !== false
   const tint = rgb(d.color),
+    custom = rgb(d.custom),
     diag = before ? 'smOff' : d.diagnostic
   const read = (mask: Mask | undefined, x: number, y: number) => (mask ? at(mask, x, y) : 0)
   for (let y = 0; y < height; y++)
@@ -95,7 +107,40 @@ export function render(src: Pixels, scale: number, v: Session, before: boolean, 
       const changed =
         diag === 'smAffected' &&
         (base.data[i] !== a[i] || base.data[i + 1] !== a[i + 1] || base.data[i + 2] !== a[i + 2])
-      if (mode === 'moBW') {
+      if (compare === 'mtImage') continue
+      if (compare === 'mtInitial' || compare === 'mtAlpha' || mode === 'mtAlpha') {
+        a[i] = a[i + 1] = a[i + 2] = compare === 'mtInitial' && ev ? at(ev.initial, u, h) : value
+        a[j] = 255
+      } else if (mode === 'mtFront' || mode === 'mtBack') {
+        a[j] = 255
+      } else if (mode === 'mtTri' && ev) {
+        const k = at(ev.trimap, u, h)
+        a[i] = k === 255 ? 54 : k === 0 ? 255 : 247
+        a[i + 1] = k === 255 ? 211 : k === 0 ? 83 : 201
+        a[i + 2] = k === 255 ? 153 : k === 0 ? 83 : 72
+        a[j] = 255
+      } else if ((mode === 'mtLow' || mode === 'mtTrust') && ev) {
+        const score = at(ev.confidence, u, h) / 255,
+          low = score < (f.mat?.threshold ?? 40) / 100
+        if (mode === 'mtTrust' || low) {
+          const weight = d.hintOpacity / 100
+          const red = low ? 255 : score < 0.75 ? 247 : 54,
+            green = low ? 83 : score < 0.75 ? 201 : 211
+          a[i] = a[i]! + (red - a[i]!) * weight
+          a[i + 1] = a[i + 1]! + (green - a[i + 1]!) * weight
+          a[i + 2] = a[i + 2]! + ((low ? 83 : score < 0.75 ? 72 : 153) - a[i + 2]!) * weight
+          a[j] = 255
+        }
+        if (mode === 'mtLow' && f.focus && at(f.focus, u, h)) {
+          a[i] = 64
+          a[i + 1] = 175
+          a[i + 2] = 255
+          a[j] = 255
+        }
+      } else if (mode.startsWith('mt') && guide) {
+        a[i] = a[i + 1] = a[i + 2] = at(guide, u, h)
+        a[j] = 255
+      } else if (mode === 'moBW') {
         a[i] = a[i + 1] = a[i + 2] = value
         a[j] = 255
       } else if (mode === 'smOverlay') {
@@ -135,12 +180,31 @@ export function render(src: Pixels, scale: number, v: Session, before: boolean, 
           a[j] = 255
         }
       }
-      if (!before && d.protections && (f.fg.count || f.bg.count)) {
-        const yes = at(f.fg, u, h)
-        if (yes || at(f.bg, u, h)) {
-          a[i] = yes ? 66 : 255
-          a[i + 1] = yes ? 230 : 75
-          a[i + 2] = yes ? 164 : 110
+      if (compare === 'mtOriginalBg' || compare === 'mtCustomBg') {
+        const k = a[j]! / 255
+        for (let c = 0; c < 3; c++)
+          a[i + c] =
+            a[i + c]! * k + (1 - k) * (compare === 'mtOriginalBg' ? src.data[i + c]! : custom[c]!)
+        a[j] = 255
+      }
+      if (
+        !before &&
+        d.protections &&
+        (f.fg.count || f.bg.count || f.detail?.count || f.unknown?.count)
+      ) {
+        const color = at(f.fg, u, h)
+          ? 0x36d399
+          : at(f.bg, u, h)
+            ? 0xff5353
+            : read(f.unknown, u, h)
+              ? 0xf7c948
+              : read(f.detail, u, h)
+                ? 0x55b7ff
+                : 0
+        if (color) {
+          for (let c = 0; c < 3; c++)
+            a[i + c] =
+              a[i + c]! + ((((color >> (16 - c * 8)) & 255) - a[i + c]!) * d.hintOpacity) / 100
           a[j] = 255
         }
       }

@@ -1,4 +1,4 @@
-# BARA CANVAS 2.8.0-alpha · Getting started
+# BARA CANVAS 2.9.0-alpha · Getting started
 
 Use a current desktop browser at 1280 × 720 or larger. Keep the original files. Alpha works locally and stores recovery copies in this browser profile.
 
@@ -84,3 +84,7 @@ Select → Modify Selection opens a non-destructive stack of mask operations. Ad
 ## PHASE 028
 
 Open **Select → Select and Mask** or press Ctrl+Alt+R (Cmd+Option+R). Use Ctrl+Alt+Shift+R for rulers. Start with a selection or paint with Quick Selection or Brush. Use Refine Edge Brush along an edge, check the result on black, white or a split view, and tune Smooth, Feather, Contrast and Shift Edge. Use Protect Foreground and Protect Background to constrain later passes. Apply returns a selection, adds a layer mask, creates a raster layer or document with or without a mask, or downloads a transparent PNG. Click an active layer’s mask thumbnail to edit it or Shift-click to toggle it. Existing masks can be replaced or multiplied. Use a new layer, document or PNG for color correction. Cancel discards the local history.
+
+## PHASE 029
+
+Open Select and Mask, then use Refine Hair on a selection or paint with the Hair Refinement Brush to restrict the region. The local CPU engine estimates alpha from multiple foreground and background samples in linear RGB. Refine hints with foreground, background, unknown, detail protection and eraser brushes. Inspect confidence and the trimap before applying. Balanced previews and High Quality output are the defaults. Export Alpha Mask, Trimap or the diagnostic Confidence Map as PNG. Choose a new layer, document or PNG for restored RGB. Estimates depend on the visible color evidence.

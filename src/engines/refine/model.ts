@@ -1,3 +1,11 @@
+import {
+  pens,
+  plots,
+  comparisons,
+  type Config,
+  type Hints,
+  type Evidence,
+} from '../matting/settings'
 import type { Mask, Mode } from '../selection/mask'
 import type { Bounds, Point } from '../../core/types/geometry'
 import type { Mark } from '../quick/settings'
@@ -11,6 +19,7 @@ export const tools = [
   'smHybrid',
   'smHand',
   'smZoom',
+  ...pens,
 ] as const
 export type Tool = (typeof tools)[number]
 export const views = [
@@ -24,6 +33,7 @@ export const views = [
   'moTransparent',
   'smCustom',
   'smSplit',
+  ...plots,
 ] as const
 export const compares = ['moSplitX', 'moSplitY', 'moPair', 'smBefore', 'smAfter'] as const
 export const outputs = [
@@ -62,6 +72,9 @@ export const initView = () => ({
   grid: 12,
   light: false,
   protections: true,
+  hintOpacity: 65,
+  left: 'mtSelection' as (typeof comparisons)[number],
+  right: 'mtComposite' as (typeof comparisons)[number],
   diagnostic: 'smOff' as (typeof diagnostic)[number],
 })
 export type Display = ReturnType<typeof initView>
@@ -120,9 +133,23 @@ export const initOutput = () => ({
   finalAlpha: false,
 })
 export type Output = ReturnType<typeof initOutput>
-export type Frame = { working: Mask; fg: Mask; bg: Mask; settings: Settings }
+export type Frame = Hints & {
+  mat?: Config
+  baseline?: Analysis
+  working: Mask
+  fg: Mask
+  bg: Mask
+  settings: Settings
+}
 export type Patch = Bounds & { data: Uint8ClampedArray }
-export type Analysis = { mask: Mask; guide?: Mask; patches: Patch[]; pixels: number; bytes: number }
+export type Analysis = {
+  evidence?: Evidence
+  mask: Mask
+  guide?: Mask
+  patches: Patch[]
+  pixels: number
+  bytes: number
+}
 export type Job = {
   sessionId: string
   documentId: string
@@ -130,6 +157,8 @@ export type Job = {
   revision: number
   sourceRevision: string
   processingRegion: Bounds
+  plot?: Display['mode']
+  final?: boolean
   draftScale?: number
   priority: 'stroke' | 'preview'
   frame: Frame

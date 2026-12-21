@@ -1,3 +1,4 @@
+import { base, pens, preset } from '../matting/settings'
 import { dabs, diameter, strength } from '../quick/brush'
 import { defaults, type Stroke as Quick } from '../quick/settings'
 import { build, combine, key, edge, type Mask, type Tiles, type Tile } from '../selection/mask'
@@ -99,15 +100,30 @@ export function paint(f: Frame, s: Stroke): Frame {
     return { ...f, working: combine(a, m, s.brush.operation) }
   }
   const mark = footprint(a, s)
-  if (['smFG', 'smBG', 'smErase'].includes(mode)) {
-    const hard = build(a, 0, (id) => {
-      const t = mark.tiles[id]
-      return !t ? 0 : typeof t === 'number' ? 255 : t.map((v) => (v ? 255 : 0))
-    })
+  if (s.tool === 'mtHairPen') {
+    const mat = f.mat?.enabled ? f.mat : preset('mtHair')
     return {
       ...f,
-      fg: combine(f.fg, hard, mode === 'smFG' ? 'add' : 'subtract'),
-      bg: combine(f.bg, hard, mode === 'smBG' ? 'add' : 'subtract'),
+      mat: { ...mat, enabled: true },
+      zone: combine(f.zone, mark, 'add'),
+      focus: undefined,
+      baseline: f.baseline,
+    }
+  }
+  const pen = pens.find((k) => k === s.tool)
+  if (pen || ['smFG', 'smBG', 'smErase'].includes(mode)) {
+    const hard = build(a, 0, (id) => {
+      const v = mark.tiles[id]
+      return !v ? 0 : typeof v === 'number' ? 255 : v.map((c) => (c ? 255 : 0))
+    })
+    const set = (m: Mask | undefined, yes: boolean) => combine(m, hard, yes ? 'add' : 'subtract')
+    return {
+      ...f,
+      mat: pen ? { ...(f.mat ?? base), enabled: true } : f.mat,
+      fg: set(f.fg, pen ? pen === 'mtFrontPen' : mode === 'smFG'),
+      bg: set(f.bg, pen ? pen === 'mtBackPen' : mode === 'smBG'),
+      unknown: set(f.unknown, pen === 'mtUnknownPen'),
+      detail: set(f.detail, pen === 'mtDetailPen'),
     }
   }
   const working = build(a, a.base, (id, _x, _y, w, h) => {

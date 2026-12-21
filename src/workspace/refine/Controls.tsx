@@ -1,3 +1,6 @@
+import { Matting, Compared } from './Matting'
+import { colors } from '../../engines/matting/settings'
+import { configure } from '../../services/matting'
 import { useState } from 'react'
 import { RotateCcw, ArrowLeftRight } from 'lucide-react'
 import { useText, type TextKey } from '../../i18n'
@@ -122,7 +125,7 @@ export function ToolSettings({ v }: { v: Session }) {
   )
   return (
     <>
-      {tool !== 'smRefine' && (
+      {tool !== 'smRefine' && !tool.startsWith('mt') && (
         <select
           aria-label={t.smMode}
           value={b.mode}
@@ -138,7 +141,9 @@ export function ToolSettings({ v }: { v: Session }) {
       {num('size', 'smSize', 1, 2000)}
       {num('hardness', 'smHard')}
       {num('spacing', 'smSpacing', 1)}
-      {tool === 'smRefine' ? (
+      {tool.startsWith('mt') ? (
+        <small>{t.mtScopeHint}</small>
+      ) : tool === 'smRefine' ? (
         <>
           {num('strength', 'moStrength')}
           {num('radius', 'moRadius', 1, 250)}
@@ -221,7 +226,11 @@ export function Controls({ v }: { v: Session }) {
           label="moView"
           keys={views}
           value={d.mode}
-          on={(mode) => display({ mode, before: false, diagnostic: 'smOff' })}
+          on={(mode) => {
+            if (mode.startsWith('mt') && !frame.mat?.enabled)
+              configure({ enabled: true, mode: 'mtGeneral' })
+            display({ mode, before: false, diagnostic: 'smOff' })
+          }}
         />
         {d.mode === 'smOnion' && (
           <Slider
@@ -253,6 +262,12 @@ export function Controls({ v }: { v: Session }) {
         )}
         {d.mode === 'smSplit' && (
           <>
+            {frame.mat?.enabled && (
+              <>
+                <Compared v={v} />
+                <Color name="smBGColor" value={d.custom} on={(custom) => display({ custom })} />
+              </>
+            )}
             <Choice
               label="moCompare"
               keys={compares}
@@ -287,7 +302,8 @@ export function Controls({ v }: { v: Session }) {
           </div>
         )}
       </details>
-      <details open>
+      <Matting v={v} />
+      <details open={!frame.mat?.enabled}>
         <summary>{t.smDetect}</summary>
         <Range k="radius" name="moRadius" max={250} />
         <div className="sm-row">
@@ -325,6 +341,11 @@ export function Controls({ v }: { v: Session }) {
       </details>
       <details open>
         <summary>{t.smOutput}</summary>
+        {colors(frame.mat) && (
+          <button onClick={() => configure({ color: 0, halo: 'smOff', spill: false })}>
+            {t.smDisable}
+          </button>
+        )}
         {toggle('decontaminate', 'smSpill')}
         {hasColor(s) && (
           <>

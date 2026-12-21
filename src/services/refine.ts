@@ -123,13 +123,15 @@ export function bounded(list: Frame[]) {
     add(f.working)
     add(f.fg)
     add(f.bg)
+    for (const m of [f.unknown, f.detail, f.zone, f.focus]) if (m) add(m)
+    if (f.baseline) total += f.baseline.bytes
     if (total > 96 * 1024 ** 2 || list.length - i > 40) return list.slice(i + 1)
   }
   return list
 }
 export const matches = (v: Session, n: number) =>
   get()?.id === v.id && get()?.revision === v.revision && n === id && valid(v.tab)
-async function execute(v: Session, n: number, s?: Stroke) {
+async function execute(v: Session, n: number, s?: Stroke, final = false) {
   if (!matches(v, n)) return
   const t = v.tab,
     all = s?.tool === 'smQuick' && s.brush.all
@@ -146,6 +148,8 @@ async function execute(v: Session, n: number, s?: Stroke) {
       processingRegion: region,
       priority: s ? 'stroke' : 'preview',
       frame: v.frame,
+      plot: v.display.mode,
+      final,
       stroke: s,
       diagnostic: v.display.diagnostic,
       finalAlpha: v.output.finalAlpha,
@@ -154,6 +158,8 @@ async function execute(v: Session, n: number, s?: Stroke) {
     const k = Math.ceil(Math.max(t.doc.width, t.doc.height) / 768)
     if (
       !s &&
+      !final &&
+      !v.frame.mat?.enabled &&
       v.gesture &&
       k > 1 &&
       !opts.radius &&
@@ -185,6 +191,10 @@ async function execute(v: Session, n: number, s?: Stroke) {
       push(
         {
           ...r.frame,
+          baseline:
+            s?.tool === 'mtHairPen' && !v.frame.zone && v.preview?.evidence
+              ? { ...v.preview, mask: v.preview.evidence.raw ?? v.preview.mask }
+              : r.frame.baseline,
           working: share(working, r.frame.working),
           fg: share(fg, r.frame.fg),
           bg: share(bg, r.frame.bg),
@@ -221,6 +231,7 @@ export function preview(delay = 90) {
   if (v.busy) stop()
   const { settings: s, working, fg, bg } = v.frame
   if (
+    !v.frame.mat?.enabled &&
     !s.radius &&
     !s.smart &&
     !hasColor(s) &&
@@ -247,7 +258,7 @@ export function draw(s: Stroke) {
   update({ busy: 'stroke', progress: 0, error: undefined })
   void execute(v, ++id, s)
 }
-function push(frame: Frame, gesture?: string, delay?: number) {
+export function push(frame: Frame, gesture?: string, delay?: number) {
   const v = get()
   if (!v) return
   const merge = gesture && v.gesture === gesture
@@ -267,7 +278,7 @@ export function settings(patch: Partial<Settings>, gesture?: string) {
 export function display(patch: Partial<Display>) {
   const v = get()!
   update({ display: { ...v.display, ...patch } })
-  if (patch.diagnostic) preview()
+  if (patch.diagnostic || (patch.mode && v.frame.mat?.enabled)) preview()
 }
 export function output(patch: Partial<Output>) {
   update({ output: { ...get()!.output, ...patch } })
@@ -276,7 +287,7 @@ export function output(patch: Partial<Output>) {
 export function clearProtection() {
   const v = get()!,
     m = build(v.tab.doc)
-  push({ ...v.frame, fg: m, bg: m })
+  push({ ...v.frame, fg: m, bg: m, unknown: undefined, detail: undefined })
 }
 export function reset() {
   const v = get()!
@@ -306,7 +317,14 @@ export async function apply() {
   const n = ++id
   update({ busy: 'output', progress: undefined, error: undefined })
   try {
-    await deliver(v, () => matches(v, n))
+    let ready = v
+    if (v.frame.mat?.enabled && v.preview.evidence?.stats.quality !== v.frame.mat.final) {
+      await execute(v, n, undefined, true)
+      if (!matches(v, n) || get()?.error) return
+      ready = get()!
+      update({ busy: 'output', progress: undefined })
+    }
+    await deliver(ready, () => matches(ready, n))
     if (get()?.id === v.id && id === n) close()
   } catch (e) {
     if (matches(v, n)) fail(e)

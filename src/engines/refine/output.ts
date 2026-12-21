@@ -1,3 +1,4 @@
+import { colors } from '../matting/settings'
 import { coverage, inDocument, attached } from '../clipboard/mask'
 import { build, tile, at, type Mask } from '../selection/mask'
 import { resample } from '../selection/filters'
@@ -40,7 +41,10 @@ export function blocked(v: Session, target = v.output.target) {
   const { tab: t, frame } = v,
     l = layer(t),
     tree = new LayerTree(t.doc.layers)
-  if ((target === 'smSelection' || target === 'smMask') && hasColor(frame.settings))
+  if (
+    (target === 'smSelection' || target === 'smMask') &&
+    (hasColor(frame.settings) || colors(frame.mat))
+  )
     return 'smColorOnly' as const
   if (target === 'smMask' && !tree.allowed(l, 'alpha')) return 'smLocked' as const
   if (
@@ -222,7 +226,10 @@ export async function deliver(v: Session, live: () => boolean) {
       return
     }
     const resourceId = resources.add(bitmap),
-      name = l.name.slice(0, 104) + ' - ' + messages().smCutout
+      name =
+        l.name.slice(0, 104) +
+        ' - ' +
+        (v.frame.mat?.enabled ? messages().mtCutout : messages().smCutout)
     try {
       if (newLayer) {
         const next: Layer = {

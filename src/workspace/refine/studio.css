@@ -325,3 +325,69 @@
     display: none;
   }
 }
+
+.sm-studio .mt-hair {
+  background: #36365d;
+  color: #e4e5ff;
+  border-color: #585297;
+}
+.sm-studio .mt-param .cr-slider {
+  grid-template-columns: minmax(0, 1fr) 56px;
+  gap: 5px;
+}
+.sm-studio .mt-param span {
+  grid-column: 1/-1;
+  white-space: normal;
+}
+.sm-studio .mt-param button {
+  align-self: end;
+}
+.sm-studio details .sm-row button {
+  white-space: normal;
+  height: auto;
+  min-height: 26px;
+  text-align: left;
+}
+.sm-studio .sm-bar small {
+  white-space: normal;
+}
+.sm-studio header select {
+  width: 112px;
+}
+.sm-studio .mt-panel > label {
+  gap: 4px;
+}
+.sm-studio .mt-panel select {
+  max-width: 56%;
+}
+@media (max-height: 850px) {
+  .sm-main nav {
+    gap: 2px;
+    padding: 5px 3px;
+  }
+  .sm-main nav button {
+    height: 32px;
+    min-height: 29px;
+    flex-shrink: 0;
+  }
+  .sm-main nav svg {
+    width: 17px;
+    height: 17px;
+  }
+}
+@media (max-width: 1390px) {
+  .sm-studio header {
+    gap: 4px;
+  }
+  .sm-studio header small {
+    display: none;
+  }
+  .sm-studio header h2 {
+    font-size: 13px;
+    padding-left: 10px;
+    margin-right: 5px;
+  }
+  .sm-studio header button {
+    padding-inline: 6px;
+  }
+}

@@ -103,3 +103,7 @@ selectionModificationV1 declares marquee.modification version 1. It stores the l
 ## PHASE 028
 
 Optional layerMaskV1 extends the existing pasteMaskV1 record to individual layers and adds enabled and linked flags. A linked transform maps mask coordinates to layer coordinates. A missing enabled flag means active, and a missing linked flag means document coordinates. Selection and saved selection records can carry alphaSource to identify an existing source alpha. New files declare the additional required feature when using these fields. Older files keep the existing mask behavior. Temporary trimaps, color patches, previews and local undo frames stay out of the archive.
+
+## PHASE 029
+
+Final coverage uses the existing selection and linked layer mask records. Recovered color is materialized on a new image resource when requested. Session estimates, hints and analysis caches are ephemeral. One optional custom preset uses a versioned local storage key. No new archive feature is needed.

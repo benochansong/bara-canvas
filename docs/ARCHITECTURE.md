@@ -109,3 +109,7 @@ engines/modify separates typed operations, the tile crop, morphology, distance, 
 ## PHASE 028
 
 The Select and Mask dialog owns a Zustand session bound to the original tab revision. Local edits share immutable mask tiles. The worker requests rendered source windows and uses padded 256 px tiles for gradient, trimap, confidence and RGB estimates. Global filters share the Phase 027 pipeline. A temporary downsampled result for eligible sliders is kept separate from the final analysis. Outputs validate the source revision and publish a single command, open a new document, or download a PNG. Mask transforms compose with the layer transform at render time.
+
+## PHASE 029
+
+The CPU matting pass executes through the Select and Mask worker. It computes a structure tensor, adaptive trimap, bounded foreground and background candidates, linear-light projection, confidence-weighted joint bilateral refinement and optional foreground correction. Results retain separate masks and sparse color patches. No model or external image service is involved. Export re-evaluates when output quality differs.

@@ -1,5 +1,11 @@
 import { useLayoutEffect, useRef } from 'react'
 import {
+  Feather,
+  Pencil,
+  Minus,
+  CircleHelp,
+  Shield,
+  Eraser,
   Check,
   Undo2,
   Redo2,
@@ -24,10 +30,26 @@ import { apply, close, travel, reset, display, preview, stop } from '../../servi
 import { blocked } from '../../engines/refine/output'
 import { tools, type Tool } from '../../engines/refine/model'
 import { useText, useLocale, setLanguage } from '../../i18n'
+import { Bar } from './Matting'
 import { Stage, zoom } from './Stage'
 import { Controls, ToolSettings, brush } from './Controls'
 import './studio.css'
-const icons = [ScanLine, BrushCleaning, Brush, Lasso, LassoSelect, Blend, Hand, ZoomIn]
+const icons = [
+  ScanLine,
+  BrushCleaning,
+  Brush,
+  Lasso,
+  LassoSelect,
+  Blend,
+  Hand,
+  ZoomIn,
+  Feather,
+  Pencil,
+  Minus,
+  CircleHelp,
+  Shield,
+  Eraser,
+]
 const keys = ['W', 'R', 'B', 'L', '', '', 'H', 'Z']
 function pick(tool: Tool) {
   const b = get()!.brush
@@ -171,6 +193,7 @@ export default function Studio({ tab }: { tab: Tab }) {
         <Wordmark compact />
         <h2>{t.smTitle}</h2>
         <small>{tab.doc.name}</small>
+        <Bar v={v} />
         <div className="spacer" />
         <button onClick={() => setLanguage(lang === 'ko' ? 'en' : 'ko')}>
           {lang === 'ko' ? 'English' : '한국어'}

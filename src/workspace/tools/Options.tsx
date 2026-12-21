@@ -1,3 +1,4 @@
+import { HealingOptions } from '../healing/Panel'
 import { CloneOptions } from '../clone/Panel'
 import { useDrawing } from '../../stores/drawing'
 import { icons } from '../brush/Group'
@@ -28,6 +29,8 @@ export function Options() {
   const tab = current(state)
   const active = temporaryHand ? 'hand' : tool
   const crop = useImage((s) => s.crop)
+  if (active === 'healing' || active === 'spotHealing')
+    return <HealingOptions manual={active === 'healing'} />
   if (active === 'stamp') return <CloneOptions />
   if (active === 'brush') return <BrushOptions tab={tab} />
   if (crop && active === 'crop') return <CropOptions s={crop} />
@@ -158,6 +161,10 @@ export function Status() {
         <small>
           {tool === 'quick' || tool === 'wand' || tool === 'lasso' || tool === 'marquee' ? (
             <SelectionStats tab={tab} small />
+          ) : tool === 'healing' ? (
+            t.hlHint
+          ) : tool === 'spotHealing' ? (
+            t.hlSpotHint
           ) : tool === 'stamp' ? (
             t.clHint
           ) : tool === 'brush' ? (

@@ -131,3 +131,7 @@ Brushes are kept in the browser library, outside document data. Applied paint st
 ## PHASE 035
 
 Cloned pixels, mask tiles, layer placement and visibility use existing .bcanvas fields. Source session references, transient snapshots, thumbnails and overlay controls are excluded. Opening a saved target requires no external source file. No project schema bump.
+
+## PHASE 036
+
+Healing commits RGB and alpha to ordinary raster tiles. Layer names, transforms and masks keep the existing project schema. Pending repairs, previews, sampled patches, confidence maps, worker messages and source slots are excluded from project and image output.

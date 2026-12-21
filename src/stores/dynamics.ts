@@ -83,7 +83,10 @@ export function applyPen(k: Pen) {
   switchTool(tool)
   modify(s, tool)
   configure(d, tool)
-  if (useWorkspace.getState().tool !== 'stamp' || tool !== 'brush')
+  if (
+    !['stamp', 'healing', 'spotHealing'].includes(useWorkspace.getState().tool) ||
+    tool !== 'brush'
+  )
     useWorkspace.getState().selectTool('brush')
 }
 export const capabilities = new Capabilities()

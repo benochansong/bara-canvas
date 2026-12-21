@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.6.0-alpha · PHASE 036
+
+Press J for the Healing Brush and Alt-click a clean source. Shift+J switches to Spot Healing. Use Window → Healing Settings for source matching, edge protection, grain, quality and output. Select Retouch Layer to keep the original intact. Turn on Preview Before Applying to compare up to three local candidates. Enter accepts, Escape cancels. A red or yellow area on the confidence map indicates a weaker local match. The score is heuristic. Large strokes can exceed the local solver or search budget.
+
+[Korean validation report](docs/PHASE_036_REPORT.md)
+
 ## 3.5.0-alpha · PHASE 035
 
 Press S or choose Clone Stamp Tool. Alt-click a source (Option-click on macOS), then paint. Use Window → Clone Source to manage five independent slots, transform the source or switch off Aligned to repeat the same starting point. Choose Retouch Layer to keep the original and enable Current and Below, then toggle that layer to compare. Select a source in one open document and paint in another. Source slots are session-only. Save a .bcanvas project to retain the painted pixels.

@@ -1,5 +1,6 @@
 import { ClonePanel } from '../clone/Panel'
-import { Stamp } from 'lucide-react'
+import { HealingPanel } from '../healing/Panel'
+import { Bandage, Stamp } from 'lucide-react'
 import { QuickProperties } from '../quick/Properties'
 import { SelectionStats } from '../selection/Overlay'
 import { AlignHorizontalJustifyCenter } from 'lucide-react'
@@ -212,7 +213,10 @@ export function Colors({ swatches = false }: { swatches?: boolean }) {
 }
 export type PanelProps = { tab?: Tab; screen?: RasterDocument; menu: MenuItem[] }
 function Properties({ tab, menu }: PanelProps) {
-  const painting = useWorkspace((s) => s.tool === 'brush' || s.tool === 'stamp')
+  const painting = useWorkspace(
+    (s) =>
+      s.tool === 'brush' || s.tool === 'stamp' || s.tool === 'healing' || s.tool === 'spotHealing',
+  )
   const brush = useWorkspace((s) => s.tool === 'quick')
   const crop = useImage((s) => s.crop)
   const t = useText()
@@ -283,6 +287,7 @@ function Properties({ tab, menu }: PanelProps) {
   )
 }
 const panels = {
+  hlPanel: [Bandage, () => <HealingPanel />],
   clPanel: [Stamp, () => <ClonePanel />],
   alPanel: [
     AlignHorizontalJustifyCenter,

@@ -137,3 +137,7 @@ The library store selects a brush definition and lazy asset set. A worker conver
 ## PHASE 035
 
 The Clone Source store retains five reference records. prepare resolves a document session and layer, builds an immutable source view and a reverse transform, and optionally plans an uncommitted retouch layer. The sampler fetches 256 px source tiles on demand through the compositor. Stroke integrates shape and flow, samples RGB and alpha per document pixel, and writes through the ordinary fork and mask paths. Commit publishes a single history entry with target selection and pixel resources. Replaying history requires no source document or current brush. Preview draws to a separate element.
+
+## PHASE 036
+
+Healing records brush coverage in document coordinates. services/healing pins the target revision and optional manual slot. services/healingTiles reads a bounded snapshot, then maps the accepted patch through the layer transform into a new raster fork. engines/healing/engine drives a cancellable generator inside healing.worker or on the calling thread. Proposals, confidence, progress and preview stay transient. Only a successful tile write reaches the existing command timeline.

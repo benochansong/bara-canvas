@@ -59,7 +59,14 @@ export default defineConfig({
   },
   server: {
     watch: {
-      ignored: ['**/test-results/**', '**/e2e/**', '**/docs/**', '**/.tmp/**', '**/src/tests/**'],
+      ignored: [
+        '**/release/**',
+        '**/test-results/**',
+        '**/e2e/**',
+        '**/docs/**',
+        '**/.tmp/**',
+        '**/src/tests/**',
+      ],
     },
   },
   test: { include: ['src/tests/**/*.test.ts'] },

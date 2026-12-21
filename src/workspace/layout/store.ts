@@ -50,7 +50,9 @@ export function commitLayout(data: Collection) {
     state.tool !== 'measureTool' &&
     state.tool !== 'move' &&
     state.tool !== 'crop' &&
-    !l.toolbar.some((v) => v.visible && v.id === state.tool)
+    !l.toolbar.some(
+      (v) => v.visible && v.id === (state.tool === 'spotHealing' ? 'healing' : state.tool),
+    )
   )
     state.selectTool(state.tool === 'hand' ? 'zoom' : 'hand')
   setStudio({ data })

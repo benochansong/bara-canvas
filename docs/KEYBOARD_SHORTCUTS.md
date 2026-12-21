@@ -135,3 +135,7 @@ Window → Brushes supports Tab, Enter to activate a focused brush, Ctrl/Cmd-cli
 ## PHASE 035
 
 S activates Clone Stamp Tool. Alt-click (Option-click) sets the active source, Shift-click draws a straight segment. [ and ] adjust diameter, Shift with either adjusts hardness. Arrow keys move the sample offset 1 document pixel, Shift moves it 10. Space pans, Caps Lock switches cursor precision, Escape cancels. Ctrl+Z and Ctrl+Shift+Z undo and redo. Number keys continue to control opacity and flow.
+
+## PHASE 036
+
+J activates Healing Brush. Shift+J cycles manual and automatic healing. Alt-click samples a manual source, Shift-click continues a straight line. Brackets control size and Shift with brackets adjusts hardness. Hold Space to pan. Caps Lock toggles the precision cursor. Enter applies a preview and Escape cancels a stroke, computation or preview. Ctrl+Z and Ctrl+Shift+Z navigate committed history.

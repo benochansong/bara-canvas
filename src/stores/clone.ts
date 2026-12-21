@@ -50,7 +50,8 @@ export function define(t: Tab, p: Point) {
     throw Error('clUnavailable')
   const layer = t.doc.layers.find((l) => l.id === t.doc.activeLayerId)
   if (!layer || t.pending) throw Error('clUnavailable')
-  if (clone().transfer === 'clMask' && !layer.pasteMask) throw Error('clMaskMissing')
+  if (useWorkspace.getState().tool === 'stamp' && clone().transfer === 'clMask' && !layer.pasteMask)
+    throw Error('clMaskMissing')
   editSlot({
     source: {
       session: t.session,

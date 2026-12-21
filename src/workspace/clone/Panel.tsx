@@ -33,7 +33,7 @@ import { limits, tipShape, tips, type Field } from '../../engines/brush/settings
 import { showPanel } from '../layout/store'
 import { thumbnail } from './preview'
 import './clone.css'
-function Choice<T extends TextKey>({
+export function Choice<T extends TextKey>({
   label,
   items,
   value,
@@ -65,7 +65,7 @@ function Choice<T extends TextKey>({
     </label>
   )
 }
-function Check({ label, v, set }: { label: string; v: boolean; set: (v: boolean) => void }) {
+export function Check({ label, v, set }: { label: string; v: boolean; set: (v: boolean) => void }) {
   return (
     <label className="cl-check">
       <input type="checkbox" checked={v} onChange={(e) => set(e.target.checked)} />
@@ -73,7 +73,7 @@ function Check({ label, v, set }: { label: string; v: boolean; set: (v: boolean)
     </label>
   )
 }
-function NumberControl({
+export function NumberControl({
   label,
   min,
   max,
@@ -127,7 +127,7 @@ function NumberControl({
     </label>
   )
 }
-function Size({ k, label }: { k: Field; label: string }) {
+export function Size({ k, label }: { k: Field; label: string }) {
   const v = useBrush((s) => s.settings[k]),
     [, min, max] = limits[k]
   return (
@@ -266,7 +266,7 @@ export function CloneOptions() {
     </div>
   )
 }
-function SlotButton({ index, s }: { index: number; s: Slot }) {
+export function SlotButton({ index, s }: { index: number; s: Slot }) {
   const ref = useRef<HTMLCanvasElement>(null),
     t = useText()
   const src = sourceOf(s),

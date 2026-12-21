@@ -18,7 +18,13 @@ export function thumbnail(slot: ReturnType<typeof current>, c: HTMLCanvasElement
     ctx = c.getContext('2d')!
   ctx.clearRect(0, 0, c.width, c.height)
   if (!src) return
-  const snap = capture(src.tab.doc, src.layer.id, slot.scope, clone().transfer, 4)
+  const snap = capture(
+    src.tab.doc,
+    src.layer.id,
+    slot.scope,
+    useWorkspace.getState().tool === 'healing' ? 'clImage' : clone().transfer,
+    4,
+  )
   try {
     const sample = snap.sample('clNearest'),
       p = src.ref.point,
@@ -57,8 +63,11 @@ export function preview(root: HTMLElement) {
     cached = undefined
     hide()
   }
-  function paint(t: Tab, point: Point, stroke?: ClonePlan, dab?: Dab) {
-    const state = clone(),
+  function paint(t: Tab, point: Point, stroke?: Pick<ClonePlan, 'transform'>, dab?: Dab) {
+    const state =
+        useWorkspace.getState().tool === 'healing'
+          ? { ...clone(), transfer: 'clImage' as const }
+          : clone(),
       slot = current(),
       src = sourceOf(slot)
     if (!src) return
@@ -151,7 +160,7 @@ export function preview(root: HTMLElement) {
   }
   return {
     clear,
-    draw(t?: Tab, p?: Point, stroke?: ClonePlan, dab?: Dab) {
+    draw(t?: Tab, p?: Point, stroke?: Pick<ClonePlan, 'transform'>, dab?: Dab) {
       cancelAnimationFrame(id)
       if (!t || !p) {
         clear()

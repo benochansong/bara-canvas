@@ -61,6 +61,8 @@ export interface Tab extends Timeline {
 }
 type Tool =
   | 'stamp'
+  | 'healing'
+  | 'spotHealing'
   | 'brush'
   | 'quick'
   | 'wand'

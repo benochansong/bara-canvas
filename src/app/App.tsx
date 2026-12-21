@@ -555,7 +555,10 @@ export function App() {
                   )}
                   <SmartInk tab={tab} key={'align' + tab.session} />
                   <Outline tab={tab} />
-                  {(state.tool === 'brush' || state.tool === 'stamp') &&
+                  {(state.tool === 'brush' ||
+                    state.tool === 'stamp' ||
+                    state.tool === 'healing' ||
+                    state.tool === 'spotHealing') &&
                     !refining &&
                     !modifying &&
                     !rangeTab &&

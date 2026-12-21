@@ -14,6 +14,7 @@ export const panelIds = [
   'precInfo',
   'guideManager',
   'clPanel',
+  'hlPanel',
 ] as const
 export type PanelId = (typeof panelIds)[number]
 export const sides = ['left', 'right', 'top', 'bottom'] as const

@@ -1,3 +1,4 @@
+import { HealingButton } from '../healing/Button'
 import { DrawingButton } from '../brush/Group'
 import { GroupButton } from '../quick/Button'
 import { LassoButton } from '../lasso/Button'
@@ -38,6 +39,8 @@ export const tools = {
   quick: Paintbrush,
   brush: Paintbrush,
   stamp: Stamp,
+  healing: Bandage,
+  spotHealing: WandSparkles,
   measureTool: Ruler,
   hand: Hand,
   zoom: ZoomIn,
@@ -88,6 +91,7 @@ export function Toolbar() {
       {order.map((group, i) => (
         <div key={i}>
           {group.map(([key, Icon]) => {
+            if (key === 'healing') return <HealingButton key={key} binding={bindings.healing} />
             if (key === 'object') return <GroupButton key={key} binding={bindings.wand} />
             if (key === 'lasso') return <LassoButton key={key} binding={bindings[key]} />
             if (key === 'marquee') return <MarqueeButton key={key} binding={bindings[key]} />

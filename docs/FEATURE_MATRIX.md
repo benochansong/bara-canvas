@@ -1,4 +1,4 @@
-# BARA CANVAS 기능 검증표 · 3.5.0-alpha
+# BARA CANVAS 기능 검증표 · 3.6.0-alpha
 
 아래는 현재 버전의 판정이다. 표 아래의 과거 단계별 기록은 각 단계 당시의 결과다. COMPLETE는 명시한 범위에서 구현과 표본 검증을 마쳤다는 의미다. PARTIAL은 지원 범위가 제한된다. 경로는 src 기준, 시험은 e2e의 파일명 접두어 또는 Vitest 영역이다. [실행 결과와 환경](QA_3_0_0_ALPHA.md)을 함께 확인한다.
 
@@ -52,6 +52,10 @@
 | 035 비파괴 복제·이력               | COMPLETE | 새 레이어, 리터칭 레이어               | services/brush, services/clone                               | clone-safety, clone-scenes                | 대상에 확정된 픽셀만 저장                                     |
 | 035 대형 도장·오버레이             | PARTIAL  | 복제 원본 → 복제 미리보기              | clone/sampler, workspace/clone/preview                       | clone-load, clone-ui                      | [CPU와 미리보기 범위](PHASE_035_REPORT.md)                    |
 | 035 실물 펜·macOS                  | NOT RUN  | 펜 및 Option 입력                      | Pointer Events                                               | 합성 펜과 Windows Alt만 시험              | 실제 기기 추가 시험 필요                                      |
+| 036 수동·스팟 복원                 | COMPLETE | J, Shift+J, 복원 설정                  | engines/healing, services/healing                            | healing-ui, healing-scenes                | 국소 복원, 후보 비교와 비파괴 출력                            |
+| 036 자동 후보 및 경계 합성         | COMPLETE | 복원 방식, 품질, 신뢰도 맵             | healing/search, restore, poisson                             | healing, healing-quality                  | 합성 입력 기준, 실패 시 보정 질감 사용                        |
+| 036 대형 영역·실시간 미리보기      | PARTIAL  | 복원 설정                              | healingTiles, healing.worker                                 | healing-load                              | [영역과 계산량 한도](PHASE_036_REPORT.md)                     |
+| 036 실제 사진·타블렛               | NOT RUN  | 복원 브러시                            | Pointer Events                                               | 합성 검사만 실행                          | 기기·사진별 검증 필요                                         |
 
 ## 3.0 파일 형식
 

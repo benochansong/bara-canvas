@@ -58,6 +58,20 @@ export class Snapshot {
     this.last = t
     return t
   }
+  copy(box: import('../../core/types/geometry').Bounds) {
+    const { x, y, width, height } = box
+    const data = new Uint8ClampedArray(width * height * 4)
+    for (let u = x; u < x + width; u = (u & ~255) + side)
+      for (let v = y; v < y + height; v = (v & ~255) + side) {
+        const t = this.tile(u, v),
+          n = 4 * Math.min(t.x + t.width - u, x + width - u)
+        for (let row = v; row < Math.min(t.y + t.height, y + height); row++) {
+          const j = 4 * ((row - t.y) * t.width + u - t.x)
+          data.set(t.data.subarray(j, j + n), 4 * ((row - y) * width + u - x))
+        }
+      }
+    return { ...box, data }
+  }
   sample(quality: Quality) {
     const { width, height } = this.size
     const wide = quality === 'clCubic'

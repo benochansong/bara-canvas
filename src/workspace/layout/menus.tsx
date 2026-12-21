@@ -158,6 +158,15 @@ export function workspaceMenus() {
     }),
   )
   tools.push(
+    { key: 'healing', shortcut: 'J', run: () => selectEditorTool('healing') },
+    {
+      key: 'hlCycle',
+      shortcut: 'Shift+J',
+      run: () =>
+        selectEditorTool(
+          useWorkspace.getState().tool === 'spotHealing' ? 'healing' : 'spotHealing',
+        ),
+    },
     { key: 'drCycle', shortcut: 'Shift+B', run: () => drawGroup(false, true) },
     { key: 'eraser', shortcut: 'E', run: () => drawGroup(true) },
     { key: 'drRubCycle', shortcut: 'Shift+E', run: () => drawGroup(true, true) },

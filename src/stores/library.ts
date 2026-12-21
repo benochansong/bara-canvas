@@ -107,7 +107,10 @@ export async function activate(b: Brush, close = true) {
     switchTool(b.tool)
     modify(b.settings, b.tool)
     configure(b.dynamics, b.tool)
-    if (useWorkspace.getState().tool !== 'stamp' || b.tool !== 'brush')
+    if (
+      !['stamp', 'healing', 'spotHealing'].includes(useWorkspace.getState().tool) ||
+      b.tool !== 'brush'
+    )
       useWorkspace.getState().selectTool('brush')
     patch({ active: { brush: b, assets }, error: '', page: close ? undefined : page })
     await persist({ recent: recent(data, b.id) })

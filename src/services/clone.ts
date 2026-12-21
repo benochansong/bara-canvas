@@ -27,19 +27,25 @@ export function cloneStyle() {
     },
   }
 }
-export function destination(t: Tab) {
-  const { destination, transfer, retouch } = clone()
+export function destination(
+  t: Tab,
+  config: Pick<ReturnType<typeof clone>, 'destination' | 'transfer' | 'retouch'> = clone(),
+  healing = false,
+) {
+  const { destination, transfer, retouch } = config
   if (transfer !== 'clImage' || destination === 'clActive') return t
   const id = retouch[t.session]
   if (destination === 'clRetouch' && id && t.doc.layers.some((l) => l.id === id))
     return { ...t, doc: { ...t.doc, activeLayerId: id }, selected: [id] }
-  const prefix = messages().clName
+  const prefix = healing ? messages().hlName : messages().clName
   let i = 1
   const name = () => prefix + ' ' + String(i).padStart(2, '0')
   while (t.doc.layers.some((l) => l.name === name())) i++
   const result = plan(t.doc, t.selected, {
     kind: 'newLayer',
-    values: { name: destination === 'clRetouch' ? name() : messages().stamp },
+    values: {
+      name: destination === 'clRetouch' ? name() : healing ? messages().healing : messages().stamp,
+    },
   })
   if (!result) throw Error('brRaster')
   const { selected, ...patch } = result.after

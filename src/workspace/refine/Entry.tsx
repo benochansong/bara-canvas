@@ -49,7 +49,10 @@ export function Entry({ tab, text = false }: { tab: Tab; text?: boolean }) {
   )
 }
 export function MaskThumb({ tab, l }: { tab: Tab; l: Layer }) {
-  const painting = useWorkspace((s) => s.tool === 'brush' || s.tool === 'stamp')
+  const painting = useWorkspace(
+    (s) =>
+      s.tool === 'brush' || s.tool === 'stamp' || s.tool === 'healing' || s.tool === 'spotHealing',
+  )
   useClone((s) => s.transfer)
   useDrawing()
   useBrush((s) => s.mask)

@@ -288,6 +288,7 @@ function ToolEditor() {
                 'crop',
                 'brush',
                 'stamp',
+                'healing',
                 'eraser',
                 'object',
                 'lasso',

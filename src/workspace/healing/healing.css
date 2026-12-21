@@ -1,0 +1,91 @@
+.hl-preview {
+  position: absolute;
+  inset: auto;
+  z-index: 6;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+.hl-notice {
+  position: absolute;
+  z-index: 9;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 90%;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #10151eee;
+  color: white;
+  border: 1px solid var(--border);
+  font-size: 12px;
+  line-height: 1.45;
+  pointer-events: none;
+}
+.hl-notice progress {
+  width: 75px;
+  margin-right: 8px;
+  accent-color: var(--accent);
+}
+.hl-panel .hl-candidates {
+  display: grid;
+  gap: 5px;
+}
+.hl-panel .hl-candidates button {
+  display: flex;
+  gap: 10px;
+  text-align: left;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.hl-panel .hl-candidates canvas {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 3px;
+}
+.hl-panel .cl-row button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.hl-panel .cl-row button:disabled {
+  opacity: 0.45;
+}
+.hl-panel .hl-score {
+  display: block;
+  height: 4px;
+  margin-top: 5px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #ef5652, #efbf41, #42c68b);
+}
+.hl-panel .hl-action {
+  background: var(--accent);
+  color: #12161b;
+}
+.hl-panel .hl-action:hover {
+  color: #111;
+}
+.hl-panel .hl-footer {
+  position: sticky;
+  bottom: -18px;
+  background: var(--field);
+  padding: 6px;
+  border-top: 1px solid var(--border);
+  z-index: 2;
+}
+.hl-panel .hl-footer button {
+  flex: 1;
+}
+.hl-panel .cl-caption {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.hl-bar button:first-child {
+  color: var(--accent);
+}
+.hl-bar .cl-scroll select {
+  max-width: 132px;
+}
+.hl-panel .cl-slots canvas {
+  position: static;
+}

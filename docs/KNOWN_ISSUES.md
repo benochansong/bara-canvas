@@ -1,4 +1,4 @@
-# BARA CANVAS 3.5.0-alpha · Known limitations
+# BARA CANVAS 3.6.0-alpha · Known limitations
 
 - **Persistence**. Download confirmation requires a manual disk check. Recent entries may require reselecting the file. Browser profile, origin, quota, permissions and private mode affect local backups. Last unsaved edits, undo stacks and session snapshots may be lost on reload. Save a separate .bcanvas before closing.
 - **Compatibility**. Desktop localhost or HTTPS is required for the complete workflow. Browser chrome can intercept shortcuts. Access to clipboard, fullscreen and direct file writes varies. Use menus, file input and downloads. Windows Playwright WebKit coverage does not establish Safari compatibility.
@@ -122,3 +122,7 @@ The v1 brush library is local to a single origin and browser profile. Export bac
 ## PHASE 035
 
 Cloning uses browser raster data in RGB/8. Source slots last for the open session. After closing a source tab, define a new point for future strokes. Reference transforms use document pixels and ignore PPI. The on-screen preview is bounded and excludes random scattering and exact pen timing. Large stamps, complex layer composites and cubic interpolation can be slow on the CPU. Masks must exist before cloning to them. Hardware pen and native macOS input have not been tested.
+
+## PHASE 036
+
+Healing uses local RGB/8 samples. A whole translated source footprint must fit for automatic matching. Complex missing structures may not be recoverable. Limit strokes to 2.4 million pixels including the surrounding patch rectangle. Above 180,000 unknown pixels or on nonconvergence, the solver uses the adapted texture and reports the fallback. Confidence is relative. Preview uses image coordinates and ordinary source-over display. Transforms, masks and layer styles may change the final appearance. With transparency protection on, separate layers skip partially transparent backdrops. Synthetic images and simulated pen inputs were tested. See the [report](PHASE_036_REPORT.md).

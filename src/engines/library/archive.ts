@@ -93,7 +93,7 @@ export async function encode(
     format: one ? singleName : 'BARA Brush Pack',
     schemaVersion: 1,
     application: 'BARA CANVAS',
-    applicationVersion: '3.5.0-alpha',
+    applicationVersion: '3.6.0-alpha',
     requiredFeatures: ['rgba8'],
     backup: !one && items.length === s.items.length,
     brushes: ids,

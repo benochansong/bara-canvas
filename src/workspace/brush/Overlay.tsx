@@ -1,3 +1,6 @@
+import { healingTool, heal } from '../../stores/healing'
+import { beginHealing } from '../../services/healing'
+import { HealingOverlay } from '../healing/Overlay'
 import { clone, define, useClone, editSlot, current as cloneSlot } from '../../stores/clone'
 import { prepare } from '../../services/clone'
 import { preview } from '../clone/preview'
@@ -37,7 +40,9 @@ const active = () => {
   return t ? targetId(t) + '/' + onMask(t) + '/' + activeTool() : ''
 }
 function connect(cursor: HTMLDivElement) {
-  const stamping = workspace().tool === 'stamp'
+  const initialTool = workspace().tool,
+    healing = healingTool(initialTool)
+  const stamping = initialTool === 'stamp' || initialTool === 'healing'
   const ghost = stamping ? preview(cursor.parentElement!) : undefined
   const canvas = cursor.parentElement!.querySelector('canvas')!
   const inner = cursor.querySelector('i')!,
@@ -60,7 +65,7 @@ function connect(cursor: HTMLDivElement) {
   let drag:
     | {
         id: number
-        stroke: ReturnType<typeof begin>
+        stroke: ReturnType<typeof begin> | ReturnType<typeof beginHealing>
         target: string
         last: Sample
         line?: Sample
@@ -136,7 +141,8 @@ function connect(cursor: HTMLDivElement) {
         y = v.y
       }
     }
-    if (ghost) {
+    if (ghost && healing && (heal().stage || heal().preview)) ghost.clear()
+    else if (ghost) {
       cursor.hidden = !clone().outline && !pick
       ghost.draw(t, pick ? undefined : (stabilized ?? coords(event)), drag?.stroke.clone, dab)
     }
@@ -199,6 +205,7 @@ function connect(cursor: HTMLDivElement) {
   }
   function cancel() {
     const old = drag?.id ?? origin?.id ?? click?.id
+    if (healing) heal().cancel?.()
     job?.cancel()
     job = undefined
     click = undefined
@@ -291,10 +298,15 @@ function connect(cursor: HTMLDivElement) {
     } else if (e.button !== 0 && !eraser(e)) return
     else {
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
-      if (!alt && !stamping && eraser(e)) change({ tip: 'eraser' })
+      if (!alt && !healing && !stamping && eraser(e)) change({ tip: 'eraser' })
       const p = coords(e),
         target = active()
       try {
+        if (healing && heal().stage) return
+        if (healing && heal().preview) {
+          warn(Error('hlDecide'))
+          return
+        }
         if (alt) {
           if (stamping) {
             define(t, p)
@@ -329,13 +341,11 @@ function connect(cursor: HTMLDivElement) {
         }
         const from = e.shiftKey && anchor?.target === target ? anchor.p : undefined
         if (from) Object.assign(p, snapped(from, p, profile()))
-        const stroke = begin(
-          t,
-          !!from,
-          p,
-          undefined,
-          stamping ? prepare(t, from ?? p, !!from) : undefined,
-        )
+        const stroke = healing
+          ? beginHealing(t, from ?? p, !!from, () => {
+              anchor = { target, p }
+            })
+          : begin(t, !!from, p, undefined, stamping ? prepare(t, from ?? p, !!from) : undefined)
         drag = { id: e.pointerId, stroke, target, last: p, line: from, finishing: false }
         if (from) stroke.engine.path.add({ ...p, x: from.x, y: from.y })
         feed(p)
@@ -462,6 +472,16 @@ function connect(cursor: HTMLDivElement) {
     )
       return
     const mod = e.ctrlKey || e.metaKey
+    if (healing && !drag && heal().cancel) {
+      if (e.key === 'Enter' && heal().apply) heal().apply?.()
+      else if (e.key === 'Escape' || (mod && ['KeyZ', 'KeyY', 'KeyS'].includes(e.code))) {
+        heal().cancel?.()
+        if (mod && e.code === 'KeyS') return
+      } else return
+      e.preventDefault()
+      e.stopImmediatePropagation()
+      return
+    }
     if (
       (drag || origin || job || click) &&
       (e.key === 'Escape' || (mod && ['KeyZ', 'KeyY', 'KeyS'].includes(e.code)))
@@ -517,7 +537,7 @@ function connect(cursor: HTMLDivElement) {
           old.tabs.find((v) => v.doc.id === old.activeId)?.doc)
     )
       cancel()
-    if (drag && (w.tool !== (stamping ? 'stamp' : 'brush') || !drag.stroke.compatible())) cancel()
+    if (drag && (w.tool !== initialTool || !drag.stroke.compatible())) cancel()
     if (anchor && anchor.target !== active()) anchor = undefined
     draw()
   })
@@ -599,7 +619,8 @@ function connect(cursor: HTMLDivElement) {
   }
 }
 export function BrushOverlay() {
-  const stamping = useWorkspace((s) => s.tool === 'stamp')
+  const tool = useWorkspace((s) => s.tool)
+  const stamping = tool === 'stamp' || tool === 'healing'
   const ref = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => connect(ref.current!), [])
   return (
@@ -611,6 +632,7 @@ export function BrushOverlay() {
       </div>
       <div className="br-warning" role="status" />
       <div className="dr-protect" hidden />
+      {healingTool(tool) && <HealingOverlay />}
       {stamping && (
         <>
           <canvas className="cl-ghost" hidden aria-hidden />

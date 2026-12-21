@@ -19,6 +19,7 @@ import { type Dab } from './path'
 import type { Settings, Ink } from './settings'
 import { cache } from './tip'
 export type PaintTarget = Size & {
+  coverageOnly?: boolean
   style?: Style
   clone?: PaintSource
   dynamics?: Options
@@ -229,6 +230,10 @@ export class Stroke {
                 ? accumulate(prev, sample * flow)
                 : prev + Math.max(0, cap - prev) * sample * flow
             coverage[j] = value
+            if (t.coverageOnly) {
+              modified = true
+              continue
+            }
             if (tile.pigment && fx?.color && value) {
               const mix = prev ? Math.min(1, (cap * sample * flow) / value) : 1
               for (let channel = 0; channel < 3; channel++) {

@@ -2,10 +2,15 @@ import { filterSurface } from '../smart/filters'
 import { activeEffects, compileEffects, type Effect } from '../../core/layer/effects'
 import type { Layer } from '../../core/layer/model'
 import { forgetSource } from '../transform/sampling'
-type Item = { source: ImageBitmap; canvas: HTMLCanvasElement; key: string; size: number }
+type Item = {
+  source: ImageBitmap | HTMLCanvasElement
+  canvas: HTMLCanvasElement
+  key: string
+  size: number
+}
 const cache = new Set<Item>()
 export const effectStats = { bytes: 0, hits: 0, renders: 0, lastMs: 0, peak: 0 }
-export function releaseEffects(source?: ImageBitmap) {
+export function releaseEffects(source?: ImageBitmap | HTMLCanvasElement) {
   for (const item of cache) if (!source || item.source === source) evict(item)
 }
 function evict(item: Item) {
@@ -33,7 +38,7 @@ export function paintColor(color: string, stack?: Effect[]) {
   compileEffects(stack)(rgb)
   return 'rgb(' + rgb.slice(0, 3).join(',') + ')'
 }
-export function painted(source: ImageBitmap, l: Layer, stabilize = false) {
+export function painted(source: ImageBitmap | HTMLCanvasElement, l: Layer, stabilize = false) {
   const stack = activeEffects(l.effects)
   const filters = l.smart?.filters.filter((f) => f.enabled && f.opacity)
   if (

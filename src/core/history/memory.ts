@@ -37,10 +37,9 @@ export function usage(t: Timeline) {
     include(step.command.after.layers)
     for (const id of step.command.resources) add(id)
   }
-  let retained = held,
-    shared = 0
+  const retained = held + resources.retained(refs.keys(), live)
+  let shared = 0
   for (const [id, count] of refs) {
-    if (!live.has(id)) retained += resources.sizeOf(id)
     if (count > 1 || resources.shared(id)) shared++
   }
   return {

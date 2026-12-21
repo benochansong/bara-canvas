@@ -32,7 +32,8 @@ import {
   Database,
   ArrowLeftRight,
 } from 'lucide-react'
-import { create } from 'zustand'
+import { useInk, choose, swap } from '../../stores/brush'
+import { BrushPanel } from '../brush/Controls'
 import { useWorkspace, type Tab } from '../../stores/workspace'
 import { useText } from '../../i18n'
 import { Canvas } from '../viewport/Canvas'
@@ -125,12 +126,12 @@ function Navigator({ tab }: { tab?: Tab }) {
   )
 }
 import { useRange } from '../../stores/range'
-export const useInk = create(() => ({ foreground: '#41b6f4', background: '#ffffff' }))
+export { useInk }
 export function Colors({ swatches = false }: { swatches?: boolean }) {
   const t = useText(),
     palette = useRange((s) => s.palette),
     colors = useInk()
-  const set = (key: 'foreground' | 'background', v: string) => useInk.setState({ [key]: v })
+  const set = (key: 'foreground' | 'background', v: string) => choose(key, { hex: v, alpha: 100 })
   return (
     <div className="ink">
       <div>
@@ -145,13 +146,7 @@ export function Colors({ swatches = false }: { swatches?: boolean }) {
             />
           </label>
         ))}
-        <button
-          title={t.swapColors}
-          aria-label={t.swapColors}
-          onClick={() =>
-            useInk.setState({ foreground: colors.background, background: colors.foreground })
-          }
-        >
+        <button title={t.swapColors} aria-label={t.swapColors} onClick={swap}>
           <ArrowLeftRight />
         </button>
       </div>
@@ -215,6 +210,7 @@ export function Colors({ swatches = false }: { swatches?: boolean }) {
 }
 export type PanelProps = { tab?: Tab; screen?: RasterDocument; menu: MenuItem[] }
 function Properties({ tab, menu }: PanelProps) {
+  const painting = useWorkspace((s) => s.tool === 'brush')
   const brush = useWorkspace((s) => s.tool === 'quick')
   const crop = useImage((s) => s.crop)
   const t = useText()
@@ -223,6 +219,7 @@ function Properties({ tab, menu }: PanelProps) {
     l = doc.layers.find((l) => l.id === doc.activeLayerId)!
   return (
     <div className="selected-props">
+      {painting && <BrushPanel />}
       <SelectionStats tab={tab} />
       {brush && <QuickProperties />}
       {tab.selected.length > 1 && <KeyPicker tab={tab} />}

@@ -115,3 +115,7 @@ Use the Select and Mask toolbar for Refine Hair, Auto Trimap, hint brushes and R
 Ctrl/Cmd+D and Ctrl/Cmd+Shift+D now preserve the source layer of loaded transparency. Ctrl/Cmd+Alt/Option+R opens Select and Mask. Ctrl/Cmd+Alt/Option+Shift+R toggles rulers. Escape stops current input or analysis before leaving the session. Use Layer for load, invert, toggle and delete mask.
 
 In a marquee gesture hold Shift, Alt/Option or both before pressing the pointer for Add, Subtract or Intersect. Press Shift or Alt/Option after the drag starts for aspect or center constraints. Use the command in Select when the browser intercepts the shortcut. Keyboard bindings apply outside text, numeric and editable controls.
+
+## PHASE 031
+
+B selects Brush. [ and ] change size. Shift with brackets changes hardness. Digits 1 to 0 set 10 to 100 percent opacity. Shift with digits sets flow. X swaps colors and D restores black and white. Caps Lock switches precision. Alt samples, Alt + right drag adjusts size and hardness. Shift-click connects endpoints. Esc cancels. Space pans.

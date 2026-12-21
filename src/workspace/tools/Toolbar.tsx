@@ -27,7 +27,7 @@ import {
 } from 'lucide-react'
 import { useText, type TextKey } from '../../i18n'
 import { useStudio, cycleScreen } from '../layout/store'
-import { useInk } from '../panels/Dock'
+import { Swatches } from '../brush/Picker'
 import { useWorkspace } from '../../stores/workspace'
 
 export const tools = {
@@ -35,6 +35,7 @@ export const tools = {
   lasso: Lasso,
   wand: WandSparkles,
   quick: Paintbrush,
+  brush: Paintbrush,
   measureTool: Ruler,
   hand: Hand,
   zoom: ZoomIn,
@@ -72,8 +73,7 @@ const groups: [TextKey, LucideIcon][][] = [
 
 export function Toolbar() {
   const t = useText(),
-    { active, bindings } = useStudio((s) => s.data),
-    ink = useInk()
+    { active, bindings } = useStudio((s) => s.data)
   const order: [TextKey, LucideIcon][][] = []
   for (const tool of active.toolbar) {
     if (!tool.visible) continue
@@ -89,13 +89,26 @@ export function Toolbar() {
             if (key === 'object') return <GroupButton key={key} binding={bindings.wand} />
             if (key === 'lasso') return <LassoButton key={key} binding={bindings[key]} />
             if (key === 'marquee') return <MarqueeButton key={key} binding={bindings[key]} />
-            const enabled = key === 'hand' || key === 'zoom' || key === 'move' || key === 'crop'
+            const enabled =
+              key === 'brush' ||
+              key === 'hand' ||
+              key === 'zoom' ||
+              key === 'move' ||
+              key === 'crop'
             const tip =
               t[key] +
               ' · ' +
               (enabled
                 ? (bindings[key] ??
-                  (key === 'hand' ? 'H' : key === 'move' ? 'V' : key === 'crop' ? 'C' : 'Z'))
+                  (key === 'brush'
+                    ? 'B'
+                    : key === 'hand'
+                      ? 'H'
+                      : key === 'move'
+                        ? 'V'
+                        : key === 'crop'
+                          ? 'C'
+                          : 'Z'))
                 : t.planned)
             return (
               <button
@@ -125,18 +138,7 @@ export function Toolbar() {
           <span className="tip">{t.measureTool}</span>
         </button>
       </div>
-      <div className="ink-tools">
-        {(['foreground', 'background'] as const).map((k) => (
-          <input
-            type="color"
-            key={k}
-            title={t[k]}
-            aria-label={t[k]}
-            value={ink[k]}
-            onChange={(e) => useInk.setState({ [k]: e.target.value })}
-          />
-        ))}
-      </div>
+      <Swatches />
       <button
         title={t.screenMode + ' · ' + (bindings.screenMode ?? 'F')}
         aria-label={t.screenMode}

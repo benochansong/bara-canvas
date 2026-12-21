@@ -111,3 +111,7 @@ Final coverage uses the existing selection and linked layer mask records. Recove
 ## PHASE 030
 
 The optional previousAlphaSource field in marquee is written with the selectionOriginV1 requirement when reselect would recover a final alpha. Older documents omit it. Document duplication remaps current, previous and named layer references to the new layer IDs. Raster mask dimensions must agree with their pixel resource. The mask stays in its original coordinate frame when a layer is transformed.
+
+## PHASE 031
+
+Brush strokes are materialized as lossless image resources or alpha masks in the current schema. Settings, custom preset and ink live in local browser preferences. The stroke queue, cursor, preview and cache stay out of the project. Saving during a stroke uses the last committed document.

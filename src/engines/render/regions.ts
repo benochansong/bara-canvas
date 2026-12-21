@@ -71,6 +71,21 @@ function samePaint(a: Layer, b: Layer) {
       (a.type !== 'background' || (b.type === 'background' && a.color === b.color)))
   )
 }
+const history = new WeakMap<Layer, { source: WeakRef<Layer>; area: Bounds }>()
+export function markPaint(layer: Layer, next: Layer, area: Bounds) {
+  if (layer.projection || layer.style || layer.effects?.length || layer.type === 'group') return
+  const [a, b, c, d] = layer.transform
+  const pad = 4 * Math.max(1, Math.abs(a) + Math.abs(c), Math.abs(b) + Math.abs(d))
+  history.set(next, { source: new WeakRef(layer), area: expand(area, pad) })
+}
+function paintArea(a: Layer, b: Layer) {
+  const p = history.get(a),
+    q = history.get(b)
+  if (p?.source.deref() === b) return p.area
+  if (q?.source.deref() === a) return q.area
+  if (p && q && p.source.deref() && p.source.deref() === q.source.deref())
+    return unionBounds([p.area, q.area])
+}
 export function documentDamage(
   previous: RasterDocument | undefined,
   doc: RasterDocument,
@@ -95,6 +110,12 @@ export function documentDamage(
     const a = previous.layers[i],
       b = doc.layers[i]
     if (a && b && samePaint(a, b) && a.visible === b.visible) continue
+    const area = a && b && paintArea(a, b)
+    if (area) {
+      rects.push(intersection(bounds(doc), area))
+      layers.add(a!.id)
+      continue
+    }
     for (const layer of [a, b]) {
       if (!layer?.visible) continue
       if (layer.type === 'group' && layer.style) return { kind: 'document' }

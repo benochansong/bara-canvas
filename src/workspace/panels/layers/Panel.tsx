@@ -1,3 +1,4 @@
+import { maskActive, useBrush, update as paintTarget } from '../../../stores/brush'
 import { MaskThumb } from '../../refine/Entry'
 import { run as selectRun } from '../../../services/selection'
 import { transparency } from '../../../services/selectedPixels'
@@ -195,6 +196,8 @@ useWorkspace.subscribe(({ tabs }, old) => {
     for (const key of memory.keys()) if (!tabs.some((t) => t.session === key)) memory.delete(key)
 })
 export function LayerList({ tab, menu, screen }: Props) {
+  const painting = useWorkspace((s) => s.tool === 'brush')
+  const paintingMask = useBrush((s) => maskActive(tab, s.mask))
   const t = useText(),
     { doc, selected } = tab,
     tree = useMemo(() => new LayerTree(doc.layers), [doc.layers])
@@ -579,7 +582,10 @@ export function LayerList({ tab, menu, screen }: Props) {
                   onClick={(e) => {
                     if ((e.ctrlKey || e.metaKey) && (e.target as HTMLElement).closest('.thumbnail'))
                       selectRun(() => transparency(tab, id, e.shiftKey))
-                    else select(id, e.ctrlKey || e.metaKey, e.shiftKey)
+                    else {
+                      if (painting) paintTarget({ mask: '' })
+                      select(id, e.ctrlKey || e.metaKey, e.shiftKey)
+                    }
                   }}
                   onDoubleClick={(e) =>
                     action(
@@ -597,7 +603,14 @@ export function LayerList({ tab, menu, screen }: Props) {
                       {chain.length}
                     </b>
                   )}
-                  <span className="thumbnail" style={{ height: height - 12, width: height - 5 }}>
+                  <span
+                    className={
+                      painting && !paintingMask && id === tab.doc.activeLayerId
+                        ? 'thumbnail br-target'
+                        : 'thumbnail'
+                    }
+                    style={{ height: height - 12, width: height - 5 }}
+                  >
                     {l.smart && <Badge a={l.smart.asset} />}
                     <Canvas
                       session={tab.session}

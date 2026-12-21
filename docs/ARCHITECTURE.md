@@ -117,3 +117,7 @@ The CPU matting pass executes through the Select and Mask worker. It computes a 
 ## PHASE 030
 
 Document selection tiles drive the clipboard adapter, named slots, on-canvas overlay, local refinement and masks. The refine service subscribes to tab validity before mounting the dialog and discards queued strokes on cancellation. Worker failure during an old read cannot detach the new worker. Display modes consuming stored evidence bypass the solver. Tile reads visit the intersecting range and a narrow uniform strip of a mixed tile no longer triggers an unnecessary matting block.
+
+## PHASE 031
+
+A stroke snapshots settings and target. Distance resampling emits procedural ellipses. Inverse mapping finds candidate 256 px tiles. Local centers project to document space to evaluate coverage and selection. An immutable tile map shares the source bitmap and untouched tiles between revisions. Only completed commands enter the timeline. Raster views are disposable.

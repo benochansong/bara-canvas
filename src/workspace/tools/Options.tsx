@@ -1,3 +1,4 @@
+import { BrushOptions } from '../brush/Controls'
 import { lazy, Suspense } from 'react'
 import { SelectionOptions } from '../selection/Options'
 import { SelectionStats } from '../selection/Overlay'
@@ -24,6 +25,7 @@ export function Options() {
   const tab = current(state)
   const active = temporaryHand ? 'hand' : tool
   const crop = useImage((s) => s.crop)
+  if (active === 'brush') return <BrushOptions tab={tab} />
   if (crop && active === 'crop') return <CropOptions s={crop} />
   if (active === 'measureTool' && tab) return <MeasureOptions tab={tab} />
   if (active === 'quick' && tab)
@@ -151,6 +153,8 @@ export function Status() {
         <small>
           {tool === 'quick' || tool === 'wand' || tool === 'lasso' || tool === 'marquee' ? (
             <SelectionStats tab={tab} small />
+          ) : tool === 'brush' ? (
+            t.brAdjust
           ) : tool === 'hand' ? (
             t.handHint
           ) : tool === 'move' ? (

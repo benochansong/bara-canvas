@@ -13,7 +13,7 @@ const soft: Fn = (b, s) =>
     ? b - (1 - 2 * s) * b * (1 - b)
     : b + (2 * s - 1) * ((b <= 0.25 ? ((16 * b - 12) * b + 4) * b : Math.sqrt(b)) - b)
 const source: Fn = (_, s) => s
-const separate: Partial<Record<BlendMode, Fn>> = {
+export const separate: Partial<Record<BlendMode, Fn>> = {
   normal: source,
   dissolve: source,
   darken: Math.min,

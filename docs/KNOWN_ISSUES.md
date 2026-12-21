@@ -1,4 +1,4 @@
-# BARA CANVAS 3.0.0-alpha · Known limitations
+# BARA CANVAS 3.1.0-alpha · Known limitations
 
 - **Persistence**. Download confirmation requires a manual disk check. Recent entries may require reselecting the file. Browser profile, origin, quota, permissions and private mode affect local backups. Last unsaved edits, undo stacks and session snapshots may be lost on reload. Save a separate .bcanvas before closing.
 - **Compatibility**. Desktop localhost or HTTPS is required for the complete workflow. Browser chrome can intercept shortcuts. Access to clipboard, fullscreen and direct file writes varies. Use menus, file input and downloads. Windows Playwright WebKit coverage does not establish Safari compatibility.
@@ -102,3 +102,7 @@ High resolution exports still involve synchronous Canvas work. Selection origin 
 | SEL-308 | P2   | 저장 전에 탭을 닫거나 브라우저 저장소를 초기화                    | 미확정 보정 획, 세션 이력과 설정은 복구되지 않음     | 설계 제약. 적용 후 독립 .bcanvas로 저장한다.                                                                             |
 | SEL-309 | P3   | 브라우저가 키를 먼저 사용하는 환경                                | 일부 단축키가 편집기로 전달되지 않음                 | 환경 제약. 메뉴 또는 설정의 키 변경을 사용한다.                                                                          |
 | SEL-310 | P1   | 처음 마스크 반전 메뉴를 누르고 즉시 Ctrl+Z                        | 지연 로딩된 명령보다 실행 취소가 먼저 처리될 수 있음 | 수정. 레이어 마스크 명령을 동기 서비스로 분리하고 첫 클릭 직후 Undo/Redo를 검증했다.                                     |
+
+## PHASE 031
+
+Painting is bounded by the raster and document. Low-resolution transformed sources can undersample narrow tips. 8K and 5000 px tips can take seconds to drain, including display surface recreation. The 512 MiB temporary stroke guard and existing history and decoded resource limits apply. Pen events were simulated. Physical device validation is pending.

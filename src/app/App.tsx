@@ -45,6 +45,8 @@ import { historyMenus, HistoryDialogs } from '../workspace/panels/history/Histor
 import { historyDialog, useHistoryUI } from '../stores/history'
 import { OperationUI } from '../workspace/dialogs/OperationUI'
 import { Preferences, Information, RecoveryCenter, OpenDialog } from '../workspace/dialogs/Library'
+import { Picker } from '../workspace/brush/Picker'
+import { BrushOverlay } from '../workspace/brush/Overlay'
 import { useKeys } from '../hooks/useKeys'
 import { NewDocument, Rename } from '../workspace/dialogs/DocumentDialogs'
 import { MenuBar, type Menus } from '../workspace/menus/MenuBar'
@@ -527,7 +529,7 @@ export function App() {
                   style={{ background: settings.background }}
                 >
                   <Canvas
-                    key={tab.session}
+                    key={'stage-' + tab.session}
                     session={tab.session}
                     live={tab}
                     doc={screen!}
@@ -542,6 +544,13 @@ export function App() {
                   )}
                   <SmartInk tab={tab} key={'align' + tab.session} />
                   <Outline tab={tab} />
+                  {state.tool === 'brush' &&
+                    !refining &&
+                    !modifying &&
+                    !rangeTab &&
+                    !modal &&
+                    !ui.modal &&
+                    !busy && <BrushOverlay key={tab.session} />}
                   {state.tool === 'quick' && (
                     <Suspense fallback={null}>
                       <QuickOverlay key={tab.session} />
@@ -627,6 +636,7 @@ export function App() {
       )}
       {modal?.type === 'recovery' && <RecoveryCenter dismiss={dismiss} />}
       {modal?.type === 'info' && tab && <Information tab={tab} dismiss={dismiss} />}
+      <Picker />
       {modal?.type === 'newDoc' && <NewDocument preset={modal.preset} dismiss={dismiss} />}
       {tab && !refining && <SelectionContext tab={tab} />}
       {refining && (

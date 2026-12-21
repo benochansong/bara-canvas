@@ -1,7 +1,8 @@
 import { toggle } from '../../services/layerMask'
 import { useEffect, useRef, useState } from 'react'
 import { ScanLine } from 'lucide-react'
-import type { Tab } from '../../stores/workspace'
+import { useBrush, maskActive, targetId, update } from '../../stores/brush'
+import { useWorkspace, type Tab } from '../../stores/workspace'
 import { useText } from '../../i18n'
 import { requestEdit } from '../../engines/image/controller'
 import { prefs } from '../../stores/selection'
@@ -45,6 +46,8 @@ export function Entry({ tab, text = false }: { tab: Tab; text?: boolean }) {
   )
 }
 export function MaskThumb({ tab, l }: { tab: Tab; l: Layer }) {
+  const painting = useWorkspace((s) => s.tool === 'brush')
+  const active = useBrush((s) => maskActive(tab, s.mask))
   const t = useText(),
     ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
@@ -68,9 +71,11 @@ export function MaskThumb({ tab, l }: { tab: Tab; l: Layer }) {
       width={36}
       height={32}
       ref={ref}
-      title={t.smMaskHint}
+      title={painting ? t.brMask : t.smMaskHint}
       aria-label={t.smMask}
-      className="sm-thumb"
+      className={
+        painting && active && tab.doc.activeLayerId === l.id ? 'sm-thumb br-target' : 'sm-thumb'
+      }
       style={{
         position: 'static',
         width: 30,
@@ -83,6 +88,7 @@ export function MaskThumb({ tab, l }: { tab: Tab; l: Layer }) {
         if (l.id !== tab.doc.activeLayerId) return
         e.stopPropagation()
         if (e.shiftKey) run(() => toggle(tab))
+        else if (painting) update({ mask: targetId(tab) })
         else enter(tab, true)
       }}
     />

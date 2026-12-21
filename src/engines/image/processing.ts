@@ -9,7 +9,7 @@ import { checkSize, layout, roundSize, size, type Fit } from './units'
 import { resizedDocument } from './geometry'
 export const processStats = { workers: 0, peakRows: 0, ms: 0, cancelled: 0 }
 export type Progress = (fraction: number) => void
-function copyPixels(source: ImageBitmap) {
+function copyPixels(source: ImageBitmap | HTMLCanvasElement) {
   const canvas = document.createElement('canvas')
   canvas.width = source.width
   canvas.height = source.height
@@ -25,7 +25,7 @@ function copyPixels(source: ImageBitmap) {
   }
 }
 export async function resample(
-  source: ImageBitmap,
+  source: ImageBitmap | HTMLCanvasElement,
   target: Size,
   method: Filter,
   linear: boolean,

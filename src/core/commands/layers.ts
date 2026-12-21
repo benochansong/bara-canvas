@@ -80,6 +80,7 @@ export type Action =
   | 'smRemoveMask'
   | 'smNew'
   | 'smNewMask'
+  | 'brush'
   | 'lpMagnetic'
   | 'mgAdd'
   | 'mgSubtract'
@@ -339,6 +340,7 @@ export const registry = {
   smRemoveMask: 'smRemoveMask',
   smNew: 'smNew',
   smNewMask: 'smNewMask',
+  brush: 'brush',
   lpMagnetic: 'lpMagnetic',
   mgAdd: 'mgAdd',
   mgSubtract: 'mgSubtract',

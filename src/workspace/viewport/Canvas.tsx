@@ -1,3 +1,4 @@
+import { usePaintPreview } from '../../services/brush'
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { RasterDocument } from '../../core/document/model'
 import type { Layer } from '../../core/layer/model'
@@ -30,7 +31,9 @@ export function Canvas({ session, doc: base, view, layer, navigatorView, live }:
   const draft = useMove((s) =>
     live && s.active?.source.session === session ? s.active.draft.doc : undefined,
   )
-  const doc = live && draft ? displayDoc({ ...live, doc: draft }) : base
+  const frame = usePaintPreview((s) => (live && s.frame?.source === live.doc ? s.frame : undefined))
+  const edit = draft ?? frame?.doc
+  const doc = live && edit ? displayDoc({ ...live, doc: edit }) : base
   const ref = useRef<HTMLCanvasElement>(null)
   const area = useSize(ref)
   const { resize, zoom, pan, temporaryHand, tool, area: viewport } = useWorkspace()
@@ -53,6 +56,7 @@ export function Canvas({ session, doc: base, view, layer, navigatorView, live }:
     engine.current = instance
     function lost(e: Event) {
       e.preventDefault()
+      if (isStage) usePaintPreview.getState().frame?.cancel()
       setError(true)
     }
     function restore() {
@@ -67,7 +71,7 @@ export function Canvas({ session, doc: base, view, layer, navigatorView, live }:
       canvas.removeEventListener('contextlost', lost)
       canvas.removeEventListener('contextrestored', restore)
     }
-  }, [session])
+  }, [session, isStage])
   useLayoutEffect(() => {
     if (!area.width || !area.height) return
     engine.current?.request(
@@ -81,9 +85,12 @@ export function Canvas({ session, doc: base, view, layer, navigatorView, live }:
         settings,
         target: view ? 'stage' : layer ? 'thumbnail' : 'navigator',
       },
-      (error) => setError(!!error),
+      (error) => {
+        if (error) frame?.cancel()
+        setError(!!error)
+      },
     )
-  }, [area, doc, view, layer, settings, epoch, session])
+  }, [area, doc, view, layer, settings, frame, epoch, session])
   useLayoutEffect(() => {
     const canvas = ref.current!
     if (!isStage && !navigatorView) return
@@ -136,9 +143,11 @@ export function Canvas({ session, doc: base, view, layer, navigatorView, live }:
           view
             ? hand
               ? 'hand'
-              : tool === 'quick' || tool === 'wand' || tool === 'lasso' || tool === 'marquee'
-                ? 'sel-cursor'
-                : 'magnify'
+              : tool === 'brush'
+                ? 'paint-canvas'
+                : tool === 'quick' || tool === 'wand' || tool === 'lasso' || tool === 'marquee'
+                  ? 'sel-cursor'
+                  : 'magnify'
             : navigatorView
               ? 'nav-canvas'
               : ''
@@ -151,7 +160,8 @@ export function Canvas({ session, doc: base, view, layer, navigatorView, live }:
           }
           if (
             !view ||
-            ((tool === 'quick' ||
+            ((tool === 'brush' ||
+              tool === 'quick' ||
               tool === 'wand' ||
               tool === 'lasso' ||
               tool === 'marquee' ||

@@ -95,3 +95,7 @@ Quick selections declare colorSelectionV1 and quickSelectionV1. The version 1 qu
 ## PHASE 026
 
 A range selection requires colorSelectionV1 and colorRangeV1. Its version 1 recipe includes dimensions, settings and up to 64 named RGBA samples in source coordinates. Saved masks are authoritative. Only re-opening the range editor requests new classification. User presets use a separate validated local JSON format.
+
+## PHASE 027
+
+selectionModificationV1 declares marquee.modification version 1. It stores the last applied plan and up to 64 custom presets with names, settings and favorites. Active and saved masks still use selectionV1 and derive bounds during decoding. Distance fields, preview, trimap, intermediate rasters and transient protection points stay outside the archive.

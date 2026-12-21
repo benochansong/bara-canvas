@@ -67,7 +67,9 @@ import { useDisplay, display } from '../stores/display'
 import { Start } from '../workspace/viewport/Start'
 
 import type { Topic } from '../workspace/dialogs/Help'
+import { useModify } from '../stores/modify'
 import { useRange } from '../stores/range'
+const ModifyDialog = lazy(() => import('../workspace/modify/Editor'))
 const RangeDialog = lazy(() => import('../workspace/range/Editor'))
 const QuickOverlay = lazy(() => import('../workspace/quick/Overlay'))
 const WandOverlay = lazy(() => import('../workspace/wand/Overlay'))
@@ -162,6 +164,7 @@ export function App() {
       )
     picker.click()
   }
+  const modifying = useModify((s) => s.tab)
   const rangeTab = useRange((s) => s.tab)
   const selectionPanel = useSelection((s) => s.panel)
   const selection = selectionMenus(tab, busy)
@@ -289,6 +292,7 @@ export function App() {
       ...clip.layer,
       ...blending.menu,
       ...styles.menu,
+      ...selection.matting,
       ...smart.layer,
       ...relations.menu,
       ...layers.menu.slice(6),
@@ -618,6 +622,11 @@ export function App() {
       {modal?.type === 'recovery' && <RecoveryCenter dismiss={dismiss} />}
       {modal?.type === 'info' && tab && <Information tab={tab} dismiss={dismiss} />}
       {modal?.type === 'newDoc' && <NewDocument preset={modal.preset} dismiss={dismiss} />}
+      {modifying && (
+        <Suspense fallback={null}>
+          <ModifyDialog tab={modifying} />
+        </Suspense>
+      )}
       {rangeTab && (
         <Suspense>
           <RangeDialog tab={rangeTab} />

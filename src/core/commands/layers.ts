@@ -51,6 +51,27 @@ export type Action =
   | 'crUseAlpha'
   | 'crUseKey'
   | 'crLoad'
+  | 'moExpand'
+  | 'moContract'
+  | 'moSmooth'
+  | 'moBorder'
+  | 'moDilate'
+  | 'moErode'
+  | 'moOpen'
+  | 'moClose'
+  | 'moGradient'
+  | 'moBand'
+  | 'moFeather'
+  | 'moContrast'
+  | 'moShift'
+  | 'moThreshold'
+  | 'moIslands'
+  | 'moHoles'
+  | 'moDefringe'
+  | 'moWhite'
+  | 'moBlack'
+  | 'moTitle'
+  | 'moCleanup'
   | 'lpMagnetic'
   | 'mgAdd'
   | 'mgSubtract'
@@ -281,6 +302,27 @@ export const registry = {
   crUseAlpha: 'crUseAlpha',
   crUseKey: 'crUseKey',
   crLoad: 'crLoad',
+  moExpand: 'moExpand',
+  moContract: 'moContract',
+  moSmooth: 'moSmooth',
+  moBorder: 'moBorder',
+  moDilate: 'moDilate',
+  moErode: 'moErode',
+  moOpen: 'moOpen',
+  moClose: 'moClose',
+  moGradient: 'moGradient',
+  moBand: 'moBand',
+  moFeather: 'moFeather',
+  moContrast: 'moContrast',
+  moShift: 'moShift',
+  moThreshold: 'moThreshold',
+  moIslands: 'moIslands',
+  moHoles: 'moHoles',
+  moDefringe: 'moDefringe',
+  moWhite: 'moWhite',
+  moBlack: 'moBlack',
+  moTitle: 'moTitle',
+  moCleanup: 'moCleanup',
   lpMagnetic: 'lpMagnetic',
   mgAdd: 'mgAdd',
   mgSubtract: 'mgSubtract',

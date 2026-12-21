@@ -29,6 +29,9 @@ export interface MenuItem {
     | 'guideMenu'
     | 'gridMenu'
     | 'measureMenu'
+    | 'moMenu'
+    | 'moCleanMenu'
+    | 'moMatting'
   key: TextKey
   run?: (gesture?: string) => void
   shortcut?: string

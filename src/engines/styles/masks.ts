@@ -16,18 +16,15 @@ export function combine(a: Mask, b: Mask, mode: 'intersection' | 'subtract' | 'u
   )
 }
 // Squared Euclidean transform via the lower envelope of parabolas on each axis.
-function transform(f: Mask, w: number) {
-  const h = f.length / w,
-    n = Math.max(w, h),
-    v = new Int32Array(n),
+export function envelope(n: number) {
+  const v = new Int32Array(n),
     z = new Float64Array(n + 1),
-    scan = new Float32Array(n)
-  function line(offset: number, stride: number, length: number) {
+    scan = new Float64Array(n)
+  function evaluate(length: number, emit: (q: number, p: number, cost: number) => void) {
     let k = 0
     v[0] = 0
     z[0] = -Infinity
     z[1] = Infinity
-    for (let q = 0; q < length; q++) scan[q] = f[offset + q * stride]!
     for (let q = 1; q < length; q++) {
       let t: number
       while (true) {
@@ -45,8 +42,19 @@ function transform(f: Mask, w: number) {
     for (let q = 0; q < length; q++) {
       while (z[k + 1]! < q) k++
       const p = v[k]!
-      f[offset + q * stride] = scan[p]! + (q - p) ** 2
+      emit(q, p, scan[p]! + (q - p) ** 2)
     }
+  }
+  return { scan, evaluate }
+}
+function transform(f: Mask, w: number) {
+  const h = f.length / w,
+    { scan, evaluate } = envelope(Math.max(w, h))
+  function line(offset: number, stride: number, length: number) {
+    for (let q = 0; q < length; q++) scan[q] = f[offset + q * stride]!
+    evaluate(length, (q, _p, d) => {
+      f[offset + q * stride] = d
+    })
   }
   for (let y = 0; y < h; y++) line(y * w, 1, w)
   for (let x = 0; x < w; x++) line(x, w, h)

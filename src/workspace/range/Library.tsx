@@ -8,7 +8,7 @@ import { color } from '../../engines/range/membership'
 import { channels, remap, type Channel, type Swatch } from '../../engines/range/settings'
 import { preset, presets, withoutPosition, type Preset } from '../../engines/range/presets'
 import { Flag } from '../color/Controls'
-import { Slider } from './Controls'
+import { Slider } from '../color/Slider'
 const nums = (v: number[]) => v.map((n) => +n.toFixed(1)).join(' ')
 export const info = (p: RGBA) =>
   'RGB ' + p.slice(0, 3).join(' ') + ' · A ' + p[3] + ' · Lab ' + nums(color(p).lab)

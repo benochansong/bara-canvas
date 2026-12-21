@@ -17,6 +17,7 @@ export type Saved = {
   mask: Mask
 }
 export type Selection = {
+  modification?: import('../modify/settings').Archive
   recipe?: import('../color/recipe').Recipe
   active?: Mask
   previous?: Mask

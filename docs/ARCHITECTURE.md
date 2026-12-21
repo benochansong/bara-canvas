@@ -101,3 +101,7 @@ Quick Selection uses the shared sampling and worker protocol. The quick engine r
 ## PHASE 026
 
 Range queries share the color sampling and cancellation layer. Source strips, bounded exact-color records, analytical bands, spatial membership, histograms and weighted median cut live outside React. The modal keeps its own preview. See [Color Range](COLOR_RANGE_ENGINE.md).
+
+## PHASE 027
+
+engines/modify separates typed operations, the tile crop, morphology, distance, topology, matte color estimation and view sampling. services/modify schedules color/tasks workers and guards the session, state ID and settings revision. Only Apply calls record or publish. Preview sampling is capped at 2048 px on the long side, while computation uses document pixels.

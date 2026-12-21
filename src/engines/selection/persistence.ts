@@ -1,3 +1,4 @@
+import { archive } from '../modify/settings'
 import { recipe } from '../color/recipe'
 import { storedPaths, sanitize } from '../lasso/persistence'
 import { z } from 'zod'
@@ -8,6 +9,7 @@ export const maskValue = z.custom<Mask>(
 )
 export const selectionSchema = z
   .strictObject({
+    modification: archive.optional(),
     active: maskValue.optional(),
     recipe: recipe.optional(),
     paths: storedPaths.optional(),

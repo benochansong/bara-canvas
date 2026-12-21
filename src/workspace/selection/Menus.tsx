@@ -151,6 +151,26 @@ export function selectionMenus(tab: Tab | undefined, busy: boolean) {
     )
       open(kind)
   }
+  const modify = (
+    key: import('../../engines/modify/settings').Command,
+    section?: MenuItem['section'],
+  ): MenuItem => ({
+    ...item(
+      key,
+      (t) =>
+        requestEdit(async () => {
+          const { open } = await import('../../services/modify')
+          open(t, key)
+        }),
+      (section === 'moMatting'
+        ? off || tab?.doc.layers.find((l) => l.id === tab.doc.activeLayerId)?.type === 'group'
+        : no) ||
+        !!prefs().draft ||
+        !!prefs().transform ||
+        !!prefs().working,
+    ),
+    section,
+  })
   const select = [
     item('selAll', (t) => command(t, 'selAll'), off, 'Ctrl+A'),
     item('selClear', (t) => command(t, 'selClear'), off || !tab?.selectionMask, 'Ctrl+D'),
@@ -161,6 +181,24 @@ export function selectionMenus(tab: Tab | undefined, busy: boolean) {
       'Ctrl+Shift+D',
     ),
     item('selInvert', (t) => command(t, 'selInvert'), off || !m, 'Ctrl+Shift+I'),
+    modify('moTitle'),
+    modify('moExpand', 'moMenu'),
+    modify('moContract', 'moMenu'),
+    modify('moSmooth', 'moMenu'),
+    modify('moBorder', 'moMenu'),
+    modify('moDilate', 'moMenu'),
+    modify('moErode', 'moMenu'),
+    modify('moOpen', 'moMenu'),
+    modify('moClose', 'moMenu'),
+    modify('moGradient', 'moMenu'),
+    modify('moBand', 'moMenu'),
+    modify('moFeather', 'moMenu'),
+    modify('moContrast', 'moMenu'),
+    modify('moShift', 'moMenu'),
+    modify('moThreshold', 'moMenu'),
+    modify('moCleanup'),
+    modify('moIslands', 'moCleanMenu'),
+    modify('moHoles', 'moCleanMenu'),
     item('selFeather', startFeather, no, 'Shift+F6'),
     item('selTransform', startTransform, no),
     item(
@@ -192,6 +230,11 @@ export function selectionMenus(tab: Tab | undefined, busy: boolean) {
   return {
     select,
     edit,
+    matting: [
+      modify('moDefringe', 'moMatting'),
+      modify('moWhite', 'moMatting'),
+      modify('moBlack', 'moMatting'),
+    ],
     window: item('selManage', () => show('selManage')),
     image: item('selCrop', () => show('selCrop'), no),
     tools: [

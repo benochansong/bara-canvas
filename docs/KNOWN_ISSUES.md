@@ -1,4 +1,4 @@
-# BARA CANVAS 2.6.0-alpha · Known limitations
+# BARA CANVAS 2.7.0-alpha · Known limitations
 
 - **Persistence**. Download confirmation requires a manual disk check. Recent entries may require reselecting the file. Browser profile, origin, quota, permissions and private mode affect local backups. Last unsaved edits, undo stacks and session snapshots may be lost on reload. Save a separate .bcanvas before closing.
 - **Compatibility**. Desktop localhost or HTTPS is required for the complete workflow. Browser chrome can intercept shortcuts. Access to clipboard, fullscreen and direct file writes varies. Use menus, file input and downloads. Windows Playwright WebKit coverage does not establish Safari compatibility.
@@ -71,3 +71,7 @@ Local expansion defaults to 512 document pixels. Add another stroke or increase 
 ## PHASE 026
 
 The range editor downsamples large previews and their statistics. Fine features and colors can differ from the final full-resolution calculation. Similar colors in foreground and background require manual samples or a spatial constraint. Spill preview only flags potential contamination. Dense photos and many CIEDE2000 samples can be slow. Samples cut off during reframing leave the mask without editable range settings.
+
+## PHASE 027
+
+Mask analysis covers up to 8192². Large non-binary disks scan one horizontal chord per row offset. Use smaller radii for interactive feedback. Matting reads a rendered non-group layer up to 33,554,432 pixels. It depends on nearby opaque samples. Thin-detail protection estimates axial widths. It can miss diagonal hairs. Validation uses synthetic imagery.

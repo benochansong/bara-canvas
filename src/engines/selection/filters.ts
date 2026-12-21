@@ -184,8 +184,16 @@ export function feather(m: Mask, radius: number) {
     y0 = Math.max(0, m.box.y - pad)
   const w = Math.min(m.width, m.box.x + m.box.width + pad) - x0,
     h = Math.min(m.height, m.box.y + m.box.height + pad) - y0
-  const a = new Uint8Array(w * h),
-    b = new Uint8Array(w * h)
+  const a = readPlane(m, x0, y0, w, h),
+    b = new Uint8Array(a.length)
+  for (let n = 0; n < passes; n++) {
+    pass(a, b, w, h, r, false)
+    pass(b, a, w, h, r, true)
+  }
+  return writePlane(m, x0, y0, w, h, a)
+}
+export function readPlane(m: Mask, x0: number, y0: number, w: number, h: number) {
+  const a = new Uint8Array(w * h)
   walk(m, (i, x, y, tw, th) => {
     const t = m.tiles[i] ?? m.base
     const left = Math.max(x, x0),
@@ -198,10 +206,10 @@ export function feather(m: Mask, radius: number) {
       else a.set(t.subarray(offset, offset + right - left), start)
     }
   })
-  for (let n = 0; n < passes; n++) {
-    pass(a, b, w, h, r, false)
-    pass(b, a, w, h, r, true)
-  }
+
+  return a
+}
+export function writePlane(m: Size, x0: number, y0: number, w: number, h: number, a: Uint8Array) {
   return build(m, 0, (_, x, y, tw, th) => {
     if (x + tw <= x0 || y + th <= y0 || x >= x0 + w || y >= y0 + h) return 0
     const buf = new Uint8Array(tw * th)

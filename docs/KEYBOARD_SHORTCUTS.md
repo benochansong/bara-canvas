@@ -97,3 +97,7 @@ W recalls Magic Wand or Quick Selection. Shift+W cycles. Alt subtracts, Shift ad
 ## PHASE 026
 
 In Color Range, click replaces the sampled color, Shift+click adds and Alt+click excludes. Space+drag pans, the wheel zooms over the preview, Shift constrains hue-wheel angles to 15°, and Escape cancels.
+
+## PHASE 027
+
+In Modify Selection, drag to pan or move the divider and scroll to zoom. Shift-click adds a foreground seed and Alt-click a background seed. Hold Original to compare. Escape cancels. Shift+F6 retains the original Feather dialog. Advanced Feather lives in Select → Modify.

@@ -1,3 +1,4 @@
+import { clearStyle } from '../../stores/library'
 import { useState } from 'react'
 import { X, ChevronDown, ChevronUp, Activity } from 'lucide-react'
 import { useWords } from '../../i18n/dynamics'
@@ -291,7 +292,10 @@ function Body() {
             <select
               aria-label={t.preset}
               value=""
-              onChange={(e) => applyPen(e.target.value as Pen)}
+              onChange={(e) => {
+                clearStyle()
+                applyPen(e.target.value as Pen)
+              }}
             >
               <option disabled value="">
                 {t.preset}

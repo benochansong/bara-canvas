@@ -21,6 +21,11 @@ export type Dab = Point & {
   spacing?: number
   distance?: number
   index?: number
+  stamp?: number
+  flip?: boolean
+  direction?: number
+  tilt?: number
+  velocity?: number
 }
 export function random(seed: number, i: number, channel: number) {
   let x = seed ^ Math.imul(i + 1, 0x9e3779b1) ^ Math.imul(channel + 1, 0x85ebca6b)
@@ -104,6 +109,9 @@ export function sampler(s: Settings, o: Options, cells = false, perfect = false)
       y: at.y,
       size: bound(s.size * size, 0.1, 5000),
       index: i,
+      direction: q.direction,
+      tilt: q.tilt,
+      velocity: q.velocity,
       distance,
       pressure: q.pressure,
       opacity: amount('opacity', 1),

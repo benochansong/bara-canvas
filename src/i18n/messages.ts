@@ -1,4 +1,9 @@
 export const en = {
+  libWindow: 'Brushes',
+  libDefine: 'Define Brush Preset…',
+  libPattern: 'Define Pattern…',
+  libImport: 'Brushes…',
+  libGroup: 'Import',
   dynWindow: 'Brush Dynamics',
   pencil: 'Pencil Tool',
   backgroundEraser: 'Background Eraser Tool',
@@ -3137,6 +3142,11 @@ export const en = {
   libraryHint: 'Select the original file to reopen this project.',
 }
 export const ko: Record<keyof typeof en, string> = {
+  libWindow: '브러시',
+  libDefine: '브러시 사전 설정 정의…',
+  libPattern: '패턴 정의…',
+  libImport: '브러시…',
+  libGroup: '가져오기',
   dynWindow: '브러시 다이내믹',
   pencil: '연필 도구',
   backgroundEraser: '배경 지우개 도구',

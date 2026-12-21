@@ -1,3 +1,4 @@
+import { style, strokeOptions, useLibrary } from '../../stores/library'
 import { snapshot, useProfiles } from '../../stores/dynamics'
 import { useLayoutEffect, useState, useRef } from 'react'
 import { useText } from '../../i18n'
@@ -17,7 +18,8 @@ export function Preview() {
     t = useText()
   const [mode, show] = useState<(typeof samples)[number]>('brCurve')
   useDrawing()
-  const profiles = useProfiles()
+  const profiles = useProfiles(),
+    active = useLibrary((s) => s.active)
   useBrush((s) => s.settings)
   const tool = activeTool(),
     settings = profile(),
@@ -66,7 +68,8 @@ export function Preview() {
         width,
         tool,
         settings,
-        dynamics: snapshot(),
+        style: style(),
+        dynamics: strokeOptions(snapshot()),
         height,
         doc: { width, height },
         matrix: identity,
@@ -107,7 +110,7 @@ export function Preview() {
     g.clearRect(0, 0, width, height)
     for (const v of stroke.updated.values())
       g.putImageData(new ImageData(v.data, width, height), 0, 0)
-  }, [tool, settings, mode, hex, alpha, profiles])
+  }, [tool, settings, mode, hex, alpha, profiles, active])
   return (
     <>
       <label>

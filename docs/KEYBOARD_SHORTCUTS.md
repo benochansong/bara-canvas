@@ -127,3 +127,7 @@ B / Shift+B select and cycle Brush and Pencil. E / Shift+E select and cycle eras
 ## PHASE 033
 
 Window → Brush Dynamics opens the right panel. Edit → Preferences → Tablet and Tablet Diagnostics open its input pages. Drag curve points, right-click interior points to remove them. Escape cancels a stroke. B, Shift+B, E and Shift+E retain their drawing groups.
+
+## PHASE 034
+
+Window → Brushes supports Tab, Enter to activate a focused brush, Ctrl/Cmd-click or Shift-click for multiple items and Escape to return. Right-click a card or open Actions for management.

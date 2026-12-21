@@ -129,3 +129,7 @@ Pencil and erasers share the brush input and tile transaction. Integer paths hol
 ## PHASE 033
 
 The per-stroke Pipeline holds a Tracker, Stabilizer, resampler and deterministic dab evaluator. The pressure profile and per-tool settings are captured once at pointer down. A WeakMap caches 1025 values per pressure curve. Changing direction or size does not bypass the bounded tip cache. Each dab moves coverage toward its current cap only if the cap exceeds previous coverage. Selection and base opacity are applied once during composition. Release taper clears provisional tiles and replays recorded dabs against original pixels. History retains the committed output.
+
+## PHASE 034
+
+The library store selects a brush definition and lazy asset set. A worker converts image or selection pixels. The stamp sampler supplies coverage and optional straight RGB to the existing brush tile pipeline. Seeded previews and painted strokes share the renderer. IndexedDB holds a versioned catalog plus immutable pixel records. Each transaction updates references before retired assets are dropped. File validators share the project ZIP reader under a separate path and size policy.

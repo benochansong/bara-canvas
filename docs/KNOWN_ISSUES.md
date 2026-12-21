@@ -1,4 +1,4 @@
-# BARA CANVAS 3.3.0-alpha · Known limitations
+# BARA CANVAS 3.4.0-alpha · Known limitations
 
 - **Persistence**. Download confirmation requires a manual disk check. Recent entries may require reselecting the file. Browser profile, origin, quota, permissions and private mode affect local backups. Last unsaved edits, undo stacks and session snapshots may be lost on reload. Save a separate .bcanvas before closing.
 - **Compatibility**. Desktop localhost or HTTPS is required for the complete workflow. Browser chrome can intercept shortcuts. Access to clipboard, fullscreen and direct file writes varies. Use menus, file input and downloads. Windows Playwright WebKit coverage does not establish Safari compatibility.
@@ -114,3 +114,7 @@ Pencil aligns to local source cells. Document grid lines remain in document spac
 ## PHASE 033
 
 Pen pressure, tilt, twist and the eraser end were exercised using synthetic browser events. Device compatibility and native sampling rates are unverified. Missing axes keep base values. A constant zero can remain unknown. End taper replays from original tiles on release and can add latency on large strokes. The test pad uses a bounded size and a neutral background. It does not simulate image-dependent background matching. Settings are local to a browser origin.
+
+## PHASE 034
+
+The v1 brush library is local to a single origin and browser profile. Export backups before clearing storage. Keep one editing tab open per profile to avoid concurrent writes. BARA brushes and packs carry straight RGBA8. Tips stop at 4096 px. There is no ABR, GBR or GIH import. Huge high-count strokes remain CPU-bound. Missing binary assets require a separate backup.

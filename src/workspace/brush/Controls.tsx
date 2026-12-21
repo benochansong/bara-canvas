@@ -1,3 +1,5 @@
+import { Drawer } from '../library/Library'
+import { openLibrary } from '../../stores/library'
 import { panel as openDynamics } from '../../stores/dynamics'
 import { Paintbrush, SlidersHorizontal } from 'lucide-react'
 import { useText } from '../../i18n'
@@ -156,6 +158,9 @@ export function BrushOptions({ tab }: { tab?: Tab }) {
           </button>
         </>
       )}
+      <button onClick={() => openLibrary()} title={t.libWindow}>
+        {t.libWindow}
+      </button>
       <Presets />
       {(['size', 'hardness', 'opacity', 'flow', 'spacing', 'smoothing'] as const).map((k) => (
         <NumberField key={k} field={k} />
@@ -178,6 +183,7 @@ export function BrushPanel() {
     <section className="br-panel" aria-label={t.brSettings}>
       <strong>{t.brSettings}</strong>
       <button onClick={() => openDynamics('dynamics')}>{t.dynWindow}</button>
+      <Drawer />
       <Preview />
       <label>
         {t.brPreset}

@@ -1,3 +1,4 @@
+import { style, strokeOptions, useLibrary } from '../../stores/library'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useWords, type Word } from '../../i18n/dynamics'
 import { Stroke } from '../../engines/brush/engine'
@@ -23,6 +24,7 @@ export function Pad({
     [mode, set] = useState<Word>(live ? 'live' : 'arch'),
     [revision, clear] = useState(0)
   const profiles = useProfiles(),
+    active = useLibrary((s) => s.active),
     drawing = useDrawing(),
     brush = useBrush((s) => s.settings)
   useLayoutEffect(() => {
@@ -51,7 +53,7 @@ export function Pad({
       original: ImageData
     function start() {
       original = g.getImageData(0, 0, width, height)
-      const opts = snapshot(1, false, tool)
+      const opts = strokeOptions(snapshot(1, false, tool))
       if (trial) opts.pressure = trial
       if (!real && !opts.d.seed) opts.seed = 31
       stroke = new Stroke(
@@ -65,6 +67,7 @@ export function Pad({
           mask: false,
           locked: false,
           dynamics: opts,
+          style: style(tool),
           caps: real ? capabilities : undefined,
           read: (_k, x, y, w, h) => g.getImageData(x, y, w, h).data,
         },
@@ -171,7 +174,7 @@ export function Pad({
       ctrl.abort()
       cancelAnimationFrame(frame)
     }
-  }, [mode, revision, trial, collect, profiles, drawing, brush])
+  }, [mode, revision, trial, collect, profiles, drawing, brush, active])
   return (
     <div className="dy-pad">
       <div className="dy-row">

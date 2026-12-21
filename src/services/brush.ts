@@ -1,3 +1,4 @@
+import { style, strokeOptions } from '../stores/library'
 import { snapshot, capabilities } from '../stores/dynamics'
 import type { Point } from '../core/types/geometry'
 import { eraseTool, type Tool } from '../engines/brush/drawing'
@@ -103,7 +104,8 @@ export function begin(t: Tab, straight = false, p?: Point, region?: Mask) {
       width: m?.width ?? l.width,
       height: m?.height ?? l.height,
       doc: source,
-      dynamics: region ? undefined : snapshot(t.view.zoom, straight, tool),
+      style: region ? undefined : style(tool),
+      dynamics: region ? undefined : strokeOptions(snapshot(t.view.zoom, straight, tool)),
       caps: capabilities,
       tool,
       settings: o,

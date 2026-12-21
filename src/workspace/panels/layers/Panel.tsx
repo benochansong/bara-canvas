@@ -1,3 +1,4 @@
+import { openLibrary } from '../../../stores/library'
 import { useDrawing } from '../../../stores/drawing'
 import { target as paintTarget, onMask } from '../../../services/brush'
 import { useBrush } from '../../../stores/brush'
@@ -764,6 +765,16 @@ export function LayerList({ tab, menu, screen }: Props) {
                 ))}
               </select>
             </label>
+            {!sub && (
+              <button
+                onClick={() => {
+                  show(undefined)
+                  openLibrary('layer')
+                }}
+              >
+                {t.libDefine}
+              </button>
+            )}
             {sub && <button onClick={() => enter(undefined)}>‹ {t[sub]}</button>}
             {menu
               .flatMap((m, i, all): MenuItem[] => {

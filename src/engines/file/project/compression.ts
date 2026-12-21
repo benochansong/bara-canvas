@@ -11,18 +11,27 @@ function crc32(data: Uint8Array) {
   for (const b of data) crc = crcTable[(crc ^ b) & 255]! ^ (crc >>> 8)
   return (crc ^ 0xffffffff) >>> 0
 }
-export function pack(files: Entries) {
+export interface ZipPolicy {
+  paths: RegExp
+  min: number
+  max: number
+  bytes: number
+}
+const project: ZipPolicy = { paths: pathRule, min: 6, max: MAX_ENTRIES, bytes: MAX_ARCHIVE }
+export function pack(files: Entries, policy = project) {
+  const count = Object.keys(files).length
+  if (policy !== project) check(count >= policy.min && count <= policy.max)
   const input: Zippable = {}
   let total = 0
   for (const [path, data] of Object.entries(files)) {
-    check(pathRule.test(path))
+    check(policy.paths.test(path))
     total += data.length
-    check(total <= MAX_ARCHIVE, 'tooLarge')
+    check(total <= policy.bytes, 'tooLarge')
     // Raster PNGs are already compressed.
     input[path] = [data, { level: path.endsWith('.json') ? 6 : 0 }]
   }
   const zip = zipSync(input)
-  check(zip.byteLength <= MAX_ARCHIVE, 'tooLarge')
+  check(zip.byteLength <= policy.bytes, 'tooLarge')
   return zip
 }
 
@@ -34,16 +43,16 @@ interface Part {
   method: number
   crc: number
 }
-export function directory(buffer: ArrayBuffer) {
+export function directory(buffer: ArrayBuffer, policy = project) {
   const dv = new DataView(buffer)
   const u16 = (n: number) => dv.getUint16(n, true)
   const u32 = (n: number) => dv.getUint32(n, true)
   const footer = dv.byteLength - 22
   check(footer >= 0)
-  check(dv.byteLength <= MAX_ARCHIVE, 'tooLarge')
+  check(dv.byteLength <= policy.bytes, 'tooLarge')
   check(u32(footer) === 0x06054b50 && u32(footer + 4) === 0 && u16(footer + 20) === 0)
   const count = u16(footer + 10)
-  check(count >= 6 && count <= MAX_ENTRIES && u16(footer + 8) === count)
+  check(count >= policy.min && count <= policy.max && u16(footer + 8) === count)
   const central = u32(footer + 16)
   check(central + u32(footer + 12) === footer)
   const name = (at: number, n: number) =>
@@ -63,12 +72,12 @@ export function directory(buffer: ArrayBuffer) {
     check((flags & ~0x806) === 0 && (method === 0 || method === 8) && u16(cursor + 34) === 0)
     check(u16(cursor + 30) === 0 && u16(cursor + 32) === 0 && length <= 96)
     const path = name(cursor + 46, length)
-    check(pathRule.test(path) && !parts.some((p) => p.path === path))
+    check(policy.paths.test(path) && !parts.some((p) => p.path === path))
     total += size
     check(
       size > 0 &&
         packed > 0 &&
-        total <= MAX_ARCHIVE &&
+        total <= policy.bytes &&
         size <= packed * 200 &&
         (!path.endsWith('.json') ||
           size <= (path === 'document.json' ? 16 : path === 'layers.json' ? 8 : 2) * MiB) &&
@@ -118,9 +127,14 @@ async function inflate(input: Uint8Array<ArrayBuffer>, size: number) {
     await reader.cancel().catch(() => {})
   }
 }
-export async function unpack(buffer: ArrayBuffer): Promise<Entries> {
+export async function unpack(
+  buffer: ArrayBuffer,
+  policy = project,
+  signal?: AbortSignal,
+): Promise<Entries> {
   const files: Entries = {}
-  for (const part of directory(buffer)) {
+  for (const part of directory(buffer, policy)) {
+    signal?.throwIfAborted()
     const raw = new Uint8Array(buffer, part.start, part.end - part.start)
     const bytes = part.method === 0 ? raw : await inflate(raw, part.size)
     check(crc32(bytes) === part.crc, 'integrityError')

@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.4.0-alpha · PHASE 034
+
+Open Window → Brushes for 49 built-in brushes, search, favorites and recent choices. Paint on a raster layer, select a shape and use Edit → Define Brush Preset or Define Pattern. You can also drop a PNG, JPEG or WebP into the library. Choose a mask or full color, adjust the tip and dynamics, then Save and Use. Texture also contains Pattern and Dual Brush controls. Ctrl-click to select several brushes, then Export Brushes. Use Backup Library to save all brushes, a category or user brushes. Import shows a preview and collision choices before writing. Data stays in this browser profile and site. Keep a separate backup.
+
+[Korean validation report](docs/PHASE_034_REPORT.md)
+
 ## 3.3.0-alpha · PHASE 033
 
 Choose Window → Brush Dynamics. Pick Inking Pen for pressure, or Mouse Drawing for speed. Expand Size, Angle, Roundness, Spacing, Opacity or Flow to set a source. Enabled controls take precedence over the older pressure switches. Open Edit → Preferences → Tablet for a response curve and Calibrate. Use light, typical and comfortably firm pen strokes, then test the suggested range before applying. Tablet Diagnostics shows received events per second. The isolated test area never edits the document. Profiles stay in local browser storage. Use Export for a portable JSON copy.

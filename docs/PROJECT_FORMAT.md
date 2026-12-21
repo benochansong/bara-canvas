@@ -123,3 +123,7 @@ The 3.2 editing tools use the existing lossless raster and layer mask entries. N
 ## PHASE 033
 
 Document storage retains rendered pixels and masks. Pressure profiles and input diagnostics are outside .bcanvas. JSON export version 1 carries one named pressure profile with pressure mapping and tool-specific dynamics. Input events and pointer IDs are excluded.
+
+## PHASE 034
+
+Brushes are kept in the browser library, outside document data. Applied paint stays in document tiles even when a preset is deleted. Standalone and pack exchange use [BARA Brush v1](BBRUSH_FORMAT.md) and [BARA Brush Pack v1](BBRUSHPACK_FORMAT.md).

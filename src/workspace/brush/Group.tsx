@@ -1,3 +1,4 @@
+import { openLibrary } from '../../stores/library'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Paintbrush, Pencil, Eraser, ScanLine, WandSparkles } from 'lucide-react'
@@ -85,6 +86,16 @@ export function DrawingButton({ erase, binding }: { erase: boolean; binding?: st
                 </button>
               )
             })}
+            {!erase && (
+              <button
+                onClick={() => {
+                  open(undefined)
+                  openLibrary()
+                }}
+              >
+                {t.libWindow}
+              </button>
+            )}
           </div>,
           document.body,
         )}

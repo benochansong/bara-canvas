@@ -1,3 +1,4 @@
+import { openLibrary } from '../../stores/library'
 import { maskCommand } from '../../services/layerMask'
 import { LayerTree } from '../../core/layer/tree'
 import { enter, unavailable } from '../refine/Entry'
@@ -103,6 +104,17 @@ export function MarqueeButton({ binding }: { binding?: string }) {
                 </button>
               )
             })}
+            {!!a.tabs.find((tab) => tab.doc.id === a.activeId)?.doc.marquee?.active?.count && (
+              <button
+                role="menuitem"
+                onClick={() => {
+                  ui({ menu: undefined })
+                  openLibrary('selection')
+                }}
+              >
+                {t.libDefine}
+              </button>
+            )}
           </div>,
           document.body,
         )}

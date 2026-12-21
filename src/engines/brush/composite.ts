@@ -7,7 +7,13 @@ export function paint(s: Settings, ink: Ink, locked: boolean, mask: boolean) {
   const mix = separate[s.mode]!,
     gray = lum(color),
     cap = (s.opacity * ink.alpha) / 10000
-  return (dst: Uint8ClampedArray, src: Uint8ClampedArray, i: number, weight: number) => {
+  return (
+    dst: Uint8ClampedArray,
+    src: Uint8ClampedArray,
+    i: number,
+    weight: number,
+    source: RGB = color,
+  ) => {
     const a = weight * cap
     if (!a) return false
     if (mask) {
@@ -24,7 +30,7 @@ export function paint(s: Settings, ink: Ink, locked: boolean, mask: boolean) {
     let changed = alpha !== src[i + 3]
     for (let k = 0; k < 3; k++) {
       const v = src[i + k]! / 255,
-        c = color[k]!
+        c = source[k]!
       const blended = mix(v, c)
       // Blend only where source and backdrop overlap. Store straight RGB.
       const result = locked

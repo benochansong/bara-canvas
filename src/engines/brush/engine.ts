@@ -1,3 +1,5 @@
+import { scatter, shader, type Style } from '../library/shader'
+import type { RGB } from '../blend/math'
 import { erase } from './erase'
 import { Pipeline } from './pipeline'
 import type { Options } from './dynamics'
@@ -16,6 +18,7 @@ import { type Dab } from './path'
 import type { Settings, Ink } from './settings'
 import { cache } from './tip'
 export type PaintTarget = Size & {
+  style?: Style
   dynamics?: Options
   caps?: Capabilities
   autoErase?: boolean
@@ -30,7 +33,12 @@ export type PaintTarget = Size & {
   mask: boolean
   read: (key: number, x: number, y: number, width: number, height: number) => Uint8ClampedArray
 }
-type Tile = { original: Uint8ClampedArray; result: BufferTile; coverage: Float32Array }
+type Tile = {
+  pigment?: Uint8ClampedArray
+  original: Uint8ClampedArray
+  result: BufferTile
+  coverage: Float32Array
+}
 const extent = (s: Size) => ({ x: 0, y: 0, width: s.width, height: s.height })
 // The path is independent of frame scheduling. Yield only at tile boundaries.
 export class Stroke {
@@ -42,6 +50,7 @@ export class Stroke {
   dirty?: Bounds
   private back: Matrix
   private compose: ReturnType<typeof paint>
+  private first?: Dab
   private queue: Dab[] = []
   private index = 0
   private current?: Generator<void>
@@ -49,7 +58,7 @@ export class Stroke {
   constructor(
     readonly target: PaintTarget,
     readonly s: Settings,
-    ink: Ink,
+    private ink: Ink,
   ) {
     this.back = inverse(target.matrix)
     const k = target.tool ?? 'brush',
@@ -59,9 +68,15 @@ export class Stroke {
       eraseTool(k) || target.autoErase
         ? erase(s.opacity, target.mask, o?.restore)
         : paint(s, ink, target.locked, target.mask)
-    const emit = (d: Dab) => {
+    const enqueue = (d: Dab) => {
       if (this.queue.length >= 500000) throw Error('brMemory')
       this.queue.push(d)
+    }
+    const emit = (d: Dab) => {
+      if (target.style && !this.cells) {
+        this.first ??= d
+        scatter(d, target.style.brush.material, target.dynamics?.seed ?? 1, enqueue)
+      } else enqueue(d)
     }
     this.path = new Pipeline(
       s,
@@ -77,6 +92,7 @@ export class Stroke {
         for (const [id, t] of this.tiles) {
           t.result.data.set(t.original)
           t.coverage.fill(0)
+          t.pigment?.fill(0)
           this.updated.set(id, t.result)
         }
       },
@@ -102,6 +118,13 @@ export class Stroke {
     const t = this.target,
       o = t.settings,
       magic = t.region
+    const fx =
+      t.style && this.first
+        ? shader(t.style, dab, t.dynamics?.seed ?? 1, this.ink, this.first)
+        : undefined
+    const extra = fx?.custom ? dab.size * 0.708 + 1 : 0
+    const pigment = fx?.color && !t.mask && !eraseTool(t.tool ?? 'brush')
+    const rgb: RGB = [0, 0, 0]
     const tip =
       this.cells || magic
         ? undefined
@@ -114,8 +137,8 @@ export class Stroke {
             dab.size,
           )
     const square = o?.rubber === 'drBlock' || o?.shape === 'drSquare' || o?.shape === 'drHardSquare'
-    const r = dab.size / 2
-    const box = { x: dab.x - r, y: dab.y - r, width: dab.size, height: dab.size }
+    const radius = dab.size / 2
+    const box = { x: dab.x - radius, y: dab.y - radius, width: dab.size, height: dab.size }
     const area = intersection(
       extent(t.doc),
       magic
@@ -123,10 +146,10 @@ export class Stroke {
         : this.cells
           ? bounds(mapQuad(t.matrix, rect(box, box)))
           : {
-              x: dab.x - tip!.xRadius,
-              y: dab.y - tip!.yRadius,
-              width: 2 * tip!.xRadius,
-              height: 2 * tip!.yRadius,
+              x: dab.x - (extra || tip!.xRadius),
+              y: dab.y - (extra || tip!.yRadius),
+              width: 2 * (extra || tip!.xRadius),
+              height: 2 * (extra || tip!.yRadius),
             },
     )
     if (!nonempty(area) || !this.s.flow || !this.s.opacity) return
@@ -147,7 +170,7 @@ export class Stroke {
         (o?.strength && !t.dynamics?.d.controls.opacity.enabled && eraseTool(t.tool ?? 'brush')
           ? (dab.pressure ?? 1)
           : 1)
-    const cap = dab.opacity ?? 1
+    const cap = (dab.opacity ?? 1) * (fx?.opacity ?? 1)
     const left = Math.floor(local.x),
       top = Math.floor(local.y),
       right = Math.ceil(local.x + local.width),
@@ -156,7 +179,13 @@ export class Stroke {
     for (let y = top & ~255; y < bottom; y += edge)
       for (let x = left & ~255; x < right; x += edge) {
         const id = key(x, y),
-          { original, result, coverage } = this.tiles.get(id) ?? this.open(id, x, y)
+          tile: Tile = this.tiles.get(id) ?? this.open(id, x, y)
+        if (pigment && !tile.pigment) {
+          this.bytes += tile.coverage.length * 3
+          if (this.bytes > 512 * 1024 ** 2) throw Error('brMemory')
+          tile.pigment = new Uint8ClampedArray(tile.coverage.length * 3)
+        }
+        const { original, result, coverage } = tile
         const endX = Math.min(right, x + result.width),
           endY = Math.min(bottom, y + result.height)
         let modified = false
@@ -168,29 +197,51 @@ export class Stroke {
           for (let u = Math.max(left, x); u < endX; u++) {
             const j = (v - y) * result.width + u - x,
               prev = coverage[j]!
-            if (prev >= cap) continue
+            if (!cap || (!pigment && prev >= cap)) continue
             const r = u + 0.5,
               w = g * r + bw,
               px = (a * r + bx) / w,
               py = (d * r + by) / w
             if (!(px >= 0 && py >= 0 && px < t.doc.width && py < t.doc.height)) continue
-            const sample = magic
+            let sample = magic
               ? at(magic, Math.floor(px), Math.floor(py)) / 255
               : this.cells
-                ? square || (u + 0.5 - dab.x) ** 2 + (v + 0.5 - dab.y) ** 2 <= r * r
+                ? square || (u + 0.5 - dab.x) ** 2 + (v + 0.5 - dab.y) ** 2 <= radius * radius
                   ? 1
                   : 0
-                : tip!.sample(px - dab.x, py - dab.y) *
-                  (gate ? gate(Math.floor(px), Math.floor(py)) : 1)
+                : fx?.custom
+                  ? 1
+                  : tip!.sample(px - dab.x, py - dab.y) *
+                    (gate ? gate(Math.floor(px), Math.floor(py)) : 1)
+            if (fx && sample) sample = fx.sample(px, py, sample)
             if (!sample) continue
             const selection = t.selection
               ? at(t.selection, Math.floor(px), Math.floor(py)) / 255
               : 1
             if (!selection) continue
             const value =
-              cap === 1 ? accumulate(prev, sample * flow) : prev + (cap - prev) * sample * flow
+              cap === 1
+                ? accumulate(prev, sample * flow)
+                : prev + Math.max(0, cap - prev) * sample * flow
             coverage[j] = value
-            if (this.compose(result.data, original, j * stride, value * selection)) modified = true
+            if (tile.pigment && fx?.color && value) {
+              const mix = prev ? Math.min(1, (cap * sample * flow) / value) : 1
+              for (let channel = 0; channel < 3; channel++) {
+                const pos = j * 3 + channel
+                tile.pigment[pos] = tile.pigment[pos]! * (1 - mix) + fx.color[channel]! * 255 * mix
+                rgb[channel] = tile.pigment[pos]! / 255
+              }
+            }
+            if (
+              this.compose(
+                result.data,
+                original,
+                j * stride,
+                value * selection,
+                tile.pigment ? rgb : undefined,
+              )
+            )
+              modified = true
           }
         }
         if (modified) {

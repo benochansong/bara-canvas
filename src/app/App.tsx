@@ -1,3 +1,5 @@
+import { Library as BrushLibrary } from '../workspace/library/Library'
+import { openLibrary } from '../stores/library'
 import { selectGroup, cycleGroup } from '../workspace/quick/Button'
 import { lassoMenu } from '../workspace/lasso/Button'
 import { update as lassoUpdate } from '../stores/lasso'
@@ -190,6 +192,7 @@ export function App() {
       ...smart.file,
       { key: 'importSettings', run: () => selectFiles('preview'), disabled: busy },
       clip.file,
+      { key: 'libImport', section: 'libGroup', run: () => openLibrary('import'), disabled: busy },
       {
         key: 'save',
         run: () => void saveCurrent(),
@@ -279,6 +282,8 @@ export function App() {
       ...clip.edit,
       ...selection.edit,
       ...moveMenus(tab),
+      { key: 'libDefine', divider: true, run: () => openLibrary('create'), disabled: busy },
+      { key: 'libPattern', run: () => openLibrary('pattern'), disabled: busy },
       { key: 'shortcutEditor', run: () => dialog('shortcutEditor'), divider: true },
       { key: 'preferences', run: preferences, divider: true },
     ],
@@ -377,6 +382,7 @@ export function App() {
       ...layout.view,
     ],
     window: [
+      { key: 'libWindow', run: () => openLibrary() },
       { key: 'dynWindow', run: () => tabletPage('dynamics') },
       smart.item,
       clip.history,
@@ -466,6 +472,7 @@ export function App() {
       )}
       {(editing || (bars && space.chrome.optionsBar)) && <Options />}
       <DynamicsPanel />
+      <BrushLibrary />
       <div
         className="workspace"
         onClickCapture={(e) => {

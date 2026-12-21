@@ -175,8 +175,6 @@ export function materialize(doc: RasterDocument, c: LayerComp, commit = false): 
       next.composition !== 'passThrough' ||
         (!next.style &&
           !next.effects?.length &&
-          next.opacity === 1 &&
-          next.fillOpacity === 1 &&
           next.blendMode === 'normal' &&
           !active(next.blending)),
       'passLimit',

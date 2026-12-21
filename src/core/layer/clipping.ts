@@ -8,8 +8,17 @@ export const clipSchema = z.strictObject({
 })
 export type ClipRef = z.infer<typeof clipSchema>
 export type ClipMode =
-  'originalContent' | 'clippedResult' | 'fullChain' | 'alphaPreview' | 'baseBounds' | 'withBase'
-export const clippable = (l: Layer) => l.composition !== 'passThrough'
+  | 'originalContent'
+  | 'clippedResult'
+  | 'fullChain'
+  | 'alphaPreview'
+  | 'baseBounds'
+  | 'withBase'
+  | 'cxCompare'
+  | 'cxOverlay'
+  | 'cxOutside'
+  | 'cxVectorView'
+export const clippable = (l: Layer) => l.composition !== 'passThrough' || l.type === 'group'
 export function baseBelow(tree: LayerTree, l: Layer) {
   const siblings = tree.list(l.parentId)
   const lower = siblings[siblings.indexOf(l) - 1]
@@ -36,6 +45,39 @@ export class Chains {
     const base = l.clip ? this.tree.get(l.clip.base) : l
     return [base, ...(this.byBase.get(base.id) ?? [])]
   }
+}
+// Documents replace layer records on edit. Cache only the immutable partition,
+// never the backdrop or the colours used by Pass Through.
+type Span = { base: Layer; items: Layer[]; start: number }
+const layouts = new WeakMap<Layer[], { snapshot: Layer[]; children: Map<string | null, Layer[]> }>()
+const spans = new WeakMap<Layer[], Span[]>()
+export function siblingIndex(layers: Layer[]) {
+  const hit = layouts.get(layers)
+  if (hit && hit.snapshot.length === layers.length && layers.every((l, i) => hit.snapshot[i] === l))
+    return hit.children
+  const children = new Map<string | null, Layer[]>()
+  for (const l of layers) {
+    const list = children.get(l.parentId) ?? []
+    list.push(l)
+    children.set(l.parentId, list)
+  }
+  layouts.set(layers, { snapshot: layers.slice(), children })
+  return children
+}
+export function resolveStacks(list: Layer[]) {
+  const hit = spans.get(list)
+  if (hit) return hit
+  const result: Span[] = []
+  for (const [start, l] of list.entries()) {
+    if (!l.clip) result.push({ base: l, items: [], start })
+    else {
+      const span = result.at(-1)
+      requireLayer(span && span.base.id === l.clip.base, 'badClip')
+      span.items.push(l)
+    }
+  }
+  spans.set(list, result)
+  return result
 }
 export function setClip(l: Layer, base?: string): Layer {
   if (l.clip?.base === base) return l
@@ -111,6 +153,18 @@ export function clipImpact(before: Layer[], after: Layer[]) {
 export function clipSelection(tree: LayerTree, ids: string[], mode: ClipMode) {
   const chains = new Chains(tree),
     roots = tree.roots(ids)
+  if (
+    mode === 'cxOverlay' ||
+    mode === 'cxCompare' ||
+    mode === 'cxOutside' ||
+    mode === 'cxVectorView'
+  ) {
+    const id = mode === 'cxVectorView' ? roots[0]?.id : roots[0] && chains.chain(roots[0])[0]?.id
+    return {
+      layers: tree.layers.map((l) => (l.id === id ? { ...l, clipView: mode } : l)),
+      selected: new Set(roots),
+    }
+  }
   const selected = new Set(roots.flatMap((l) => tree.branch(l)))
   if (mode === 'alphaPreview' && roots.length === 1) {
     const base = chains.chain(roots[0]!)[0]!

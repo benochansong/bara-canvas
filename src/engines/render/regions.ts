@@ -108,7 +108,7 @@ export function documentDamage(
   if (previous.layers === doc.layers) return null
   if ([...previous.layers, ...doc.layers].some((l) => l.type === 'group' && l.style))
     return { kind: 'document' }
-  if ([...previous.layers, ...doc.layers].some((l) => l.clipView === 'alphaPreview' || l.blendView))
+  if ([...previous.layers, ...doc.layers].some((l) => l.clipView || l.blendView))
     return { kind: 'document' }
   const rects: Bounds[] = [],
     layers = new Set<string>()
@@ -126,7 +126,15 @@ export function documentDamage(
     for (const layer of [a, b]) {
       if (!layer?.visible) continue
       if (layer.type === 'group' && layer.style) return { kind: 'document' }
-      const rect = intersection(bounds(doc), expand(layerBounds(layer), overflow(layer.style)))
+      const frame = layer === a ? previous : doc
+      const base = layer.clip && frame.layers.find((n) => n.id === layer.clip!.base)
+      const limit = base && !base.style ? layerRegions(frame, base).clipped : bounds(doc)
+      const rect = intersection(
+        limit,
+        layer.type === 'group'
+          ? layerRegions(frame, layer).visual
+          : expand(layerBounds(layer), overflow(layer.style)),
+      )
       if (!Object.values(rect).every(Number.isFinite)) return { kind: 'document' }
       if (nonempty(rect)) {
         rects.push(rect)
@@ -178,17 +186,17 @@ export function layerRegions(
   halo = 0,
   old?: Bounds,
 ) {
-  const group =
-    l.type === 'group'
-      ? unionBounds(
-          new LayerTree(doc.layers)
-            .branch(l)
-            .filter((v) => v.type !== 'group')
-            .map(layerBounds),
-        )
-      : undefined
+  const descendants = l.type === 'group' ? new LayerTree(doc.layers).branch(l) : undefined
+  const group = descendants
+    ? unionBounds(descendants.filter((v) => v.type !== 'group').map(layerBounds))
+    : undefined
   const transform = group ?? layerBounds(l)
-  const visual = nonempty(transform) ? expand(transform, halo + overflow(l.style)) : transform
+  // A child stroke may contribute pixels to a group used as a clipping base.
+  const childMargin =
+    descendants?.reduce((n, v) => (v === l ? n : Math.max(n, overflow(v.style))), 0) ?? 0
+  const visual = nonempty(transform)
+    ? expand(transform, halo + overflow(l.style) + childMargin)
+    : transform
   return {
     source: bounds(l),
     local: bounds(l),

@@ -1,4 +1,12 @@
-# BARA CANVAS 4.3.0-alpha · Known limitations
+# BARA CANVAS 4.4.0-alpha · Known limitations
+
+## 4.4.0-alpha · Clipping and groups
+
+- Live text and standalone shape layers remain unavailable. Use raster lettering or a vector mask on a filled layer. The coverage contract accepts new renderable types when their editors exist.
+- Pass Through requires Normal at the group level, without group effects, styles or Blend If. Child blending stays active. As a clipping base or standalone raster copy, the group is evaluated against transparency. Backdrop-dependent retouch/filter layers are not reliable independent silhouettes.
+- Older masked Pass Through groups reopen as isolated to retain their earlier appearance. Only structurally valid archives with verified checksums qualify for clip repair. Damaged hierarchy, invalid IDs or invalid layer comp records may still prevent opening.
+- Fit uses the visible alpha bounding rectangle. Transparent borders in the source, perspective or an irregular hole can still leave gaps. Restore Original Size needs one transformable source. Group style changes can invalidate the full viewport.
+- The supported side limit is 8192 px. Measurements use shared synthetic images in a scaled viewport and a native tile. They do not predict 300 independent 8K bitmaps. The isolated group cache has a 24 MiB cap and clipping coverage has 32 MiB. Browser canvas storage is additional.
 
 ## 4.3.0-alpha · Vector masks
 

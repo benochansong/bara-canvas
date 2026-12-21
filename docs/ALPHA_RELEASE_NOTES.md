@@ -1,4 +1,12 @@
-# BARA CANVAS · Digital Image Studio · 4.3.0-alpha
+# BARA CANVAS · Digital Image Studio · 4.4.0-alpha
+
+## 4.4.0-alpha · Clipping stacks and group masks
+
+Use **Layer → Clipping Stack** to position content, duplicate the complete stack or convert it to a group. The new Group Mask commands include a hidden raster copy that preserves the editable original. Masked Pass Through now mixes the result of the children with their incoming backdrop. A clipped pass-through base supplies its own silhouette.
+
+Save a .bcanvas master. Older readers may reject the new group compositing feature. Files from 4.3 or earlier open with isolated rendering where an enabled mask previously forced isolation. A recovered clipping reference opens as a dirty copy. Review and save separately.
+
+Read the [phase report](PHASE_044_REPORT.md) for measurements, supported layer types and test limits.
 
 ## 4.3.0-alpha · Vector paths and masks
 

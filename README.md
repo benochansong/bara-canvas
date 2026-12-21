@@ -2,11 +2,17 @@
 
 **DIGITAL IMAGE STUDIO** · Imagine. Create. Transform.
 
-Desktop browser raster editor · 4.3.0-alpha · Alpha channel. The app processes images locally.
+Desktop browser raster editor · 4.4.0-alpha · Alpha channel. The app processes images locally.
 
 [English guide](docs/USER_GUIDE_EN.md) · [한국어 사용법](docs/USER_GUIDE_KO.md) · [Alpha release notes](docs/ALPHA_RELEASE_NOTES.md) · [Known limitations](docs/KNOWN_ISSUES.md) · [Phase 011 validation](docs/PHASE_011_REPORT.md) · [Phase 012 validation](docs/PHASE_012_REPORT.md)
 
 Keep a .bcanvas master and verify downloads. This web candidate targets desktop editing and layered RGB/8 projects. Advanced PSD, TIFF, color management, animation and GPU support have limitations. See the [feature matrix](docs/FEATURE_MATRIX.md) before relying on an exchange format.
+
+## PHASE 044
+
+Use Ctrl+Alt+G to clip a photograph to a masked base. Open Layer → Clipping Stack to fit or fill the visible shape, duplicate the stack or turn it into a group. Group masks now support backdrop-aware Pass Through blending.
+
+[클리핑 및 그룹 검증](docs/PHASE_044_REPORT.md) · [사용법](docs/USER_GUIDE_KO.md) · [조정 레이어 준비](docs/PHASE_045_PREPARATION.md)
 
 ## PHASE 043
 

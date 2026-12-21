@@ -17,6 +17,9 @@ export class Dependencies {
     for (const l of tree.layers) {
       if (l.clip) this.register(l.id, l.clip.base, 'clip')
       if (l.parentId) this.register(l.parentId, l.id, 'children')
+      if (l.pasteMask) this.external(l.id, l.pasteMask.id, 'mask')
+      if (l.vectorMask) this.external(l.id, l.vectorMask.id, 'mask')
+      if (l.smart) this.external(l.id, l.smart.asset.id, 'smart')
       if (l.resourceId) this.external(l.id, l.resourceId, 'source')
       for (const e of l.effects ?? []) this.external(l.id, e.id, 'effect')
     }

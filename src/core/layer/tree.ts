@@ -3,7 +3,7 @@ import { MAX_NODES, type Layer } from './model'
 export function requireLayer(ok: unknown, error = 'layerError'): asserts ok {
   if (!ok) throw new Error(error)
 }
-export const MAX_DEPTH = 16
+export const MAX_DEPTH = 24
 
 // The persisted array is canonical postorder. These indexes are derived, never serialized.
 export class LayerTree {

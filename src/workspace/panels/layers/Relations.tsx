@@ -1,3 +1,12 @@
+import { Canvas } from '../../viewport/Canvas'
+import { showPanel } from '../../layout/store'
+import { target } from '../../../services/brush'
+import { leave, supports, create as createVector } from '../../../services/vectorEditor'
+import { accessMask, addMask, changeMask, loadMask } from '../../../services/masks'
+import { run } from '../../../services/selection'
+import { useMove, change, clipTransform } from '../../../engines/transform/session'
+import { placements } from '../../../engines/transform/clipped'
+import { targets } from '../../../engines/transform/selection'
 import { active as blendingActive } from '../../../engines/blend/settings'
 import { useState } from 'react'
 import { Link2, Unlink2 } from 'lucide-react'
@@ -10,6 +19,7 @@ import {
   clip,
   link,
   bakeChain,
+  stackAction,
   toggleIndependent,
   previewChain,
   type ChainRange,
@@ -174,8 +184,11 @@ const views: ClipMode[] = [
   'withBase',
   'fullChain',
   'baseBounds',
+  'cxOverlay',
+  'cxCompare',
 ]
 export function useRelations(tab: Tab | undefined, exportSelected: () => void) {
+  const t = useText()
   const [sheet, open] = useState<Sheet>()
   const tree = tab && new LayerTree(tab.doc.layers),
     active = tree?.get(tab!.doc.activeLayerId),
@@ -283,6 +296,84 @@ export function useRelations(tab: Tab | undefined, exportSelected: () => void) {
     group,
   )
   add('exportClip', exportSelected, !active?.clip, group)
+  const base = chain[0],
+    stack = 'cxStack'
+  const canEdit =
+    !!active?.clip &&
+    ids.length === 1 &&
+    access(tab!, tree!, active).transform &&
+    targets(tab!, true).canTransform &&
+    tree!.visible(base!)
+  add(
+    'cxDuplicate',
+    () => attempt(() => stackAction(tab!, 'cxDuplicate')),
+    off || !chain.every((l) => tree!.allowed(l, 'lock')),
+    stack,
+  )
+  add(
+    'cxConvert',
+    () => attempt(() => stackAction(tab!, 'cxConvert')),
+    off || !chain.every((l) => tree!.branch(l).every((v) => tree!.allowed(v, 'position'))),
+    stack,
+  )
+  add(
+    'cxEdit',
+    () =>
+      attempt(() => {
+        leave()
+        target(tab!, false)
+        clipTransform(tab!)
+        showPanel('properties')
+      }),
+    !canEdit,
+    stack,
+  )
+  for (const op of placements)
+    add(
+      op,
+      () => attempt(() => clipTransform(tab!, op)),
+      !canEdit || (op === 'cxReset' && targets(tab!, true).leaves.length !== 1),
+      stack,
+    )
+  const last = base && tree!.list(base.parentId).at(-1)
+  add(
+    'cxSolo',
+    () =>
+      attempt(() =>
+        useWorkspace
+          .getState()
+          .perform({ kind: 'drop', target: last!.id, where: 'above', solo: true }, [base!.id]),
+      ),
+    off || !tree!.allowed(base!, 'position') || !chain.every((l) => tree!.allowed(l)),
+    stack,
+  )
+  const mask = tab && active?.type === 'group' && ids.length === 1 ? accessMask(tab) : undefined
+  const locked = !mask?.m || !mask.edit
+  add('cxAdd', () => run(() => addMask(tab!, 'lmReveal')), !mask?.create, 'cxGroup')
+  add(
+    'cxVector',
+    () => run(() => createVector(tab!, 'shape', t.cxVector)),
+    !mask || !!active?.vectorMask || !supports(tab!),
+    'cxGroup',
+  )
+  add(
+    mask?.m?.enabled === false ? 'cxEnable' : 'cxDisable',
+    () => run(() => changeMask(tab!, 'toggle')),
+    locked,
+    'cxGroup',
+  )
+  add('cxInvert', () => run(() => changeMask(tab!, 'invert')), locked, 'cxGroup')
+  add('cxDelete', () => run(() => changeMask(tab!, 'delete')), locked, 'cxGroup')
+  add('cxLoad', () => run(() => loadMask(tab!, 'replace', true)), !mask?.m || !mask.view, 'cxGroup')
+  add(
+    'cxOutput',
+    () => run(() => bakeChain(tab!, 'documentBounds', true)),
+    !mask?.view ||
+      !(mask.m || active?.vectorMask) ||
+      !tree!.branch(active!).every((v) => tree!.allowed(v, 'merge')),
+    'cxGroup',
+  )
+  menu.at(-1)!.hint = 'cxOutputTip'
   for (const mode of views)
     add(
       mode,
@@ -336,6 +427,9 @@ export function Relations({ tab, menu }: { tab: Tab; menu: MenuItem[] }) {
     g = index.get(active.id),
     chain = chains.chain(active),
     base = chain[0]!
+  const s = useMove((v) =>
+    v.active?.source.session === tab.session && v.active.clipEdit ? v.active : undefined,
+  )
   const mixed = tab.selected.some((id) => index.get(id) !== g)
   const clipsMixed = tab.selected.some((id) => tree.get(id).clip?.base !== active.clip?.base)
   function button(key: TextKey) {
@@ -347,12 +441,37 @@ export function Relations({ tab, menu }: { tab: Tab; menu: MenuItem[] }) {
         disabled={!m || m.disabled || !!tab.pending}
         onClick={() => m?.run?.()}
       >
-        {t[key]}
+        {key === 'releaseChain' ? t.cxRelease : t[key]}
       </button>
     )
   }
+  if (s)
+    return (
+      <section className="relations cx-edit">
+        <strong>{t.cxEdit}</strong>
+        <div className="cx-commands">
+          {placements.map((op) => (
+            <button
+              key={op}
+              disabled={op === 'cxReset' && targets(s.draft, true).leaves.length !== 1}
+              onClick={() => attempt(() => clipTransform(tab, op))}
+            >
+              {t[op]}
+            </button>
+          ))}
+        </div>
+        <label>
+          <input
+            type="checkbox"
+            checked={!!s.outside}
+            onChange={() => change({ active: { ...s, outside: !s.outside } })}
+          />
+          {t.cxOutside}
+        </label>
+      </section>
+    )
   return (
-    <details className="relations" open={!!g || chain.length > 1}>
+    <details className="relations" open={!!g || chain.length > 1 || active.type === 'group'}>
       <summary>{t.relations}</summary>
       <div>
         {t.linkGroup} · {mixed ? t.mixed : g ? g.name + ' (' + g.ids.length + ')' : '—'}
@@ -373,14 +492,43 @@ export function Relations({ tab, menu }: { tab: Tab; menu: MenuItem[] }) {
         {t.clippingMask} ·{' '}
         {clipsMixed ? t.mixed : active.clip ? t.clipLayers : chain.length > 1 ? t.clipBase : '—'}
       </div>
+      {active.type === 'group' && (
+        <>
+          <strong>
+            {active.parentId ? t.cxNested : t.cxGroup} ·{' '}
+            {active.composition === 'passThrough' ? t.passThrough : t.cxIsolation}
+          </strong>
+          <div className="cx-commands">
+            {menu.filter((m) => m.section === 'cxGroup' && !m.disabled).map((m) => button(m.key))}
+          </div>
+        </>
+      )}
       {chain.length > 1 && (
         <>
-          <div>
-            {t.clipBase} · {base.name}
+          <div className="cx-base">
+            <span className="thumbnail">
+              <Canvas session={tab.session} doc={tab.doc} layer={base} />
+            </span>
+            <strong>
+              {t.clipBase} · {base.name}
+            </strong>
           </div>
-          <small>{base.id}</small>
           <div>
             {t.clipParts} · {chain.indexOf(active)} / {chain.length - 1}
+          </div>
+          {active.clip && (
+            <>
+              <div className="cx-commands">
+                {button('cxEdit')}
+                {placements.map(button)}
+              </div>
+            </>
+          )}
+          <div className="cx-commands">
+            {button('cxDuplicate')}
+            {button('cxConvert')}
+            {button('cxSolo')}
+            {button('releaseChain')}
           </div>
           {button('selectBase')}
           {button('selectChain')}
@@ -397,6 +545,7 @@ export function Relations({ tab, menu }: { tab: Tab; menu: MenuItem[] }) {
             ))}
           </select>
           <small>{t.clipAlphaInfo}</small>
+          <small>{t.cxKeys}</small>
         </>
       )}
       {button(active.clip ? 'releaseClip' : 'createClip')}

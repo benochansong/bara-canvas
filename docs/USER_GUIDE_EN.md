@@ -1,4 +1,13 @@
-# BARA CANVAS 4.3.0-alpha · Getting started
+# BARA CANVAS 4.4.0-alpha · Getting started
+
+## Fit a photograph into a silhouette
+
+1. Place the silhouette underneath the photograph in the same folder. Select the photograph. Use **Layer → Create Clipping Mask**, Ctrl+Alt+G (Command+Option+G) or Alt/Option-click the bottom edge of its row.
+2. Open **Layer → Clipping Stack → Edit Clipped Content**. Fit keeps the entire image inside the visible base bounds. Fill covers the bounds. Center preserves scaling. Restore Original Size centers one source at its native dimensions. For a linked base, pause the link before positioning the photograph independently.
+3. In Properties, enable **Preview Outside** to see the rest of the photograph dimmed. Use the transform controls or arrow keys. Enter commits the session as one operation. Escape cancels. **Layer → Clipping preview** offers a grayscale base, a cyan overlay and a before/after split. Export always uses the saved layer relationships.
+4. Drag the base row to move the stack in Layers. Alt/Option copies. Ctrl/Command requests clipping to the sibling underneath. Shift detaches a member or moves the base alone. To copy all members from any row choose **Duplicate Clipping Stack**. Releasing a middle member makes it the new base of the members above it.
+5. Choose **Convert Stack to Group** and open **Layer → Group Mask**. Add a white raster mask, then a vector mask. For selection-based masks and existing paths use the Layer Mask or Vector Mask commands. Shift-click a thumbnail to toggle it, Alt-click for a solo view, or Ctrl-click to load coverage. Drag the mask thumbnail to transfer it. Hold Alt to copy it. Unlink before moving a mask independently.
+6. Choose **Render Group to Hidden Raster Copy** for a standalone, isolated output. Turn off the original group before showing the result. A Pass Through group interacting with lower layers can look different in isolation.
 
 ## Cut out an object with a vector mask
 

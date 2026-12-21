@@ -30,12 +30,7 @@ function register(
     if (l.effects) requireLayer(stackSchema.safeParse(l.effects).success, 'unsupportedFeature')
     if (l.composition === 'passThrough')
       requireLayer(
-        l.opacity === 1 &&
-          l.fillOpacity === 1 &&
-          l.blendMode === 'normal' &&
-          !active(l.blending) &&
-          !l.style &&
-          !l.effects?.length,
+        l.blendMode === 'normal' && !active(l.blending) && !l.style && !l.effects?.length,
         'passLimit',
       )
   }
@@ -105,12 +100,12 @@ export function capabilities(tree: LayerTree, l: Layer, context: Context = {}) {
     rasterize: merge && content,
     editPixels: !l.smart && !!l.resourceId && edit && tree.allowed(l, 'pixels'),
     editAlpha: !l.smart && !!l.resourceId && edit && tree.allowed(l, 'alpha'),
-    opacity: edit && isolated,
-    fillOpacity: edit && isolated,
+    opacity: edit,
+    fillOpacity: edit,
     blendMode: edit && isolated,
     effects: edit && content && isolated && tree.allowed(l, 'effects'),
     applyMask: false,
-    clip: edit && isolated && !!(l.clip || tree.list(l.parentId).indexOf(l) > 0),
+    clip: edit && !!(l.clip || tree.list(l.parentId).indexOf(l) > 0),
     link: edit && branch.some((v) => v.resourceId || v.type === 'raster'),
     merge,
     export: ready && content,

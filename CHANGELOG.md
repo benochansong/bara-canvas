@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.4.0-alpha · Phase 044
+
+- Add clipping stack transforms, mask-based placement, drag feedback, whole-stack duplication and group conversion.
+- Composite masked Pass Through against the incoming backdrop. Cache isolated groups and resolve coverage independently of external styles.
+- Preserve legacy masked group appearance and open repairable clipping references in a separate unsaved copy.
+- Add bilingual group commands, comparison previews, synthetic scenes, native archive checks and a [validation report](docs/PHASE_044_REPORT.md).
+
 ## 4.3.0-alpha · Phase 043
 
 - Added Pen, Curvature Pen, selection and anchor tools, editable work paths, transforms and compound fill operations.

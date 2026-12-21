@@ -13,6 +13,7 @@ const supported = [
   'canvasGeometry',
   'advancedLayerV1',
   'layerRelationsV1',
+  'groupCompositingV1',
   'advancedBlendV1',
   'layerStyleV1',
   'smartObjectV1',
@@ -32,6 +33,34 @@ const supported = [
   'selectionModificationV1',
   'quickSelectionV1',
 ]
+// 012–043 rendered masked pass-through groups in isolation. Preserve that
+// appearance when loading an archive written before backdrop interpolation.
+export function restoreGroups(layers: Layer[], features: string[], comps: LayerComp[]) {
+  const legacy = !features.includes('groupCompositingV1')
+  const plain = new Map<string | null, string>()
+  let repairs = 0
+  for (const l of layers) {
+    if (
+      legacy &&
+      l.type === 'group' &&
+      ((l.pasteMask && l.pasteMask.enabled !== false) || l.vectorMask?.enabled)
+    ) {
+      if (l.composition === 'passThrough') l.composition = 'isolated'
+      for (const comp of comps) {
+        const appearance = comp.states[l.id]?.appearance
+        if (appearance?.composition === 'passThrough') appearance.composition = 'isolated'
+      }
+    }
+    if (!l.clip) plain.set(l.parentId, l.id)
+    else if (l.clip.base !== plain.get(l.parentId)) {
+      // Never let a repaired node become a new base for the remainder of a broken run.
+      l.clip = undefined
+      plain.delete(l.parentId)
+      repairs++
+    }
+  }
+  return repairs
+}
 export function requiredFeatures(
   layers: Layer[],
   tree = true,
@@ -52,6 +81,27 @@ export function requiredFeatures(
   vectors = false,
 ) {
   const features = [...REQUIRED]
+  const bases = new Set(layers.map((l) => l.clip?.base))
+  if (
+    layers.some(
+      (l) =>
+        l.composition === 'passThrough' &&
+        (l.opacity !== 1 ||
+          l.fillOpacity !== 1 ||
+          l.clip ||
+          bases.has(l.id) ||
+          (l.pasteMask && l.pasteMask.enabled !== false) ||
+          l.vectorMask?.enabled),
+    ) ||
+    versions?.some((c) =>
+      Object.values(c.states).some(
+        (s) =>
+          s.appearance?.composition === 'passThrough' &&
+          (s.appearance.opacity !== 1 || s.appearance.fillOpacity !== 1),
+      ),
+    )
+  )
+    features.push('groupCompositingV1')
   if (vectors || layers.some((l) => l.vectorMask)) features.push('vectorsV1')
   if (layers.some((l) => l.blendMode !== 'normal')) features.push('blendModes')
   if (layers.some((l) => !isIdentity(l.transform))) features.push('affine')

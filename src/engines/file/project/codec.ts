@@ -103,17 +103,18 @@ export async function encode(snapshot: Snapshot) {
 export async function decode(file: Blob, limit: number) {
   check(file.size <= MAX_ARCHIVE, 'tooLarge')
   const files = await unpack(await file.arrayBuffer())
-  const { data, layers, view, assets, preview } = await validate(files, limit)
+  const { data, layers, view, assets, preview, repairs } = await validate(files, limit, true)
   const raster: Record<string, Blob> = {}
   for (const id of assets) raster[id] = new Blob([files[assetPath(id)]!], { type: 'image/png' })
   const clean = layers.map(({ order, ...layer }, index) => {
     check(order === index)
     return layerRegistry[layer.type].deserialize(layer)
   })
-  const doc: RasterDocument = { ...data, layers: clean, dirty: false }
+  const doc: RasterDocument = { ...data, layers: clean, dirty: repairs > 0 }
   return {
     doc,
     view,
+    repairs,
     assets: raster,
     dimensions: preview,
     preview: new Blob([files['preview.png']!], { type: 'image/png' }),

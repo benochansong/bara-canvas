@@ -306,20 +306,22 @@ export function openSources(sources: Source[], insert = false, settings = false,
             failure = 'invalidProject'
             check(!insert && !asLayers)
             if (backup) check(!find(backup.id), 'invalidProject')
-            const { doc, view, preview } = await deserialize(
+            const { doc, view, preview, repairs } = await deserialize(
               file,
               controller.signal,
               progressFor(source.name, controller),
             )
             const options = backup
               ? { view, recovered: true, session: backup.id }
-              : {
-                  view,
-                  fileName: native ? source.name : undefined,
-                  fileSize: file.size,
-                  handle: native ? handle : undefined,
-                }
-            useWorkspace.getState().add({ ...doc, dirty: !!backup }, options)
+              : repairs
+                ? { view, recovered: true }
+                : {
+                    view,
+                    fileName: native ? source.name : undefined,
+                    fileSize: file.size,
+                    handle: native ? handle : undefined,
+                  }
+            useWorkspace.getState().add({ ...doc, dirty: !!backup || !!repairs }, options)
             if (backup?.owner) {
               const owner = backup.owner
               const state = useWorkspace.getState()
@@ -338,8 +340,9 @@ export function openSources(sources: Source[], insert = false, settings = false,
                   owner: { ...owner, source: asset.content },
                 }))
             }
-            if (!backup && native) await remember(doc, preview, file.size, source.name, handle)
-            if (!native && !backup)
+            if (repairs) notice(messages().cxRecovery + ' (' + repairs + ')')
+            else if (!backup && native) await remember(doc, preview, file.size, source.name, handle)
+            if (!native && !backup && !repairs)
               notice(source.name + ' — ' + messages().detectedFormat + ' .bcanvas')
           } else {
             failure = 'decodeError'

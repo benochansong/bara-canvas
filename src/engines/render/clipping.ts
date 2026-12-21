@@ -1,6 +1,23 @@
 import type { Layer } from '../../core/layer/model'
 import type { Bounds } from '../../core/types/geometry'
 import { requireLayer } from '../../core/layer/tree'
+import { releaseGroups } from './groups'
+// All renderable layer types supply their unstyled, masked content via paint.
+// A pass-through base must measure its own shape on transparent black.
+export function coverageSource(base: Layer): Layer {
+  return {
+    ...base,
+    clipView: undefined,
+    clip: undefined,
+    style: undefined,
+    blending: undefined,
+    blendView: undefined,
+    blendMode: 'normal',
+    opacity: 1,
+    fillOpacity: 1,
+    composition: base.type === 'group' ? 'isolated' : undefined,
+  }
+}
 type Context = CanvasRenderingContext2D
 type Tile = { mask: HTMLCanvasElement; bytes: number; empty: boolean }
 const cache = new Map<string, Tile>(),
@@ -22,6 +39,7 @@ function free(tile: Tile) {
   tile.mask.width = tile.mask.height = 0
 }
 export function releaseClips() {
+  releaseGroups()
   cache.forEach(free)
   cache.clear()
   clipStats.bytes = clipStats.count = 0
@@ -76,6 +94,7 @@ export function clipBlocks(
   operation: GlobalCompositeOperation,
   paint: Paint,
   area: Bounds,
+  splitX = area.x + area.width / 2,
 ) {
   const view = base.clipView
   if (
@@ -121,15 +140,7 @@ export function clipBlocks(
             mask = canvas(w, h)
           try {
             place(mask, m, x, y, out)
-            paint(mask, {
-              ...base,
-              clipView: undefined,
-              blending: undefined,
-              blendView: undefined,
-              blendMode: 'normal',
-              opacity: 1,
-              fillOpacity: 1,
-            })
+            paint(mask, coverageSource(base))
             const data = mask.getImageData(0, 0, w, h).data
             let empty = true
             for (let i = 3; i < data.length; i += 4)
@@ -148,7 +159,12 @@ export function clipBlocks(
         }
         let work: Context | undefined
         try {
-          if (tile.empty && view !== 'alphaPreview') {
+          if (
+            tile.empty &&
+            view !== 'alphaPreview' &&
+            view !== 'cxOutside' &&
+            view !== 'cxCompare'
+          ) {
             clipStats.skipped++
             continue
           }
@@ -158,7 +174,6 @@ export function clipBlocks(
             work.drawImage(tile.mask, 0, 0)
             work.globalCompositeOperation = 'source-in'
             work.fillStyle = 'white'
-            work.globalAlpha = base.fillOpacity
             work.fillRect(0, 0, w, h)
             work.globalAlpha = 1
             work.globalCompositeOperation = 'destination-over'
@@ -178,6 +193,33 @@ export function clipBlocks(
             work.globalCompositeOperation = 'destination-in'
             work.globalAlpha = 1
             work.drawImage(tile.mask, 0, 0)
+            if (view === 'cxOverlay') {
+              work.globalCompositeOperation = 'source-atop'
+              work.fillStyle = 'rgba(13,212,255,.5)'
+              work.fillRect(0, 0, w, h)
+            }
+            if (view === 'cxOutside' || view === 'cxCompare') {
+              const before = canvas(w, h)
+              try {
+                if (view === 'cxCompare') before.drawImage(tile.mask, 0, 0)
+                place(before, m, x, y, out)
+                for (const item of items) if (item.visible) paint(before, item)
+                work.save()
+                if (view === 'cxCompare') {
+                  work.beginPath()
+                  work.rect(0, 0, Math.max(0, Math.round(m.a * splitX + m.e) - x), h)
+                  work.clip()
+                  work.globalCompositeOperation = 'copy'
+                } else {
+                  work.globalCompositeOperation = 'destination-over'
+                  work.globalAlpha = 0.32
+                }
+                work.drawImage(before.canvas, 0, 0)
+                work.restore()
+              } finally {
+                before.canvas.width = 0
+              }
+            }
             out.globalAlpha = alpha
           }
           requireLayer(!work.isContextLost?.(), 'canvasError')

@@ -23,6 +23,8 @@ export interface MenuItem {
     | 'designStates'
     | 'relations'
     | 'clipPreview'
+    | 'cxStack'
+    | 'cxGroup'
     | 'blendTools'
     | 'styleTools'
     | 'smartObjects'

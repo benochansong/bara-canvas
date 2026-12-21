@@ -5,7 +5,9 @@ import { applyMask, inDocument } from '../clipboard/mask'
 import { renderStyle } from '../styles/renderer'
 import { visibleStyle } from '../styles/model'
 import { clipBlocks, stamp } from './clipping'
-import { applySurface, painted, paintColor } from './effects'
+import { groupBlocks } from './groups'
+import { resolveStacks, siblingIndex } from '../../core/layer/clipping'
+import { painted, paintColor } from './effects'
 import { layerRegistry } from '../../core/layer/registry'
 import { corners } from '../transform/matrix'
 import { reduced, drawMapped } from '../transform/sampling'
@@ -32,13 +34,17 @@ export function composite(
   single?: Layer,
   region?: Bounds,
 ) {
-  const children = new Map<string | null, Layer[]>()
-  if (!single || single.type === 'group')
-    for (const l of doc.layers) {
-      const group = children.get(l.parentId) ?? []
-      group.push(l)
-      children.set(l.parentId, group)
-    }
+  const children =
+    !single || single.type === 'group'
+      ? siblingIndex(doc.layers)
+      : new Map<string | null, Layer[]>()
+  const contextKey = JSON.stringify([
+    doc.width,
+    doc.height,
+    region,
+    doc.globalLight,
+    ctx.getContextAttributes?.().willReadFrequently,
+  ])
   let mask: CanvasRenderingContext2D | undefined
   const initial = ctx.getTransform()
   const stabilize = !region && ctx.getContextAttributes?.().willReadFrequently === true
@@ -89,11 +95,7 @@ export function composite(
   }
   const fields = new Map<Layer, FilterField>()
   function drawList(out: CanvasRenderingContext2D, list: Layer[]) {
-    for (let i = 0; i < list.length; i++) {
-      const base = list[i]!
-      if (base.clip) throw Error('badClip')
-      const items: Layer[] = []
-      while (list[i + 1]?.clip?.base === base.id) items.push(list[++i]!)
+    for (const { base, items, start: i } of resolveStacks(list)) {
       if (!items.length && !base.clipView) {
         if (base.localFilter) {
           if (base.visible) {
@@ -129,17 +131,15 @@ export function composite(
         } else draw(out, base)
         continue
       }
-      if (base.composition === 'passThrough' || items.some((l) => l.composition === 'passThrough'))
-        throw Error('badClip')
       const area = base.type === 'group' ? layerRegions(doc, base).transform : layerBounds(base)
       if (
         !sampling &&
         region &&
-        base.clipView !== 'alphaPreview' &&
+        !base.clipView &&
         !intersects(region, layerRegions(doc, base).visual)
       )
         continue
-      const key = doc.id + stamp(base, children) + JSON.stringify([region, doc.globalLight])
+      const key = doc.id + stamp(base, children) + contextKey
       if (base.visible && !base.clipView && visibleStyle(base.style)) {
         styled(out, base, (g) =>
           clipBlocks(
@@ -163,7 +163,7 @@ export function composite(
       }
       const op = base.clipView ? 'source-over' : operation(base)
       if (op) {
-        clipBlocks(out, base, items, key, op, draw, area)
+        clipBlocks(out, base, items, key, op, draw, area, doc.width / 2)
       } else if (base.visible) {
         software(
           out,
@@ -259,8 +259,12 @@ export function composite(
       if (kind === 'children' || alpha || vector) {
         const list = kind === 'children' ? children.get(l.id) : undefined
         if (kind === 'children' && !list) return
-        if (list && l.composition === 'passThrough' && !alpha && !vector) {
-          drawList(out, list)
+        if (list) {
+          const key =
+            l.composition === 'passThrough' || sampling || l.blendView
+              ? undefined
+              : doc.id + stamp(l, children) + contextKey
+          groupBlocks(out, doc, l, key, (g) => drawList(g, list))
           return
         }
         const transform = out.getTransform()
@@ -286,24 +290,21 @@ export function composite(
                 transform.e,
                 transform.f,
               )
-              if (list) drawList(inner, list)
-              else
-                raw(
-                  inner,
-                  {
-                    ...l,
-                    pasteMask: undefined,
-                    vectorMask: undefined,
-                    visible: true,
-                    opacity: 1,
-                    fillOpacity: 1,
-                  },
-                  'source-over',
-                  precise,
-                )
+              raw(
+                inner,
+                {
+                  ...l,
+                  pasteMask: undefined,
+                  vectorMask: undefined,
+                  visible: true,
+                  opacity: 1,
+                  fillOpacity: 1,
+                },
+                'source-over',
+                precise,
+              )
               if (vector) applyVector(inner, l, doc)
               else if (alpha) applyMask(inner, inDocument(l, alpha))
-              if (list) applySurface(inner, l.effects)
               if (inner.isContextLost?.()) throw new Error('canvasError')
               out.drawImage(temp, x, y)
             } finally {
@@ -354,7 +355,27 @@ export function composite(
     ctx.beginPath()
     ctx.rect(0, 0, doc.width, doc.height)
     ctx.clip()
-    if (single) draw(ctx, single)
+    const solo = !single && doc.layers.find((l) => l.clipView === 'cxVectorView' && l.vectorMask)
+    if (solo) {
+      const plane: Layer = {
+        ...solo,
+        pasteMask: undefined,
+        vectorMask: { ...solo.vectorMask!, enabled: true },
+      }
+      ctx.fillStyle = 'black'
+      ctx.fillRect(0, 0, doc.width, doc.height)
+      const g = surface(ctx.canvas.width, ctx.canvas.height)
+      try {
+        g.fillStyle = 'white'
+        g.fillRect(0, 0, g.canvas.width, g.canvas.height)
+        g.setTransform(initial)
+        applyVector(g, plane, doc)
+        ctx.resetTransform()
+        ctx.drawImage(g.canvas, 0, 0)
+      } finally {
+        g.canvas.width = 0
+      }
+    } else if (single) draw(ctx, single)
     else drawList(ctx, children.get(null) ?? [])
     if (mask) {
       ctx.resetTransform()

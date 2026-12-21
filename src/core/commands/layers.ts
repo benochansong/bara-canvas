@@ -333,6 +333,14 @@ export type Action =
   | 'mergeLinks'
   | 'moveLinked'
   | 'transformLinked'
+  | 'cxDuplicate'
+  | 'cxConvert'
+  | 'cxEdit'
+  | 'cxFit'
+  | 'cxFill'
+  | 'cxCenter'
+  | 'cxReset'
+  | 'cxOutput'
   | 'createClip'
   | 'releaseClip'
   | 'releaseChain'
@@ -713,6 +721,14 @@ export const registry = {
   mergeLinks: 'mergeLinks',
   moveLinked: 'moveLinked',
   transformLinked: 'transformLinked',
+  cxDuplicate: 'cxDuplicate',
+  cxConvert: 'cxConvert',
+  cxEdit: 'cxEdit',
+  cxFit: 'cxFit',
+  cxFill: 'cxFill',
+  cxCenter: 'cxCenter',
+  cxReset: 'cxReset',
+  cxOutput: 'cxOutput',
   createClip: 'createClip',
   releaseClip: 'releaseClip',
   releaseChain: 'releaseChain',
@@ -1058,7 +1074,11 @@ export function layerEdit(source: EditState, stack: StackCommand, gesture?: stri
   if (['drop', 'moveUp', 'moveDown', 'front', 'back'].includes(type)) {
     const impact = clipImpact(source.doc.layers, layers)
     if (impact.changed || impact.released) type = 'changeBase'
-    else if (source.doc.layers.some((l) => l.clip && source.selected.includes(l.id)))
+    else if (
+      source.doc.layers.some(
+        (l) => l.clip && (source.selected.includes(l.id) || source.selected.includes(l.clip.base)),
+      )
+    )
       type = source.doc.layers.some((l) => l.clip && source.selected.includes(l.clip.base))
         ? 'moveChain'
         : 'reorderClip'

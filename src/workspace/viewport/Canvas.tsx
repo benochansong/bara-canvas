@@ -33,8 +33,16 @@ export function Canvas({ session, doc: base, view, layer, navigatorView, live }:
     live && s.active?.source.session === session ? s.active.draft.doc : undefined,
   )
   const frame = usePaintPreview((s) => (live && s.frame?.source === live.doc ? s.frame : undefined))
+  const outside = useMove((s) => live && s.active?.source.session === session && s.active.outside)
   const edit = draft ?? frame?.doc
-  const doc = live && edit ? displayDoc({ ...live, doc: edit }) : base
+  const doc =
+    live && edit
+      ? displayDoc({
+          ...live,
+          doc: edit,
+          clipPreview: outside ? { id: edit.activeLayerId, mode: 'cxOutside' } : live.clipPreview,
+        })
+      : base
   const ref = useRef<HTMLCanvasElement>(null)
   const area = useSize(ref)
   const { resize, zoom, pan, temporaryHand, tool, area: viewport } = useWorkspace()

@@ -24,7 +24,7 @@ import { FORMAT, MAX_SIDE } from '../../../core/document/model'
 import { MAX_ZOOM, MIN_ZOOM } from '../../render/coordinates'
 import { APP_NAME, assetPath, check, MAX_DECODED, MAX_LAYERS, type Entries } from './limits'
 import { modes } from '../../../core/layer/blend'
-import { checkVersion, requiredFeatures } from './migration'
+import { checkVersion, requiredFeatures, restoreGroups } from './migration'
 
 const id = z.uuid()
 const name = z
@@ -193,7 +193,7 @@ function png(bytes: Uint8Array<ArrayBuffer> | undefined, limit: number) {
   check(v.getUint8(24) === 8 && [2, 6].includes(v.getUint8(25)))
   return { width, height }
 }
-export async function validate(files: Entries, limit: number) {
+export async function validate(files: Entries, limit: number, opening = false) {
   const raw = read(files, 'manifest.json')
   checkVersion(header.parse(raw))
   const manifest = manifestSchema.parse(raw)
@@ -258,6 +258,7 @@ export async function validate(files: Entries, limit: number) {
   })
   const layers = layersSchema(smart).parse(records)
   const hierarchy = manifest.requiredFeatures.includes('layerTree')
+  const repairs = opening ? restoreGroups(layers, manifest.requiredFeatures, data.comps ?? []) : 0
   const tree = new LayerTree(layers)
   new Dependencies(tree, data.links)
   const comps = data.comps ?? []
@@ -285,10 +286,7 @@ export async function validate(files: Entries, limit: number) {
       )
       if (s.appearance?.composition === 'passThrough')
         check(
-          s.appearance.blendMode === 'normal' &&
-            !active(s.appearance.blending) &&
-            s.appearance.opacity === 1 &&
-            s.appearance.fillOpacity === 1,
+          s.appearance.blendMode === 'normal' && !active(s.appearance.blending),
           'unsupportedFeature',
         )
       check(!s.appearance?.composition || s.type === 'group')
@@ -391,5 +389,5 @@ export async function validate(files: Entries, limit: number) {
   )
   // Validate the original feature list before adding defaults to legacy group masks.
   for (const layer of layers) if (layer.pasteMask) layer.pasteMask = migrateMask(layer.pasteMask)
-  return { data, layers, view, assets: [...assets], preview }
+  return { data, layers, view, repairs, assets: [...assets], preview }
 }

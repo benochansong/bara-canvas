@@ -52,7 +52,7 @@ export async function serialize(
 export async function deserialize(file: Blob, signal: AbortSignal, progress?: Progress) {
   check(file.size <= MAX_ARCHIVE, 'tooLarge')
   progress?.('checking')
-  const { doc, view, assets, preview, dimensions } = await run(
+  const { doc, view, assets, preview, dimensions, repairs } = await run(
     { op: 'decode', file, limit: sideLimit() },
     signal,
   )
@@ -73,7 +73,7 @@ export async function deserialize(file: Blob, signal: AbortSignal, progress?: Pr
     signal.throwIfAborted()
     for (const layer of doc.layers)
       if (layer.resourceId) layer.resourceId = loaded.get(layer.resourceId)!
-    return { doc, view, preview }
+    return { doc, view, preview, repairs }
   } catch (error) {
     for (const id of loaded.values()) resources.release(id)
     throw error

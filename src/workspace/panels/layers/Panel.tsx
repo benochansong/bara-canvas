@@ -97,7 +97,7 @@ export function Controls({ tab, targets, props }: { tab: Tab; targets: Layer[]; 
           key={tab.session}
           tab={tab}
           mode={blend}
-          disabled={disabled}
+          disabled={disabled || targets.some((l) => l.composition === 'passThrough')}
           targets={targets.map((l) => l.id)}
         />
         {t.opacity}
@@ -186,7 +186,17 @@ const colors = {
 }
 const sizes = { small: 34, medium: 44, large: 62 }
 type Popup = { x: number; y: number }
-type Drop = { id: string; where: Destination; valid: boolean; hint?: TextKey }
+type Drop = {
+  id: string
+  where: Destination
+  valid: boolean
+  hint?: TextKey
+  copy?: boolean
+  solo?: boolean
+  attach?: boolean
+  detach?: boolean
+  base?: string
+}
 interface Props {
   tab: Tab
   menu: MenuItem[]
@@ -226,6 +236,8 @@ export function LayerList({ tab, menu, screen }: Props) {
   const links = linkIndex(doc.links),
     chains = new Chains(tree)
   const highlighted = new Set(selected.map((id) => links.get(id)))
+  const [related, light] = useState('')
+  const copy = useRef(false)
   const [edge, hover] = useState('')
   const last = memory.get(tab.session)
   const [query, search] = useState(last?.query ?? ''),
@@ -350,10 +362,27 @@ export function LayerList({ tab, menu, screen }: Props) {
     const y = (e.clientY - e.currentTarget.getBoundingClientRect().top) / height
     const where =
       l.type === 'group' && y > 0.25 && y < 0.75 ? 'inside' : y < 0.5 ? 'above' : 'below'
+    const flags = {
+      copy: copy.current || e.altKey,
+      solo: e.shiftKey,
+      detach: e.shiftKey,
+      attach: !e.shiftKey && (e.ctrlKey || e.metaKey),
+    }
+    let base: string | undefined
     let valid = true,
       hint: TextKey | undefined
     try {
-      const result = plan(doc, selected, { kind: 'drop', target: l.id, where }, drag.current)
+      const result = plan(
+        doc,
+        selected,
+        { kind: 'drop', target: l.id, where, ...flags },
+        drag.current,
+        true,
+      )
+      const moved = result?.after.layers.find((n) =>
+        flags.copy ? result.after.selected.includes(n.id) : drag.current.includes(n.id),
+      )
+      base = moved?.clip?.base
       if (result && doc.layers.some((v) => v.clip)) {
         const impact = clipImpact(doc.layers, result.after.layers)
         hint = impact.released
@@ -367,8 +396,10 @@ export function LayerList({ tab, menu, screen }: Props) {
     } catch {
       valid = false
     }
-    e.dataTransfer.dropEffect = valid ? 'move' : 'none'
-    mark({ id: l.id, where, valid, hint: valid ? hint : 'clipInvalid' })
+    if (base && !tree.get(drag.current[0]!).clip) hint = 'cxAttach'
+    if (flags.copy) hint = 'cxCopy'
+    e.dataTransfer.dropEffect = valid ? (flags.copy ? 'copy' : 'move') : 'none'
+    mark({ id: l.id, where, valid, base, ...flags, hint: valid ? hint : 'clipInvalid' })
   }
   function select(id: string, add = false, range = false) {
     const ids = rangeSelection(
@@ -471,12 +502,7 @@ export function LayerList({ tab, menu, screen }: Props) {
           const linked = links.get(id),
             paused = linked && (!linked.enabled || tab.independent?.includes(linked.id))
           const border = baseBelow(tree, l)
-          const canClip =
-            border &&
-            border.composition !== 'passThrough' &&
-            l.composition !== 'passThrough' &&
-            tree.allowed(l) &&
-            !tab.pending
+          const canClip = border && tree.allowed(l) && !tab.pending
           const relation = l.clip ? tree.get(l.clip.base) : undefined,
             chain = chains.byBase.get(id)
           const visible = tab.solo ? screen.layers.find((n) => n.id === id)!.visible : l.visible
@@ -489,6 +515,12 @@ export function LayerList({ tab, menu, screen }: Props) {
                     ? 'related'
                     : undefined
                 }
+                data-stack-active={
+                  (related && (id === related || relation?.id === related)) ||
+                  drop?.base === id ||
+                  undefined
+                }
+                onMouseEnter={() => light(relation?.id ?? (chain ? id : ''))}
                 data-clip={relation ? 'member' : chain ? 'base' : undefined}
                 data-only={only ? (only.set.has(id) ? 'inside' : 'outside') : undefined}
                 data-id={id}
@@ -508,7 +540,10 @@ export function LayerList({ tab, menu, screen }: Props) {
                   const next = e.altKey && e.clientY >= r.bottom - 8 ? id : ''
                   if (next !== edge) hover(next)
                 }}
-                onMouseLeave={() => hover('')}
+                onMouseLeave={() => {
+                  hover('')
+                  light('')
+                }}
                 onClickCapture={(e) => {
                   if (!e.altKey || e.clientY < e.currentTarget.getBoundingClientRect().bottom - 8)
                     return
@@ -519,14 +554,15 @@ export function LayerList({ tab, menu, screen }: Props) {
                     notice(t.badClip)
                     return
                   }
-                  if (l.clip && chains.chain(l).at(-1) !== l) notice(t.clipShift)
+                  if (l.clip && chains.chain(l).at(-1) !== l && !window.confirm(t.clipShift)) return
                   attempt(() => clip(tab, l.clip ? 'releaseClip' : 'createClip', [id]))
                 }}
                 draggable={!filtering}
                 onDragStart={(e) => {
                   if (!selected.includes(id)) select(id)
                   drag.current = selected.includes(id) ? selected : [id]
-                  e.dataTransfer.effectAllowed = 'move'
+                  copy.current = e.altKey
+                  e.dataTransfer.effectAllowed = 'copyMove'
                   e.dataTransfer.setData('application/x-bara-layer', id)
                 }}
                 onDragOver={(e) => {
@@ -540,7 +576,18 @@ export function LayerList({ tab, menu, screen }: Props) {
                   if (vectorDrop(e, l, true) || dragging(e, id, true)) return
                   e.preventDefault()
                   if (drop?.valid && drop.id === id && drag.current.length && !filtering) {
-                    perform({ kind: 'drop', target: id, where: drop.where }, drag.current)
+                    perform(
+                      {
+                        kind: 'drop',
+                        target: id,
+                        where: drop.where,
+                        copy: drop.copy,
+                        solo: drop.solo,
+                        attach: drop.attach,
+                        detach: drop.detach,
+                      },
+                      drag.current,
+                    )
                     if (drop.hint === 'clipBreak' || drop.hint === 'clipSwitch')
                       notice(t[drop.hint])
                     if (drop.where === 'inside') fold(collapsed.filter((n) => n !== id))

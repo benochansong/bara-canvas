@@ -1,3 +1,4 @@
+import { contentBox, placement, type Placement } from './clipped'
 import { align } from '../../stores/alignment'
 import { physicalToDocument } from '../precision/math'
 import { objects, plain } from '../alignment/bounds'
@@ -89,6 +90,8 @@ function defaults(): z.infer<typeof prefs> {
   }
 }
 export type Session = {
+  clipEdit?: boolean
+  outside?: boolean
   delta?: Matrix
   id: string
   source: Tab
@@ -229,14 +232,21 @@ export function apply(s = move().active, gesture?: string) {
     const tree = new LayerTree(s.source.doc.layers)
     const direct = new Set(tree.roots(s.source.selected).flatMap((r) => tree.branch(r)))
     const command = new Command(
-      s.action !== 'duplicateMove' &&
-        targets(s.source, s.free || s.action !== 'moveLayer').leaves.some((l) => !direct.has(l))
-        ? s.action === 'moveLayer'
-          ? 'moveLinked'
-          : 'transformLinked'
-        : s.free
-          ? 'freeTransform'
-          : s.action,
+      s.clipEdit
+        ? s.action === 'cxFit' ||
+          s.action === 'cxFill' ||
+          s.action === 'cxCenter' ||
+          s.action === 'cxReset'
+          ? s.action
+          : 'cxEdit'
+        : s.action !== 'duplicateMove' &&
+            targets(s.source, s.free || s.action !== 'moveLayer').leaves.some((l) => !direct.has(l))
+          ? s.action === 'moveLayer'
+            ? 'moveLinked'
+            : 'transformLinked'
+          : s.free
+            ? 'freeTransform'
+            : s.action,
       s.source,
       s.draft,
       [],
@@ -254,9 +264,35 @@ export function requestNext(next: () => void) {
   }
   next()
 }
+export function clipTransform(t: Tab, op?: Placement) {
+  const current = move().active
+  guard(
+    t.selected.length === 1 &&
+      (!current || (current.clipEdit && current.source.session === t.session)),
+  )
+  const s: Session = current ?? { ...begin(t), clipEdit: true }
+  if (!op) {
+    workspace().selectTool('move')
+    workspace().patch(t.session, (v) => ({ ...v, clipPreview: undefined }))
+    change({ active: s, problem: undefined })
+    return
+  }
+  const { leaves } = targets(s.draft, true)
+  const next = preview(
+    s,
+    placement(s.quad, contentBox(s.draft.doc), op, leaves.length === 1 ? leaves[0] : undefined),
+    op,
+  )
+  if (current) change({ active: next, problem: undefined })
+  else apply(next)
+}
 export function resetSession() {
   const s = move().active
-  if (s) change({ active: begin(s.source, true, s.mode), problem: undefined })
+  if (s)
+    change({
+      active: { ...begin(s.source, true, s.mode), clipEdit: s.clipEdit, outside: s.outside },
+      problem: undefined,
+    })
 }
 export function runPreset(op: (typeof presets)[number]) {
   safe(() => {
@@ -356,6 +392,10 @@ export function moveKey(e: KeyboardEvent) {
     s = move().active
   if (!t || move().dragging) return false
   const prefs = move().settings
+  if (s?.clipEdit && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+    cancel()
+    return true
+  }
   if (s && (e.key === 'Escape' || e.key === 'Enter')) {
     safe(() => (e.key === 'Escape' ? cancel() : apply()))
     return true

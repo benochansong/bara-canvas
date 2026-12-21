@@ -15,6 +15,7 @@ import {
   useVector,
   vectorTarget,
 } from '../../services/vectorEditor'
+import { previewChain } from '../../services/relationships'
 import { makeSelection } from '../../services/vectorJobs'
 export function Mini({
   tab,
@@ -147,6 +148,16 @@ export function VectorThumb({ tab, l }: { tab: Tab; l: Layer }) {
         }}
         onClick={(e) => {
           e.stopPropagation()
+          if (e.altKey && !e.ctrlKey && !e.metaKey) {
+            if (tab.doc.activeLayerId !== l.id) useWorkspace.getState().selectLayer(l.id)
+            previewChain(
+              getTab()!,
+              tab.clipPreview?.mode === 'cxVectorView' && tab.clipPreview.id === l.id
+                ? undefined
+                : 'cxVectorView',
+            )
+            return
+          }
           const dest = select()
           if (e.shiftKey) properties(dest, { enabled: !v.enabled }, 'vxEnable')
           else if (e.ctrlKey || e.metaKey) makeSelection(dest, true)

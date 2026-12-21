@@ -32,7 +32,8 @@ export function useKeys(
         e.isComposing ||
         (e.altKey && !e.metaKey && !e.ctrlKey) ||
         (e.target instanceof HTMLElement &&
-          e.target.closest('input, textarea, select, [contenteditable]'))
+          e.target.closest('input, textarea, select, [contenteditable]') &&
+          !(move().active?.clipEdit && e.target.matches('.cx-edit input[type=checkbox]')))
       )
         return
       if (layoutGesture || e.defaultPrevented) return

@@ -2,7 +2,7 @@ import { duplicateVector } from '../../engines/vector/model'
 import { messages } from '../../i18n'
 import { copyStyle } from '../../engines/styles/model'
 import { copyLinks, trimLinks } from './links'
-import { reconcileClips, Chains } from './clipping'
+import { setClip, reconcileClips, Chains } from './clipping'
 import { cloneEffects } from './effects'
 import type { RasterDocument } from '../document/model'
 import { layerDefaults, type Layer, type Lock } from './model'
@@ -21,7 +21,15 @@ export type Edit =
   | { kind: 'attributes'; values: Attributes; includeChildren?: boolean }
   | { kind: 'lock'; key: Lock; value: boolean }
   | { kind: 'duplicateLayer' | 'deleteLayer' | 'groupLayers' | 'ungroup' | Move }
-  | { kind: 'drop'; target: string; where: Destination }
+  | {
+      kind: 'drop'
+      target: string
+      where: Destination
+      copy?: boolean
+      solo?: boolean
+      attach?: boolean
+      detach?: boolean
+    }
 export interface Stack {
   links?: RasterDocument['links']
   layers: Layer[]
@@ -78,12 +86,7 @@ function attributes(l: Layer, v: Attributes): Layer {
   if (patch.fillOpacity !== undefined)
     requireLayer(patch.fillOpacity >= 0 && patch.fillOpacity <= 1)
   if (l.composition === 'passThrough')
-    requireLayer(
-      (patch.opacity ?? 1) === 1 &&
-        (patch.fillOpacity ?? 1) === 1 &&
-        (patch.blendMode ?? 'normal') === 'normal',
-      'passLimit',
-    )
+    requireLayer((patch.blendMode ?? 'normal') === 'normal', 'passLimit')
   if (patch.blendMode !== undefined) requireLayer(modes.includes(patch.blendMode))
   const keys = Object.keys(patch) as (keyof Attributes)[]
   if (keys.every((k) => patch[k] === l[k])) return l
@@ -96,7 +99,13 @@ function attributes(l: Layer, v: Attributes): Layer {
       (patch.opacity !== undefined || patch.fillOpacity !== undefined ? 1 : 0),
   }
 }
-export function plan(doc: RasterDocument, selected: string[], edit: Edit, ids = selected) {
+export function plan(
+  doc: RasterDocument,
+  selected: string[],
+  edit: Edit,
+  ids = selected,
+  previewOnly = false,
+): StackCommand | undefined {
   const tree = new LayerTree(doc.layers),
     active = tree.get(doc.activeLayerId),
     roots = tree.roots(ids)
@@ -107,6 +116,26 @@ export function plan(doc: RasterDocument, selected: string[], edit: Edit, ids = 
     ids.length === doc.layers.length
   )
     roots.splice(0, roots.length, ...doc.layers)
+  const ordering = ['moveUp', 'moveDown', 'back', 'front', 'drop'].includes(edit.kind)
+  if (ordering && !(edit.kind === 'drop' && edit.solo)) {
+    const chains = new Chains(tree)
+    const expanded = tree.roots(
+      roots.flatMap((l) => [l, ...(chains.byBase.get(l.id) ?? [])].map((v) => v.id)),
+    )
+    roots.splice(0, roots.length, ...expanded)
+  }
+  if (edit.kind === 'drop' && edit.copy) {
+    const copy = plan(
+      doc,
+      selected,
+      { kind: 'duplicateLayer' },
+      roots.map((l) => l.id),
+      previewOnly,
+    )
+    requireLayer(copy, 'badClip')
+    const next = plan({ ...doc, ...copy.after }, copy.after.selected, { ...edit, copy: false })
+    return { ...copy, after: next?.after ?? copy.after }
+  }
   const chosen = new Set(roots)
   const complete = (
     layers: Layer[],
@@ -188,7 +217,22 @@ export function plan(doc: RasterDocument, selected: string[], edit: Edit, ids = 
               }
             : {}),
           ...(item.vectorMask ? { vectorMask: duplicateVector(item.vectorMask) } : {}),
-          ...(item.pasteMask ? { pasteMask: { ...item.pasteMask, id: crypto.randomUUID() } } : {}),
+          ...(item.pasteMask
+            ? {
+                pasteMask: {
+                  ...item.pasteMask,
+                  id: crypto.randomUUID(),
+                  ...(!previewOnly && item.pasteMask.pixels
+                    ? {
+                        pixels: {
+                          ...structuredClone(item.pasteMask.pixels),
+                          id: crypto.randomUUID(),
+                        },
+                      }
+                    : {}),
+                },
+              }
+            : {}),
           ...(item.style ? { style: copyStyle(item.style) } : {}),
           ...(item.effects ? { effects: cloneEffects(item.effects) } : {}),
           name: item === l ? name : item.name,
@@ -247,14 +291,31 @@ export function plan(doc: RasterDocument, selected: string[], edit: Edit, ids = 
         ? kept.indexOf(tree.branch(target)[0]!)
         : kept.indexOf(target) + (inside ? 0 : 1)
     requireLayer(index >= 0)
+    const below = kept
+      .slice(0, index)
+      .reverse()
+      .find((l) => l.parentId === parentId)
+    const upper = kept.slice(index).find((l) => l.parentId === parentId)
+    const attach = !edit.detach && (edit.attach || (upper?.clip && !edit.solo))
+    if (edit.attach) requireLayer(below, 'badClip')
+    const destination = below?.clip?.base ?? below?.id
+    const isStack = roots.some((l) => l.clip && chosen.has(tree.get(l.clip.base)))
+    requireLayer(!isStack || !attach, 'badClip')
     kept.splice(
       index,
       0,
-      ...moving.map((l) =>
-        chosen.has(l) && l.parentId !== parentId ? { ...l, parentId, modifiedAt: now } : l,
-      ),
+      ...moving.map((l) => {
+        if (!chosen.has(l)) return l
+        const next = l.parentId === parentId ? l : { ...l, parentId, modifiedAt: now }
+        return edit.detach && !isStack ? setClip(next) : attach ? setClip(next, destination) : next
+      }),
     )
-    return complete(reconcileClips(kept, new Set(ids)), selected, edit.kind, active.id)
+    return complete(
+      reconcileClips(kept, new Set(roots.map((l) => l.id))),
+      selected,
+      edit.kind,
+      active.id,
+    )
   }
   const parent = roots[0]!.parentId,
     siblings = tree.list(parent)
@@ -280,16 +341,35 @@ export function plan(doc: RasterDocument, selected: string[], edit: Edit, ids = 
     const rest = sorted.filter((l) => !chosen.has(l))
     sorted.splice(0, sorted.length, ...(up ? [...rest, ...roots] : [...roots, ...rest]))
   } else {
-    if (up) sorted.reverse()
-    for (let i = 1; i < sorted.length; i++) {
-      const a = sorted[i - 1]!,
-        b = sorted[i]!
-      if (!chosen.has(a) && chosen.has(b)) {
-        sorted[i - 1] = b
-        sorted[i] = a
+    // Cross an adjacent stack atomically when moving a base or a plain row.
+    if (roots.every((l) => !l.clip || chosen.has(tree.get(l.clip.base)))) {
+      const units: Layer[][] = []
+      for (const l of sorted)
+        if (l.clip) units.at(-1)!.push(l)
+        else units.push([l])
+      if (up) units.reverse()
+      for (let i = 1; i < units.length; i++) {
+        const a = units[i - 1]!,
+          b = units[i]!
+        if (!chosen.has(a[0]!) && chosen.has(b[0]!)) {
+          units[i - 1] = b
+          units[i] = a
+        }
       }
+      if (up) units.reverse()
+      sorted.splice(0, sorted.length, ...units.flat())
+    } else {
+      if (up) sorted.reverse()
+      for (let i = 1; i < sorted.length; i++) {
+        const a = sorted[i - 1]!,
+          b = sorted[i]!
+        if (!chosen.has(a) && chosen.has(b)) {
+          sorted[i - 1] = b
+          sorted[i] = a
+        }
+      }
+      if (up) sorted.reverse()
     }
-    if (up) sorted.reverse()
   }
   const result = doc.layers.slice(),
     block = sorted.flatMap((l) => tree.branch(l))

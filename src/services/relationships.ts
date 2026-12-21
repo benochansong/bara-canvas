@@ -1,3 +1,4 @@
+import { plan } from '../core/layer/operations'
 import { active } from '../engines/blend/settings'
 import { current, useWorkspace, type Tab } from '../stores/workspace'
 import { Command, type Action } from '../core/commands/layers'
@@ -50,14 +51,41 @@ export function previewChain(tab: Tab, mode?: ClipMode) {
     clipPreview: mode ? { mode, id: tab.doc.activeLayerId } : undefined,
   }))
 }
-export type ChainRange = 'baseBounds' | 'documentBounds' | 'trimBounds'
-export async function bakeChain(tab: Tab, range: ChainRange) {
+export function stackAction(tab: Tab, action: 'cxDuplicate' | 'cxConvert') {
   const tree = new LayerTree(tab.doc.layers)
-  const chain = new Chains(tree).chain(tree.get(tab.doc.activeLayerId))
-  const base = chain[0]!,
-    top = chain.at(-1)!
+  const ids = new Chains(tree).chain(tree.get(tab.doc.activeLayerId)).map((l) => l.id)
+  requireLayer(ids.length > 1 && !tab.pending, 'badClip')
+  const result = plan(
+    tab.doc,
+    tab.selected,
+    { kind: action === 'cxDuplicate' ? 'duplicateLayer' : 'groupLayers' },
+    ids,
+  )
+  requireLayer(result, 'badClip')
+  const { layers, links, activeLayerId, selected } = result.after
   requireLayer(
-    chain.length > 1 && tree.visible(base) && base.blendMode === 'normal' && !active(base.blending),
+    useWorkspace
+      .getState()
+      .record(
+        tab.session,
+        new Command(action, tab, { doc: { ...tab.doc, layers, links, activeLayerId }, selected }),
+      ),
+    'historyError',
+  )
+}
+export type ChainRange = 'baseBounds' | 'documentBounds' | 'trimBounds'
+export async function bakeChain(tab: Tab, range: ChainRange, groupOnly = false) {
+  const tree = new LayerTree(tab.doc.layers)
+  const item = tree.get(tab.doc.activeLayerId),
+    stack = new Chains(tree).chain(item),
+    chain = groupOnly ? [item] : stack
+  const base = chain[0]!,
+    top = stack.at(-1)!
+  requireLayer(
+    tree.visible(base) &&
+      (groupOnly
+        ? base.type === 'group' && !!(base.pasteMask || base.vectorMask)
+        : chain.length > 1 && base.blendMode === 'normal' && !active(base.blending)),
     'partialClip',
   )
   requireLayer(
@@ -72,7 +100,22 @@ export async function bakeChain(tab: Tab, range: ChainRange) {
   try {
     startWork(tab, token)
     const layers = chain.flatMap((l) =>
-      tree.branch(l).map((v) => (v === l ? { ...v, parentId: null } : v)),
+      tree.branch(l).map((v) =>
+        v === l
+          ? {
+              ...v,
+              parentId: null,
+              ...(groupOnly
+                ? {
+                    clip: undefined,
+                    blendMode: 'normal' as const,
+                    blending: undefined,
+                    composition: 'isolated' as const,
+                  }
+                : {}),
+            }
+          : v,
+      ),
     )
     const source = { ...tab.doc, layers }
     let area = range === 'baseBounds' ? extent(tree.branch(base)) : bounds(tab.doc)
@@ -92,6 +135,7 @@ export async function bakeChain(tab: Tab, range: ChainRange) {
     id = resources.add(await createImageBitmap(canvas))
     const result: Layer = {
       ...layerDefaults(base.name.slice(0, 230) + ' · Raster', area.width, area.height),
+      visible: !groupOnly,
       x: area.x,
       y: area.y,
       type: 'raster',
@@ -100,7 +144,7 @@ export async function bakeChain(tab: Tab, range: ChainRange) {
     }
     const updated = tab.doc.layers.slice()
     updated.splice(updated.indexOf(top) + 1, 0, result)
-    const command = new Command('rasterChain', tab, {
+    const command = new Command(groupOnly ? 'cxOutput' : 'rasterChain', tab, {
       doc: { ...tab.doc, layers: updated, activeLayerId: result.id },
       selected: [result.id],
     })

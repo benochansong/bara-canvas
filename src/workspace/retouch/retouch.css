@@ -1,0 +1,86 @@
+.rt-panel .cl-row button {
+  flex: 1 1 auto;
+  overflow-wrap: anywhere;
+}
+.rt-panel .cl-row input {
+  width: 100%;
+  min-width: 0;
+}
+.rt-panel label {
+  flex-wrap: wrap;
+}
+.rt-panel > select {
+  width: 100%;
+}
+.rt-panel .cl-caption {
+  border-top: 1px solid var(--border);
+  padding-top: 9px;
+}
+.rt-panel .rt-grid div {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.rt-panel .rt-chart {
+  display: block;
+  width: 100%;
+  background: #15181e;
+  border-radius: 4px;
+}
+.rt-screen {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  width: 100%;
+  height: 100%;
+}
+button.rt-divider {
+  position: absolute;
+  z-index: 8;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  touch-action: none;
+}
+button.rt-divider.vertical {
+  top: 0;
+  width: 12px;
+  height: 100%;
+  transform: translateX(-50%);
+  cursor: ew-resize;
+  background: linear-gradient(
+    to right,
+    transparent 4px,
+    #111 4px,
+    #fff 6px,
+    #fff 7px,
+    transparent 8px
+  );
+}
+button.rt-divider.horizontal {
+  left: 0;
+  height: 12px;
+  width: 100%;
+  transform: translateY(-50%);
+  cursor: ns-resize;
+  background: linear-gradient(transparent 4px, #111 4px, #fff 6px, #fff 7px, transparent 8px);
+}
+.rt-bar .cl-scroll > label:nth-last-of-type(n) {
+  display: flex;
+}
+.rt-bar .cl-scroll > label:has(select) {
+  max-width: 154px;
+}
+.rt-bar .cl-scroll label select {
+  max-width: 100%;
+}
+@media (max-width: 1430px) {
+  .rt-bar button span {
+    display: none;
+  }
+  .rt-bar .cl-scroll {
+    gap: 5px;
+  }
+}

@@ -108,7 +108,9 @@ export async function activate(b: Brush, close = true) {
     modify(b.settings, b.tool)
     configure(b.dynamics, b.tool)
     if (
-      !['stamp', 'healing', 'spotHealing'].includes(useWorkspace.getState().tool) ||
+      !['stamp', 'healing', 'spotHealing', 'rtDodge', 'rtBurn', 'rtSponge'].includes(
+        useWorkspace.getState().tool,
+      ) ||
       b.tool !== 'brush'
     )
       useWorkspace.getState().selectTool('brush')

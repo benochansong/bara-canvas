@@ -19,6 +19,16 @@ export interface Reversible<T> {
   dispose(): void
 }
 export type Action =
+  | 'rtDodgeStroke'
+  | 'rtBurnStroke'
+  | 'rtDesaturate'
+  | 'rtSaturate'
+  | 'rtVibrance'
+  | 'rtCreate'
+  | 'rtLocal'
+  | 'rtMaskErase'
+  | 'rtEdit'
+  | 'rtChange'
   | 'ptSourceAction'
   | 'ptDestAction'
   | 'ptTransformAction'
@@ -369,6 +379,16 @@ export const registry = {
   smRemoveMask: 'smRemoveMask',
   smNew: 'smNew',
   smNewMask: 'smNewMask',
+  rtDodgeStroke: 'rtDodgeStroke',
+  rtBurnStroke: 'rtBurnStroke',
+  rtDesaturate: 'rtDesaturate',
+  rtSaturate: 'rtSaturate',
+  rtVibrance: 'rtVibrance',
+  rtCreate: 'rtCreate',
+  rtLocal: 'rtLocal',
+  rtMaskErase: 'rtMaskErase',
+  rtEdit: 'rtEdit',
+  rtChange: 'rtChange',
   ptSourceAction: 'ptSourceAction',
   ptDestAction: 'ptDestAction',
   ptTransformAction: 'ptTransformAction',

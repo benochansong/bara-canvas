@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.8.0-alpha · PHASE 038
+
+- Added Dodge, Burn and Sponge with smooth tonal weighting, pressure control, linear-light exposure, adaptive saturation and protected color samples.
+- Added editable local adjustment masks and procedural neutral gray layers, saved under the localRetouchV1 feature flag.
+- Added retouch presets, split views, histogram, new clipping warnings and bilingual controls. See the [Phase 038 report](docs/PHASE_038_REPORT.md).
+
 ## 3.7.0-alpha · PHASE 037
 
 - Added Source and Destination patches with selection operations, transforms, sampling and interactive previews in the healing group.

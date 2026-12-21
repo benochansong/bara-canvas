@@ -1,4 +1,4 @@
-# BARA CANVAS 3.7.0-alpha · Known limitations
+# BARA CANVAS 3.8.0-alpha · Known limitations
 
 - **Persistence**. Download confirmation requires a manual disk check. Recent entries may require reselecting the file. Browser profile, origin, quota, permissions and private mode affect local backups. Last unsaved edits, undo stacks and session snapshots may be lost on reload. Save a separate .bcanvas before closing.
 - **Compatibility**. Desktop localhost or HTTPS is required for the complete workflow. Browser chrome can intercept shortcuts. Access to clipboard, fullscreen and direct file writes varies. Use menus, file input and downloads. Windows Playwright WebKit coverage does not establish Safari compatibility.
@@ -130,3 +130,9 @@ Healing uses local RGB/8 samples. A whole translated source footprint must fit f
 ## PHASE 037
 
 Patch and Fill use local RGB/8 exemplars. Missing faces, text, geometry and random details cannot be inferred reliably. The padded output box is limited to 1.8 million pixels and the sample rectangle to 4.5 million. Large full-canvas sampling and distant custom samples can exceed the limit. Use a smaller area or radius. Patch search needs opaque source pixels. The relative match score can overestimate flat or repetitive regions. Green indicates possible samples before candidate footprint checks. Separate layers skip translucent backdrops while transparency protection is enabled. The preview uses source-over composition and may differ on transformed layers, masks, blend effects or non-opaque stacks. The brush overlay and preview surfaces are resolution limited. Large captures, the local fallback and tile commits can briefly block input. See the [validation report](PHASE_037_REPORT.md).
+
+## Local retouch in 3.8
+
+The editor works in 8-bit sRGB. It has no separate ICC, wide-gamut or HDR retouch pipeline. Protected colors use hue, chroma and brightness samples. There is no face detection or reconstruction of detail lost to clipping. RGB/alpha readback and premultiplication may round translucent colors. Retouch operations preserve alpha.
+
+Adjustments act on the composite below the layer within its rendering group. A standalone adjustment has no independent image. Use the composite for export. Neutral gray is evaluated procedurally with Soft Light or Overlay. Additional layer effects, other gray blend modes and arbitrary clipping chains on adjustment layers have no dedicated support. Use separate layers for different settings. Save editable adjustments in .bcanvas with localRetouchV1 support. Large tips may take several seconds. Comparison and histogram previews may use reduced-resolution sampling. Physical pen hardware and calibrated photo fidelity were not tested.

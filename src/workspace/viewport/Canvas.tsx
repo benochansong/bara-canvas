@@ -1,3 +1,4 @@
+import { isRetouch } from '../../engines/retouch/model'
 import { usePaintPreview } from '../../services/brush'
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { RasterDocument } from '../../core/document/model'
@@ -147,6 +148,7 @@ export function Canvas({ session, doc: base, view, layer, navigatorView, live }:
                   tool === 'stamp' ||
                   tool === 'healing' ||
                   tool === 'spotHealing' ||
+                  isRetouch(tool) ||
                   tool === 'patchTool'
                 ? 'paint-canvas'
                 : tool === 'quick' || tool === 'wand' || tool === 'lasso' || tool === 'marquee'
@@ -168,6 +170,7 @@ export function Canvas({ session, doc: base, view, layer, navigatorView, live }:
               tool === 'stamp' ||
               tool === 'healing' ||
               tool === 'spotHealing' ||
+              isRetouch(tool) ||
               tool === 'patchTool' ||
               tool === 'quick' ||
               tool === 'wand' ||

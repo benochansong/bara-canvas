@@ -16,6 +16,7 @@ export const panelIds = [
   'clPanel',
   'hlPanel',
   'ptPanel',
+  'rtPanel',
 ] as const
 export type PanelId = (typeof panelIds)[number]
 export const sides = ['left', 'right', 'top', 'bottom'] as const

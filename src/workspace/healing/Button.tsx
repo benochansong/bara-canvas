@@ -1,19 +1,38 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Bandage, WandSparkles, Blend } from 'lucide-react'
+import { Bandage, WandSparkles, Blend, SunMedium, Moon, Droplets } from 'lucide-react'
 import { useText } from '../../i18n'
 import { useWorkspace } from '../../stores/workspace'
-import { healingTool, type Tool } from '../../stores/healing'
+import { healingTool } from '../../stores/healing'
+import { isRetouch, tools } from '../../engines/retouch/model'
+import { useRetouch } from '../../stores/retouch'
+const healing = ['healing', 'spotHealing', 'patchTool'] as const
+const icons = {
+  healing: Bandage,
+  spotHealing: WandSparkles,
+  patchTool: Blend,
+  rtDodge: SunMedium,
+  rtBurn: Moon,
+  rtSponge: Droplets,
+}
+type Key = keyof typeof icons
 import { requestEdit, selectEditorTool } from '../../engines/image/controller'
-export function HealingButton({ binding }: { binding?: string }) {
+export function HealingButton({
+  binding,
+  retouch = false,
+}: {
+  binding?: string
+  retouch?: boolean
+}) {
   const t = useText(),
     tool = useWorkspace((s) => s.tool),
-    active = healingTool(tool) || tool === 'patchTool'
+    lastRT = useRetouch((s) => s.last),
+    active = retouch ? isRetouch(tool) : healingTool(tool) || tool === 'patchTool'
   const [menu, open] = useState<{ top: number; left: number }>()
-  const [last, remember] = useState<Tool | 'patchTool'>('healing')
-  const selected = active ? tool : last
-  const Icon = selected === 'healing' ? Bandage : selected === 'patchTool' ? Blend : WandSparkles
-  function choose(k: Tool | 'patchTool') {
+  const [last, remember] = useState<Key>('healing')
+  const selected = active ? (tool as Key) : retouch ? lastRT : last
+  const Icon = icons[selected]
+  function choose(k: Key) {
     remember(k)
     open(undefined)
     requestEdit(() => selectEditorTool(k))
@@ -37,7 +56,12 @@ export function HealingButton({ binding }: { binding?: string }) {
       <button
         className="dr-button"
         aria-pressed={active}
-        title={t[selected] + ' · ' + (binding ?? 'J') + ' · Shift+J'}
+        title={
+          t[selected] +
+          ' · ' +
+          (binding ?? (retouch ? 'O' : 'J')) +
+          (retouch ? ' · Shift+O' : ' · Shift+J')
+        }
         aria-label={t[selected]}
         onClick={(e) => (active ? show(e.currentTarget) : choose(selected))}
         onContextMenu={(e) => {
@@ -54,18 +78,15 @@ export function HealingButton({ binding }: { binding?: string }) {
             style={{ position: 'fixed', ...menu }}
             onPointerDown={(e) => e.stopPropagation()}
           >
-            <button onClick={() => choose('healing')}>
-              <Bandage />
-              {t.healing}
-            </button>
-            <button onClick={() => choose('spotHealing')}>
-              <WandSparkles />
-              {t.spotHealing}
-            </button>
-            <button onClick={() => choose('patchTool')}>
-              <Blend />
-              {t.patchTool}
-            </button>
+            {(retouch ? tools : healing).map((k) => {
+              const Glyph = icons[k]
+              return (
+                <button key={k} onClick={() => choose(k)}>
+                  <Glyph />
+                  {t[k]}
+                </button>
+              )
+            })}
           </div>,
           document.body,
         )}

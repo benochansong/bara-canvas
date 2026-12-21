@@ -1,3 +1,4 @@
+import type { RetouchPlan } from './retouch'
 import { clone as cloning, change as changeClone } from '../stores/clone'
 import type { ClonePlan } from './clone'
 import { style, strokeOptions } from '../stores/library'
@@ -51,7 +52,8 @@ export function reason(t: Tab, mask = onMask(t)) {
   const l = layer(t),
     tree = new LayerTree(t.doc.layers)
   if (!tree.visible(l) || (t.solo && t.solo !== l.id)) return 'brHidden'
-  if (!mask && (l.smart || l.type === 'group' || l.type === 'background')) return 'brRaster'
+  if (!mask && (l.retouch || l.smart || l.type === 'group' || l.type === 'background'))
+    return 'brRaster'
   if (!tree.allowed(l, 'pixels')) return 'brLocked'
   if (!mask && eraseTool(activeTool()) && !tree.allowed(l, 'alpha')) return 'drLocked'
   if (mask && !l.pasteMask && (profile().target !== 'drCreate' || profile().restore))
@@ -74,12 +76,19 @@ function maskReader(m: Mask, inverted: boolean) {
 }
 type Preview = { session: string; source: RasterDocument; doc: RasterDocument; cancel: () => void }
 export const usePaintPreview = create<{ frame?: Preview }>(() => ({}))
-export function begin(t: Tab, straight = false, p?: Point, region?: Mask, clone?: ClonePlan) {
-  const dest = clone?.target ?? t
-  const tool = clone ? 'brush' : activeTool(),
-    o = clone?.settings ?? profile()
+export function begin(
+  t: Tab,
+  straight = false,
+  p?: Point,
+  region?: Mask,
+  clone?: ClonePlan,
+  rt?: RetouchPlan,
+) {
+  const dest = clone?.target ?? rt?.target ?? t
+  const tool = clone || rt ? 'brush' : activeTool(),
+    o = clone?.settings ?? rt?.settings ?? profile()
   if (tool === 'magicEraser' && !region) throw Error('selEmpty')
-  const mask = clone?.mask ?? onMask(t),
+  const mask = clone?.mask ?? rt?.mask ?? onMask(t),
     error = reason(dest, mask)
   if (!valid(t) || error) throw Error(error ?? 'smartStale')
   const source = dest.doc,
@@ -92,7 +101,7 @@ export function begin(t: Tab, straight = false, p?: Point, region?: Mask, clone?
     : undefined
   const read = (box: import('../core/types/geometry').Bounds) =>
     sample(source, { ...initial, source: 'mgLayer', effects: false }, box, 1)
-  let color = clone ? { hex: '#000000', alpha: 100 } : ink(),
+  let color = rt?.ink ?? (clone ? { hex: '#000000', alpha: 100 } : ink()),
     autoErase = false
   if (
     tool === 'pencil' &&
@@ -120,7 +129,9 @@ export function begin(t: Tab, straight = false, p?: Point, region?: Mask, clone?
       width: m?.width ?? l.width,
       height: m?.height ?? l.height,
       doc: source,
-      style: clone ? clone.style : region ? undefined : style(tool),
+      compose: rt?.compose,
+      pressureAmount: rt?.pressure,
+      style: rt ? rt.style : clone ? clone.style : region ? undefined : style(tool),
       clone: clone?.paint,
       dynamics: region ? undefined : strokeOptions(snapshot(t.view.zoom, straight, tool)),
       caps: capabilities,
@@ -148,11 +159,13 @@ export function begin(t: Tab, straight = false, p?: Point, region?: Mask, clone?
       active?.doc === t.doc &&
       active.selected.length === 1 &&
       activeTool() === tool &&
-      (clone
-        ? clone.compatible()
-        : useWorkspace.getState().tool !== 'stamp' &&
-          onMask(active) === mask &&
-          profile().target === o.target)
+      (rt
+        ? rt.compatible()
+        : clone
+          ? clone.compatible()
+          : useWorkspace.getState().tool !== 'stamp' &&
+            onMask(active) === mask &&
+            profile().target === o.target)
     )
   }
   function cancel() {
@@ -210,13 +223,15 @@ export function begin(t: Tab, straight = false, p?: Point, region?: Mask, clone?
     try {
       publish(
         t,
-        clone
-          ? clone.label
-          : mask && !l.pasteMask
-            ? 'drCreate'
-            : mask && o.restore && eraseTool(tool)
-              ? 'drRestore'
-              : tool,
+        rt
+          ? rt.label
+          : clone
+            ? clone.label
+            : mask && !l.pasteMask
+              ? 'drCreate'
+              : mask && o.restore && eraseTool(tool)
+                ? 'drRestore'
+                : tool,
         next,
         dest.selected,
       )

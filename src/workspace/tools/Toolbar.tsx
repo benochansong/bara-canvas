@@ -20,6 +20,8 @@ import {
   Blend,
   Droplet,
   SunMedium,
+  Moon,
+  Droplets,
   PenTool,
   Type,
   Square,
@@ -39,6 +41,9 @@ export const tools = {
   quick: Paintbrush,
   brush: Paintbrush,
   stamp: Stamp,
+  rtDodge: SunMedium,
+  rtBurn: Moon,
+  rtSponge: Droplets,
   healing: Bandage,
   spotHealing: WandSparkles,
   patchTool: Bandage,
@@ -92,6 +97,8 @@ export function Toolbar() {
       {order.map((group, i) => (
         <div key={i}>
           {group.map(([key, Icon]) => {
+            if (key === 'dodge')
+              return <HealingButton retouch key={key} binding={bindings.rtDodge} />
             if (key === 'healing') return <HealingButton key={key} binding={bindings.healing} />
             if (key === 'object') return <GroupButton key={key} binding={bindings.wand} />
             if (key === 'lasso') return <LassoButton key={key} binding={bindings[key]} />

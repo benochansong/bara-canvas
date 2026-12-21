@@ -1,3 +1,4 @@
+import { applyRetouch } from '../retouch/render'
 import { applyMask, inDocument } from '../clipboard/mask'
 import { renderStyle } from '../styles/renderer'
 import { visibleStyle } from '../styles/model'
@@ -154,6 +155,7 @@ export function composite(
   }
   function draw(out: CanvasRenderingContext2D, l: Layer) {
     if (l !== single && !l.visible) return
+    if (l.retouch) return applyRetouch(out, l)
     if (visibleStyle(l.style)) {
       if (
         !sampling &&

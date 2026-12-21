@@ -17,6 +17,7 @@ const supported = [
   'layerStyleV1',
   'smartObjectV1',
   'layerMaskV1',
+  'localRetouchV1',
   'pasteMaskV1',
   'precisionV1',
   'selectionV1',
@@ -90,6 +91,7 @@ export function requiredFeatures(
     layers.some((l) => l.pasteMask && (l.type !== 'group' || l.pasteMask.enabled !== undefined))
   )
     features.push('layerMaskV1')
+  if (layers.some((l) => l.retouch)) features.push('localRetouchV1')
   if (layers.some((l) => l.pasteMask)) features.push('pasteMaskV1')
   if (marquee || layers.some((l) => l.pasteMask?.pixels)) features.push('selectionV1')
   if (previousAlpha) features.push('selectionOriginV1')

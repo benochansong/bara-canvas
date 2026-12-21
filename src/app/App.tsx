@@ -1,3 +1,4 @@
+import { isRetouch } from '../engines/retouch/model'
 import { Library as BrushLibrary } from '../workspace/library/Library'
 import { openLibrary } from '../stores/library'
 import { selectGroup, cycleGroup } from '../workspace/quick/Button'
@@ -587,7 +588,8 @@ export function App() {
                   {(state.tool === 'brush' ||
                     state.tool === 'stamp' ||
                     state.tool === 'healing' ||
-                    state.tool === 'spotHealing') &&
+                    state.tool === 'spotHealing' ||
+                    isRetouch(state.tool)) &&
                     !refining &&
                     !modifying &&
                     !rangeTab &&

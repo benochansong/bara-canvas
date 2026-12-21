@@ -1,3 +1,5 @@
+import { rt } from '../../stores/retouch'
+import { tools as rtTools } from '../../engines/retouch/model'
 import { group as drawGroup } from '../brush/Group'
 import { selectEditorTool } from '../../engines/image/controller'
 import { useEffect, useLayoutEffect } from 'react'
@@ -158,6 +160,12 @@ export function workspaceMenus() {
     }),
   )
   tools.push(
+    { key: 'rtDodge', shortcut: 'O', run: () => selectEditorTool(rt().last) },
+    {
+      key: 'rtCycle',
+      shortcut: 'Shift+O',
+      run: () => selectEditorTool(rtTools[(rtTools.indexOf(rt().last) + 1) % 3]!),
+    },
     { key: 'healing', shortcut: 'J', run: () => selectEditorTool('healing') },
     {
       key: 'hlCycle',

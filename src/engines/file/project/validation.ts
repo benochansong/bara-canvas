@@ -1,3 +1,4 @@
+import { retouchLayer } from '../../retouch/model'
 import { reader, selectionSchema } from '../../selection/persistence'
 import { precisionSchema } from '../../precision/model'
 import { maskSchema } from '../../clipboard/mask'
@@ -102,6 +103,7 @@ const base = {
   style: styleSchema.optional(),
   effects: stackSchema.optional(),
   pasteMask: maskSchema.optional(),
+  retouch: retouchLayer.optional(),
   clip: clipSchema.optional(),
   id,
   name,
@@ -288,7 +290,15 @@ export async function validate(files: Entries, limit: number) {
         normalized(matrix({ ...l, projection: undefined, ...s.position }), l)
     }
   }
-  for (const l of layers) layerRegistry[l.type].validate(l)
+  for (const l of layers) {
+    if (l.retouch)
+      check(
+        l.type === 'raster' &&
+          !l.resourceId &&
+          (!l.retouch.gray || l.retouch.settings.tool !== 'rtSponge'),
+      )
+    layerRegistry[l.type].validate(l)
+  }
   check(
     requiredFeatures(
       layers,

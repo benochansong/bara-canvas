@@ -1,3 +1,8 @@
+import { direction, type RetouchTool } from '../../engines/retouch/model'
+import { rt, updateRT, currentRT, configureRT } from '../../stores/retouch'
+import { prepareRT } from '../../services/retouch'
+import { RetouchOverlay } from '../retouch/Overlay'
+import { isRetouch } from '../../engines/retouch/model'
 import { healingTool, heal } from '../../stores/healing'
 import { beginHealing } from '../../services/healing'
 import { HealingOverlay } from '../healing/Overlay'
@@ -41,7 +46,9 @@ const active = () => {
 }
 function connect(cursor: HTMLDivElement) {
   const initialTool = workspace().tool,
-    healing = healingTool(initialTool)
+    healing = healingTool(initialTool),
+    retouch = isRetouch(initialTool)
+  let held: RetouchTool | undefined
   const stamping = initialTool === 'stamp' || initialTool === 'healing'
   const ghost = stamping ? preview(cursor.parentElement!) : undefined
   const canvas = cursor.parentElement!.querySelector('canvas')!
@@ -98,7 +105,7 @@ function connect(cursor: HTMLDivElement) {
   }
   function draw() {
     const t = getTab()
-    const pick = alt && !origin && !drag
+    const pick = (retouch ? rt().pick : alt) && !origin && !drag
     canvas.style.cursor = pick ? (stamping ? 'crosshair' : 'copy') : ''
     cursor.hidden = !event || !t || workspace().temporaryHand
     protection.hidden = true
@@ -194,11 +201,15 @@ function connect(cursor: HTMLDivElement) {
         ? stamping
           ? messages().clPoint
           : messages().eyedropper
-        : isMagic
-          ? '✦'
-          : tool === 'backgroundEraser' && s.protect
-            ? messages().drProtect
-            : ''
+        : retouch
+          ? rt().erase
+            ? messages().rtErase
+            : messages()[drag && held ? held : direction(initialTool, alt)]
+          : isMagic
+            ? '✦'
+            : tool === 'backgroundEraser' && s.protect
+              ? messages().drProtect
+              : ''
   }
   function release(id: number) {
     if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id)
@@ -237,7 +248,7 @@ function connect(cursor: HTMLDivElement) {
       }
       if (finishing) {
         drag = undefined
-        if (stroke.commit()) anchor = { target, p: last }
+        if (stroke.commit()) anchor = { target: retouch ? active() : target, p: last }
         if (options().tip) change({ tip: undefined })
         draw()
       }
@@ -298,7 +309,7 @@ function connect(cursor: HTMLDivElement) {
     } else if (e.button !== 0 && !eraser(e)) return
     else {
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
-      if (!alt && !healing && !stamping && eraser(e)) change({ tip: 'eraser' })
+      if (!retouch && !alt && !healing && !stamping && eraser(e)) change({ tip: 'eraser' })
       const p = coords(e),
         target = active()
       try {
@@ -307,7 +318,27 @@ function connect(cursor: HTMLDivElement) {
           warn(Error('hlDecide'))
           return
         }
-        if (alt) {
+        if (retouch && rt().pick) {
+          const rgba = sampleColor(
+            sample(
+              t.doc,
+              { ...initial, source: 'mgAll', effects: true },
+              sampleBox(t.doc, p, 1),
+              1,
+            ),
+            'cwWeighted',
+          )
+          if (rgba[3])
+            configureRT({
+              skin: true,
+              samples: [...currentRT().settings.samples, hex(rgba.slice(0, 3))].slice(-16),
+            })
+          updateRT({ pick: false })
+          draw()
+          return
+        }
+        if (retouch && rt().view === 'rtPair') return
+        if (alt && !retouch) {
           if (stamping) {
             define(t, p)
             anchor = undefined
@@ -341,11 +372,23 @@ function connect(cursor: HTMLDivElement) {
         }
         const from = e.shiftKey && anchor?.target === target ? anchor.p : undefined
         if (from) Object.assign(p, snapped(from, p, profile()))
+        const local = retouch ? prepareRT(t, alt) : undefined
+        if (retouch) {
+          if (!local) return
+          held = direction(initialTool, alt)
+        }
         const stroke = healing
           ? beginHealing(t, from ?? p, !!from, () => {
               anchor = { target, p }
             })
-          : begin(t, !!from, p, undefined, stamping ? prepare(t, from ?? p, !!from) : undefined)
+          : begin(
+              t,
+              !!from,
+              p,
+              undefined,
+              stamping ? prepare(t, from ?? p, !!from) : undefined,
+              local,
+            )
         drag = { id: e.pointerId, stroke, target, last: p, line: from, finishing: false }
         if (from) stroke.engine.path.add({ ...p, x: from.x, y: from.y })
         feed(p)
@@ -372,6 +415,7 @@ function connect(cursor: HTMLDivElement) {
       return
     event = e
     alt = e.altKey
+    if (retouch && rt().scope === 'rtLocalArea') updateRT({ cursor: coords(e) })
     if (origin) {
       adjust({
         size: clamp('size', origin.size + (e.clientX - origin.x) / getTab()!.view.zoom),
@@ -472,6 +516,11 @@ function connect(cursor: HTMLDivElement) {
     )
       return
     const mod = e.ctrlKey || e.metaKey
+    if (retouch && !drag && e.key === 'Escape') {
+      updateRT({ pick: false, view: 'rtAfter', hide: false, erase: false })
+      draw()
+      return
+    }
     if (healing && !drag && heal().cancel) {
       if (e.key === 'Enter' && heal().apply) heal().apply?.()
       else if (e.key === 'Escape' || (mod && ['KeyZ', 'KeyY', 'KeyS'].includes(e.code))) {
@@ -505,6 +554,11 @@ function connect(cursor: HTMLDivElement) {
       if (!e.repeat) update({ precise: !state().precise })
     } else if (e.code === 'KeyX' && !e.shiftKey) swap()
     else if (e.code === 'KeyD' && !e.shiftKey) blackWhite()
+    else if (retouch && !e.shiftKey && /^Digit[0-9]$/.test(e.code))
+      configureRT({
+        [initialTool === 'rtSponge' ? 'strength' : 'exposure']:
+          (Number(e.code.slice(-1)) || 10) * 10,
+      })
     else if (/^Digit[0-9]$/.test(e.code))
       adjust({ [e.shiftKey ? 'flow' : 'opacity']: (Number(e.code.slice(-1)) || 10) * 10 })
     else if (e.code === 'BracketLeft' || e.code === 'BracketRight') {
@@ -632,6 +686,7 @@ export function BrushOverlay() {
       </div>
       <div className="br-warning" role="status" />
       <div className="dr-protect" hidden />
+      {isRetouch(tool) && <RetouchOverlay />}
       {healingTool(tool) && <HealingOverlay />}
       {stamping && (
         <>

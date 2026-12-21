@@ -19,6 +19,8 @@ import { type Dab } from './path'
 import type { Settings, Ink } from './settings'
 import { cache } from './tip'
 export type PaintTarget = Size & {
+  compose?: ReturnType<typeof paint>
+  pressureAmount?: boolean
   coverageOnly?: boolean
   style?: Style
   clone?: PaintSource
@@ -68,9 +70,10 @@ export class Stroke {
       o = target.settings
     this.cells = !!o && pixel(k, o)
     this.compose =
-      eraseTool(k) || target.autoErase
+      target.compose ??
+      (eraseTool(k) || target.autoErase
         ? erase(s.opacity, target.mask, o?.restore)
-        : paint(s, ink, target.locked, target.mask, target.clone?.mode)
+        : paint(s, ink, target.locked, target.mask, target.clone?.mode))
     const enqueue = (d: Dab) => {
       if (this.queue.length >= 500000) throw Error('brMemory')
       this.queue.push(d)
@@ -126,7 +129,7 @@ export class Stroke {
         ? shader(t.style, dab, t.dynamics?.seed ?? 1, this.ink, this.first)
         : undefined
     const extra = fx?.custom ? dab.size * 0.708 + 1 : 0
-    const pigment = !t.clone && fx?.color && !t.mask && !eraseTool(t.tool ?? 'brush')
+    const pigment = !t.compose && !t.clone && fx?.color && !t.mask && !eraseTool(t.tool ?? 'brush')
     const rgb: RGB = [0, 0, 0]
     const tip =
       this.cells || magic
@@ -173,7 +176,8 @@ export class Stroke {
         (o?.strength && !t.dynamics?.d.controls.opacity.enabled && eraseTool(t.tool ?? 'brush')
           ? (dab.pressure ?? 1)
           : 1)
-    const cap = (dab.opacity ?? 1) * (fx?.opacity ?? 1)
+    const cap =
+      (dab.opacity ?? 1) * (fx?.opacity ?? 1) * (t.pressureAmount ? (dab.pressure ?? 1) : 1)
     const left = Math.floor(local.x),
       top = Math.floor(local.y),
       right = Math.ceil(local.x + local.width),

@@ -1,4 +1,4 @@
-# BARA CANVAS 3.7.0-alpha · Getting started
+# BARA CANVAS 3.8.0-alpha · Getting started
 
 Use a current desktop browser at 1280 × 720 or larger. Keep the original files. Alpha works locally and stores recovery copies in this browser profile.
 
@@ -126,3 +126,13 @@ Press J and then Shift+J twice or right-click the healing group and choose Patch
 Select an unwanted object and choose Edit → Content-Aware Fill. Orange includes the expansion margin. Green indicates possible samples. Use the sampling brush, eraser and lassos to include clean pixels and exclude distractions. Custom starts empty. Red protection can block writes, reads or both. Enable Fill Transparent Areas to create pixels in holes. Compare with a draggable split, inspect confidence and source reuse, then generate up to three distinct candidates. Select weak areas and recalculate them. Review the final pass when output quality differs from preview quality and apply again to commit. Inspect any red unresolved pixels first.
 
 New Layer preserves your original. New Layer with Mask stores coverage on an editable mask. For continued work above the original choose Current and Below or All Layers. To heal blank pixels on a retouch layer explicitly turn off Protect Transparency for that stroke. Undo and redo operate locally during fill. After applying, each repair is one document edit. Save a layered .bcanvas master. Transient candidates and source masks are discarded.
+
+## Local exposure and saturation
+
+1. Open a photo. Press O for the last retouch tool, initially Dodge. Shift+O cycles through Dodge, Burn and Sponge. Right-click the tool or use **Window → Retouch Settings** to select a tool and a preset.
+2. Choose **Adjustment Mask** before painting to keep the underlying layers editable. The first stroke creates a layer. Painting with different settings starts another mask. Direct Adjustment writes to the active pixel layer.
+3. Start with Soft Dodge on midtones, Shadow Recovery for a backlit subject or Eye Highlight for small reflections. Use Soft Burn or Portrait Contour for shadows. Hold Alt or Option at the start of a stroke to reverse direction. Enable Protect Tones and reduce Exposure when channel detail is at risk. Neutral Gray Layer shapes contrast around a 50% gray Soft Light source.
+4. Select the sky and paint with Sponge, Saturate and Vibrance. To neutralize a background, select it and set Desaturate, Adjustment Strength, Flow, Opacity and coverage to 100%. With Protect Skin Tones on, choose Sample Color and click on the image. Repeat for more colors. Click a swatch to remove it.
+5. Select an adjustment and choose **Load Layer Settings**. Change exposure or strength, then choose **Apply Settings to Layer**. Use Erase Mask for local changes and Reset Adjustment Mask to clear the entire effect. Layer visibility and opacity also apply.
+6. Choose a reference in Before and After. Drag either divider, hold for Original or use Side by Side for synchronized viewing. Side by Side pauses painting. Clipping Warning shows bright loss in red and dark loss in blue. Threshold 0 flags exact endpoints. Enable RGB or new clipping as needed. Estimated histograms use reduced samples.
+7. Use brackets for size, Shift with brackets for hardness, digits 1–0 for 10–100% intensity, Shift-click for a line, Space to pan, Caps Lock for precision, Escape to cancel, Ctrl+Z to undo and Ctrl+Shift+Z to redo. Keep an editable .bcanvas master and export the composite as PNG or JPEG.

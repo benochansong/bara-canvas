@@ -1,3 +1,5 @@
+import { RetouchPanel } from '../retouch/Panel'
+import { SunMedium } from 'lucide-react'
 import { ClonePanel } from '../clone/Panel'
 import { PatchPanel, FillEntry } from '../patch/Panel'
 import { HealingPanel } from '../healing/Panel'
@@ -289,6 +291,7 @@ function Properties({ tab, menu }: PanelProps) {
   )
 }
 const panels = {
+  rtPanel: [SunMedium, ({ tab }: PanelProps) => <RetouchPanel tab={tab} />],
   ptPanel: [Bandage, () => <PatchPanel />],
   hlPanel: [Bandage, () => <HealingPanel />],
   clPanel: [Stamp, () => <ClonePanel />],

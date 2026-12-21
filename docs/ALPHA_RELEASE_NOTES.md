@@ -1,4 +1,4 @@
-# BARA CANVAS · Digital Image Studio · 3.7.0-alpha
+# BARA CANVAS · Digital Image Studio · 3.8.0-alpha
 
 Alpha channel for local evaluation. Open the web app from a local HTTP server. See README.md in the extracted folder and the English or Korean user guide.
 
@@ -110,3 +110,7 @@ Press J for the Healing Brush and Alt-click a clean source. Shift+J switches to 
 ## PHASE 037
 
 The healing group now includes Patch Tool. Shift+J cycles through the three tools. Select an area, drag to a source or destination, and transform it in Patch Settings. Edit → Content-Aware Fill searches local image patches, reconstructs missing regions and supports protected areas, source editing, confidence visualization, alternate results and separate layers. The default preview uses Balanced. Review the High Quality pass before committing. No external image service is involved.
+
+## 3.8 · Local retouch
+
+Open Window → Retouch Settings. Use O and Shift+O to select Dodge, Burn or Sponge. Direct Adjustment writes RGB pixels. Adjustment Mask stores coverage and parameters separately from source layers. Neutral Gray Layer applies Soft Light by default. Save editable layers in .bcanvas with a compatible 3.8 reader. The histogram, comparison and warnings stay in the editor. Very large tips can take seconds. See the [validation report](PHASE_038_REPORT.md).

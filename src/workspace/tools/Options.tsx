@@ -1,3 +1,5 @@
+import { RetouchOptions } from '../retouch/Panel'
+import { isRetouch } from '../../engines/retouch/model'
 import { PatchOptions } from '../patch/Panel'
 import { HealingOptions } from '../healing/Panel'
 import { CloneOptions } from '../clone/Panel'
@@ -32,6 +34,7 @@ export function Options() {
   const crop = useImage((s) => s.crop)
   if (active === 'healing' || active === 'spotHealing')
     return <HealingOptions manual={active === 'healing'} />
+  if (isRetouch(active)) return <RetouchOptions />
   if (active === 'patchTool') return <PatchOptions />
   if (active === 'stamp') return <CloneOptions />
   if (active === 'brush') return <BrushOptions tab={tab} />
@@ -167,6 +170,8 @@ export function Status() {
             t.hlHint
           ) : tool === 'spotHealing' ? (
             t.hlSpotHint
+          ) : isRetouch(tool) ? (
+            t.rtHint
           ) : tool === 'patchTool' ? (
             t.ptHint
           ) : tool === 'stamp' ? (

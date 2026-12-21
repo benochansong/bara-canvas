@@ -289,6 +289,7 @@ function ToolEditor() {
                 'brush',
                 'stamp',
                 'healing',
+                'dodge',
                 'eraser',
                 'object',
                 'lasso',

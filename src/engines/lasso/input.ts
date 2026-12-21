@@ -478,6 +478,7 @@ export function connect(canvas: HTMLCanvasElement, draw: (l: Live) => void) {
     unwatch()
     off()
     unview()
-    cancel()
+    if (lp().path.magnetic) release()
+    else cancel()
   }
 }

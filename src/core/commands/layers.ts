@@ -19,6 +19,12 @@ export interface Reversible<T> {
   dispose(): void
 }
 export type Action =
+  | 'lpMagnetic'
+  | 'mgAdd'
+  | 'mgSubtract'
+  | 'mgIntersect'
+  | 'mgSave'
+  | 'mgLoad'
   | 'lasso'
   | 'lpPolygon'
   | 'lpHybrid'
@@ -211,6 +217,12 @@ export type Action =
   | 'restoreSnapshot'
   | 'batch'
 export const registry = {
+  lpMagnetic: 'lpMagnetic',
+  mgAdd: 'mgAdd',
+  mgSubtract: 'mgSubtract',
+  mgIntersect: 'mgIntersect',
+  mgSave: 'mgSave',
+  mgLoad: 'mgLoad',
   lasso: 'lasso',
   lpPolygon: 'lpPolygon',
   lpHybrid: 'lpHybrid',

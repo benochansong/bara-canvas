@@ -146,3 +146,42 @@ dialog.lp-panel {
     grid-template-columns: 1fr;
   }
 }
+
+.options.mg-options > select:nth-of-type(2) {
+  width: 106px;
+}
+.options.mg-options > label input[type='number'] {
+  width: 48px;
+}
+.lp-note[data-weak='true'] {
+  color: #ffc69e;
+}
+dialog.mg-panel {
+  width: min(665px, 95vw);
+}
+dialog.mg-panel select[size] {
+  height: 210px;
+  width: 100%;
+}
+dialog.mg-panel .lp-grid select {
+  width: min(142px, 58%);
+}
+.mg-options + .lp-editor button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.mg-options + .lp-editor {
+  height: 34px;
+}
+
+.options.mg-options input[type='number'],
+dialog.mg-panel input[type='number'] {
+  padding-inline: 4px;
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+}
+.options.mg-options input::-webkit-inner-spin-button,
+dialog.mg-panel input::-webkit-inner-spin-button {
+  appearance: none;
+}

@@ -1,4 +1,4 @@
-# BARA CANVAS · Digital Image Studio · 2.2.0-alpha
+# BARA CANVAS · Digital Image Studio · 2.3.0-alpha
 
 Alpha channel for local evaluation. Open the web app from a local HTTP server. See README.md in the extracted folder and the English or Korean user guide.
 
@@ -50,3 +50,7 @@ Document alpha selections, marquee input, saved masks, feather, transform handle
 ## PHASE 022
 
 Added freehand, polygonal and hybrid selection tools with path editing, saved paths, stabilization, winding rules, 15 presets, and cancellable rasterization. Magnetic tracing remains a future extension.
+
+## PHASE 023
+
+Right-click Lasso and choose Magnetic Lasso. Click once and follow the edge with the pointer up. Ctrl-click for an exact anchor. Alt-click or Alt-drag after starting to correct a segment. Enter closes, Q previews and Esc cancels. Use Edit Selection Path to lock or redraw sections and save the path before applying.

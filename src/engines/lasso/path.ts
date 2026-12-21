@@ -1,3 +1,4 @@
+import type { Meta } from '../magnetic/model'
 import type { Bounds, Point } from '../../core/types/geometry'
 import { angleSnap } from '../alignment/path'
 import { angle, sub, pt, length, project, type Matrix } from '../transform/matrix'
@@ -5,7 +6,7 @@ import { angle, sub, pt, length, project, type Matrix } from '../transform/matri
 // k describes the incoming edge. A freehand run terminates at an anchor.
 export type Node = Point & { k: 'line' | 'free' | 'anchor' | 'smooth' }
 export type Rule = 'evenodd' | 'nonzero'
-export type Outline = { points: Node[]; closed: boolean }
+export type Outline = { points: Node[]; closed: boolean; magnetic?: Meta }
 export type EdgeOptions = { aa: boolean; radius: number; rule: Rule }
 export type SavedPath = EdgeOptions &
   Outline & {

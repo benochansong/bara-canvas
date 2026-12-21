@@ -1,5 +1,5 @@
 import { z } from 'zod'
-export const tools = ['lasso', 'lpPolygon', 'lpHybrid'] as const
+export const tools = ['lasso', 'lpPolygon', 'lpHybrid', 'lpMagnetic'] as const
 const flag = z.boolean(),
   num = (a: number, b: number) => z.number().min(a).max(b)
 export const schema = z.object({

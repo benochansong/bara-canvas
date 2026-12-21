@@ -1,3 +1,4 @@
+import { metadata, validMeta } from '../magnetic/model'
 import { z } from 'zod'
 import { maxPoints, valid, type SavedPath } from './path'
 const coordinate = z.number().min(-1e7).max(1e7)
@@ -15,6 +16,7 @@ const schema = z
       height: z.number().positive().max(2e7),
     }),
     closed: z.literal(true),
+    magnetic: metadata.optional(),
     rule: z.enum(['evenodd', 'nonzero']),
     aa: z.boolean(),
     radius: z.number().min(0).max(1000),
@@ -29,7 +31,7 @@ const schema = z
       .min(3)
       .max(maxPoints),
   })
-  .refine((p) => valid(p.points))
+  .refine((p) => valid(p.points) && (!p.magnetic || validMeta(p.magnetic, p.points.length)))
 export const pathBudget = 150000
 export function sanitize(paths: unknown): SavedPath[] {
   const seen = new Set<string>(),

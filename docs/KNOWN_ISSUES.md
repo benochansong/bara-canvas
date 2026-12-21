@@ -1,4 +1,4 @@
-# BARA CANVAS 2.2.0-alpha · Known limitations
+# BARA CANVAS 2.3.0-alpha · Known limitations
 
 - **Persistence**. Download confirmation requires a manual disk check. Recent entries may require reselecting the file. Browser profile, origin, quota, permissions and private mode affect local backups. Last unsaved edits, undo stacks and session snapshots may be lost on reload. Save a separate .bcanvas before closing.
 - **Compatibility**. Desktop localhost or HTTPS is required for the complete workflow. Browser chrome can intercept shortcuts. Access to clipboard, fullscreen and direct file writes varies. Use menus, file input and downloads. Windows Playwright WebKit coverage does not establish Safari compatibility.
@@ -55,3 +55,7 @@ Selection edits are saved to .bcanvas and mark the document dirty. Pixel writing
 ## PHASE 022
 
 Lasso paths support 100,000 input points each, up to 64 closed paths and 150,000 saved points per document. Save a path before leaving the tool. Unsaved input strokes have no crash recovery. Very complex or intersecting paths can bypass smoothing or simplification. The preview fill during drawing uses vector geometry. Q after placing points computes the combined mask. Stylus and multitouch coverage uses simulated events. No magnetic tracing in this version.
+
+## PHASE 023
+
+Magnetic Lasso can follow reflections, miss weak boundaries or bridge gaps. Use manual pins. The 24 MiB budget covers feature tiles only. Long traces use local refinement with a time budget. Saved magnetic paths require a reader with magneticV1 support.

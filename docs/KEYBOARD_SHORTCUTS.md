@@ -81,3 +81,7 @@ M resumes the last shape. Shift+M cycles shapes. Shift, Alt and Shift+Alt before
 L resumes the last lasso. Shift+L cycles freehand, polygonal and hybrid. Use Shift, Alt or both before the first point for add, subtract or intersect. During input use Shift for angles, a new Alt press for temporary line or freehand mode, Space to pan and Q to inspect the resulting mask. Backspace and Ctrl+Z undo path segments. Ctrl+Shift+Z redoes them. Enter closes or applies, Escape cancels. During editing, Shift selects more points, Alt targets an edge, double-click splits it and arrows nudge selected points.
 
 [검증 시나리오, 측정값과 제한](PHASE_022_REPORT.md)
+
+## PHASE 023
+
+L / Shift+L selects and cycles through the four lasso tools. Magnetic tracing uses [ and ] for radius, Caps Lock for precision, Space-drag for pan, Ctrl-click for exact placement, Alt after the first click for manual corrections and Backspace for the last open anchor.

@@ -85,3 +85,7 @@ The document owns immutable alpha tiles. Selection gestures live outside the lay
 The viewport hosts a separate path surface. The input controller buffers samples in document coordinates, the editor keeps local history, and services/lasso.ts runs a validated rasterization job. Only the final mask or an explicit path save creates document history. See [lasso engine](LASSO_ENGINE.md).
 
 [검증 시나리오, 측정값과 제한](PHASE_022_REPORT.md)
+
+## PHASE 023
+
+Magnetic Lasso reads rendered regions, runs tiled edge detection and a local shortest-path tree in a session worker, and hands an ordered outline to the existing rasterizer. See [Magnetic Lasso](MAGNETIC_LASSO.md).

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.0-alpha · PHASE 023
+
+Right-click Lasso and choose Magnetic Lasso. Click once and follow the edge with the pointer up. Ctrl-click for an exact anchor. Alt-click or Alt-drag after starting to correct a segment. Enter closes, Q previews and Esc cancels. Use Edit Selection Path to lock or redraw sections and save the path before applying.
+
+[Korean validation report](docs/PHASE_023_REPORT.md)
+
 ## 2.2.0-alpha · PHASE 022
 
 Added freehand, polygonal and hybrid selection tools with path editing, saved paths, stabilization, winding rules, 15 presets, and cancellable rasterization. Magnetic tracing remains a future extension.

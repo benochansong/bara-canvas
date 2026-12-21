@@ -79,3 +79,7 @@ The optional marquee field references checksummed alpha tiles by UUID for active
 An optional marquee.paths array holds saved path version 1 records. Each closed path has ordered points with an incoming edge kind, fill rule, feather, anti-alias setting, identity and bounds. The loader skips malformed individual records after archive integrity validation. Previous files without paths still load. See [path records and limits](SELECTION_PATH.md).
 
 [검증 시나리오, 측정값과 제한](PHASE_022_REPORT.md)
+
+## PHASE 023
+
+Saved magnetic paths require magneticV1. The optional magnetic field stores version 1, ordered anchor indices, mode, confidence, lock flags, smoothing and tracking options. An anchor references its incoming segment. The first represents the closing segment. Edge tiles and search arrays stay transient.

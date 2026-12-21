@@ -21,12 +21,33 @@ export function lassoMenu(disabled: boolean): MenuItem[] {
       key: 'lpCycle',
       shortcut: 'Shift+L',
       disabled,
-      run: () => choose(tools[(tools.indexOf(lp().options.type) + 1) % 3]),
+      run: () => choose(tools[(tools.indexOf(lp().options.type) + 1) % tools.length]),
     },
   ]
 }
-const icons = { lasso: Lasso, lpPolygon: Waypoints, lpHybrid: LassoSelect }
-const hints = { lasso: 'lpFreeHint', lpPolygon: 'lpPolyHint', lpHybrid: 'lpHybridHint' } as const
+function MagnetIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M7 5 4 9a7 7 0 0 0 11 9l3-4-3-2.5-3 4a3.1 3.1 0 0 1-5-4L10 7.5Z" />
+      <path d="m5 8 3 2.4m5 4 3 2.3M13 4C17 1 23 6 20 11" strokeDasharray="1 3" />
+    </svg>
+  )
+}
+const icons = { lpMagnetic: MagnetIcon, lasso: Lasso, lpPolygon: Waypoints, lpHybrid: LassoSelect }
+const hints = {
+  lpMagnetic: 'mgHint',
+  lasso: 'lpFreeHint',
+  lpPolygon: 'lpPolyHint',
+  lpHybrid: 'lpHybridHint',
+} as const
 export function LassoButton({ binding }: { binding?: string }) {
   const t = useText(),
     type = useLasso((s) => s.options.type),
@@ -39,7 +60,7 @@ export function LassoButton({ binding }: { binding?: string }) {
     clearTimeout(timer.current)
   }
   function open(r: DOMRect) {
-    update({ menu: { x: r.right + 4, y: Math.max(0, Math.min(innerHeight - 210, r.top)) } })
+    update({ menu: { x: r.right + 4, y: Math.max(0, Math.min(innerHeight - 282, r.top)) } })
   }
   useEffect(() => {
     const close = (e: PointerEvent) => {

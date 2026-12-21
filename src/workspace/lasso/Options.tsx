@@ -1,3 +1,4 @@
+import { MagneticOptions } from '../magnetic/Options'
 import {
   Check,
   FolderOpen,
@@ -36,6 +37,7 @@ export default function LassoOptions({ tab }: { tab: Tab }) {
     selected = v.pick.length > 0,
     edge = v.edge >= 0,
     q = useSelection((s) => s.quick)
+  if (o.type === 'lpMagnetic') return <MagneticOptions tab={tab} />
   const action = p.closed ? t.lpApply : t.lpClose
   return (
     <>

@@ -1,4 +1,4 @@
-# BARA CANVAS 2.2.0-alpha · Getting started
+# BARA CANVAS 2.3.0-alpha · Getting started
 
 Use a current desktop browser at 1280 × 720 or larger. Keep the original files. Alpha works locally and stores recovery copies in this browser profile.
 
@@ -60,3 +60,7 @@ Press M to draw, Shift+M to cycle shapes, Q for a mask preview. Ctrl-click a lay
 ## PHASE 022
 
 Press L to resume the lasso or Shift+L to cycle tools. Drag for freehand, click corners for a polygon, or combine clicks and drags in Hybrid Lasso. Close with Enter or the starting point. Enable Edit Before Apply to move or insert points, preview the result with Q, or save an editable path. Select → Selection Paths opens saved geometry. Save Selection keeps the alpha mask.
+
+## PHASE 023
+
+Right-click Lasso and choose Magnetic Lasso. Click once and follow the edge with the pointer up. Ctrl-click for an exact anchor. Alt-click or Alt-drag after starting to correct a segment. Enter closes, Q previews and Esc cancels. Use Edit Selection Path to lock or redraw sections and save the path before applying.

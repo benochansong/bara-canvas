@@ -1,3 +1,5 @@
+import { configureMagnet, mg } from '../stores/magnetic'
+import type { Meta } from '../engines/magnetic/model'
 import {
   box,
   collapse,
@@ -50,7 +52,7 @@ function sync() {
     redo: !!history.after.length,
   })
 }
-export function push(points: Node[], closed = lp().path.closed) {
+export function push(points: Node[], closed = lp().path.closed, magnetic?: Meta) {
   if (points.length > maxPoints) {
     update({ error: 'lpLimit' })
     return
@@ -59,7 +61,11 @@ export function push(points: Node[], closed = lp().path.closed) {
     update({ error: 'lpInvalid' })
     return
   }
-  history.push({ points, closed })
+  if (magnetic && magnetic.anchors.length > 10000) {
+    update({ error: 'lpLimit' })
+    return
+  }
+  history.push({ points, closed, magnetic })
   sync()
 }
 export function travel(redo = false) {
@@ -172,8 +178,14 @@ export async function compute(
   const processOnly = action !== 'apply' && action !== 'preview'
   const settings = {
     ...o,
+    ...(v.path.magnetic ? { corner: 55, deviation: 1 } : {}),
     smooth: action === 'simplify' ? 0 : action === 'smooth' ? o.smooth || 40 : o.smooth,
-    simplify: action === 'smooth' ? 0 : action === 'simplify' ? o.simplify || 0.5 : o.simplify,
+    simplify:
+      v.path.magnetic || action === 'smooth'
+        ? 0
+        : action === 'simplify'
+          ? o.simplify || 0.5
+          : o.simplify,
   }
   update({ busy: true, error: undefined })
   try {
@@ -205,14 +217,17 @@ export async function compute(
         closed: true,
         created: prev?.created ?? Date.now(),
         revision: (prev?.revision ?? 0) + 1,
-        points,
+        points: v.path.magnetic ? v.path.points : points,
+        magnetic: v.path.magnetic
+          ? { ...v.path.magnetic, settings: mg().options, smooth: o.smooth }
+          : undefined,
         original: prev?.original ?? box(points),
         rule: o.rule,
         aa: o.aa,
         radius: o.radius,
       }
       const paths = base(t).paths ?? []
-      record(t, prev ? 'lpUpdate' : 'lpSave', {
+      record(t, prev ? 'lpUpdate' : v.path.magnetic ? 'mgSave' : 'lpSave', {
         paths: prev ? paths.map((s) => (s === prev ? slot : s)) : [...paths, slot],
       })
       update({ source: slot.id, panel: undefined, revision: v.revision + 1 })
@@ -225,8 +240,16 @@ export async function compute(
         ui({ draft: { session: t.session, mask }, hidden: false })
         return
       }
-      const cmd =
-        mode === 'replace'
+      const cmd = v.path.magnetic
+        ? (
+            {
+              replace: v.source ? 'mgLoad' : 'lpMagnetic',
+              add: 'mgAdd',
+              subtract: 'mgSubtract',
+              intersect: 'mgIntersect',
+            } as const
+          )[mode]
+        : mode === 'replace'
           ? v.source
             ? 'lpConvert'
             : o.type
@@ -242,8 +265,20 @@ export async function compute(
 }
 export function loadPath(s: SavedPath, convert = false) {
   discard()
-  configure({ rule: s.rule, radius: s.radius, aa: s.aa, simplify: 0, smooth: 0 })
-  const path: Outline = { points: s.points, closed: true }
+  if (s.magnetic) configureMagnet(s.magnetic.settings)
+  configure({
+    type: s.magnetic
+      ? 'lpMagnetic'
+      : lp().options.type === 'lpMagnetic'
+        ? 'lpPolygon'
+        : lp().options.type,
+    rule: s.rule,
+    radius: s.radius,
+    aa: s.aa,
+    simplify: 0,
+    smooth: s.magnetic?.smooth ?? 0,
+  })
+  const path: Outline = { points: s.points, closed: true, magnetic: s.magnetic }
   history.value = path
   update({ source: s.id, original: path, mode: lp().options.mode, panel: undefined })
   sync()
@@ -278,7 +313,9 @@ export function watchPreview() {
   function schedule() {
     clearTimeout(timer)
     if (lp().preview && lp().path.points.length >= 3)
-      timer = window.setTimeout(() => void compute('preview'), 180)
+      timer = window.setTimeout(() => {
+        if (!lp().busy) void compute('preview')
+      }, 180)
   }
   const off = subscribePreview(schedule)
   schedule()

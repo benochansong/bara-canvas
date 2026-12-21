@@ -20,6 +20,7 @@ const supported = [
   'precisionV1',
   'selectionV1',
   'lassoV1',
+  'magneticV1',
 ]
 export function requiredFeatures(
   layers: Layer[],
@@ -31,6 +32,7 @@ export function requiredFeatures(
   precision = false,
   marquee = false,
   paths = false,
+  magnetic = false,
 ) {
   const features = [...REQUIRED]
   if (layers.some((l) => l.blendMode !== 'normal')) features.push('blendModes')
@@ -74,6 +76,7 @@ export function requiredFeatures(
   if (layers.some((l) => l.pasteMask)) features.push('pasteMaskV1')
   if (marquee || layers.some((l) => l.pasteMask?.pixels)) features.push('selectionV1')
   if (paths) features.push('lassoV1')
+  if (magnetic) features.push('magneticV1')
   if (precision) features.push('precisionV1')
   if (tree) features.push('layerTree')
   return features

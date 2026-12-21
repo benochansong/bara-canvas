@@ -12,7 +12,9 @@ export default defineConfig({
           framework: ['react', 'react-dom/client'],
           schema: ['zod'],
           language: ['./src/i18n/messages.ts'],
+          formats: ['./src/engines/file/detection.ts'],
           geometry: [
+            './src/engines/quick/engine.ts',
             './src/engines/wand/engine.ts',
             './src/engines/magnetic/engine.ts',
             './src/engines/magnetic/model.ts',

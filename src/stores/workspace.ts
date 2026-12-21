@@ -59,7 +59,8 @@ export interface Tab extends Timeline {
   failed?: boolean
   view: View
 }
-type Tool = 'wand' | 'lasso' | 'marquee' | 'measureTool' | 'hand' | 'zoom' | 'move' | 'crop'
+type Tool =
+  'quick' | 'wand' | 'lasso' | 'marquee' | 'measureTool' | 'hand' | 'zoom' | 'move' | 'crop'
 interface Workspace {
   tabs: Tab[]
   activeId?: string

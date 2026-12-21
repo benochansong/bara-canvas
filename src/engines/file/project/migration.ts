@@ -22,6 +22,7 @@ const supported = [
   'lassoV1',
   'magneticV1',
   'colorSelectionV1',
+  'quickSelectionV1',
 ]
 export function requiredFeatures(
   layers: Layer[],
@@ -35,6 +36,7 @@ export function requiredFeatures(
   paths = false,
   magnetic = false,
   color = false,
+  quick = false,
 ) {
   const features = [...REQUIRED]
   if (layers.some((l) => l.blendMode !== 'normal')) features.push('blendModes')
@@ -80,6 +82,7 @@ export function requiredFeatures(
   if (paths) features.push('lassoV1')
   if (magnetic) features.push('magneticV1')
   if (color) features.push('colorSelectionV1')
+  if (quick) features.push('quickSelectionV1')
   if (precision) features.push('precisionV1')
   if (tree) features.push('layerTree')
   return features

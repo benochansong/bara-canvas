@@ -87,3 +87,7 @@ Saved magnetic paths require magneticV1. The optional magnetic field stores vers
 ## PHASE 024
 
 The optional recipe on an active or saved selection requires colorSelectionV1. It includes version 1, kind wand, up to eight RGBA samples and validated settings. Mask bytes remain authoritative. User presets stay in local storage.
+
+## PHASE 025
+
+Quick selections declare colorSelectionV1 and quickSelectionV1. The version 1 quick recipe contains settings and at most 512 signed brush strokes with at most 60,000 total points. Masks remain authoritative. Edge maps, worker caches and previews are never written.

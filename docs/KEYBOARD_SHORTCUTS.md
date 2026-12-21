@@ -89,3 +89,7 @@ L / Shift+L selects and cycles through the four lasso tools. Magnetic tracing us
 ## PHASE 024
 
 W activates Magic Wand. Shift, Alt or both select add, subtract or intersection at pointer down. Drag horizontally to adjust tolerance. Press Shift after starting for fine control. Enter applies a preview and Escape cancels.
+
+## PHASE 025
+
+W recalls Magic Wand or Quick Selection. Shift+W cycles. Alt subtracts, Shift adds, Alt+wheel or brackets change size, Shift+brackets change hardness, Caps Lock toggles precision. Enter accepts a ready draft and Esc cancels.

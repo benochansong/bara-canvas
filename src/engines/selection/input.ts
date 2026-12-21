@@ -245,7 +245,10 @@ export function interact(canvas: HTMLCanvasElement) {
   }
   const blur = () => finish(false)
   function key(e: KeyboardEvent) {
-    if ((state().tool === 'lasso' && lp().mode) || (state().tool === 'wand' && prefs().draft))
+    if (
+      (state().tool === 'lasso' && lp().mode) ||
+      ((state().tool === 'quick' || state().tool === 'wand') && prefs().draft)
+    )
       return
     if (
       e.isComposing ||

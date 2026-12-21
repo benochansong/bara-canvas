@@ -72,6 +72,45 @@ export function resample(m: Mask, s: Size, t: Matrix, method: Method = 'bilinear
     })
   })
 }
+// Preserve editable tips only when a transformed ellipse is still representable.
+function remapRecipe(recipe: Selection['recipe'], t: Matrix, s: Size): Selection['recipe'] {
+  if (recipe?.kind !== 'quick') return recipe
+  const [a, b, c, d, e, f, g, h, j] = t
+  const scale = Math.hypot(a, d)
+  if (
+    !scale ||
+    g ||
+    h ||
+    j !== 1 ||
+    Math.abs(scale - Math.hypot(b, e)) > 1e-6 ||
+    Math.abs(a * b + d * e) > 1e-6
+  )
+    return
+  const strokes = recipe.strokes.map((v) => {
+    const r = (v.angle * Math.PI) / 180
+    const angle =
+      ((Math.atan2(d * Math.cos(r) + e * Math.sin(r), a * Math.cos(r) + b * Math.sin(r)) * 180) /
+        Math.PI +
+        360) %
+      360
+    return {
+      ...v,
+      size: v.size * scale,
+      angle,
+      points: v.points.map((p) => ({ ...p, x: a * p.x + b * p.y + c, y: d * p.x + e * p.y + f })),
+    }
+  })
+  if (
+    strokes.some(
+      (v) =>
+        v.size < 1 ||
+        v.size > 2000 ||
+        v.points.some((p) => p.x < 0 || p.x >= s.width || p.y < 0 || p.y >= s.height),
+    )
+  )
+    return
+  return { ...recipe, strokes }
+}
 export function reframeSelection(state: Selection, s: Size, t: Matrix): Selection {
   const memo = new Map<Mask, Mask>()
   const convert = (m: Mask) => {
@@ -84,12 +123,14 @@ export function reframeSelection(state: Selection, s: Size, t: Matrix): Selectio
   }
   return {
     ...state,
+    recipe: remapRecipe(state.recipe, t, s),
     paths: state.paths?.map((p) => reframePath(p, t)),
     revision: state.revision + 1,
     active: state.active && convert(state.active),
     previous: state.previous && convert(state.previous),
     saved: state.saved.map((slot) => ({
       ...slot,
+      recipe: remapRecipe(slot.recipe, t, s),
       mask: convert(slot.mask),
       revision: slot.revision + 1,
     })),

@@ -1,3 +1,4 @@
+import { GroupButton } from '../quick/Button'
 import { LassoButton } from '../lasso/Button'
 import { MarqueeButton } from '../selection/Menus'
 import { requestEdit, selectEditorTool } from '../../engines/image/controller'
@@ -33,6 +34,7 @@ export const tools = {
   marquee: SquareDashed,
   lasso: Lasso,
   wand: WandSparkles,
+  quick: Paintbrush,
   measureTool: Ruler,
   hand: Hand,
   zoom: ZoomIn,
@@ -84,22 +86,7 @@ export function Toolbar() {
       {order.map((group, i) => (
         <div key={i}>
           {group.map(([key, Icon]) => {
-            if (key === 'object')
-              return (
-                <button
-                  key={key}
-                  className="cw-button"
-                  title={t.wand + ' · ' + (bindings.wand ?? 'W')}
-                  aria-label={t.wand}
-                  aria-pressed={tool === 'wand' && !temporaryHand}
-                  onClick={() => requestEdit(() => selectEditorTool('wand'))}
-                >
-                  <Icon />
-                  <span className="tip">
-                    {t.wand} · {bindings.wand ?? 'W'}
-                  </span>
-                </button>
-              )
+            if (key === 'object') return <GroupButton key={key} binding={bindings.wand} />
             if (key === 'lasso') return <LassoButton key={key} binding={bindings[key]} />
             if (key === 'marquee') return <MarqueeButton key={key} binding={bindings[key]} />
             const enabled = key === 'hand' || key === 'zoom' || key === 'move' || key === 'crop'

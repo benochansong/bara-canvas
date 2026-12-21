@@ -366,7 +366,8 @@ export function connect(canvas: HTMLCanvasElement, draw: (l: Live) => void) {
     } else if (!p.length || dist(q, p.at(-1)!) > 1e-6) push([...p, node(q)], false)
   }
   function doubleClick(e: MouseEvent) {
-    if (lp().busy || !lp().mode || e.timeStamp - lastClose < 250) return
+    if (lp().busy || !lp().mode || (e.timeStamp - lastClose < 250 && dist(client(e), lastEnd) < 4))
+      return
     e.preventDefault()
     e.stopPropagation()
     if (lp().path.closed) {

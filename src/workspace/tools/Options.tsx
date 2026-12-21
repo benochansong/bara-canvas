@@ -14,6 +14,7 @@ import { tools } from './Toolbar'
 import { status } from '../../services/lifecycle'
 import { VERSION } from '../../app/identity'
 
+const QuickOptions = lazy(() => import('../quick/Options'))
 const WandOptions = lazy(() => import('../wand/Options'))
 const LassoOptions = lazy(() => import('../lasso/Options'))
 export function Options() {
@@ -25,6 +26,12 @@ export function Options() {
   const crop = useImage((s) => s.crop)
   if (crop && active === 'crop') return <CropOptions s={crop} />
   if (active === 'measureTool' && tab) return <MeasureOptions tab={tab} />
+  if (active === 'quick' && tab)
+    return (
+      <Suspense fallback={<div className="options" />}>
+        <QuickOptions tab={tab} />
+      </Suspense>
+    )
   if (active === 'wand' && tab)
     return (
       <Suspense fallback={<div className="options" />}>
@@ -142,7 +149,7 @@ export function Status() {
       </span>
       {tab && (
         <small>
-          {tool === 'wand' || tool === 'lasso' || tool === 'marquee' ? (
+          {tool === 'quick' || tool === 'wand' || tool === 'lasso' || tool === 'marquee' ? (
             <SelectionStats tab={tab} small />
           ) : tool === 'hand' ? (
             t.handHint

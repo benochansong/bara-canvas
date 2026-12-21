@@ -93,3 +93,7 @@ Magnetic Lasso reads rendered regions, runs tiled edge detection and a local sho
 ## PHASE 024
 
 Wand jobs use shared color sampling and conversion, bounded stripe caches and a worker with per-request cancellation. See [Magic Wand](MAGIC_WAND.md).
+
+## PHASE 025
+
+Quick Selection uses the shared sampling and worker protocol. The quick engine reduces a bounded region, learns signed colour and texture models, optionally cuts a superpixel graph and refines the connected mask at source resolution. See [Quick Selection](QUICK_SELECTION_ENGINE.md).

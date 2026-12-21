@@ -136,7 +136,7 @@ export function Canvas({ session, doc: base, view, layer, navigatorView, live }:
           view
             ? hand
               ? 'hand'
-              : tool === 'wand' || tool === 'lasso' || tool === 'marquee'
+              : tool === 'quick' || tool === 'wand' || tool === 'lasso' || tool === 'marquee'
                 ? 'sel-cursor'
                 : 'magnify'
             : navigatorView
@@ -151,7 +151,8 @@ export function Canvas({ session, doc: base, view, layer, navigatorView, live }:
           }
           if (
             !view ||
-            ((tool === 'wand' ||
+            ((tool === 'quick' ||
+              tool === 'wand' ||
               tool === 'lasso' ||
               tool === 'marquee' ||
               tool === 'measureTool') &&

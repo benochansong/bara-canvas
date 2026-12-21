@@ -1,3 +1,4 @@
+import { QuickProperties } from '../quick/Properties'
 import { SelectionStats } from '../selection/Overlay'
 import { AlignHorizontalJustifyCenter } from 'lucide-react'
 import { Panel as AlignPanel, KeyPicker } from '../alignment/Panel'
@@ -209,6 +210,7 @@ export function Colors({ swatches = false }: { swatches?: boolean }) {
 }
 export type PanelProps = { tab?: Tab; screen?: RasterDocument; menu: MenuItem[] }
 function Properties({ tab, menu }: PanelProps) {
+  const brush = useWorkspace((s) => s.tool === 'quick')
   const crop = useImage((s) => s.crop)
   const t = useText()
   if (!tab) return <div className="empty">{t.noDoc}</div>
@@ -217,6 +219,7 @@ function Properties({ tab, menu }: PanelProps) {
   return (
     <div className="selected-props">
       <SelectionStats tab={tab} />
+      {brush && <QuickProperties />}
       {tab.selected.length > 1 && <KeyPicker tab={tab} />}
       <span>
         {doc.width} × {doc.height} · {+doc.resolution.toFixed(3)} PPI ·{' '}

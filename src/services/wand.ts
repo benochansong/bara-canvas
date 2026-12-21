@@ -20,7 +20,8 @@ export function cancelWand(clear = false) {
   revision++
   if (clear || wand().progress !== undefined) tasks.clear()
   const t = getTab(),
-    sample = t && base(t).recipe?.samples[0]
+    recipe = t && base(t).recipe,
+    sample = recipe?.kind === 'wand' ? recipe.samples[0] : undefined
   const undo =
     wand().draft && t ? { mask: active(t), sample: sample ? describe(sample) : undefined } : {}
   update({
@@ -54,7 +55,8 @@ export function schedule(input: Input, commit = false, delay = 0) {
       valid(t) &&
       sourceKey(getTab()!, o) === key &&
       useWorkspace.getState().tool === 'wand'
-    const old = active(t)
+    const old = active(t),
+      recipe = base(t).recipe
     update({ progress: 0 })
     ui({ error: undefined })
     try {
@@ -67,7 +69,7 @@ export function schedule(input: Input, commit = false, delay = 0) {
           kind: input.kind,
           old,
           seed: input.point,
-          last: base(t).recipe?.samples[0],
+          last: recipe?.kind === 'wand' ? recipe.samples[0] : undefined,
         },
         reader(t.doc, o),
         (v) => {

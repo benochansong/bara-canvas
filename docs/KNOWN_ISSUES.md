@@ -1,4 +1,4 @@
-# BARA CANVAS 2.4.0-alpha · Known limitations
+# BARA CANVAS 2.5.0-alpha · Known limitations
 
 - **Persistence**. Download confirmation requires a manual disk check. Recent entries may require reselecting the file. Browser profile, origin, quota, permissions and private mode affect local backups. Last unsaved edits, undo stacks and session snapshots may be lost on reload. Save a separate .bcanvas before closing.
 - **Compatibility**. Desktop localhost or HTTPS is required for the complete workflow. Browser chrome can intercept shortcuts. Access to clipboard, fullscreen and direct file writes varies. Use menus, file input and downloads. Windows Playwright WebKit coverage does not establish Safari compatibility.
@@ -63,3 +63,7 @@ Magnetic Lasso can follow reflections, miss weak boundaries or bridge gaps. Use 
 ## PHASE 024
 
 Color matching uses 8-bit sRGB and D65. Border colors may include parts of the subject. Keep the original and inspect the mask. Projects with color sample metadata require colorSelectionV1. Large noisy images and CIEDE2000 can take longer.
+
+## PHASE 025
+
+Local expansion defaults to 512 document pixels. Add another stroke or increase Maximum Expansion for long objects. Similar foreground and background colours, translucent hair and narrow gaps can require manual correction. Very large, dense paths are bounded. Saved masks survive reframing. Non-uniform or clipped strokes lose editable seed geometry. Pending previews are transient.

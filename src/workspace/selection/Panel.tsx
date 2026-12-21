@@ -208,8 +208,12 @@ function Library({ tab }: { tab: Tab }) {
                   tab,
                   preview,
                   mode,
-                  !incoming && slot?.recipe ? 'cwLoad' : 'selLoad',
-                  !incoming && mode === 'replace' ? slot?.recipe : undefined,
+                  !incoming && slot?.recipe
+                    ? slot.recipe.kind === 'quick'
+                      ? 'qsLoad'
+                      : 'cwLoad'
+                    : 'selLoad',
+                  !incoming && mode === 'replace' && preview === source ? slot?.recipe : undefined,
                 ),
             )
           }

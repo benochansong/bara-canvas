@@ -1,3 +1,4 @@
+import { selectGroup, cycleGroup } from '../workspace/quick/Button'
 import { lassoMenu } from '../workspace/lasso/Button'
 import { update as lassoUpdate } from '../stores/lasso'
 import { selectionMenus } from '../workspace/selection/Menus'
@@ -66,6 +67,7 @@ import { useDisplay, display } from '../stores/display'
 import { Start } from '../workspace/viewport/Start'
 
 import type { Topic } from '../workspace/dialogs/Help'
+const QuickOverlay = lazy(() => import('../workspace/quick/Overlay'))
 const WandOverlay = lazy(() => import('../workspace/wand/Overlay'))
 const LassoOverlay = lazy(() => import('../workspace/lasso/Overlay'))
 const SelectionPanel = lazy(() =>
@@ -389,7 +391,13 @@ export function App() {
         key: 'wand' as const,
         shortcut: 'W',
         disabled: !!busy || !tab || !!tab.pending,
-        run: () => state.selectTool('wand'),
+        run: () => selectGroup(),
+      },
+      {
+        key: 'qsCycle' as const,
+        shortcut: 'Shift+W',
+        disabled: !!busy || !tab || !!tab.pending,
+        run: cycleGroup,
       },
       ...layout.tools,
       ...selection.tools,
@@ -521,6 +529,11 @@ export function App() {
                   )}
                   <SmartInk tab={tab} key={'align' + tab.session} />
                   <Outline tab={tab} />
+                  {state.tool === 'quick' && (
+                    <Suspense fallback={null}>
+                      <QuickOverlay key={tab.session} />
+                    </Suspense>
+                  )}
                   {state.tool === 'wand' && (
                     <Suspense fallback={null}>
                       <WandOverlay key={tab.session} />

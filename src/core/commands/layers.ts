@@ -29,6 +29,16 @@ export type Action =
   | 'cwClear'
   | 'cwDrag'
   | 'cwLoad'
+  | 'qsReplace'
+  | 'qsAdd'
+  | 'qsSubtract'
+  | 'qsClear'
+  | 'qsClearFG'
+  | 'qsClearBG'
+  | 'qsRefine'
+  | 'qsApply'
+  | 'qsLoad'
+  | 'qsEnhance'
   | 'lpMagnetic'
   | 'mgAdd'
   | 'mgSubtract'
@@ -237,6 +247,16 @@ export const registry = {
   cwClear: 'cwClear',
   cwDrag: 'cwDrag',
   cwLoad: 'cwLoad',
+  qsReplace: 'qsReplace',
+  qsAdd: 'qsAdd',
+  qsSubtract: 'qsSubtract',
+  qsClear: 'qsClear',
+  qsClearFG: 'qsClearFG',
+  qsClearBG: 'qsClearBG',
+  qsRefine: 'qsRefine',
+  qsApply: 'qsApply',
+  qsLoad: 'qsLoad',
+  qsEnhance: 'qsEnhance',
   lpMagnetic: 'lpMagnetic',
   mgAdd: 'mgAdd',
   mgSubtract: 'mgSubtract',

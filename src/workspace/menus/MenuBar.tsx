@@ -12,6 +12,7 @@ export interface MenuItem {
   hint?: TextKey
   section?:
     | 'smMask'
+    | 'vxVector'
     | 'libGroup'
     | 'automate'
     | 'exportGroup'

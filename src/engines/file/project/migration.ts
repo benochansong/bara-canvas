@@ -18,6 +18,7 @@ const supported = [
   'smartObjectV1',
   'layerMaskV1',
   'maskPropertiesV1',
+  'vectorsV1',
   'localFilterV1',
   'localRetouchV1',
   'pasteMaskV1',
@@ -48,8 +49,10 @@ export function requiredFeatures(
   modification = false,
   alphaSource = false,
   previousAlpha = false,
+  vectors = false,
 ) {
   const features = [...REQUIRED]
+  if (vectors || layers.some((l) => l.vectorMask)) features.push('vectorsV1')
   if (layers.some((l) => l.blendMode !== 'normal')) features.push('blendModes')
   if (layers.some((l) => !isIdentity(l.transform))) features.push('affine')
   if (

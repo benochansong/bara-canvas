@@ -1,3 +1,5 @@
+import { pointWeight } from '../vector/raster'
+import { mapVector } from '../vector/model'
 import { mapMask, coverage, inDocument } from '../clipboard/mask'
 import { scaled } from '../styles/model'
 import { resolveLinks, motionSets } from '../../core/layer/links'
@@ -32,9 +34,10 @@ export function hits(
     result = new Set<Layer>()
   const memo = new Map<string, number>()
   const weight = (l: Layer) =>
-    l.pasteMask && l.pasteMask.enabled !== false
+    pointWeight(l, p) *
+    (l.pasteMask && l.pasteMask.enabled !== false
       ? coverage(inDocument(l, l.pasteMask))(p.x, p.y)
-      : 1
+      : 1)
   function alpha(l: Layer): number {
     if (!l.visible) return 0
     if (memo.has(l.id)) return memo.get(l.id)!
@@ -142,13 +145,14 @@ export function applyMatrix(
   const groups = new Set(
     roots
       .flatMap((root) => tree.branch(root))
-      .filter((l) => l.type === 'group' && l.pasteMask?.linked),
+      .filter((l) => l.type === 'group' && (l.pasteMask?.linked || l.vectorMask?.linked)),
   )
   const layers = state.doc.layers.map((l) => {
     if (groups.has(l))
       return {
         ...l,
-        pasteMask: mapMask(l.pasteMask!, m),
+        pasteMask: l.pasteMask?.linked ? mapMask(l.pasteMask, m) : l.pasteMask,
+        vectorMask: l.vectorMask?.linked ? mapVector(l.vectorMask, m) : l.vectorMask,
         thumbnailRevision: l.thumbnailRevision + 1,
       }
     if (!ids.has(l.id)) return l

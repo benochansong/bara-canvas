@@ -1,4 +1,13 @@
-# BARA CANVAS 4.2.0-alpha · Getting started
+# BARA CANVAS 4.3.0-alpha · Getting started
+
+## Cut out an object with a vector mask
+
+1. Pick one visible, unlocked image. Press P. Click for corners and drag to set curve handles. Shift constrains the angle. Alt/Option separates the handles. Shift+P cycles the pen tools. The Curvature Pen estimates tangents and a double click changes a corner. Backspace removes the last point during drawing. Enter ends the open contour. Resume at its last anchor or click the first anchor to close a contour with at least three points.
+2. In Paths, name and save your Work Path. Starting another path preserves the previous nonempty work in Saved Paths. Add Vector Mask uses a copy. If a contour is open, choose Close Path or Cancel. Select the diamond thumbnail to edit the mask, or the grayscale thumbnail to paint its raster partner.
+3. Use A for contours or Shift+A for anchors, then click, Shift-click or drag a selection rectangle. Drag a segment to bend it. Use the subpath list for overlapping components. Change the fill rule for winding contours or explicitly choose Combine, Subtract, Intersect or Exclude in list order. Merge Components replaces supported contours with editable line segments. Keep a copy of curves you want to retain.
+4. Transform Path opens numeric controls. Drag the outline to move, the center for the origin, a square for scale or the outer circle for rotation. Alt on a side skews. Apply with Enter or cancel with Escape. Arrow keys move 1 px, Shift moves 10. Browser shortcuts can take precedence over Ctrl/Command+T.
+5. Under Properties, adjust Density and Feather in document pixels. Shift-click the thumbnail to toggle the mask, Ctrl/Command-click for its effective selection or Ctrl/Command+Enter for the path. Drag to move to a layer, Alt/Option-drag to copy. Replace requires confirmation.
+6. Make Work Path thresholds the selection and reports sampled contour error. Keep the selection for soft alpha. Rasterize can preserve the vector by disabling it. Choose Multiply, Replace or output to a selection when a pixel mask exists. Undo restores the previous masks. Save a .bcanvas before exporting a flattened PNG.
 
 ## Edit a layer mask
 

@@ -28,6 +28,7 @@ export function transparency(t: Tab, id = t.doc.activeLayerId, appearance = fals
     ? t.doc.layers
     : t.doc.layers.map((l) => ({
         ...l,
+        vectorMask: raw ? undefined : l.vectorMask,
         pasteMask: raw ? undefined : l.pasteMask,
         style: undefined,
         effects: undefined,

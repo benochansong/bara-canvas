@@ -1,3 +1,5 @@
+import { VectorThumb, vectorDrop } from '../../vector/Thumb'
+import { leave, vectorTarget, useVector } from '../../../services/vectorEditor'
 import { filtering as filterBrush } from '../../../engines/local/model'
 import { useFilter } from '../../../stores/local'
 import { useClone } from '../../../stores/clone'
@@ -215,6 +217,7 @@ export function LayerList({ tab, menu, screen }: Props) {
   useDrawing()
   useBrush((s) => s.mask)
   useClone((s) => s.transfer)
+  const vector = useVector((s) => vectorTarget(tab, s))
   const paintingMask = onMask(tab)
   const t = useText(),
     { doc, selected } = tab,
@@ -527,14 +530,14 @@ export function LayerList({ tab, menu, screen }: Props) {
                   e.dataTransfer.setData('application/x-bara-layer', id)
                 }}
                 onDragOver={(e) => {
-                  if (!dragging(e, id)) over(e, l)
+                  if (!vectorDrop(e, l) && !dragging(e, id)) over(e, l)
                 }}
                 onDragEnd={() => {
                   mark(undefined)
                   drag.current = []
                 }}
                 onDrop={(e) => {
-                  if (dragging(e, id, true)) return
+                  if (vectorDrop(e, l, true) || dragging(e, id, true)) return
                   e.preventDefault()
                   if (drop?.valid && drop.id === id && drag.current.length && !filtering) {
                     perform({ kind: 'drop', target: id, where: drop.where }, drag.current)
@@ -604,6 +607,7 @@ export function LayerList({ tab, menu, screen }: Props) {
                     if ((e.ctrlKey || e.metaKey) && (e.target as HTMLElement).closest('.thumbnail'))
                       selectRun(() => transparency(tab, id, e.shiftKey))
                     else {
+                      if (vector) leave()
                       if (painting || paintingMask) paintTarget(tab, false)
                       select(id, e.ctrlKey || e.metaKey, e.shiftKey)
                     }
@@ -626,7 +630,10 @@ export function LayerList({ tab, menu, screen }: Props) {
                   )}
                   <span
                     className={
-                      (painting || l.pasteMask) && !paintingMask && id === tab.doc.activeLayerId
+                      (painting || l.pasteMask || l.vectorMask) &&
+                      !vector &&
+                      !paintingMask &&
+                      id === tab.doc.activeLayerId
                         ? 'thumbnail br-target'
                         : 'thumbnail'
                     }
@@ -640,6 +647,7 @@ export function LayerList({ tab, menu, screen }: Props) {
                     />
                   </span>
                   {l.pasteMask && <MaskThumb tab={tab} l={l} />}
+                  {l.vectorMask && <VectorThumb tab={tab} l={l} />}
                   <span className="layer-title">{l.name}</span>
                 </button>
                 {(!!l.effects?.length ||

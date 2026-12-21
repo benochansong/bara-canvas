@@ -1,4 +1,10 @@
-# BARA CANVAS · Digital Image Studio · 4.2.0-alpha
+# BARA CANVAS · Digital Image Studio · 4.3.0-alpha
+
+## 4.3.0-alpha · Vector paths and masks
+
+Draw a work path with P. Click the first point to close it and choose Add Vector Mask. Use Shift+A to edit individual points or A to move contours. Separate grayscale and diamond thumbnails let one layer use two masks. Save the layered original as .bcanvas. Projects using paths or vector masks require a reader with vectorsV1.
+
+[Phase 043 validation](PHASE_043_REPORT.md) covers rendering, editable contours, conversion limits and project compatibility.
 
 ## 4.2.0-alpha · Mask precision
 

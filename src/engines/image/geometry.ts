@@ -1,3 +1,4 @@
+import { mapVector, mapPath } from '../vector/model'
 import { reframeSelection } from '../selection/filters'
 import { mapMask } from '../clipboard/mask'
 import { scaled } from '../styles/model'
@@ -34,17 +35,33 @@ export function reframe(
   const { width, height } = target
   const same = m.every((v, i) => Math.abs(v - identity[i]!) < 1e-10)
   if (same && doc.width === width && doc.height === height) return doc
-  const layers = doc.layers.map((l) =>
-    l.type === 'group'
-      ? { ...l, width, height, pasteMask: l.pasteMask && mapMask(l.pasteMask, m) }
-      : same && l.type !== 'background'
-        ? l
-        : l.pasteMask && !l.pasteMask.linked
-          ? { ...transformed(l, m), pasteMask: mapMask(l.pasteMask, m) }
-          : transformed(l, m),
-  )
+  const layers = doc.layers
+    .map((l) =>
+      l.type === 'group'
+        ? { ...l, width, height, pasteMask: l.pasteMask && mapMask(l.pasteMask, m) }
+        : same && l.type !== 'background'
+          ? l
+          : l.pasteMask && !l.pasteMask.linked
+            ? { ...transformed(l, m), pasteMask: mapMask(l.pasteMask, m) }
+            : transformed(l, m),
+    )
+    .map((l) =>
+      l.vectorMask && (l.type === 'group' || !l.vectorMask.linked)
+        ? { ...l, vectorMask: mapVector(l.vectorMask, m) }
+        : l,
+    )
+  const store = doc.vectors
   return {
     ...doc,
+    ...(store
+      ? {
+          vectors: {
+            ...store,
+            work: store.work && mapPath(store.work, m),
+            saved: store.saved.map((p) => mapPath(p, m)),
+          },
+        }
+      : {}),
     width,
     height,
     layers,

@@ -1,3 +1,4 @@
+import { applyVector } from '../vector/raster'
 import { FilterField } from '../local/filter'
 import { applyRetouch } from '../retouch/render'
 import { applyMask, inDocument } from '../clipboard/mask'
@@ -254,10 +255,11 @@ export function composite(
       out.globalCompositeOperation = op
       if (out.globalCompositeOperation !== op) throw new Error('unsupportedFeature')
       const alpha = l.pasteMask?.enabled === false ? undefined : l.pasteMask
-      if (kind === 'children' || alpha) {
+      const vector = l.vectorMask?.enabled
+      if (kind === 'children' || alpha || vector) {
         const list = kind === 'children' ? children.get(l.id) : undefined
         if (kind === 'children' && !list) return
-        if (list && l.composition === 'passThrough' && !alpha) {
+        if (list && l.composition === 'passThrough' && !alpha && !vector) {
           drawList(out, list)
           return
         }
@@ -288,11 +290,19 @@ export function composite(
               else
                 raw(
                   inner,
-                  { ...l, pasteMask: undefined, visible: true, opacity: 1, fillOpacity: 1 },
+                  {
+                    ...l,
+                    pasteMask: undefined,
+                    vectorMask: undefined,
+                    visible: true,
+                    opacity: 1,
+                    fillOpacity: 1,
+                  },
                   'source-over',
                   precise,
                 )
-              if (alpha) applyMask(inner, inDocument(l, alpha))
+              if (vector) applyVector(inner, l, doc)
+              else if (alpha) applyMask(inner, inDocument(l, alpha))
               if (list) applySurface(inner, l.effects)
               if (inner.isContextLost?.()) throw new Error('canvasError')
               out.drawImage(temp, x, y)

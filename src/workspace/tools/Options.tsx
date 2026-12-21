@@ -1,3 +1,4 @@
+import { VectorBar } from '../vector/Panel'
 import { useMasks } from '../../services/maskSession'
 import { MaskBar } from '../masks/Controls'
 import { useBrush, maskActive } from '../../stores/brush'
@@ -39,6 +40,7 @@ export function Options() {
   const active = temporaryHand ? 'hand' : tool
   const crop = useImage((s) => s.crop)
   const session = useMasks((s) => s.draft)
+  if (tab && active === 'pen' && !session) return <VectorBar tab={tab} />
   if (session) return <MaskBar s={session} />
   if (active === 'healing' || active === 'spotHealing')
     return <HealingOptions manual={active === 'healing'} />
@@ -214,6 +216,8 @@ export function Status() {
             t.moveHint
           ) : tool === 'crop' ? (
             t.cropHint
+          ) : tool === 'pen' ? (
+            t.vxMode
           ) : tool === 'measureTool' ? (
             t.precMeasureHint
           ) : (

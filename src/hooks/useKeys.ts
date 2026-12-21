@@ -1,3 +1,4 @@
+import { vectorKey } from '../services/vectorActions'
 import { transformMask } from '../engines/masks/geometry'
 import { translate } from '../engines/transform/matrix'
 import { changeDraft, startDraft, applyDraft, cancelDraft, draft } from '../services/maskEditor'
@@ -38,6 +39,10 @@ export function useKeys(
       if (image().dragging) return
       const w = useWorkspace.getState(),
         a = current(w)
+      if (a && w.tool === 'pen' && !draft() && vectorKey(a, e)) {
+        e.preventDefault()
+        return
+      }
       if (draft() && (e.key === 'Escape' || e.key === 'Enter')) {
         e.preventDefault()
         if (e.key === 'Escape') cancelDraft()

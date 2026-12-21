@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.3.0-alpha · Phase 043
+
+- Added Pen, Curvature Pen, selection and anchor tools, editable work paths, transforms and compound fill operations.
+- Added vector masks alongside raster masks, coverage and contour conversion, thumbnail transfers, history and vectorsV1 project checks. [Report](docs/PHASE_043_REPORT.md).
+
 ## 4.2.0-alpha · Phase 042
 
 - Added mask density, document-space feather, mask-only transform handles, gradients, edge refinement, comparison views and presets.

@@ -1,3 +1,6 @@
+import { PenTool } from 'lucide-react'
+import { VectorPanel } from '../vector/Panel'
+import { useVector, active as vectorActive } from '../../services/vectorEditor'
 import { FilterPanel } from '../local/Panel'
 import { Droplet } from 'lucide-react'
 import { RetouchPanel } from '../retouch/Panel'
@@ -219,6 +222,7 @@ export function Colors({ swatches = false }: { swatches?: boolean }) {
 }
 export type PanelProps = { tab?: Tab; screen?: RasterDocument; menu: MenuItem[] }
 function Properties({ tab, menu }: PanelProps) {
+  const vector = useVector((s) => tab && vectorActive(tab, s))
   const mask = useBrush((s) => tab && maskActive(tab, s.mask))
   const painting = useWorkspace(
     (s) =>
@@ -228,6 +232,7 @@ function Properties({ tab, menu }: PanelProps) {
   const crop = useImage((s) => s.crop)
   const t = useText()
   if (!tab) return <div className="empty">{t.noDoc}</div>
+  if (vector && !mask) return <VectorPanel tab={tab} properties />
   if (mask) return <MaskProperties tab={tab} />
   const { doc } = tab,
     l = doc.layers.find((l) => l.id === doc.activeLayerId)!
@@ -334,6 +339,7 @@ const panels = {
     ({ tab, screen, menu }: PanelProps) =>
       tab && screen ? <LayerList key={tab.session} tab={tab} menu={menu} screen={screen} /> : null,
   ],
+  vxPaths: [PenTool, ({ tab }: PanelProps) => (tab ? <VectorPanel tab={tab} /> : null)],
   properties: [SlidersHorizontal, Properties],
   history: [
     History,

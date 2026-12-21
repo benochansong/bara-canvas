@@ -1,3 +1,7 @@
+import { VectorStage } from '../workspace/vector/Stage'
+import { VectorDialogs } from '../workspace/vector/Panel'
+import { vectorMenu } from '../workspace/vector/menu'
+import { useVector } from '../services/vectorEditor'
 import { maskActive, useBrush } from '../stores/brush'
 import { TransferDialog } from '../workspace/masks/Transfer'
 import { useMasks } from '../services/maskSession'
@@ -147,6 +151,8 @@ export function App() {
   const tab = current(state)
   const doc = tab?.doc
   const masking = useBrush((s) => !!tab && maskActive(tab, s.mask))
+  useVector((s) => s.clip)
+  useVector((s) => s.slot)
   const maskEdit = useMasks((s) => s.draft)
   useMasks((s) => s.clipboard)
   useMasks((s) => s.properties)
@@ -347,6 +353,7 @@ export function App() {
       ...blending.menu,
       ...styles.menu,
       ...maskMenu(tab, !!busy || !!maskEdit),
+      ...vectorMenu(tab, !!busy || !!maskEdit, t.vxVector),
       ...selection.refine,
       ...selection.matting,
       ...smart.layer,
@@ -640,6 +647,12 @@ export function App() {
                     </Suspense>
                   )}
                   <SelectionOverlay key={'selection-' + tab.session} tab={tab} />
+                  {state.tool === 'pen' && !state.temporaryHand && !maskEdit && !busy && (
+                    <VectorStage
+                      key={'vector-' + tab.session + '/' + tab.doc.activeLayerId}
+                      tab={tab}
+                    />
+                  )}
                   {masking && !maskEdit && !busy && !state.temporaryHand && <MaskTools tab={tab} />}
                   {maskEdit && !state.temporaryHand && <Handles tab={tab} s={maskEdit} />}
                   <Isolation tab={tab} />
@@ -659,6 +672,7 @@ export function App() {
           </main>
         </Studio>
       </div>
+      <VectorDialogs />
       <MaskDialog />
       <TransferDialog />
       {!focus && space.chrome.statusBar && <Status />}

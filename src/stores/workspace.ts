@@ -60,6 +60,7 @@ export interface Tab extends Timeline {
   view: View
 }
 type Tool =
+  | 'pen'
   | 'eyedropper'
   | 'stamp'
   | 'healing'

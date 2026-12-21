@@ -135,6 +135,41 @@ export type Action =
   | 'mxSmooth'
   | 'mxContrast'
   | 'mxShift'
+  | 'vxNew'
+  | 'vxSave'
+  | 'vxDelete'
+  | 'vxRename'
+  | 'vxClose'
+  | 'vxOpen'
+  | 'vxPoint'
+  | 'vxDeletePoint'
+  | 'vxConvert'
+  | 'vxDrag'
+  | 'vxHandle'
+  | 'vxEdit'
+  | 'vxTransform'
+  | 'vxReverse'
+  | 'vxCombine'
+  | 'vxSubtract'
+  | 'vxIntersect'
+  | 'vxExclude'
+  | 'vxMerge'
+  | 'vxCreate'
+  | 'vxRemove'
+  | 'vxDensity'
+  | 'vxFeather'
+  | 'vxCopyTo'
+  | 'vxMove'
+  | 'vxRaster'
+  | 'vxTrace'
+  | 'vxSelect'
+  | 'vxShape'
+  | 'vxDuplicate'
+  | 'vxLink'
+  | 'vxInvert'
+  | 'vxEnable'
+  | 'vxReset'
+  | 'vxReorder'
   | 'mxGradient'
   | 'mxPreset'
   | 'mxReset'
@@ -434,6 +469,41 @@ export const registry = {
   mxSmooth: 'mxSmooth',
   mxContrast: 'mxContrast',
   mxShift: 'mxShift',
+  vxNew: 'vxNew',
+  vxSave: 'vxSave',
+  vxDelete: 'vxDelete',
+  vxRename: 'vxRename',
+  vxClose: 'vxClose',
+  vxOpen: 'vxOpen',
+  vxPoint: 'vxPoint',
+  vxDeletePoint: 'vxDeletePoint',
+  vxConvert: 'vxConvert',
+  vxDrag: 'vxDrag',
+  vxHandle: 'vxHandle',
+  vxEdit: 'vxEdit',
+  vxTransform: 'vxTransform',
+  vxReverse: 'vxReverse',
+  vxCombine: 'vxCombine',
+  vxSubtract: 'vxSubtract',
+  vxIntersect: 'vxIntersect',
+  vxExclude: 'vxExclude',
+  vxMerge: 'vxMerge',
+  vxCreate: 'vxCreate',
+  vxRemove: 'vxRemove',
+  vxDensity: 'vxDensity',
+  vxFeather: 'vxFeather',
+  vxCopyTo: 'vxCopyTo',
+  vxMove: 'vxMove',
+  vxRaster: 'vxRaster',
+  vxTrace: 'vxTrace',
+  vxSelect: 'vxSelect',
+  vxShape: 'vxShape',
+  vxDuplicate: 'vxDuplicate',
+  vxLink: 'vxLink',
+  vxInvert: 'vxInvert',
+  vxEnable: 'vxEnable',
+  vxReset: 'vxReset',
+  vxReorder: 'vxReorder',
   mxGradient: 'mxGradient',
   mxPreset: 'mxPreset',
   mxReset: 'mxReset',
@@ -751,6 +821,7 @@ function contents({ doc, selected }: EditState) {
   } = doc
   return {
     marquee: doc.marquee,
+    vectors: doc.vectors,
     precision: doc.precision,
     globalLight: doc.globalLight,
     links: doc.links,
@@ -856,6 +927,7 @@ export class Command implements Reversible<EditState> {
         state.doc.id === this.documentId &&
         state.doc.layers === this.before.layers &&
         state.doc.marquee === this.before.marquee &&
+        state.doc.vectors === this.before.vectors &&
         state.doc.precision === this.before.precision &&
         state.doc.globalLight === this.before.globalLight &&
         state.doc.links === this.before.links &&
@@ -928,6 +1000,17 @@ export class Command implements Reversible<EditState> {
   estimateMemoryUsage(): number {
     return (
       512 +
+      (this.before.vectors === this.after.vectors
+        ? 0
+        : JSON.stringify(this.after.vectors ?? {}).length * 2) +
+      this.after.layers.reduce(
+        (n, l) =>
+          n +
+          (l.vectorMask && !this.before.layers.some((a) => a.vectorMask === l.vectorMask)
+            ? JSON.stringify(l.vectorMask).length * 2
+            : 0),
+        0,
+      ) +
       selectionCost(this.before.marquee, this.after.marquee) +
       this.after.layers.reduce((sum, l) => {
         const next = l.pasteMask?.pixels

@@ -57,6 +57,7 @@ function samePaint(a: Layer, b: Layer) {
       a.smart === b.smart &&
       a.localFilter === b.localFilter &&
       a.retouch === b.retouch &&
+      a.vectorMask === b.vectorMask &&
       a.pasteMask === b.pasteMask &&
       a.style === b.style &&
       a.effects === b.effects &&

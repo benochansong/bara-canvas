@@ -1,3 +1,4 @@
+import { vectorSchema, vectorsSchema, validateVectors } from '../../vector/model'
 import { layerSettings } from '../../local/model'
 import { retouchLayer } from '../../retouch/model'
 import { reader, selectionSchema } from '../../selection/persistence'
@@ -79,6 +80,7 @@ const documentSchema = z.strictObject({
   links: linksSchema.optional(),
   comps: z.array(compSchema).min(1).max(100).optional(),
   globalLight: lightSchema.optional(),
+  vectors: vectorsSchema.optional(),
   precision: precisionSchema.optional(),
   marquee: selectionSchema.optional(),
   activeComp: id.optional(),
@@ -104,6 +106,7 @@ const base = {
   composition: z.enum(['isolated', 'passThrough']).optional(),
   style: styleSchema.optional(),
   effects: stackSchema.optional(),
+  vectorMask: vectorSchema.optional(),
   pasteMask: maskSchema.optional(),
   localFilter: layerSettings.optional(),
   retouch: retouchLayer.optional(),
@@ -303,6 +306,7 @@ export async function validate(files: Entries, limit: number) {
       )
     layerRegistry[l.type].validate(l)
   }
+  validateVectors(layers, data.vectors)
   check(
     requiredFeatures(
       layers,
@@ -324,6 +328,7 @@ export async function validate(files: Entries, limit: number) {
       !!data.marquee?.modification,
       !!data.marquee?.alphaSource || data.marquee?.saved.some((s) => !!s.alphaSource),
       !!data.marquee?.previousAlphaSource,
+      !!data.vectors,
     ).every((feature) => manifest.requiredFeatures.includes(feature)),
   )
   const view = workspaceSchema.parse(read(files, 'workspace.json'))

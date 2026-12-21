@@ -87,8 +87,19 @@ export function definitions(menus: Menus): Definition[] {
     }
   return [...defs.values()]
 }
+// A pre-vector workspace may already assign one of the new defaults.
+function binding(id: string, keys: Bindings, fallback?: string) {
+  if (keys[id] !== undefined) return keys[id]
+  if (
+    fallback &&
+    ['pen', 'vxCycle', 'vxPick', 'vxDirect', 'vxSelect'].includes(id) &&
+    Object.values(keys).includes(fallback)
+  )
+    return ''
+  return fallback
+}
 export function keyFor(d: Definition, keys: Bindings) {
-  return keys[d.id] ?? d.defaultKey
+  return binding(d.id, keys, d.defaultKey) ?? ''
 }
 export function verifyKeys(keys: Bindings, defs: Definition[]) {
   const result = shortcuts.parse(keys)
@@ -106,7 +117,7 @@ export function bindMenus(menus: Menus, keys: Bindings): Menus {
   return Object.fromEntries(
     Object.entries(menus).map(([k, items]) => [
       k,
-      items.map((item) => ({ ...item, shortcut: keys[itemId(item)] ?? item.shortcut })),
+      items.map((item) => ({ ...item, shortcut: binding(itemId(item), keys, item.shortcut) })),
     ]),
   )
 }

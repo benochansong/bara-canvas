@@ -1,4 +1,11 @@
-# BARA CANVAS 4.2.0-alpha · Known limitations
+# BARA CANVAS 4.3.0-alpha · Known limitations
+
+## 4.3.0-alpha · Vector masks
+
+- Live fill operations preserve curves. Permanent merge approximates them with segments at 0.15 document px. It rejects open contours, empty results, ambiguous junctions and arrangements over 2400 edges or 16000 counted crossings. Preserve a copy before merging. Work Path tracing uses a threshold and cannot reproduce a soft alpha transition.
+- The document limit stays at 8192 per side. Paths allow 50000 anchors and 2048 components each. The archive also limits layers.json to 8 MiB and document.json to 16 MiB. A document containing many large paths can reach storage limits earlier.
+- Unfeathered edges are rerendered at high zoom. Feather uses document-resolution samples and the raster blur engine. Projective transforms map control points and approximate rational curves. Thumbnails are compact coverage previews. A dense set of selected points, large blurs and full-document coverage can be expensive.
+- Background, hidden, locked, local filter and retouch targets have editing restrictions. Clipboard data stays inside the editor. The browser may reserve Ctrl/Command+T. See [Phase 043 validation](PHASE_043_REPORT.md).
 
 ## 4.2.0-alpha · Mask precision
 

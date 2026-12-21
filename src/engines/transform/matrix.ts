@@ -65,11 +65,17 @@ export function rect(s: Size, p: Point = zero): Quad {
 }
 export const mapQuad = (m: Matrix, q: Quad) => q.map((p) => project(m, p)) as Quad
 export function bounds(points: Point[]): Bounds {
-  const xs = points.map((p) => p.x),
-    ys = points.map((p) => p.y)
-  const x = Math.min(...xs),
-    y = Math.min(...ys)
-  return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y }
+  let x = Infinity,
+    y = Infinity,
+    right = -Infinity,
+    bottom = -Infinity
+  for (const a of points) {
+    x = Math.min(x, a.x)
+    y = Math.min(y, a.y)
+    right = Math.max(right, a.x)
+    bottom = Math.max(bottom, a.y)
+  }
+  return { x, y, width: right - x, height: bottom - y }
 }
 export function validateQuad(q: Quad) {
   let sign = 0

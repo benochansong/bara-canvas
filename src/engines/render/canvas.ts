@@ -238,7 +238,12 @@ export class Canvas2DRenderer implements Renderer {
       scale >= 0.5 &&
       (!f.view.autoFit || scale >= 1) &&
       !repaint
-    const tiled = !direct && f.target === 'stage' && (s.tiles === 'alwaysTiles' || auto)
+    // Re-evaluate crisp vector edges at screen resolution while inspecting anchors.
+    const inspect =
+      f.target === 'stage' &&
+      scale > 1 &&
+      doc.layers.some((l) => l.vectorMask?.enabled && !l.vectorMask.feather)
+    const tiled = !direct && !inspect && f.target === 'stage' && (s.tiles === 'alwaysTiles' || auto)
     const list = tiled
       ? visibleTiles(doc, visible, s.tileSize, Math.max(4, Math.ceil(2 / scale)))
       : []
@@ -335,7 +340,7 @@ export class Canvas2DRenderer implements Renderer {
             scale < 0.5 &&
             doc.width * doc.height * scale * scale <= 2_000_000 &&
             s.quality !== 'pixelated'
-          if (!direct && (preview || small || reduced)) {
+          if (!direct && !inspect && (preview || small || reduced)) {
             const factor = preview ? Math.min(1, scale) : reduced ? scale : 1
             const key = [f.target, f.layer?.id ?? 'all', factor, s.quality].join('/')
             const { canvas, retained } = paintedSurface(f, bounds(doc), key, false, factor, stats)

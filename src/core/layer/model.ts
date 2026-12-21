@@ -26,6 +26,7 @@ export const MAX_NODES = 1024
 interface LayerBase extends Bounds {
   localFilter?: import('../../engines/local/model').FilterLayer
   retouch?: import('../../engines/retouch/model').RetouchLayer
+  vectorMask?: import('../../engines/vector/model').Vector
   pasteMask?: import('../../engines/clipboard/mask').AlphaMask
   id: string
   name: string

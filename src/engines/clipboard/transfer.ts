@@ -1,3 +1,4 @@
+import { duplicateVector, mapVector } from '../vector/model'
 import { LayerTree, requireLayer } from '../../core/layer/tree'
 import { Chains } from '../../core/layer/clipping'
 import { trimLinks, type Link } from '../../core/layer/links'
@@ -106,6 +107,7 @@ export function remap(
       parentId: l.parentId ? (ids.get(l.parentId) ?? null) : null,
       clip,
       smart,
+      vectorMask: l.vectorMask && duplicateVector(l.vectorMask),
       pasteMask: l.pasteMask && { ...l.pasteMask, id: crypto.randomUUID() },
       effects: cloneEffects(l.effects),
       style: l.style && copyStyle(l.style),
@@ -166,9 +168,14 @@ export function mapped(l: Layer, m: Matrix, doc: RasterDocument) {
       ...l,
       width: doc.width,
       height: doc.height,
+      vectorMask: l.vectorMask && mapVector(l.vectorMask, m),
       pasteMask: l.pasteMask && mapMask(l.pasteMask, m),
     }
-  return m === identity && l.type !== 'background' ? l : transformed(l, m)
+  if (m === identity && l.type !== 'background') return l
+  const next = transformed(l, m)
+  return l.vectorMask && !l.vectorMask.linked
+    ? { ...next, vectorMask: mapVector(l.vectorMask, m) }
+    : next
 }
 export function assemble(
   tab: Tab,

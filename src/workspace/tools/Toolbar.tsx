@@ -1,3 +1,5 @@
+import { chooseTool } from '../../services/vectorEditor'
+import { getTab } from '../../services/selection'
 import { HealingButton } from '../healing/Button'
 import { DrawingButton } from '../brush/Group'
 import { GroupButton } from '../quick/Button'
@@ -37,6 +39,7 @@ import { Swatches } from '../brush/Picker'
 import { useWorkspace } from '../../stores/workspace'
 
 export const tools = {
+  pen: PenTool,
   marquee: SquareDashed,
   lasso: Lasso,
   wand: WandSparkles,
@@ -103,6 +106,25 @@ export function Toolbar() {
       {order.map((group, i) => (
         <div key={i}>
           {group.map(([key, Icon]) => {
+            if (key === 'pen')
+              return (
+                <button
+                  key={key}
+                  disabled={!activeId}
+                  aria-label={t.pen}
+                  aria-pressed={tool === 'pen' && !temporaryHand}
+                  title={t.pen + ' · ' + (bindings.pen ?? 'P')}
+                  onClick={() =>
+                    requestEdit(() => {
+                      const t = getTab()
+                      if (t) chooseTool(t, 'pen')
+                    })
+                  }
+                >
+                  <PenTool />
+                  <span className="tip">{t.pen}</span>
+                </button>
+              )
             if (key === 'blur') return <HealingButton filter key={key} binding={bindings.fbBlur} />
             if (key === 'dodge')
               return <HealingButton retouch key={key} binding={bindings.rtDodge} />

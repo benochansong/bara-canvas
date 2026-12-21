@@ -1,3 +1,4 @@
+import { duplicateVector } from '../../engines/vector/model'
 import { messages } from '../../i18n'
 import { copyStyle } from '../../engines/styles/model'
 import { copyLinks, trimLinks } from './links'
@@ -186,6 +187,7 @@ export function plan(doc: RasterDocument, selected: string[], edit: Edit, ids = 
                 },
               }
             : {}),
+          ...(item.vectorMask ? { vectorMask: duplicateVector(item.vectorMask) } : {}),
           ...(item.pasteMask ? { pasteMask: { ...item.pasteMask, id: crypto.randomUUID() } } : {}),
           ...(item.style ? { style: copyStyle(item.style) } : {}),
           ...(item.effects ? { effects: cloneEffects(item.effects) } : {}),

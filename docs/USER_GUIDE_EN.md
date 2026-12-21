@@ -1,4 +1,8 @@
-# BARA CANVAS 3.9.0-alpha · Getting started
+# BARA CANVAS 4.0.0-alpha · Getting started
+
+## Sampling and duplicate output in 4.0
+
+Press I and click for foreground, Alt-click for background and X to swap. Press B to paint. The O and K option bars have scroll arrows on narrow screens. Duplicating a layer for a patch or local filter hides the original to preserve partial transparency. Compare with one copy visible at a time.
 
 ## Local filter brushes
 

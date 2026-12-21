@@ -1,3 +1,4 @@
+import { usesBrush } from '../engines/brush/tools'
 import { create } from 'zustand'
 import { z } from 'zod'
 import {
@@ -83,20 +84,7 @@ export function applyPen(k: Pen) {
   switchTool(tool)
   modify(s, tool)
   configure(d, tool)
-  if (
-    ![
-      'stamp',
-      'healing',
-      'spotHealing',
-      'rtDodge',
-      'rtBurn',
-      'rtSponge',
-      'fbBlur',
-      'fbSharpen',
-      'fbSmudge',
-    ].includes(useWorkspace.getState().tool) ||
-    tool !== 'brush'
-  )
+  if (!usesBrush(useWorkspace.getState().tool) || tool !== 'brush')
     useWorkspace.getState().selectTool('brush')
 }
 export const capabilities = new Capabilities()

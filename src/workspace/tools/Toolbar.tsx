@@ -43,6 +43,7 @@ export const tools = {
   quick: Paintbrush,
   brush: Paintbrush,
   stamp: Stamp,
+  eyedropper: Pipette,
   fbBlur: Droplet,
   fbSharpen: Triangle,
   fbSmudge: Fingerprint,
@@ -112,6 +113,7 @@ export function Toolbar() {
             if (key === 'brush' || key === 'eraser')
               return <DrawingButton key={key} erase={key === 'eraser'} binding={bindings[key]} />
             const enabled =
+              key === 'eyedropper' ||
               key === 'stamp' ||
               key === 'hand' ||
               key === 'zoom' ||
@@ -122,15 +124,17 @@ export function Toolbar() {
               ' · ' +
               (enabled
                 ? (bindings[key] ??
-                  (key === 'stamp'
-                    ? 'S'
-                    : key === 'hand'
-                      ? 'H'
-                      : key === 'move'
-                        ? 'V'
-                        : key === 'crop'
-                          ? 'C'
-                          : 'Z'))
+                  (key === 'eyedropper'
+                    ? 'I'
+                    : key === 'stamp'
+                      ? 'S'
+                      : key === 'hand'
+                        ? 'H'
+                        : key === 'move'
+                          ? 'V'
+                          : key === 'crop'
+                            ? 'C'
+                            : 'Z'))
                 : t.planned)
             return (
               <button

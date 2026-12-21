@@ -1,3 +1,4 @@
+import { OptionStrip } from '../tools/OptionStrip'
 import { useState } from 'react'
 import { SlidersHorizontal, SplitSquareHorizontal } from 'lucide-react'
 import { useText, type TextKey } from '../../i18n'
@@ -40,6 +41,7 @@ function Controls({ full = false }: { full?: boolean }) {
     <NumberControl
       label={label}
       value={s[k] as number}
+      step={k === 'sigma' || k === 'detailRadius' || (k === 'radius' && !surface) ? 0.1 : 1}
       min={min}
       max={max}
       slider={full}
@@ -298,10 +300,10 @@ export function FilterOptions() {
         <SlidersHorizontal size={16} />
         <span>{t.fbPanel}</span>
       </button>
-      <div className="cl-scroll">
+      <OptionStrip key={last}>
         <Choice label={t.rtTool} compact value={last} items={tools} set={selectEditorTool} />
         <Controls />
-      </div>
+      </OptionStrip>
       <button
         aria-label={t.rtCompare}
         title={t.rtCompare}

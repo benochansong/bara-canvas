@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.0.0-alpha · Phase 040
+
+- Added foreground and background sampling with I, overflow controls for retouch and filter settings, and fractional filter radii.
+- Preserved partial alpha outside duplicate-layer edits and corrected single taps after an ink preset. Added brush inventory, recovery, display, material and session regressions.
+
 ## 3.9.0-alpha · PHASE 039
 
 - Added five local blur modes, signed detail sharpening, noise and halo controls, six smudge modes, distance-based foreground paint and 14 presets.

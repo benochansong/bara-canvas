@@ -172,6 +172,8 @@ test.each([true, false])(
     const v = custom(),
       b = v.brush,
       a = v.assets.tip
+    b.useCurve = true
+    b.pressure = { ...b.pressure, curve: 'soft' }
     b.material.texture.on = true
     b.material.colors.on = true
     b.material.colors.brightness = 24

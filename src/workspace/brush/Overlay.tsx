@@ -53,6 +53,7 @@ const active = () => {
 }
 function connect(cursor: HTMLDivElement) {
   const initialTool = workspace().tool,
+    picking = initialTool === 'eyedropper',
     healing = healingTool(initialTool),
     filter = filtering(initialTool),
     retouch = isRetouch(initialTool)
@@ -113,7 +114,7 @@ function connect(cursor: HTMLDivElement) {
   }
   function draw() {
     const t = getTab()
-    const pick = (retouch ? rt().pick : !filter && alt) && !origin && !drag
+    const pick = (picking || (retouch ? rt().pick : !filter && alt)) && !origin && !drag
     canvas.style.cursor = pick ? (stamping ? 'crosshair' : 'copy') : ''
     cursor.hidden = !event || !t || workspace().temporaryHand
     protection.hidden = true
@@ -319,7 +320,7 @@ function connect(cursor: HTMLDivElement) {
     } else if (e.button !== 0 && !eraser(e)) return
     else {
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
-      if (!filter && !retouch && !alt && !healing && !stamping && eraser(e))
+      if (!picking && !filter && !retouch && !alt && !healing && !stamping && eraser(e))
         change({ tip: 'eraser' })
       const p = coords(e),
         target = active()
@@ -349,7 +350,7 @@ function connect(cursor: HTMLDivElement) {
           return
         }
         if ((retouch || filter) && rt().view === 'rtPair') return
-        if (alt && !retouch && !filter) {
+        if (picking || (alt && !retouch && !filter)) {
           if (stamping) {
             define(t, p)
             anchor = undefined
@@ -366,7 +367,11 @@ function connect(cursor: HTMLDivElement) {
             ),
             'cwWeighted',
           )
-          if (rgba[3]) choose('foreground', { hex: hex(rgba.slice(0, 3)), alpha: 100 })
+          if (rgba[3])
+            choose(picking && alt ? 'background' : 'foreground', {
+              hex: hex(rgba.slice(0, 3)),
+              alpha: 100,
+            })
           draw()
           return
         }
@@ -558,6 +563,7 @@ function connect(cursor: HTMLDivElement) {
       alt = true
       draw()
     } else if (e.altKey) return
+    else if (picking && e.code !== 'KeyD' && e.code !== 'KeyX') return
     else if (stamping && !drag && e.key.startsWith('Arrow')) {
       const v = cloneSlot(),
         step = e.shiftKey ? 10 : 1

@@ -5,7 +5,7 @@ test('Visual references · organic texture, stone, wood, wire, cracked print and
 }) => {
   test.setTimeout(120000)
   await page.goto('/')
-  const { url, scenes } = await page.evaluate(async () => {
+  const { url, scenes, quality } = await page.evaluate(async () => {
     const load = (s: string) => import('/src/' + s + '.ts')
     const { Snapshot } = await load('engines/clone/sampler'),
       { prepare } = await load('engines/patch/geometry'),
@@ -19,6 +19,7 @@ test('Visual references · organic texture, stone, wood, wire, cracked print and
       height = 128,
       box = { width, height, x: 0, y: 0 },
       size = 168
+    const quality = []
     const scenes = ['grass', 'noise', 'stone', 'wood', 'wire', 'crack'] as const
     board.width = 5 * size + 94
     board.height = 6 * size + 48
@@ -122,13 +123,76 @@ test('Visual references · organic texture, stone, wood, wire, cracked print and
         }
       }
       if (!out.every((v, i) => points.has(i >> 2) || v === original[i])) throw Error('outside')
+      // Known reference only. Use global SSIM of luma samples inside the synthetic damage.
+      const measure = (image: Uint8ClampedArray) => {
+        let xx = 0,
+          yy = 0,
+          xy = 0,
+          sx = 0,
+          sy = 0,
+          mae = 0,
+          mse = 0,
+          edge = 0,
+          count = 0,
+          gradient = 0
+        const y = (a: Uint8ClampedArray, i: number) =>
+          0.2126 * a[4 * i]! + 0.7152 * a[4 * i + 1]! + 0.0722 * a[4 * i + 2]!
+        const n = points.size
+        for (const i of points) {
+          const a = y(original, i),
+            b = y(image, i)
+          sx += a
+          sy += b
+          xx += a * a
+          yy += b * b
+          xy += a * b
+          mae += Math.abs(a - b)
+          mse += (a - b) ** 2
+          for (const j of [i - 1, i + 1, i - width, i + width]) {
+            if (!points.has(j)) {
+              edge += Math.abs(a - b)
+              count++
+            }
+            gradient += Math.abs(a - y(original, j) - b + y(image, j))
+          }
+        }
+        sx /= n
+        sy /= n
+        mse /= n
+        const ssim =
+          ((2 * sx * sy + 6.5025) * (2 * (xy / n - sx * sy) + 58.5225)) /
+          ((sx * sx + sy * sy + 6.5025) * (xx / n + yy / n - sx * sx - sy * sy + 58.5225))
+        return [
+          mae / n,
+          mse,
+          mse ? 10 * Math.log10(65025 / mse) : Infinity,
+          ssim,
+          edge / count,
+          gradient / (4 * n),
+        ].map((x) => +x.toFixed(4))
+      }
+      const resultMetrics = measure(out)
+      if (
+        !resultMetrics.every(
+          (v, i) => Number.isFinite(v) || (i === 2 && v === Infinity && resultMetrics[1] === 0),
+        ) ||
+        resultMetrics[0]! >= measure(data)[0]!
+      )
+        throw Error('invalid damage correction ' + scene)
+      quality.push({
+        scene,
+        patch: resultMetrics.map((v) => (v === Infinity ? '∞' : v)),
+        mean: measure(mean),
+        clone: measure(clone),
+      })
       ;[original, data, clone, mean, out].forEach((a, col) => {
         ctx.putImageData(new ImageData(a, width, height), 0, 0)
         g.drawImage(tile, 94 + col * size, 44 + row * size, 160, 160)
       })
     }
-    return { scenes, url: board.toDataURL().split(',')[1]! }
+    return { scenes, quality, url: board.toDataURL().split(',')[1]! }
   })
+  console.log('MASTER_QUALITY', JSON.stringify(quality))
   mkdirSync('.tmp', { recursive: true })
   writeFileSync('.tmp/patch-materials.png', Buffer.from(url, 'base64'))
   expect(scenes).toHaveLength(6)

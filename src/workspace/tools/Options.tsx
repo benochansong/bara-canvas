@@ -7,7 +7,7 @@ import { HealingOptions } from '../healing/Panel'
 import { CloneOptions } from '../clone/Panel'
 import { useDrawing } from '../../stores/drawing'
 import { icons } from '../brush/Group'
-import { BrushOptions } from '../brush/Controls'
+import { DropperOptions, BrushOptions } from '../brush/Controls'
 import { lazy, Suspense } from 'react'
 import { SelectionOptions } from '../selection/Options'
 import { SelectionStats } from '../selection/Overlay'
@@ -40,6 +40,7 @@ export function Options() {
   if (isRetouch(active)) return <RetouchOptions />
   if (active === 'patchTool') return <PatchOptions />
   if (active === 'stamp') return <CloneOptions />
+  if (active === 'eyedropper') return <DropperOptions />
   if (active === 'brush') return <BrushOptions tab={tab} />
   if (crop && active === 'crop') return <CropOptions s={crop} />
   if (active === 'measureTool' && tab) return <MeasureOptions tab={tab} />
@@ -181,6 +182,8 @@ export function Status() {
             t.ptHint
           ) : tool === 'stamp' ? (
             t.clHint
+          ) : tool === 'eyedropper' ? (
+            t.dropperHint
           ) : tool === 'brush' ? (
             t.brAdjust
           ) : tool === 'hand' ? (

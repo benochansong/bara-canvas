@@ -1,4 +1,10 @@
-# BARA CANVAS · Digital Image Studio · 3.9.0-alpha
+# BARA CANVAS · Digital Image Studio · 4.0.0-alpha
+
+## 4.0.0-alpha · Painting and restoration integration
+
+Use I to sample foreground, Alt-click for background and X to swap. K and O option bars have navigation arrows when space runs out. A single tap keeps its size after a tapered preset. Patch and filter duplicates hide their original in one undoable action to preserve partial transparency. Keep the original hidden while editing the copy.
+
+Desktop alpha. Local, synthetic and simulated pen tests have limits. Review detailed textures, embedded color profiles and exports before relying on results. Keep separate native backups.
 
 K opens Blur, Sharpen and Smudge. Use Window → Filter Brush Settings to compare the result with the original. Local Filter Mask stores editable blur and sharpen settings. Save a new master before working in this alpha. Earlier readers cannot render the required localFilterV1 feature. Large brushes can take seconds. See [Phase 039](PHASE_039_REPORT.md).
 

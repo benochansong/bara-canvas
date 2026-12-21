@@ -54,6 +54,9 @@ test('Patch outputs, transformed window, transparent and excluded source, repair
       g.fillRect(91, 90, 4, 4)
       g.fillRect(239, 90, 4, 4)
       g.clearRect(221, 135, 12, 12)
+      g.clearRect(12, 12, 2, 2)
+      g.fillStyle = 'rgba(120,80,180,0.5)'
+      g.fillRect(12, 12, 2, 2)
       w.add(
         createDocument(
           { name: 'Belvedere', width, height, background: 'transparent' },
@@ -101,6 +104,10 @@ test('Patch outputs, transformed window, transparent and excluded source, repair
     let flat: Uint8ClampedArray | undefined
     for (const output of ['hlActive', 'hlNew', 'ptMasked', 'hlRetouch', 'ptDuplicate'] as const) {
       await patch({ output, opacity: 68, feather: 12 }, b, true)
+      check(
+        rgba(12, 12) === rgba(12, 12, base),
+        'outside patch alpha ' + output + ' ' + rgba(12, 12),
+      )
       check(rgba(151, 94) === rgba(151, 94, base), 'protection')
       check(rgba(144, 88) !== rgba(144, 88, base), 'patch')
       if (output === 'ptMasked') check(layer(tab()).pasteMask, 'mask')

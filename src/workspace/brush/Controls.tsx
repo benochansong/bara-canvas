@@ -3,17 +3,9 @@ import { modes as cloneModes, type Mode as CloneMode } from '../../engines/clone
 import { Drawer } from '../library/Library'
 import { openLibrary } from '../../stores/library'
 import { panel as openDynamics } from '../../stores/dynamics'
-import { Paintbrush, SlidersHorizontal } from 'lucide-react'
+import { Pipette, Paintbrush, SlidersHorizontal } from 'lucide-react'
 import { useText } from '../../i18n'
-import {
-  useBrush,
-  adjust,
-  update,
-  state,
-  selectPreset,
-  useInk,
-  maskActive,
-} from '../../stores/brush'
+import { useBrush, adjust, update, selectPreset, useInk, maskActive } from '../../stores/brush'
 import { useWorkspace, type Tab } from '../../stores/workspace'
 import {
   limits,
@@ -135,6 +127,51 @@ export function Presets() {
       ))}
       {custom && <option value="brCustom">{t.brCustom}</option>}
     </select>
+  )
+}
+function SampleControls() {
+  const t = useText()
+  const all = useBrush((s) => s.all),
+    sample = useBrush((s) => s.sample)
+  return (
+    <>
+      {' '}
+      <label>
+        {t.brSample}
+        <select value={+all} onChange={(e) => update({ all: e.target.value === '1' })}>
+          <option value="1">{t.brAll}</option>
+          <option value="0">{t.brLayer}</option>
+        </select>
+      </label>
+      <select
+        aria-label={t.brPoint}
+        value={sample}
+        onChange={(e) => update({ sample: Number(e.target.value) as 1 | 3 | 5 | 11 })}
+      >
+        {[1, 3, 5, 11].map((n) => (
+          <option key={n} value={n}>
+            {n === 1 ? t.brPoint : n + ' × ' + n}
+          </option>
+        ))}
+      </select>
+    </>
+  )
+}
+export function DropperOptions() {
+  const t = useText(),
+    color = useInk((s) => s.foreground)
+  return (
+    <div className="options cl-bar">
+      <div className="cl-scroll">
+        <span className="active-tool">
+          <Pipette />
+          {t.eyedropper}
+        </span>
+        <SampleControls />
+        <output>{color.toUpperCase()}</output>
+        <span>{t.dropperHint}</span>
+      </div>
+    </div>
   )
 }
 export function BrushOptions({ tab }: { tab?: Tab }) {
@@ -278,24 +315,7 @@ export function BrushPanel() {
         ))}
       </div>
       <NumberField field="minimum" panel />
-      <label>
-        {t.brSample}
-        <select value={+state().all} onChange={(e) => update({ all: e.target.value === '1' })}>
-          <option value="1">{t.brAll}</option>
-          <option value="0">{t.brLayer}</option>
-        </select>
-      </label>
-      <select
-        aria-label={t.brPoint}
-        value={state().sample}
-        onChange={(e) => update({ sample: Number(e.target.value) as 1 | 3 | 5 | 11 })}
-      >
-        {[1, 3, 5, 11].map((n) => (
-          <option key={n} value={n}>
-            {n === 1 ? t.brPoint : n + ' × ' + n}
-          </option>
-        ))}
-      </select>
+      <SampleControls />
       <div className="br-actions">
         <button onClick={() => selectPreset(current ?? 'brHard')}>{t.brReset}</button>
         <button onClick={() => update({ custom: s, current: 'brCustom' })}>{t.brSave}</button>

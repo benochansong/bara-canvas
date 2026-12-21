@@ -1,3 +1,4 @@
+import { usesBrush } from '../engines/brush/tools'
 import { create } from 'zustand'
 import { vault } from '../engines/library/vault'
 import { catalog, initial, numbered, recent, type Catalog } from '../engines/library/catalog'
@@ -107,20 +108,7 @@ export async function activate(b: Brush, close = true) {
     switchTool(b.tool)
     modify(b.settings, b.tool)
     configure(b.dynamics, b.tool)
-    if (
-      ![
-        'stamp',
-        'healing',
-        'spotHealing',
-        'rtDodge',
-        'rtBurn',
-        'rtSponge',
-        'fbBlur',
-        'fbSharpen',
-        'fbSmudge',
-      ].includes(useWorkspace.getState().tool) ||
-      b.tool !== 'brush'
-    )
+    if (!usesBrush(useWorkspace.getState().tool) || b.tool !== 'brush')
       useWorkspace.getState().selectTool('brush')
     patch({ active: { brush: b, assets }, error: '', page: close ? undefined : page })
     await persist({ recent: recent(data, b.id) })

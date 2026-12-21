@@ -2,11 +2,17 @@
 
 **DIGITAL IMAGE STUDIO** · Imagine. Create. Transform.
 
-Desktop browser raster editor · 3.9.0-alpha · Alpha channel. The app processes images locally.
+Desktop browser raster editor · 4.0.0-alpha · Alpha channel. The app processes images locally.
 
 [English guide](docs/USER_GUIDE_EN.md) · [한국어 사용법](docs/USER_GUIDE_KO.md) · [Alpha release notes](docs/ALPHA_RELEASE_NOTES.md) · [Known limitations](docs/KNOWN_ISSUES.md) · [Phase 011 validation](docs/PHASE_011_REPORT.md) · [Phase 012 validation](docs/PHASE_012_REPORT.md)
 
 Keep a .bcanvas master and verify downloads. This web candidate targets desktop editing and layered RGB/8 projects. Advanced PSD, TIFF, color management, animation and GPU support have limitations. See the [feature matrix](docs/FEATURE_MATRIX.md) before relying on an exchange format.
+
+## PHASE 040
+
+[통합 검증](docs/PHASE_040_REPORT.md) · [기능 감사](docs/IMPLEMENTATION_AUDIT_040.md) · [그리기와 사진 보정](docs/USER_GUIDE_PAINTING_RET0UCH.md) · [QA](docs/QA_4_0_0_ALPHA.md)
+
+Press I to pick colors, B to draw, S to clone, J for restoration, O for tone and K for local filters. Shift cycles grouped tools. Work on a copy and keep an editable .bcanvas master.
 
 ## PHASE 013
 

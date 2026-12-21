@@ -1,5 +1,4 @@
-import { filtering } from '../../engines/local/model'
-import { isRetouch } from '../../engines/retouch/model'
+import { brushOverlay } from '../../engines/brush/tools'
 import { usePaintPreview } from '../../services/brush'
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { RasterDocument } from '../../core/document/model'
@@ -145,13 +144,7 @@ export function Canvas({ session, doc: base, view, layer, navigatorView, live }:
           view
             ? hand
               ? 'hand'
-              : tool === 'brush' ||
-                  tool === 'stamp' ||
-                  tool === 'healing' ||
-                  tool === 'spotHealing' ||
-                  filtering(tool) ||
-                  isRetouch(tool) ||
-                  tool === 'patchTool'
+              : brushOverlay(tool) || tool === 'patchTool'
                 ? 'paint-canvas'
                 : tool === 'quick' || tool === 'wand' || tool === 'lasso' || tool === 'marquee'
                   ? 'sel-cursor'
@@ -168,12 +161,7 @@ export function Canvas({ session, doc: base, view, layer, navigatorView, live }:
           }
           if (
             !view ||
-            ((tool === 'brush' ||
-              tool === 'stamp' ||
-              tool === 'healing' ||
-              tool === 'spotHealing' ||
-              filtering(tool) ||
-              isRetouch(tool) ||
+            ((brushOverlay(tool) ||
               tool === 'patchTool' ||
               tool === 'quick' ||
               tool === 'wand' ||

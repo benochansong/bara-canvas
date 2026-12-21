@@ -96,6 +96,7 @@ export class Stroke {
         this.queue = []
         this.index = 0
         this.current = undefined
+        this.first = undefined
         target.effect?.reset()
         this.changed = false
         for (const [id, t] of this.tiles) {

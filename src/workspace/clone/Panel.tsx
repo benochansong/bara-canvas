@@ -79,6 +79,7 @@ export function NumberControl({
   max,
   value,
   set,
+  step = 1,
   slider = false,
 }: {
   label: string
@@ -86,12 +87,14 @@ export function NumberControl({
   max: number
   value: number
   set: (n: number) => void
+  step?: number
   slider?: boolean
 }) {
   const [text, edit] = useState<string>()
   function commit(s: string) {
     const n = Number(s)
-    if (s.trim() && Number.isFinite(n)) set(Math.max(min, Math.min(max, n)))
+    const v = Math.max(min, Math.min(max, n))
+    if (s.trim() && Number.isFinite(n) && v !== value) set(v)
     edit(undefined)
   }
   return (
@@ -103,6 +106,7 @@ export function NumberControl({
           min={min}
           max={max}
           value={value}
+          step={step}
           type="range"
           onChange={(e) => set(e.target.valueAsNumber)}
         />
@@ -112,7 +116,7 @@ export function NumberControl({
         aria-label={label}
         min={min}
         max={max}
-        step={1}
+        step={step}
         value={text ?? +value.toFixed(2)}
         onChange={(e) => {
           const n = e.target.valueAsNumber

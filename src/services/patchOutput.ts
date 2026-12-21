@@ -7,16 +7,23 @@ import { index } from '../engines/healing/model'
 import { write } from './healingTiles'
 import type { Draft, FillResult } from '../engines/patch/model'
 import type { Action } from '../core/commands/layers'
-import type { Tab } from '../stores/workspace'
+import { retouchCopy } from './retouchCopy'
+import { useWorkspace, type Tab } from '../stores/workspace'
 import { layer } from './layerMask'
 import { publish } from './smart'
 import { reason } from './brush'
 import { resources } from './resources'
 import { valid, getTab } from './selection'
 const retouch = new Map<string, string>()
+useWorkspace.subscribe((w, prev) => {
+  if (w.tabs.length >= prev.tabs.length) return
+  const open = new Set(w.tabs.map((t) => t.session))
+  for (const session of retouch.keys()) if (!open.has(session)) retouch.delete(session)
+})
 function target(t: Tab, d: Draft) {
   const { o } = d
   if (o.output === 'hlActive') return t
+  if (o.output === 'ptDuplicate') return retouchCopy(t)
   const id = retouch.get(t.session)
   if (o.output === 'hlRetouch' && id && t.doc.layers.some((l) => l.id === id))
     return { ...t, selected: [id], doc: { ...t.doc, activeLayerId: id } }
@@ -24,13 +31,7 @@ function target(t: Tab, d: Draft) {
   let n = 1
   const name = () => prefix + ' ' + String(n).padStart(2, '0')
   while (t.doc.layers.some((l) => l.name === name())) n++
-  const op = plan(
-    t.doc,
-    [t.doc.activeLayerId],
-    o.output === 'ptDuplicate'
-      ? { kind: 'duplicateLayer' }
-      : { kind: 'newLayer', values: { name: name() } },
-  )
+  const op = plan(t.doc, [t.doc.activeLayerId], { kind: 'newLayer', values: { name: name() } })
   if (!op) throw Error('brRaster')
   const { selected, ...patch } = op.after
   return { ...t, selected, doc: { ...t.doc, ...patch } }

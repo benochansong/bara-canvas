@@ -1,3 +1,4 @@
+import { OptionStrip } from '../tools/OptionStrip'
 import { useState, useRef } from 'react'
 import { SlidersHorizontal, SplitSquareHorizontal } from 'lucide-react'
 import { useText, type TextKey } from '../../i18n'
@@ -265,10 +266,10 @@ export function RetouchOptions() {
         <SlidersHorizontal size={16} />
         <span>{t.rtPanel}</span>
       </button>
-      <div className="cl-scroll">
+      <OptionStrip key={s.last}>
         <Choice label={t.rtTool} compact value={s.last} items={tools} set={selectEditorTool} />
         <Controls />
-      </div>
+      </OptionStrip>
       <button
         aria-label={t.rtCompare}
         title={t.rtCompare}

@@ -1,5 +1,4 @@
-import { filtering } from '../engines/local/model'
-import { isRetouch } from '../engines/retouch/model'
+import { brushOverlay } from '../engines/brush/tools'
 import { Library as BrushLibrary } from '../workspace/library/Library'
 import { openLibrary } from '../stores/library'
 import { selectGroup, cycleGroup } from '../workspace/quick/Button'
@@ -586,12 +585,7 @@ export function App() {
                     !busy && <PatchOverlay key={'patch-' + tab.session} tab={tab} />}
                   <SmartInk tab={tab} key={'align' + tab.session} />
                   <Outline tab={tab} />
-                  {(state.tool === 'brush' ||
-                    state.tool === 'stamp' ||
-                    state.tool === 'healing' ||
-                    state.tool === 'spotHealing' ||
-                    filtering(state.tool) ||
-                    isRetouch(state.tool)) &&
+                  {brushOverlay(state.tool) &&
                     !refining &&
                     !modifying &&
                     !rangeTab &&

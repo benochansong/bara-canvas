@@ -162,6 +162,7 @@ export function workspaceMenus() {
     }),
   )
   tools.push(
+    { key: 'eyedropper', shortcut: 'I', run: () => selectEditorTool('eyedropper') },
     { key: 'fbBlur', shortcut: 'K', run: () => selectEditorTool(fb().last) },
     {
       key: 'fbCycle',

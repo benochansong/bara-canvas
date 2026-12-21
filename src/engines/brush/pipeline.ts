@@ -4,7 +4,7 @@ import type { Drawing } from './drawing'
 import { PixelPath } from './pencil'
 import { StrokePath } from './path'
 import { Tracker, type Sample, type Capabilities } from './input'
-import { Stabilizer, taper, type Options, type Dab } from './dynamics'
+import { Stabilizer, sampler, taper, type Options, type Dab } from './dynamics'
 
 export class Pipeline {
   readonly tracker: Tracker
@@ -28,7 +28,7 @@ export class Pipeline {
     lag: 0,
   }
   constructor(
-    s: Settings,
+    private s: Settings,
     private opts: Options,
     private cells: Drawing | undefined,
     back: Matrix,
@@ -95,6 +95,21 @@ export class Pipeline {
     }
     this.finished = true
     this.path.finish()
+    // A tap has no path to taper. Preserve pressure, jitter and the original seed,
+    // and replace any live preview instead of compositing over it.
+    if (
+      !this.cells &&
+      this.metrics.dabs === 1 &&
+      d.start &&
+      d.unit !== 'pressure' &&
+      this.current
+    ) {
+      this.reset()
+      this.replay = undefined
+      this.last = sampler(this.s, { ...this.opts, d: { ...d, start: 0 } })(this.current)
+      this.emit(this.last)
+      return
+    }
     // A live tail is provisional. Replay against original tiles only, never over its preview.
     const list = this.replay
     if (!list || list.length < 2) return

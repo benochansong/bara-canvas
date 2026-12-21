@@ -1,3 +1,4 @@
+import { retouchCopy } from './retouchCopy'
 import { layer } from './layerMask'
 import { publish } from './smart'
 import { valid } from './selection'
@@ -22,17 +23,6 @@ function create(t: Tab, s: Settings, copy = false, local = true) {
   const base = layer(t)
   if (t.solo || t.pending || !valid(t) || t.selected.length !== 1) throw Error('brSelect')
   if (!new LayerTree(t.doc.layers).visible(base)) throw Error('brHidden')
-  if (
-    copy &&
-    (base.clip ||
-      t.doc.layers.some((l) => l.clip?.base === base.id) ||
-      base.smart ||
-      base.retouch ||
-      base.localFilter ||
-      base.type === 'group' ||
-      base.type === 'background')
-  )
-    throw Error('brRaster')
   if (local && s.tool === 'fbSmudge') throw Error('fbInvalid')
   const m = messages(),
     title =
@@ -44,11 +34,8 @@ function create(t: Tab, s: Settings, copy = false, local = true) {
   let i = 1
   const name = () => title + ' ' + String(i).padStart(2, '0')
   while (t.doc.layers.some((l) => l.name === name())) i++
-  const r = plan(
-    t.doc,
-    t.selected,
-    copy ? { kind: 'duplicateLayer' } : { kind: 'newLayer', values: { name: name() } },
-  )
+  if (copy) return retouchCopy(t, name())
+  const r = plan(t.doc, t.selected, { kind: 'newLayer', values: { name: name() } })
   if (!r) throw Error('brRaster')
   const { selected, ...patch } = r.after,
     doc = { ...t.doc, ...patch }
@@ -61,9 +48,7 @@ function create(t: Tab, s: Settings, copy = false, local = true) {
             ? { pasteMask: attached(l, build(doc)), localFilter: { target: base.id, settings: s } }
             : {}),
         }
-      : copy && l.id === base.id
-        ? { ...l, visible: false }
-        : l,
+      : l,
   )
   return { ...t, doc, selected }
 }

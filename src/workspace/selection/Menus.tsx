@@ -163,6 +163,15 @@ export function selectionMenus(tab: Tab | undefined, busy: boolean) {
     item('selInvert', (t) => command(t, 'selInvert'), off || !m, 'Ctrl+Shift+I'),
     item('selFeather', startFeather, no, 'Shift+F6'),
     item('selTransform', startTransform, no),
+    item(
+      'crTitle',
+      (t) =>
+        requestEdit(async () => {
+          const { openRange } = await import('../../services/range')
+          openRange(t)
+        }),
+      off || !!prefs().draft || !!prefs().transform || !!prefs().working,
+    ),
     item('cwSimilar', () => beginWand('cwSimilar'), no),
     item('cwGrow', () => beginWand('cwGrow'), no),
     item('cwBackground', () => beginWand('cwBackground')),

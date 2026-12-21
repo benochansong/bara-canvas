@@ -67,6 +67,8 @@ import { useDisplay, display } from '../stores/display'
 import { Start } from '../workspace/viewport/Start'
 
 import type { Topic } from '../workspace/dialogs/Help'
+import { useRange } from '../stores/range'
+const RangeDialog = lazy(() => import('../workspace/range/Editor'))
 const QuickOverlay = lazy(() => import('../workspace/quick/Overlay'))
 const WandOverlay = lazy(() => import('../workspace/wand/Overlay'))
 const LassoOverlay = lazy(() => import('../workspace/lasso/Overlay'))
@@ -160,6 +162,7 @@ export function App() {
       )
     picker.click()
   }
+  const rangeTab = useRange((s) => s.tab)
   const selectionPanel = useSelection((s) => s.panel)
   const selection = selectionMenus(tab, busy)
   const menus: Menus = {
@@ -615,6 +618,11 @@ export function App() {
       {modal?.type === 'recovery' && <RecoveryCenter dismiss={dismiss} />}
       {modal?.type === 'info' && tab && <Information tab={tab} dismiss={dismiss} />}
       {modal?.type === 'newDoc' && <NewDocument preset={modal.preset} dismiss={dismiss} />}
+      {rangeTab && (
+        <Suspense>
+          <RangeDialog tab={rangeTab} />
+        </Suspense>
+      )}
       <ImportDialog />
       <Suspense>
         {tab &&

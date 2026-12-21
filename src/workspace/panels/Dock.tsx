@@ -124,9 +124,11 @@ function Navigator({ tab }: { tab?: Tab }) {
     </div>
   )
 }
+import { useRange } from '../../stores/range'
 export const useInk = create(() => ({ foreground: '#41b6f4', background: '#ffffff' }))
 export function Colors({ swatches = false }: { swatches?: boolean }) {
   const t = useText(),
+    palette = useRange((s) => s.palette),
     colors = useInk()
   const set = (key: 'foreground' | 'background', v: string) => useInk.setState({ [key]: v })
   return (
@@ -156,6 +158,7 @@ export function Colors({ swatches = false }: { swatches?: boolean }) {
       {swatches ? (
         <div className="ink-grid">
           {[
+            ...palette,
             '#f6f8fc',
             '#bbc6d3',
             '#727e95',
@@ -174,15 +177,17 @@ export function Colors({ swatches = false }: { swatches?: boolean }) {
             '#ea6ac8',
             '#fca486',
             '#9f584f',
-          ].map((c) => (
-            <button
-              key={c}
-              aria-label={c}
-              title={c}
-              style={{ background: c }}
-              onClick={(e) => set(e.shiftKey ? 'background' : 'foreground', c)}
-            />
-          ))}
+          ]
+            .filter((c, i, list) => list.indexOf(c) === i)
+            .map((c) => (
+              <button
+                key={c}
+                aria-label={c}
+                title={c}
+                style={{ background: c }}
+                onClick={(e) => set(e.shiftKey ? 'background' : 'foreground', c)}
+              />
+            ))}
         </div>
       ) : (
         <div className="ink-pair">

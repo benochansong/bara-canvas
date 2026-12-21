@@ -14,6 +14,7 @@ export default defineConfig({
           language: ['./src/i18n/messages.ts'],
           formats: ['./src/engines/file/detection.ts'],
           geometry: [
+            './src/engines/range/engine.ts',
             './src/engines/quick/engine.ts',
             './src/engines/wand/engine.ts',
             './src/engines/magnetic/engine.ts',

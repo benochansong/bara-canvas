@@ -22,6 +22,7 @@ const supported = [
   'lassoV1',
   'magneticV1',
   'colorSelectionV1',
+  'colorRangeV1',
   'quickSelectionV1',
 ]
 export function requiredFeatures(
@@ -36,6 +37,7 @@ export function requiredFeatures(
   paths = false,
   magnetic = false,
   color = false,
+  range = false,
   quick = false,
 ) {
   const features = [...REQUIRED]
@@ -82,6 +84,7 @@ export function requiredFeatures(
   if (paths) features.push('lassoV1')
   if (magnetic) features.push('magneticV1')
   if (color) features.push('colorSelectionV1')
+  if (range) features.push('colorRangeV1')
   if (quick) features.push('quickSelectionV1')
   if (precision) features.push('precisionV1')
   if (tree) features.push('layerTree')

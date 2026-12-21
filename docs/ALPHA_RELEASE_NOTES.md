@@ -1,4 +1,4 @@
-# BARA CANVAS · Digital Image Studio · 2.5.0-alpha
+# BARA CANVAS · Digital Image Studio · 2.6.0-alpha
 
 Alpha channel for local evaluation. Open the web app from a local HTTP server. See README.md in the extracted folder and the English or Korean user guide.
 
@@ -62,3 +62,7 @@ Press W for Magic Wand. Click a color or drag horizontally for tolerance. Toggle
 ## PHASE 025
 
 Press W for the last color selection tool, Shift+W to cycle, or right-click its icon. Choose Quick Selection and brush well inside the subject. After New Selection, the brush switches to Add by default. Hold Alt to subtract. Use [ and ] for size, Shift with either for hardness. Right-click the canvas for pressure, spacing, texture, maximum expansion, Graph Cut and mask cleanup. Refine Selection opens a draft. Use Enter to apply, Esc to cancel, Q for a quick mask. Enable Preview before applying to inspect each stroke. Starting the next stroke accepts a ready preview. Save Selection stores the mask with its brush history.
+
+## PHASE 026
+
+Select → Color Range opens a local image and mask preview. Click in the preview or drag the title to expose the document. Shift adds a color and Alt excludes one. Adjust Fuzziness, the sampled area, spatial reach, hue, tone or alpha. Switching to a family or tone keeps samples on file but turns off sample matching until enabled again. The Analysis tab extracts a palette. Drag histogram limits to restrict the mask, and reset the histogram to remove that restriction. OK calculates the full-resolution mask in one history step. Save Selection stores the settings and samples with the mask.

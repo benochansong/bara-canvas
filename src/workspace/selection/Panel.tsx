@@ -209,9 +209,11 @@ function Library({ tab }: { tab: Tab }) {
                   preview,
                   mode,
                   !incoming && slot?.recipe
-                    ? slot.recipe.kind === 'quick'
-                      ? 'qsLoad'
-                      : 'cwLoad'
+                    ? slot.recipe.kind === 'range'
+                      ? 'crLoad'
+                      : slot.recipe.kind === 'quick'
+                        ? 'qsLoad'
+                        : 'cwLoad'
                     : 'selLoad',
                   !incoming && mode === 'replace' && preview === source ? slot?.recipe : undefined,
                 ),

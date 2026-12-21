@@ -91,3 +91,7 @@ The optional recipe on an active or saved selection requires colorSelectionV1. I
 ## PHASE 025
 
 Quick selections declare colorSelectionV1 and quickSelectionV1. The version 1 quick recipe contains settings and at most 512 signed brush strokes with at most 60,000 total points. Masks remain authoritative. Edge maps, worker caches and previews are never written.
+
+## PHASE 026
+
+A range selection requires colorSelectionV1 and colorRangeV1. Its version 1 recipe includes dimensions, settings and up to 64 named RGBA samples in source coordinates. Saved masks are authoritative. Only re-opening the range editor requests new classification. User presets use a separate validated local JSON format.

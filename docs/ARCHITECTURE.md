@@ -97,3 +97,7 @@ Wand jobs use shared color sampling and conversion, bounded stripe caches and a 
 ## PHASE 025
 
 Quick Selection uses the shared sampling and worker protocol. The quick engine reduces a bounded region, learns signed colour and texture models, optionally cuts a superpixel graph and refines the connected mask at source resolution. See [Quick Selection](QUICK_SELECTION_ENGINE.md).
+
+## PHASE 026
+
+Range queries share the color sampling and cancellation layer. Source strips, bounded exact-color records, analytical bands, spatial membership, histograms and weighted median cut live outside React. The modal keeps its own preview. See [Color Range](COLOR_RANGE_ENGINE.md).

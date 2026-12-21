@@ -1,7 +1,7 @@
 import { reframePath } from '../lasso/path'
 import { at, build, disjoint, tile, walk, type Mask, type Selection } from './mask'
 import type { Size } from '../../core/types/geometry'
-import { inverse, rect, bounds, mapQuad, type Matrix } from '../transform/matrix'
+import { project, inverse, rect, bounds, mapQuad, type Matrix } from '../transform/matrix'
 export type Method = 'nearest' | 'bilinear' | 'highQuality'
 function cubic(n: number) {
   const d = Math.abs(n)
@@ -74,6 +74,14 @@ export function resample(m: Mask, s: Size, t: Matrix, method: Method = 'bilinear
 }
 // Preserve editable tips only when a transformed ellipse is still representable.
 function remapRecipe(recipe: Selection['recipe'], t: Matrix, s: Size): Selection['recipe'] {
+  if (recipe?.kind === 'range') {
+    const samples = recipe.samples.map((v) => {
+      const p = project(t, { x: v.x + 0.5, y: v.y + 0.5 })
+      return { ...v, x: Math.floor(p.x), y: Math.floor(p.y) }
+    })
+    if (samples.some((p) => p.x < 0 || p.y < 0 || p.x >= s.width || p.y >= s.height)) return
+    return { ...recipe, width: s.width, height: s.height, samples }
+  }
   if (recipe?.kind !== 'quick') return recipe
   const [a, b, c, d, e, f, g, h, j] = t
   const scale = Math.hypot(a, d)

@@ -303,6 +303,8 @@ export async function validate(files: Entries, limit: number) {
       !!data.marquee?.paths,
       data.marquee?.paths?.some((p) => !!p.magnetic),
       !!data.marquee?.recipe || data.marquee?.saved.some((s) => !!s.recipe),
+      data.marquee?.recipe?.kind === 'range' ||
+        data.marquee?.saved.some((s) => s.recipe?.kind === 'range'),
       data.marquee?.recipe?.kind === 'quick' ||
         data.marquee?.saved.some((s) => s.recipe?.kind === 'quick'),
     ).every((feature) => manifest.requiredFeatures.includes(feature)),

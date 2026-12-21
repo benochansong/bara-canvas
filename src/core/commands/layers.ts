@@ -39,6 +39,18 @@ export type Action =
   | 'qsApply'
   | 'qsLoad'
   | 'qsEnhance'
+  | 'crApply'
+  | 'crAdd'
+  | 'crSubtract'
+  | 'crIntersect'
+  | 'crUseHue'
+  | 'crUseSat'
+  | 'crUseHigh'
+  | 'crUseMid'
+  | 'crUseLow'
+  | 'crUseAlpha'
+  | 'crUseKey'
+  | 'crLoad'
   | 'lpMagnetic'
   | 'mgAdd'
   | 'mgSubtract'
@@ -257,6 +269,18 @@ export const registry = {
   qsApply: 'qsApply',
   qsLoad: 'qsLoad',
   qsEnhance: 'qsEnhance',
+  crApply: 'crApply',
+  crAdd: 'crAdd',
+  crSubtract: 'crSubtract',
+  crIntersect: 'crIntersect',
+  crUseHue: 'crUseHue',
+  crUseSat: 'crUseSat',
+  crUseHigh: 'crUseHigh',
+  crUseMid: 'crUseMid',
+  crUseLow: 'crUseLow',
+  crUseAlpha: 'crUseAlpha',
+  crUseKey: 'crUseKey',
+  crLoad: 'crLoad',
   lpMagnetic: 'lpMagnetic',
   mgAdd: 'mgAdd',
   mgSubtract: 'mgSubtract',

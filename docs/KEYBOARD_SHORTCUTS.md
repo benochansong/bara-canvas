@@ -93,3 +93,7 @@ W activates Magic Wand. Shift, Alt or both select add, subtract or intersection 
 ## PHASE 025
 
 W recalls Magic Wand or Quick Selection. Shift+W cycles. Alt subtracts, Shift adds, Alt+wheel or brackets change size, Shift+brackets change hardness, Caps Lock toggles precision. Enter accepts a ready draft and Esc cancels.
+
+## PHASE 026
+
+In Color Range, click replaces the sampled color, Shift+click adds and Alt+click excludes. Space+drag pans, the wheel zooms over the preview, Shift constrains hue-wheel angles to 15°, and Escape cancels.

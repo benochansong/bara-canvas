@@ -1,4 +1,5 @@
 import { ClonePanel } from '../clone/Panel'
+import { PatchPanel, FillEntry } from '../patch/Panel'
 import { HealingPanel } from '../healing/Panel'
 import { Bandage, Stamp } from 'lucide-react'
 import { QuickProperties } from '../quick/Properties'
@@ -227,6 +228,7 @@ function Properties({ tab, menu }: PanelProps) {
     <div className="selected-props">
       {painting && <BrushPanel />}
       <SelectionStats tab={tab} />
+      {tab.doc.marquee?.active?.count ? <FillEntry /> : null}
       {brush && <QuickProperties />}
       {tab.selected.length > 1 && <KeyPicker tab={tab} />}
       <span>
@@ -287,6 +289,7 @@ function Properties({ tab, menu }: PanelProps) {
   )
 }
 const panels = {
+  ptPanel: [Bandage, () => <PatchPanel />],
   hlPanel: [Bandage, () => <HealingPanel />],
   clPanel: [Stamp, () => <ClonePanel />],
   alPanel: [

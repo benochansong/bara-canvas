@@ -31,6 +31,7 @@ export interface MenuItem {
     | 'gridMenu'
     | 'drShow'
     | 'measureMenu'
+    | 'ptRestoration'
     | 'moMenu'
     | 'moCleanMenu'
     | 'moMatting'

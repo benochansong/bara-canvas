@@ -117,7 +117,13 @@ export async function region(
     snap.clear()
   }
 }
-export function write(dest: Tab, box: Bounds, repair: Repair, stroke: Stroke, o: Settings) {
+export function write(
+  dest: Tab,
+  box: Bounds,
+  repair: Pick<Repair, 'rgb' | 'coverage'>,
+  stroke: Pick<Stroke, 's'>,
+  o: Pick<Settings, 'output' | 'transparent'>,
+) {
   const doc = dest.doc,
     l = layer(dest),
     m = matrix(l),

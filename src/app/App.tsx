@@ -50,6 +50,9 @@ import { DynamicsPanel } from '../workspace/brush/Panel'
 import { panel as tabletPage } from '../stores/dynamics'
 import { Preferences, Information, RecoveryCenter, OpenDialog } from '../workspace/dialogs/Library'
 import { Picker } from '../workspace/brush/Picker'
+import { usePatch } from '../stores/patch'
+import { PatchOverlay, PatchGuard } from '../workspace/patch/Overlay'
+import { openFill } from '../workspace/patch/Panel'
 import { BrushOverlay } from '../workspace/brush/Overlay'
 import { useKeys } from '../hooks/useKeys'
 import { NewDocument, Rename } from '../workspace/dialogs/DocumentDialogs'
@@ -77,6 +80,7 @@ import { useRefine } from '../stores/refine'
 import { Context as SelectionContext } from '../workspace/refine/Entry'
 import { useModify } from '../stores/modify'
 import { useRange } from '../stores/range'
+const FillStudio = lazy(() => import('../workspace/patch/Studio'))
 const Refine = lazy(() => import('../workspace/refine/Studio'))
 const ModifyDialog = lazy(() => import('../workspace/modify/Editor'))
 const RangeDialog = lazy(() => import('../workspace/range/Editor'))
@@ -173,6 +177,10 @@ export function App() {
       )
     picker.click()
   }
+  const filling = usePatch((s) => s.draft.o.auto && !!s.session)
+  const canFill =
+    usePatch((s) => (s.session ? s.draft.selection?.count : undefined)) ??
+    tab?.doc.marquee?.active?.count
   const refining = useRefine((s) => s.session?.tab)
   const modifying = useModify((s) => s.tab)
   const rangeTab = useRange((s) => s.tab)
@@ -281,6 +289,12 @@ export function App() {
       ...history.edit,
       ...clip.edit,
       ...selection.edit,
+      {
+        key: 'ptCommand',
+        disabled: busy || !canFill || !!tab?.pending,
+        run: openFill,
+        divider: true,
+      },
       ...moveMenus(tab),
       { key: 'libDefine', divider: true, run: () => openLibrary('create'), disabled: busy },
       { key: 'libPattern', run: () => openLibrary('pattern'), disabled: busy },
@@ -295,6 +309,12 @@ export function App() {
       },
       clip.image,
       selection.image,
+      {
+        key: 'ptCommand',
+        section: 'ptRestoration',
+        disabled: busy || !canFill || !!tab?.pending,
+        run: openFill,
+      },
       ...imageMenus(tab),
     ],
     alObject: alignment.items,
@@ -440,7 +460,8 @@ export function App() {
   const bound = bindMenus(registered, ui.data.bindings)
   useKeys(
     bound,
-    !!refining ||
+    filling ||
+      !!refining ||
       !!modal ||
       !!ui.modal ||
       !!prompt ||
@@ -553,6 +574,14 @@ export function App() {
                   {imaging.crop && !state.temporaryHand && (
                     <CropOverlay s={imaging.crop} tab={tab} />
                   )}
+                  {state.tool === 'patchTool' &&
+                    !filling &&
+                    !refining &&
+                    !modifying &&
+                    !rangeTab &&
+                    !modal &&
+                    !ui.modal &&
+                    !busy && <PatchOverlay key={'patch-' + tab.session} tab={tab} />}
                   <SmartInk tab={tab} key={'align' + tab.session} />
                   <Outline tab={tab} />
                   {(state.tool === 'brush' ||
@@ -652,7 +681,13 @@ export function App() {
       {modal?.type === 'info' && tab && <Information tab={tab} dismiss={dismiss} />}
       <Picker />
       {modal?.type === 'newDoc' && <NewDocument preset={modal.preset} dismiss={dismiss} />}
-      {tab && !refining && <SelectionContext tab={tab} />}
+      <PatchGuard />
+      {filling && (
+        <Suspense fallback={null}>
+          <FillStudio />
+        </Suspense>
+      )}
+      {tab && !refining && !filling && <SelectionContext tab={tab} />}
       {refining && (
         <Suspense fallback={null}>
           <Refine tab={refining} />

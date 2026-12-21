@@ -1,3 +1,4 @@
+import { PatchOptions } from '../patch/Panel'
 import { HealingOptions } from '../healing/Panel'
 import { CloneOptions } from '../clone/Panel'
 import { useDrawing } from '../../stores/drawing'
@@ -31,6 +32,7 @@ export function Options() {
   const crop = useImage((s) => s.crop)
   if (active === 'healing' || active === 'spotHealing')
     return <HealingOptions manual={active === 'healing'} />
+  if (active === 'patchTool') return <PatchOptions />
   if (active === 'stamp') return <CloneOptions />
   if (active === 'brush') return <BrushOptions tab={tab} />
   if (crop && active === 'crop') return <CropOptions s={crop} />
@@ -165,6 +167,8 @@ export function Status() {
             t.hlHint
           ) : tool === 'spotHealing' ? (
             t.hlSpotHint
+          ) : tool === 'patchTool' ? (
+            t.ptHint
           ) : tool === 'stamp' ? (
             t.clHint
           ) : tool === 'brush' ? (

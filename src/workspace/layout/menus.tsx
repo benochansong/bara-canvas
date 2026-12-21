@@ -164,7 +164,11 @@ export function workspaceMenus() {
       shortcut: 'Shift+J',
       run: () =>
         selectEditorTool(
-          useWorkspace.getState().tool === 'spotHealing' ? 'healing' : 'spotHealing',
+          useWorkspace.getState().tool === 'spotHealing'
+            ? 'patchTool'
+            : useWorkspace.getState().tool === 'patchTool'
+              ? 'healing'
+              : 'spotHealing',
         ),
     },
     { key: 'drCycle', shortcut: 'Shift+B', run: () => drawGroup(false, true) },

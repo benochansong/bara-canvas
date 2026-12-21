@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.7.0-alpha · PHASE 037
+
+- Added Source and Destination patches with selection operations, transforms, sampling and interactive previews in the healing group.
+- Added a local Content-Aware Fill workspace with sampling and protection masks, multiscale exemplar search, weighted patch reconstruction, confidence and source usage maps and alternative results.
+- Added five raster output choices, transactional history, local cancellation, Korean and English controls, reconstruction tests and performance measurements. See the [Phase 037 report](docs/PHASE_037_REPORT.md).
+
 ## 3.6.0-alpha · PHASE 036
 
 Press J for the Healing Brush and Alt-click a clean source. Shift+J switches to Spot Healing. Use Window → Healing Settings for source matching, edge protection, grain, quality and output. Select Retouch Layer to keep the original intact. Turn on Preview Before Applying to compare up to three local candidates. Enter accepts, Escape cancels. A red or yellow area on the confidence map indicates a weaker local match. The score is heuristic. Large strokes can exceed the local solver or search budget.

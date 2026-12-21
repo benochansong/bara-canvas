@@ -1,4 +1,4 @@
-# BARA CANVAS 3.6.0-alpha · Known limitations
+# BARA CANVAS 3.7.0-alpha · Known limitations
 
 - **Persistence**. Download confirmation requires a manual disk check. Recent entries may require reselecting the file. Browser profile, origin, quota, permissions and private mode affect local backups. Last unsaved edits, undo stacks and session snapshots may be lost on reload. Save a separate .bcanvas before closing.
 - **Compatibility**. Desktop localhost or HTTPS is required for the complete workflow. Browser chrome can intercept shortcuts. Access to clipboard, fullscreen and direct file writes varies. Use menus, file input and downloads. Windows Playwright WebKit coverage does not establish Safari compatibility.
@@ -126,3 +126,7 @@ Cloning uses browser raster data in RGB/8. Source slots last for the open sessio
 ## PHASE 036
 
 Healing uses local RGB/8 samples. A whole translated source footprint must fit for automatic matching. Complex missing structures may not be recoverable. Limit strokes to 2.4 million pixels including the surrounding patch rectangle. Above 180,000 unknown pixels or on nonconvergence, the solver uses the adapted texture and reports the fallback. Confidence is relative. Preview uses image coordinates and ordinary source-over display. Transforms, masks and layer styles may change the final appearance. With transparency protection on, separate layers skip partially transparent backdrops. Synthetic images and simulated pen inputs were tested. See the [report](PHASE_036_REPORT.md).
+
+## PHASE 037
+
+Patch and Fill use local RGB/8 exemplars. Missing faces, text, geometry and random details cannot be inferred reliably. The padded output box is limited to 1.8 million pixels and the sample rectangle to 4.5 million. Large full-canvas sampling and distant custom samples can exceed the limit. Use a smaller area or radius. Patch search needs opaque source pixels. The relative match score can overestimate flat or repetitive regions. Green indicates possible samples before candidate footprint checks. Separate layers skip translucent backdrops while transparency protection is enabled. The preview uses source-over composition and may differ on transformed layers, masks, blend effects or non-opaque stacks. The brush overlay and preview surfaces are resolution limited. Large captures, the local fallback and tile commits can briefly block input. See the [validation report](PHASE_037_REPORT.md).

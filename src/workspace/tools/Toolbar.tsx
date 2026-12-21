@@ -41,6 +41,7 @@ export const tools = {
   stamp: Stamp,
   healing: Bandage,
   spotHealing: WandSparkles,
+  patchTool: Bandage,
   measureTool: Ruler,
   hand: Hand,
   zoom: ZoomIn,

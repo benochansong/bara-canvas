@@ -63,6 +63,7 @@ type Tool =
   | 'stamp'
   | 'healing'
   | 'spotHealing'
+  | 'patchTool'
   | 'brush'
   | 'quick'
   | 'wand'

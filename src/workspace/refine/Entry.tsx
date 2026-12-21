@@ -1,3 +1,4 @@
+import { FillEntry } from '../patch/Panel'
 import { useClone } from '../../stores/clone'
 import { toggle } from '../../services/layerMask'
 import { useEffect, useRef, useState } from 'react'
@@ -122,7 +123,7 @@ export function Context({ tab }: { tab: Tab }) {
       )
         return
       e.preventDefault()
-      show({ x: Math.min(e.clientX, innerWidth - 230), y: Math.min(e.clientY, innerHeight - 72) })
+      show({ x: Math.min(e.clientX, innerWidth - 230), y: Math.min(e.clientY, innerHeight - 104) })
     }
     const hide = () => show(undefined)
     document.addEventListener('contextmenu', menu)
@@ -142,6 +143,7 @@ export function Context({ tab }: { tab: Tab }) {
       onClick={() => show(undefined)}
     >
       <Entry tab={tab} text />
+      <FillEntry />
     </div>
   ) : null
 }

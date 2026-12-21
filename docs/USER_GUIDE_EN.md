@@ -1,4 +1,4 @@
-# BARA CANVAS 3.6.0-alpha · Getting started
+# BARA CANVAS 3.7.0-alpha · Getting started
 
 Use a current desktop browser at 1280 × 720 or larger. Keep the original files. Alpha works locally and stores recovery copies in this browser profile.
 
@@ -118,3 +118,11 @@ Press S or choose Clone Stamp Tool. Alt-click a source (Option-click on macOS), 
 Press J for the Healing Brush and Alt-click a clean source. Shift+J switches to Spot Healing. Use Window → Healing Settings for source matching, edge protection, grain, quality and output. Select Retouch Layer to keep the original intact. Turn on Preview Before Applying to compare up to three local candidates. Enter accepts, Escape cancels. A red or yellow area on the confidence map indicates a weaker local match. The score is heuristic. Large strokes can exceed the local solver or search budget.
 
 For spots on skin, choose Skin Retouch and cover the whole blemish with a slightly larger brush. For scans, try Dust Removal for small isolated dots and Scratch Repair for narrow marks. Paint along a scratch or Shift-click a straight segment. If no source fits, shorten the stroke, reduce the diameter or select a manual source. Preview lets you choose another candidate or retry before applying. Save a layered .bcanvas master.
+
+## PHASE 037 · Patch and Content-Aware Fill
+
+Press J and then Shift+J twice or right-click the healing group and choose Patch Tool. In Source mode, select the defect and drag inside it to clean texture. In Destination mode, select good texture and drag to its new location. Reuse a selection or draw a freehand, polygon, rectangle or ellipse. Start outside with Shift to add, Alt to subtract or both to intersect. Double-click to close a polygon. Backspace removes its last point. Inside, Shift constrains a drag. Arrow keys nudge by 1 px or 10 with Shift. Use Ctrl+T or Window → Patch Settings for independent scales, rotation, flips and interpolation. Enter accepts the preview. Esc cancels.
+
+Select an unwanted object and choose Edit → Content-Aware Fill. Orange includes the expansion margin. Green indicates possible samples. Use the sampling brush, eraser and lassos to include clean pixels and exclude distractions. Custom starts empty. Red protection can block writes, reads or both. Enable Fill Transparent Areas to create pixels in holes. Compare with a draggable split, inspect confidence and source reuse, then generate up to three distinct candidates. Select weak areas and recalculate them. Review the final pass when output quality differs from preview quality and apply again to commit. Inspect any red unresolved pixels first.
+
+New Layer preserves your original. New Layer with Mask stores coverage on an editable mask. For continued work above the original choose Current and Below or All Layers. To heal blank pixels on a retouch layer explicitly turn off Protect Transparency for that stroke. Undo and redo operate locally during fill. After applying, each repair is one document edit. Save a layered .bcanvas master. Transient candidates and source masks are discarded.

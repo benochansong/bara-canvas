@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Bandage, WandSparkles } from 'lucide-react'
+import { Bandage, WandSparkles, Blend } from 'lucide-react'
 import { useText } from '../../i18n'
 import { useWorkspace } from '../../stores/workspace'
 import { healingTool, type Tool } from '../../stores/healing'
@@ -8,12 +8,12 @@ import { requestEdit, selectEditorTool } from '../../engines/image/controller'
 export function HealingButton({ binding }: { binding?: string }) {
   const t = useText(),
     tool = useWorkspace((s) => s.tool),
-    active = healingTool(tool)
+    active = healingTool(tool) || tool === 'patchTool'
   const [menu, open] = useState<{ top: number; left: number }>()
-  const [last, remember] = useState<Tool>('healing')
+  const [last, remember] = useState<Tool | 'patchTool'>('healing')
   const selected = active ? tool : last
-  const Icon = selected === 'healing' ? Bandage : WandSparkles
-  function choose(k: Tool) {
+  const Icon = selected === 'healing' ? Bandage : selected === 'patchTool' ? Blend : WandSparkles
+  function choose(k: Tool | 'patchTool') {
     remember(k)
     open(undefined)
     requestEdit(() => selectEditorTool(k))
@@ -30,7 +30,7 @@ export function HealingButton({ binding }: { binding?: string }) {
   }, [menu])
   function show(el: HTMLElement) {
     const r = el.getBoundingClientRect()
-    open({ left: r.right + 4, top: Math.min(innerHeight - 110, r.top) })
+    open({ left: r.right + 4, top: Math.min(innerHeight - 144, r.top) })
   }
   return (
     <>
@@ -61,6 +61,10 @@ export function HealingButton({ binding }: { binding?: string }) {
             <button onClick={() => choose('spotHealing')}>
               <WandSparkles />
               {t.spotHealing}
+            </button>
+            <button onClick={() => choose('patchTool')}>
+              <Blend />
+              {t.patchTool}
             </button>
           </div>,
           document.body,

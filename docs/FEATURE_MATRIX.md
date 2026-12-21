@@ -1,4 +1,4 @@
-# BARA CANVAS 기능 검증표 · 3.6.0-alpha
+# BARA CANVAS 기능 검증표 · 3.7.0-alpha
 
 아래는 현재 버전의 판정이다. 표 아래의 과거 단계별 기록은 각 단계 당시의 결과다. COMPLETE는 명시한 범위에서 구현과 표본 검증을 마쳤다는 의미다. PARTIAL은 지원 범위가 제한된다. 경로는 src 기준, 시험은 e2e의 파일명 접두어 또는 Vitest 영역이다. [실행 결과와 환경](QA_3_0_0_ALPHA.md)을 함께 확인한다.
 
@@ -56,6 +56,11 @@
 | 036 자동 후보 및 경계 합성         | COMPLETE | 복원 방식, 품질, 신뢰도 맵             | healing/search, restore, poisson                             | healing, healing-quality                  | 합성 입력 기준, 실패 시 보정 질감 사용                        |
 | 036 대형 영역·실시간 미리보기      | PARTIAL  | 복원 설정                              | healingTiles, healing.worker                                 | healing-load                              | [영역과 계산량 한도](PHASE_036_REPORT.md)                     |
 | 036 실제 사진·타블렛               | NOT RUN  | 복원 브러시                            | Pointer Events                                               | 합성 검사만 실행                          | 기기·사진별 검증 필요                                         |
+| 037 수동 패치                      | COMPLETE | J, Shift+J 두 번, 패치 설정            | engines/patch/geometry, workspace/patch/Overlay              | patch, patch-ui, patch-scenes             | 선택, 이동, 회전, 배율, 반전, 미리보기                        |
+| 037 자동 복원·질감 합성            | COMPLETE | 편집 → 내용 인식 채우기                | patch/matching, pyramid, synthesis, engine                   | patch-quality, patch-scenes               | CPU 국소 탐색과 알려진 패턴                                   |
+| 037 보호·비파괴 출력·저장          | COMPLETE | 채우기 작업 화면 및 패치 설정          | stores/patch, services/patchOutput                           | patch, patch-scenes                       | 5개 출력, .bcanvas와 PNG 픽셀 비교                            |
+| 037 넓은 영역·합성 미리보기        | PARTIAL  | 작업 화면                              | patch/geometry, workspace/patch/preview                      | patch-load, patch-ui                      | [처리 범위와 제한](PHASE_037_REPORT.md)                       |
+| 037 실사 평가·실기기               | NOT RUN  | 사진 복원                              | CPU                                                          | 합성 장면과 브라우저                      | 원본 사진·실물 펜 미검증                                      |
 
 ## 3.0 파일 형식
 

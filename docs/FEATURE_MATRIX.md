@@ -1,4 +1,4 @@
-# BARA CANVAS 기능 검증표 · 3.2.0-alpha
+# BARA CANVAS 기능 검증표 · 3.3.0-alpha
 
 아래는 현재 버전의 판정이다. 표 아래의 과거 단계별 기록은 각 단계 당시의 결과다. COMPLETE는 명시한 범위에서 구현과 표본 검증을 마쳤다는 의미다. PARTIAL은 지원 범위가 제한된다. 경로는 src 기준, 시험은 e2e의 파일명 접두어 또는 Vitest 영역이다. [실행 결과와 환경](QA_3_0_0_ALPHA.md)을 함께 확인한다.
 
@@ -40,6 +40,10 @@
 | 032 일반·연필·블록 지우개와 마스크 | COMPLETE | E, 대상, 복원                          | engines/brush/erase, services/brush                          | drawing, drawing-ui, drawing-load         | 마스크 복원은 보존한 픽셀에 적용                              |
 | 032 배경·자동 지우개               | COMPLETE | Shift+E, 샘플링과 보호                 | engines/brush/background, services/magicEraser, engines/wand | drawing-ui, drawing-scenes, drawing-load  | 합성 시료 검증, [실측과 제약](PHASE_032_REPORT.md)            |
 | 032 펜 지우개                      | PARTIAL  | 지우개 끝 임시 전환                    | workspace/brush/Overlay                                      | drawing-ui                                | 물리 장치 NOT RUN                                             |
+| 033 필압·보정·곡선·프로파일        | COMPLETE | 편집 → 환경 설정 → 타블렛              | engines/brush/pressure, stores/dynamics                      | dynamics, dynamics-ui                     | 합성 입력, 로컬 저장                                          |
+| 033 다이내믹·선 안정화             | COMPLETE | 창 → 브러시 다이내믹                   | engines/brush/dynamics, pipeline                             | dynamics-scenes, dynamics-load            | [범위 및 성능](PHASE_033_REPORT.md)                           |
+| 033 타블렛 진단                    | COMPLETE | 환경 설정 → 타블렛 진단                | engines/brush/input, workspace/brush/Pad                     | dynamics-ui                               | 브라우저 관측값                                               |
+| 033 실물 펜 호환성                 | NOT RUN  | 펜·기울기·회전·지우개                  | Pointer Events                                               | 실제 장치 미시험                          | 제조사별 판정 보류                                            |
 
 ## 3.0 파일 형식
 

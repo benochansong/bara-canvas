@@ -1,4 +1,4 @@
-# BARA CANVAS 3.2.0-alpha · Getting started
+# BARA CANVAS 3.3.0-alpha · Getting started
 
 Use a current desktop browser at 1280 × 720 or larger. Keep the original files. Alpha works locally and stores recovery copies in this browser profile.
 
@@ -100,3 +100,7 @@ Create a transparent layer and press B. Click the foreground chip, enter a HEX c
 ## PHASE 032
 
 Press B for the last brush or pencil, Shift+B to cycle. Press E for the last eraser, Shift+E to cycle through regular, background and magic erasers. Right-click a group to choose a tool. Select Pencil, zoom to 1600%, then choose View → Show → Pixel Grid. The Brush Settings button opens presets, tip shape, sampling and angle constraints. On a pixel layer, click the background with Magic Eraser to remove a connected color. Use Create Mask and Erase for a reversible cutout, then Restore Mask to reveal hidden pixels. Export transparent PNG and keep a layered .bcanvas master.
+
+## PHASE 033
+
+Choose Window → Brush Dynamics. Pick Inking Pen for pressure, or Mouse Drawing for speed. Expand Size, Angle, Roundness, Spacing, Opacity or Flow to set a source. Enabled controls take precedence over the older pressure switches. Open Edit → Preferences → Tablet for a response curve and Calibrate. Use light, typical and comfortably firm pen strokes, then test the suggested range before applying. Tablet Diagnostics shows received events per second. The isolated test area never edits the document. Profiles stay in local browser storage. Use Export for a portable JSON copy.

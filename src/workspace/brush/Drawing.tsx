@@ -1,3 +1,4 @@
+import { panel as openDynamics } from '../../stores/dynamics'
 import { useState } from 'react'
 import { SlidersHorizontal } from 'lucide-react'
 import { useText, type TextKey } from '../../i18n'
@@ -352,6 +353,7 @@ export function DrawingPanel() {
   return (
     <section className="br-panel dr-panel" aria-label={t.brSettings}>
       <strong>{t[k]}</strong>
+      <button onClick={() => openDynamics('dynamics')}>{t.dynWindow}</button>
       <Preview />
       <select
         aria-label={t.brPreset}

@@ -119,3 +119,7 @@ Brush strokes are materialized as lossless image resources or alpha masks in the
 ## PHASE 032
 
 The 3.2 editing tools use the existing lossless raster and layer mask entries. Newly created masks and the first removal form one command. Restore Mask reveals original pixels retained behind a mask. Deleted layer pixels require history or a saved original. Tool profiles, saved presets and Pixel Grid preferences live in browser storage.
+
+## PHASE 033
+
+Document storage retains rendered pixels and masks. Pressure profiles and input diagnostics are outside .bcanvas. JSON export version 1 carries one named pressure profile with pressure mapping and tool-specific dynamics. Input events and pointer IDs are excluded.

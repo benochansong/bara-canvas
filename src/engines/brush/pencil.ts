@@ -2,6 +2,8 @@ import type { Point } from '../../core/types/geometry'
 import { project, type Matrix } from '../transform/matrix'
 import type { Dab, Sample } from './path'
 import { diameter } from './path'
+import { sampler, type Options } from './dynamics'
+import { interpolate } from './input'
 import type { Drawing } from './drawing'
 export function snapped(a: Point, b: Sample, s: Drawing) {
   const dx = b.x - a.x,
@@ -53,19 +55,34 @@ export class PixelPath {
   private pending?: Dab
   private distance = 0
   private turns = 0
+  private make?: ReturnType<typeof sampler>
+  private final?: Dab
   constructor(
     private s: Drawing,
     private back: Matrix,
     private emit: (d: Dab) => void,
-  ) {}
+    opts?: Options,
+  ) {
+    if (opts) this.make = sampler(s, opts, true, s.perfect)
+  }
   private send(d: Dab) {
-    if (this.sent?.x === d.x && this.sent.y === d.y && this.sent.size === d.size) return
+    if (
+      this.sent?.x === d.x &&
+      this.sent.y === d.y &&
+      this.sent.size === d.size &&
+      this.sent.opacity === d.opacity &&
+      this.sent.flow === d.flow &&
+      this.sent.pressure === d.pressure
+    )
+      return
     this.emit(d)
     this.sent = d
   }
-  private accept(p: Point, pressure: number) {
+  private accept(p: Point, q: Sample) {
     const s = this.s,
-      d = { ...layout(p, diameter(s, pressure)), pressure }
+      dyn = this.make?.(q, p),
+      d: Dab = { ...dyn, ...layout(p, dyn?.size ?? diameter(s, q.pressure)), pressure: q.pressure }
+    this.final = d
     if (!this.sent) {
       this.send(d)
       return
@@ -84,7 +101,10 @@ export class PixelPath {
       this.pending = d
       return
     }
-    if (b.x === d.x && b.y === d.y) return
+    if (b.x === d.x && b.y === d.y) {
+      this.pending = d
+      return
+    }
     const redundant =
       b.size === 1 && a.size === 1 && adjacent(a, b) && adjacent(b, d) && a.x !== d.x && a.y !== d.y
     // A single orthogonal turn after a straight run is a deliberate corner.
@@ -94,15 +114,21 @@ export class PixelPath {
   }
   private segment(b: Sample) {
     const a = this.previous
-    if (!a) this.accept(b, b.pressure)
-    else line(a, b, (p, t) => this.accept(p, a.pressure + (b.pressure - a.pressure) * t))
+    if (
+      !a ||
+      (Math.floor(a.x) === Math.floor(b.x) &&
+        Math.floor(a.y) === Math.floor(b.y) &&
+        a.pressure !== b.pressure)
+    )
+      this.accept(b, b)
+    else line(a, b, (p, t) => this.accept(p, interpolate(a, b, t)))
     this.previous = b
   }
   add(v: Sample) {
     const p = { ...v, ...project(this.back, v) }
     this.raw = p
     const a = this.previous,
-      k = this.s.stabilize ? this.s.smoothing * 0.0088 : 0
+      k = !this.make && this.s.stabilize ? this.s.smoothing * 0.0088 : 0
     if (!a || !k) this.segment(p)
     else this.segment({ ...p, x: p.x + (a.x - p.x) * k, y: p.y + (a.y - p.y) * k })
   }
@@ -111,8 +137,7 @@ export class PixelPath {
     if (!p) return
     this.segment(p)
     if (this.pending) this.send(this.pending)
-    if (!this.s.continuous)
-      this.send({ ...layout(p, diameter(this.s, p.pressure)), pressure: p.pressure })
+    if (!this.s.continuous && this.final) this.send(this.final)
     this.pending = undefined
   }
 }

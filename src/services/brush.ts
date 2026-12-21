@@ -1,3 +1,4 @@
+import { snapshot, capabilities } from '../stores/dynamics'
 import type { Point } from '../core/types/geometry'
 import { eraseTool, type Tool } from '../engines/brush/drawing'
 import { profile, activeTool, modify } from '../stores/drawing'
@@ -102,6 +103,8 @@ export function begin(t: Tab, straight = false, p?: Point, region?: Mask) {
       width: m?.width ?? l.width,
       height: m?.height ?? l.height,
       doc: source,
+      dynamics: region ? undefined : snapshot(t.view.zoom, straight, tool),
+      caps: capabilities,
       tool,
       settings: o,
       autoErase,
@@ -173,10 +176,11 @@ export function begin(t: Tab, straight = false, p?: Point, region?: Mask) {
     return done
   }
   function commit() {
-    if (ended || !compatible() || !next) {
+    if (ended || !compatible() || !next || !engine.changed) {
       cancel()
       return false
     }
+    const start = performance.now()
     usePaintPreview.setState({ frame: undefined })
     try {
       publish(
@@ -188,6 +192,7 @@ export function begin(t: Tab, straight = false, p?: Point, region?: Mask) {
             : tool,
         next,
       )
+      engine.path.metrics.commit = performance.now() - start
       ended = true
       return true
     } catch (e) {

@@ -123,3 +123,7 @@ B selects Brush. [ and ] change size. Shift with brackets changes hardness. Digi
 ## PHASE 032
 
 B / Shift+B select and cycle Brush and Pencil. E / Shift+E select and cycle erasers. Right-click a tool group for its members. Shift-click draws a line. The panel supports horizontal, vertical, 45° and custom increments. Pencil Auto Erase uses the first sample. Matching a foreground color uses background ink, or erases to transparency if Use Background Color is off. Alt samples a color. Esc cancels the current stroke or color search.
+
+## PHASE 033
+
+Window → Brush Dynamics opens the right panel. Edit → Preferences → Tablet and Tablet Diagnostics open its input pages. Drag curve points, right-click interior points to remove them. Escape cancels a stroke. B, Shift+B, E and Shift+E retain their drawing groups.

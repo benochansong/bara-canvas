@@ -1,3 +1,4 @@
+import { panel as openDynamics } from '../../stores/dynamics'
 import { Paintbrush, SlidersHorizontal } from 'lucide-react'
 import { useText } from '../../i18n'
 import {
@@ -176,6 +177,7 @@ export function BrushPanel() {
   return (
     <section className="br-panel" aria-label={t.brSettings}>
       <strong>{t.brSettings}</strong>
+      <button onClick={() => openDynamics('dynamics')}>{t.dynWindow}</button>
       <Preview />
       <label>
         {t.brPreset}

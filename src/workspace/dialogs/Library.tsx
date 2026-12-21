@@ -194,6 +194,7 @@ import { HistorySettings } from '../panels/history/Settings'
 import { formats } from '../../engines/file/registry'
 import { fileStats } from '../../engines/file/pipeline'
 import { QuickPreferences } from './files/Options'
+import { TabletButtons } from '../brush/Panel'
 import { DisplayPreferences } from './Display'
 export function Preferences({ dismiss, manage }: Props & { manage: () => void }) {
   const t = useText()
@@ -220,6 +221,7 @@ export function Preferences({ dismiss, manage }: Props & { manage: () => void })
       >
         {t.alSettings}
       </button>
+      <TabletButtons dismiss={dismiss} />
       <DisplayPreferences />
       <QuickPreferences />
       <details className="display-prefs">

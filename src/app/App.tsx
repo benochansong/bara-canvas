@@ -44,6 +44,8 @@ import {
 import { historyMenus, HistoryDialogs } from '../workspace/panels/history/History'
 import { historyDialog, useHistoryUI } from '../stores/history'
 import { OperationUI } from '../workspace/dialogs/OperationUI'
+import { DynamicsPanel } from '../workspace/brush/Panel'
+import { panel as tabletPage } from '../stores/dynamics'
 import { Preferences, Information, RecoveryCenter, OpenDialog } from '../workspace/dialogs/Library'
 import { Picker } from '../workspace/brush/Picker'
 import { BrushOverlay } from '../workspace/brush/Overlay'
@@ -375,6 +377,7 @@ export function App() {
       ...layout.view,
     ],
     window: [
+      { key: 'dynWindow', run: () => tabletPage('dynamics') },
       smart.item,
       clip.history,
       selection.window,
@@ -462,6 +465,7 @@ export function App() {
         </button>
       )}
       {(editing || (bars && space.chrome.optionsBar)) && <Options />}
+      <DynamicsPanel />
       <div
         className="workspace"
         onClickCapture={(e) => {

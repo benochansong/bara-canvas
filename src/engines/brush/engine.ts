@@ -1,5 +1,9 @@
 import { erase } from './erase'
-import { PixelPath } from './pencil'
+import { Pipeline } from './pipeline'
+import type { Options } from './dynamics'
+import type { Capabilities } from './input'
+import { standard } from './pressure'
+import { defaults } from './profile'
 import { pixel, eraseTool, type Drawing, type Tool } from './drawing'
 import type { Gate } from './background'
 import type { Bounds, Size } from '../../core/types/geometry'
@@ -8,10 +12,12 @@ import { bounds, inverse, mapQuad, rect, type Matrix } from '../transform/matrix
 import { intersection, nonempty, unionBounds } from '../render/regions'
 import type { BufferTile } from './raster'
 import { accumulate, paint } from './composite'
-import { StrokePath, type Dab } from './path'
+import { type Dab } from './path'
 import type { Settings, Ink } from './settings'
 import { cache } from './tip'
 export type PaintTarget = Size & {
+  dynamics?: Options
+  caps?: Capabilities
   autoErase?: boolean
   tool?: Tool
   settings?: Drawing
@@ -28,7 +34,8 @@ type Tile = { original: Uint8ClampedArray; result: BufferTile; coverage: Float32
 const extent = (s: Size) => ({ x: 0, y: 0, width: s.width, height: s.height })
 // The path is independent of frame scheduling. Yield only at tile boundaries.
 export class Stroke {
-  readonly path: StrokePath | PixelPath
+  readonly path: Pipeline
+  changed = false
   private cells = false
   readonly tiles = new Map<number, Tile>()
   readonly updated = new Map<number, BufferTile>()
@@ -56,9 +63,25 @@ export class Stroke {
       if (this.queue.length >= 500000) throw Error('brMemory')
       this.queue.push(d)
     }
-    this.path = this.cells
-      ? new PixelPath({ ...o!, ...s }, this.back, emit)
-      : new StrokePath(s, emit)
+    this.path = new Pipeline(
+      s,
+      target.dynamics ?? { pressure: standard, d: defaults(), zoom: 1, seed: 1 },
+      this.cells ? { ...o!, ...s } : undefined,
+      this.back,
+      emit,
+      () => {
+        this.queue = []
+        this.index = 0
+        this.current = undefined
+        this.changed = false
+        for (const [id, t] of this.tiles) {
+          t.result.data.set(t.original)
+          t.coverage.fill(0)
+          this.updated.set(id, t.result)
+        }
+      },
+      target.caps,
+    )
   }
   private open(id: number, x: number, y: number) {
     const t = this.target,
@@ -79,7 +102,17 @@ export class Stroke {
     const t = this.target,
       o = t.settings,
       magic = t.region
-    const tip = this.cells || magic ? undefined : cache.get(this.s, dab.size)
+    const tip =
+      this.cells || magic
+        ? undefined
+        : cache.get(
+            {
+              hardness: this.s.hardness,
+              angle: dab.angle ?? this.s.angle,
+              roundness: dab.roundness ?? this.s.roundness,
+            },
+            dab.size,
+          )
     const square = o?.rubber === 'drBlock' || o?.shape === 'drSquare' || o?.shape === 'drHardSquare'
     const r = dab.size / 2
     const box = { x: dab.x - r, y: dab.y - r, width: dab.size, height: dab.size }
@@ -110,7 +143,11 @@ export class Stroke {
     const [a, b, c, d, e, f, g, h, i] = t.matrix,
       flow =
         (this.s.flow / 100) *
-        (o?.strength && eraseTool(t.tool ?? 'brush') ? (dab.pressure ?? 1) : 1)
+        (dab.flow ?? 1) *
+        (o?.strength && !t.dynamics?.d.controls.opacity.enabled && eraseTool(t.tool ?? 'brush')
+          ? (dab.pressure ?? 1)
+          : 1)
+    const cap = dab.opacity ?? 1
     const left = Math.floor(local.x),
       top = Math.floor(local.y),
       right = Math.ceil(local.x + local.width),
@@ -131,7 +168,7 @@ export class Stroke {
           for (let u = Math.max(left, x); u < endX; u++) {
             const j = (v - y) * result.width + u - x,
               prev = coverage[j]!
-            if (prev === 1) continue
+            if (prev >= cap) continue
             const r = u + 0.5,
               w = g * r + bw,
               px = (a * r + bx) / w,
@@ -150,12 +187,14 @@ export class Stroke {
               ? at(t.selection, Math.floor(px), Math.floor(py)) / 255
               : 1
             if (!selection) continue
-            const value = accumulate(prev, sample * flow)
+            const value =
+              cap === 1 ? accumulate(prev, sample * flow) : prev + (cap - prev) * sample * flow
             coverage[j] = value
             if (this.compose(result.data, original, j * stride, value * selection)) modified = true
           }
         }
         if (modified) {
+          this.changed = true
           this.updated.set(id, result)
           this.dirty = this.dirty ? unionBounds([this.dirty, area]) : area
         }
@@ -163,6 +202,14 @@ export class Stroke {
       }
   }
   flush(ms = Infinity) {
+    const a = performance.now()
+    try {
+      return this.drain(ms)
+    } finally {
+      this.path.metrics.tiles += performance.now() - a
+    }
+  }
+  private drain(ms: number) {
     const end = performance.now() + ms
     do {
       if (!this.current) {

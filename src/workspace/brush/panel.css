@@ -1,0 +1,215 @@
+.dy-panel {
+  position: fixed;
+  right: 8px;
+  top: 86px;
+  width: min(354px, 95vw);
+  max-height: calc(100dvh - 122px);
+  display: flex;
+  flex-direction: column;
+  z-index: 19;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.35;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  box-shadow: 0 12px 36px #0007;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+}
+.dy-panel header,
+.dy-panel nav,
+.dy-row,
+.dy-buttons,
+.dy-flag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dy-panel header {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.dy-panel header > svg,
+.dy-panel h4,
+.dy-panel em {
+  color: var(--accent);
+}
+.dy-panel header strong {
+  flex: 1;
+  font-size: 13px;
+}
+.dy-panel header button svg {
+  width: 15px;
+  height: 15px;
+}
+.dy-panel button,
+.dy-panel input,
+.dy-panel select {
+  font-size: 12px;
+  min-width: 0;
+  max-width: 100%;
+  accent-color: var(--accent);
+}
+.dy-panel select {
+  max-width: 61%;
+  height: 26px;
+  padding: 2px 4px;
+}
+.dy-panel button {
+  padding: 4px 7px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.dy-panel button:hover,
+.dy-panel button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+}
+.dy-panel nav {
+  margin: 0;
+  border: 0;
+  flex-shrink: 0;
+  padding: 7px;
+  gap: 3px;
+}
+.dy-panel nav button {
+  flex: auto;
+  font-size: 11px;
+  white-space: nowrap;
+  padding: 5px 2px;
+}
+.dy-scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 11px 14px;
+  scrollbar-width: thin;
+  scroll-padding-top: 221px;
+}
+.dy-panel details,
+.dy-panel summary {
+  border-top: 1px solid var(--border);
+}
+.dy-panel summary {
+  padding: 7px 1px;
+  cursor: pointer;
+  border: 0;
+  font-weight: 500;
+}
+.dy-panel details[open] {
+  padding-bottom: 8px;
+}
+.dy-panel em {
+  float: right;
+  font-style: normal;
+  font-size: 11px;
+}
+.dy-row {
+  justify-content: space-between;
+  margin: 6px 0;
+}
+.dy-buttons {
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.dy-flag {
+  margin: 6px 0;
+}
+.dy-panel fieldset {
+  padding: 0;
+  border: 0;
+  margin: 0;
+  min-width: 0;
+}
+.dy-panel fieldset:disabled {
+  opacity: 0.48;
+}
+.dy-range {
+  display: grid;
+  grid-template-columns: 116px minmax(40px, 1fr) 60px;
+  align-items: center;
+  gap: 5px;
+  margin: 7px 0;
+}
+.dy-range input {
+  width: 100%;
+  margin: 0;
+}
+.dy-range output {
+  text-align: right;
+}
+.dy-panel h4 {
+  margin: 11px 0 6px;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}
+.dy-panel small {
+  color: var(--dim);
+  font-size: 11px;
+}
+.dy-panel p {
+  color: #ecab4e;
+}
+.dy-panel canvas {
+  position: static;
+  inset: auto;
+  pointer-events: auto;
+}
+.dy-panel canvas,
+.dy-panel svg.dy-graph,
+.dy-panel svg.dy-trace {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+  border-radius: 6px;
+  background: #11151c;
+  margin: 5px 0;
+}
+.dy-panel canvas.live,
+.dy-graph {
+  cursor: crosshair;
+}
+.dy-graph circle[data-knot] {
+  cursor: grab;
+}
+.dy-meter progress {
+  width: 100%;
+  height: 6px;
+  accent-color: #38d9a9;
+  display: block;
+  margin: 6px 0;
+}
+.dy-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--dim);
+}
+.dy-stats b {
+  float: right;
+  color: var(--text);
+  font-weight: 500;
+}
+.dy-panel .dy-cal {
+  margin: 6px 0;
+}
+.dy-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--panel);
+  padding: 2px 0 6px;
+  border-bottom: 1px solid var(--border);
+}
+@media (max-height: 800px) {
+  .dy-sticky {
+    position: static;
+  }
+  .dy-scroll {
+    scroll-padding-top: 0;
+  }
+}

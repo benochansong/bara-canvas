@@ -1,3 +1,5 @@
+import { batch, eraser } from '../../engines/brush/input'
+import { signalInput, useProfiles } from '../../stores/dynamics'
 import { useLayoutEffect, useRef } from 'react'
 import { state, update, useBrush, choose, swap, blackWhite, targetId } from '../../stores/brush'
 import { useWorkspace } from '../../stores/workspace'
@@ -35,6 +37,7 @@ function connect(cursor: HTMLDivElement) {
   const canvas = cursor.parentElement!.querySelector('canvas')!
   const inner = cursor.querySelector('i')!,
     badge = cursor.querySelector('output')!
+  const guide = cursor.parentElement!.querySelector<SVGSVGElement>('.dyn-guide')!
   const alert = cursor.nextElementSibling as HTMLElement
   const ctrl = new AbortController(),
     signal = ctrl.signal
@@ -84,6 +87,7 @@ function connect(cursor: HTMLDivElement) {
     canvas.style.cursor = pick ? 'copy' : ''
     cursor.hidden = !event || !t || workspace().temporaryHand
     protection.hidden = true
+    guide.style.display = 'none'
     cancelAnimationFrame(protectFrame)
     if (cursor.hidden || !t || !event) return
     const s = profile(),
@@ -91,16 +95,39 @@ function connect(cursor: HTMLDivElement) {
       isMagic = tool === 'magicEraser'
     const precise = (state().precise || isMagic) && !origin
     const rect = canvas.getBoundingClientRect()
-    const d = diameter(s, point({ x: 0, y: 0 }, event).pressure)
+    const path = drag?.stroke.engine.path,
+      dab = path?.last
+    const d = dab?.size ?? diameter(s, point({ x: 0, y: 0 }, event).pressure)
+    const angle = dab?.angle ?? s.angle
     let size = d * t.view.zoom,
       x = event.clientX - rect.left,
       y = event.clientY - rect.top,
-      transform = 'rotate(' + s.angle + 'deg)'
+      transform = 'rotate(' + angle + 'deg)'
+    const stabilized = path?.stabilizer.center,
+      st = path?.stabilizer
+    if (stabilized && st) {
+      const v = documentToViewport(stabilized, t.doc, workspace().area, t.view)
+      if (st.opts.d.mode === 'lazy' && !st.opts.straight) {
+        guide.style.display = 'block'
+        const [radius, line, dot] = Array.from(guide.children) as SVGElement[]
+        const set = (a: SVGElement, values: Record<string, number>) => {
+          for (const [key, value] of Object.entries(values)) a.setAttribute(key, String(value))
+        }
+        set(radius!, { cx: x, cy: y, r: st.radius * t.view.zoom })
+        set(line!, { x1: x, y1: y, x2: v.x, y2: v.y })
+        set(dot!, { cx: x, cy: y })
+        radius!.style.display = line!.style.display = st.opts.d.guide ? '' : 'none'
+      }
+      if (st.opts.d.mode !== 'lazy' || st.opts.d.position) {
+        x = v.x
+        y = v.y
+      }
+    }
     if (pixel(tool, s) && !pick && !precise) {
       const l = layer(t)
       try {
         const m = onMask(t) && l.pasteMask ? inDocument(l, l.pasteMask).transform : matrix(l)
-        const center = layout(project(inverse(m), coords(event)), d)
+        const center = layout(project(inverse(m), stabilized ?? coords(event)), d)
         const p = project(m, center)
         const v = documentToViewport(p, t.doc, workspace().area, t.view)
         x = v.x
@@ -126,7 +153,8 @@ function connect(cursor: HTMLDivElement) {
     cursor.style.left = x + 'px'
     cursor.style.top = y + 'px'
     cursor.style.width = (pick || precise ? 18 : size) + 'px'
-    cursor.style.height = (pick || precise ? 18 : (size * s.roundness) / 100) + 'px'
+    cursor.style.height =
+      (pick || precise ? 18 : (size * (dab?.roundness ?? s.roundness)) / 100) + 'px'
     cursor.style.transform = 'translate(-50%,-50%) ' + (pick || precise ? '' : transform)
     cursor.classList.toggle(
       'square',
@@ -136,7 +164,7 @@ function connect(cursor: HTMLDivElement) {
     cursor.classList.toggle('sample', tool === 'backgroundEraser')
     cursor.classList.toggle('precise', precise || pick)
     inner.style.transform = 'scale(' + s.hardness / 100 + ')'
-    badge.style.transform = 'rotate(' + (precise || pick ? 0 : -s.angle) + 'deg)'
+    badge.style.transform = 'rotate(' + (precise || pick ? 0 : -angle) + 'deg)'
     badge.textContent = origin
       ? s.size + ' px · ' + s.hardness + '%'
       : pick
@@ -170,12 +198,14 @@ function connect(cursor: HTMLDivElement) {
     if (!drag) return
     const { stroke, finishing, target, last } = drag
     try {
+      const chase = !finishing && stroke.engine.path.chase()
+      if (chase) draw()
       const done = stroke.flush(10, true)
       if (stroke.ended) {
         cancel()
         return
       }
-      if (!done) {
+      if (!done || chase) {
         frame = requestAnimationFrame(tick)
         return
       }
@@ -190,7 +220,28 @@ function connect(cursor: HTMLDivElement) {
       warn(e)
     }
   }
+  function feed(p: Sample) {
+    if (!drag) return
+    drag.last = p
+    const path = drag.stroke.engine.path
+    path.add(p)
+    if (path.current) signalInput(path.current, path.tracker.caps)
+  }
+  function samples(e: PointerEvent) {
+    const all = batch(e)
+    for (const v of all) {
+      if (v.type === 'pointerup' || !drag) continue
+      const p = coords(v)
+      if (p.time < drag.last.time) continue
+      p.count = all.length > 1 ? all.length : 0
+      feed(p)
+    }
+  }
   function schedule() {
+    if (drag) {
+      const m = drag.stroke.engine.path.metrics
+      if (!m.request) m.request = performance.now() - m.received
+    }
     if (!frame) frame = requestAnimationFrame(tick)
   }
   function down(e: PointerEvent) {
@@ -218,12 +269,10 @@ function connect(cursor: HTMLDivElement) {
         hardness: profile().hardness,
       }
       e.preventDefault()
-    } else if (e.button !== 0 && !(e.pointerType === 'pen' && (e.button === 5 || e.buttons === 32)))
-      return
+    } else if (e.button !== 0 && !eraser(e)) return
     else {
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
-      if (!alt && e.pointerType === 'pen' && (e.button === 5 || e.buttons === 32))
-        change({ tip: 'eraser' })
+      if (!alt && eraser(e)) change({ tip: 'eraser' })
       const p = coords(e),
         target = active()
       try {
@@ -258,7 +307,7 @@ function connect(cursor: HTMLDivElement) {
         const stroke = begin(t, !!from, p)
         drag = { id: e.pointerId, stroke, target, last: p, line: from, finishing: false }
         if (from) stroke.engine.path.add({ ...p, x: from.x, y: from.y })
-        stroke.engine.path.add(p)
+        feed(p)
         schedule()
       } catch (e) {
         cancel()
@@ -289,12 +338,7 @@ function connect(cursor: HTMLDivElement) {
       })
     } else if (drag && !drag.line) {
       try {
-        const events = e.getCoalescedEvents?.() ?? []
-        for (const v of events.length ? events : [e]) {
-          const p = coords(v)
-          drag.last = p
-          drag.stroke.engine.path.add(p)
-        }
+        samples(e)
         schedule()
       } catch (e) {
         cancel()
@@ -352,11 +396,15 @@ function connect(cursor: HTMLDivElement) {
     }
     if (!drag || drag.id !== e.pointerId || drag.finishing) return
     try {
-      const p = drag.line ? drag.last : coords(e)
-      if (!p.pressure) p.pressure = drag.last.pressure
-      drag.last = p
+      if (!drag.line) samples(e)
+      const p = coords(e),
+        last = drag.last
+      if (!drag.line && (p.x !== last.x || p.y !== last.y))
+        feed({ ...last, x: p.x, y: p.y, clientX: p.clientX, clientY: p.clientY, time: p.time })
+      const path = drag.stroke.engine.path
+      if (path.current)
+        signalInput({ ...path.current, raw: p.raw, contact: false, buttons: 0 }, path.tracker.caps)
       drag.finishing = true
-      drag.stroke.engine.path.add(p)
       drag.stroke.engine.path.finish()
       release(e.pointerId)
       cancelAnimationFrame(frame)
@@ -439,6 +487,14 @@ function connect(cursor: HTMLDivElement) {
     if (anchor && anchor.target !== active()) anchor = undefined
     draw()
   })
+  const unsub = useProfiles.subscribe(() => draw())
+  document.addEventListener(
+    'visibilitychange',
+    () => {
+      if (document.hidden) cancel()
+    },
+    { signal },
+  )
   canvas.addEventListener('pointerdown', down, { signal })
   canvas.addEventListener('pointermove', move, { signal })
   canvas.addEventListener(
@@ -484,6 +540,7 @@ function connect(cursor: HTMLDivElement) {
   )
   return () => {
     ctrl.abort()
+    unsub()
     unwatch()
     unbrush()
     undraw()
@@ -506,6 +563,25 @@ export function BrushOverlay() {
       </div>
       <div className="br-warning" role="status" />
       <div className="dr-protect" hidden />
+      <svg
+        className="dyn-guide"
+        aria-hidden
+        style={{
+          position: 'absolute',
+          inset: 0,
+          width: '100%',
+          height: '100%',
+          display: 'none',
+          pointerEvents: 'none',
+          zIndex: 7,
+          stroke: 'var(--accent)',
+          fill: 'none',
+        }}
+      >
+        <circle strokeDasharray="4 4" />
+        <line />
+        <circle r="3" fill="white" />
+      </svg>
     </>
   )
 }

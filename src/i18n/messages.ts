@@ -1,4 +1,5 @@
 export const en = {
+  dynWindow: 'Brush Dynamics',
   pencil: 'Pencil Tool',
   backgroundEraser: 'Background Eraser Tool',
   magicEraser: 'Magic Eraser Tool',
@@ -3136,6 +3137,7 @@ export const en = {
   libraryHint: 'Select the original file to reopen this project.',
 }
 export const ko: Record<keyof typeof en, string> = {
+  dynWindow: '브러시 다이내믹',
   pencil: '연필 도구',
   backgroundEraser: '배경 지우개 도구',
   magicEraser: '자동 지우개 도구',

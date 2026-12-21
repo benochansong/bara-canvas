@@ -125,3 +125,7 @@ A stroke snapshots settings and target. Distance resampling emits procedural ell
 ## PHASE 032
 
 Pencil and erasers share the brush input and tile transaction. Integer paths hold one pending cell for corner removal. Direct erasure reduces straight alpha, while mask erasure and restoration operate on effective visibility. Background samples use the pre-stroke source and iterative connectivity within the tip. Magic removal uses the wand Worker and a separate removal mask. A private compositor view may transfer to the next raster revision, leaving immutable history tiles and externally acquired surfaces intact.
+
+## PHASE 033
+
+The per-stroke Pipeline holds a Tracker, Stabilizer, resampler and deterministic dab evaluator. The pressure profile and per-tool settings are captured once at pointer down. A WeakMap caches 1025 values per pressure curve. Changing direction or size does not bypass the bounded tip cache. Each dab moves coverage toward its current cap only if the cap exceeds previous coverage. Selection and base opacity are applied once during composition. Release taper clears provisional tiles and replays recorded dabs against original pixels. History retains the committed output.

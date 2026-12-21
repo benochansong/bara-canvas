@@ -23,6 +23,7 @@ export type Selection = {
   recipe?: import('../color/recipe').Recipe
   active?: Mask
   previous?: Mask
+  previousAlphaSource?: string
   saved: Saved[]
   paths?: SavedPath[]
   revision: number
@@ -206,4 +207,9 @@ export function cost(old: Selection | undefined, next: Selection | undefined) {
       }
   }
   return bytes
+}
+
+// A selection loaded from this layer can already include source transparency.
+export function alpha(src: number, coverage: number, final: boolean) {
+  return final ? Math.min(src, coverage) : Math.round((src * coverage) / 255)
 }

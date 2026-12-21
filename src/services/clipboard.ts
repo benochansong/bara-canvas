@@ -83,12 +83,21 @@ function asPart(doc: RasterDocument, l: Layer, box = extent([l])): Fragment {
     session: '',
   }
 }
+function finalAlpha(tab: Tab) {
+  const m = tab.doc.marquee
+  return (
+    !!m?.active &&
+    m.active === tab.selectionMask?.pixels &&
+    m.alphaSource === tab.doc.activeLayerId &&
+    tab.selected.length === 1
+  )
+}
 async function single(tab: Tab, whole: boolean, ids: string[]) {
   const full = whole ? tab.doc : fragment(tab).doc
   const mask = tab.selectionMask
   const g = render(full)
   try {
-    if (mask) applyMask(g, mask)
+    if (mask) applyMask(g, mask, !whole && finalAlpha(tab))
     const b = mask ? maskBounds(mask) : { ...full, x: 0, y: 0 }
     const x = Math.max(0, Math.floor(b.x)),
       y = Math.max(0, Math.floor(b.y))
@@ -122,7 +131,8 @@ async function split(tab: Tab, ids: string[], via: boolean) {
       l.fillOpacity === 1,
     'clipUnsupported',
   )
-  const val = coverage(mask),
+  const absolute = finalAlpha(tab),
+    val = coverage(mask),
     m = matrix(l)
   const canvas = document.createElement('canvas')
   canvas.width = l.width
@@ -136,7 +146,8 @@ async function split(tab: Tab, ids: string[], via: boolean) {
       const j = i >> 2,
         p = project(m, { x: (j % l.width) + 0.5, y: Math.floor(j / l.width) + 0.5 })
       const a = part.data[i]! / 255,
-        w = val(p.x, p.y),
+        portion = val(p.x, p.y),
+        w = absolute && a ? Math.min(1, portion / a) : portion,
         v = splitAlpha(a, w)
       part.data[i] = 255 * v.part
       left.data[i] = 255 * (via ? v.left : a * (1 - w))

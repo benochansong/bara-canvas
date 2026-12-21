@@ -1,3 +1,4 @@
+import { analysisPlot } from '../engines/matting/settings'
 import { Tasks } from '../engines/color/tasks'
 import { reader } from '../engines/color/source'
 import { createEngine, globalPlan } from '../engines/refine/engine'
@@ -22,8 +23,8 @@ import { centered } from '../engines/render/coordinates'
 import { get, update, useRefine, type Session } from '../stores/refine'
 import { LayerTree } from '../core/layer/tree'
 import { active, valid } from './selection'
-import type { Tab } from '../stores/workspace'
-import { publish } from './smart'
+import { useWorkspace, type Tab } from '../stores/workspace'
+export { toggle, maskCommand } from './layerMask'
 import { area } from '../engines/quick/brush'
 import { stroke } from '../engines/refine/brush'
 const tasks = new Tasks<Job, Reply>(
@@ -32,7 +33,9 @@ const tasks = new Tasks<Job, Reply>(
 )
 let id = 0,
   timer = 0
+const waiting: Stroke[] = []
 export function stop() {
+  waiting.length = 0
   id++
   clearTimeout(timer)
   tasks.clear()
@@ -43,7 +46,10 @@ export function stop() {
     cancelId: (get()?.cancelId ?? 0) + 1,
   })
 }
+let unsubscribe: (() => void) | undefined
 export function close() {
+  unsubscribe?.()
+  unsubscribe = undefined
   stop()
   useRefine.setState({ session: undefined })
 }
@@ -90,23 +96,13 @@ export function session(t: Tab, edit = false): Session {
 export function open(t: Tab, edit = false) {
   if (!valid(t)) return
   close()
-  useRefine.setState({ session: session(t, edit) })
+  const value = session(t, edit)
+  // The dialog may still be loading when the document changes.
+  unsubscribe = useWorkspace.subscribe(() => {
+    if (!valid(t)) close()
+  })
+  useRefine.setState({ session: value })
   preview(0)
-}
-export function toggle(t: Tab) {
-  const l = layer(t),
-    mask = l.pasteMask
-  if (!valid(t) || !mask || !new LayerTree(t.doc.layers).allowed(l, 'alpha')) return
-  const layers = t.doc.layers.map((p) =>
-    p === l
-      ? {
-          ...p,
-          pasteMask: { ...mask, enabled: mask.enabled === false },
-          thumbnailRevision: p.thumbnailRevision + 1,
-        }
-      : p,
-  )
-  publish(t, 'smToggle', { ...t.doc, layers })
 }
 export function bounded(list: Frame[]) {
   const seen = new Set<Uint8Array>()
@@ -201,7 +197,10 @@ async function execute(v: Session, n: number, s?: Stroke, final = false) {
         },
         undefined,
         0,
+        !!waiting.length,
       )
+      const next = waiting.shift()
+      if (next) draw(next)
     } else if (r.result) {
       update({
         draft: undefined,
@@ -216,6 +215,7 @@ async function execute(v: Session, n: number, s?: Stroke, final = false) {
   }
 }
 function fail(e: unknown) {
+  waiting.length = 0
   const k = e instanceof Error ? e.message : ''
   update({
     busy: undefined,
@@ -253,12 +253,16 @@ export function preview(delay = 90) {
 }
 export function draw(s: Stroke) {
   const v = get()
-  if (!v || !s.points.length || v.busy === 'output' || v.busy === 'stroke') return
+  if (!v || !s.points.length || v.busy === 'output') return
+  if (v.busy === 'stroke') {
+    waiting.push(s)
+    return
+  }
   if (v.busy) stop()
   update({ busy: 'stroke', progress: 0, error: undefined })
   void execute(v, ++id, s)
 }
-export function push(frame: Frame, gesture?: string, delay?: number) {
+export function push(frame: Frame, gesture?: string, delay?: number, defer = false) {
   const v = get()
   if (!v) return
   const merge = gesture && v.gesture === gesture
@@ -269,7 +273,7 @@ export function push(frame: Frame, gesture?: string, delay?: number) {
     revision: v.revision + 1,
     gesture,
   })
-  preview(delay ?? (gesture ? 40 : undefined))
+  if (!defer) preview(delay ?? (gesture ? 40 : undefined))
 }
 export function settings(patch: Partial<Settings>, gesture?: string) {
   const v = get()!
@@ -278,9 +282,21 @@ export function settings(patch: Partial<Settings>, gesture?: string) {
 export function display(patch: Partial<Display>) {
   const v = get()!
   update({ display: { ...v.display, ...patch } })
-  if (patch.diagnostic || (patch.mode && v.frame.mat?.enabled)) preview()
+  if (v.busy === 'stroke' || v.busy === 'output') return
+  const plot = analysisPlot(patch.mode)
+  const changedMap =
+    patch.diagnostic &&
+    patch.diagnostic !== 'smOff' &&
+    patch.diagnostic !== 'smAffected' &&
+    patch.diagnostic !== v.display.diagnostic
+  if (
+    changedMap ||
+    (plot && v.frame.mat?.enabled && (v.display.mode !== plot || v.display.diagnostic !== 'smOff'))
+  )
+    preview()
 }
 export function output(patch: Partial<Output>) {
+  if (get()?.busy === 'output') return
   update({ output: { ...get()!.output, ...patch } })
   if ('finalAlpha' in patch) preview()
 }
@@ -324,7 +340,7 @@ export async function apply() {
       ready = get()!
       update({ busy: 'output', progress: undefined })
     }
-    await deliver(ready, () => matches(ready, n))
+    await deliver({ ...ready, output: v.output }, () => matches(ready, n))
     if (get()?.id === v.id && id === n) close()
   } catch (e) {
     if (matches(v, n)) fail(e)

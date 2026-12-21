@@ -1,3 +1,4 @@
+import { toggle } from '../../services/layerMask'
 import { useEffect, useRef, useState } from 'react'
 import { ScanLine } from 'lucide-react'
 import type { Tab } from '../../stores/workspace'
@@ -81,7 +82,7 @@ export function MaskThumb({ tab, l }: { tab: Tab; l: Layer }) {
       onClick={(e) => {
         if (l.id !== tab.doc.activeLayerId) return
         e.stopPropagation()
-        if (e.shiftKey) run(async () => (await import('../../services/refine')).toggle(tab))
+        if (e.shiftKey) run(() => toggle(tab))
         else enter(tab, true)
       }}
     />

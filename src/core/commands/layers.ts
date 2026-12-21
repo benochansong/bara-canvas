@@ -75,6 +75,9 @@ export type Action =
   | 'smTitle'
   | 'smMask'
   | 'smToggle'
+  | 'smLoadMask'
+  | 'smInvertMask'
+  | 'smRemoveMask'
   | 'smNew'
   | 'smNewMask'
   | 'lpMagnetic'
@@ -331,6 +334,9 @@ export const registry = {
   smTitle: 'smTitle',
   smMask: 'smMask',
   smToggle: 'smToggle',
+  smLoadMask: 'smLoadMask',
+  smInvertMask: 'smInvertMask',
+  smRemoveMask: 'smRemoveMask',
   smNew: 'smNew',
   smNewMask: 'smNewMask',
   lpMagnetic: 'lpMagnetic',

@@ -1,6 +1,6 @@
 import { colors } from '../matting/settings'
-import { coverage, inDocument, attached } from '../clipboard/mask'
-import { build, tile, at, type Mask } from '../selection/mask'
+import { attached } from '../clipboard/mask'
+import { alpha, build, tile, at, type Mask } from '../selection/mask'
 import { resample } from '../selection/filters'
 import { translate } from '../transform/matrix'
 import type { Tab } from '../../stores/workspace'
@@ -21,21 +21,13 @@ import { sample } from '../magnetic/source'
 import { initial } from '../magnetic/settings'
 import { check } from '../file/project/limits'
 import type { Pixels } from '../magnetic/edges'
-export const layer = (t: Tab) => new LayerTree(t.doc.layers).get(t.doc.activeLayerId)
+import { layer } from '../../services/layerMask'
+export { layer, existing } from '../../services/layerMask'
 export function original(t: Tab) {
   const l = layer(t)
   return !l.pasteMask
     ? t.doc
     : { ...t.doc, layers: t.doc.layers.map((p) => (p === l ? { ...l, pasteMask: undefined } : p)) }
-}
-export function existing(t: Tab) {
-  const l = layer(t),
-    p = l.pasteMask
-  if (!p) return
-  const read = coverage(inDocument(l, p))
-  return build(t.doc, 0, (_, x, y, w, h) =>
-    tile(x, y, w, h, (u, v) => Math.round(read(u + 0.5, v + 0.5) * 255)),
-  )
 }
 export function blocked(v: Session, target = v.output.target) {
   const { tab: t, frame } = v,
@@ -110,7 +102,7 @@ export function pixels(p: Pixels, m: Mask, masked: boolean) {
     const u = i % w,
       r = (i / w) | 0,
       j = i * 4 + 3
-    const a = Math.round((p.data[j]! * at(m, u, r)) / 255)
+    const a = alpha(p.data[j]!, at(m, u, r), false)
     if (a) {
       x = Math.min(x, u)
       right = Math.max(right, u + 1)

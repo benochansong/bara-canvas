@@ -139,6 +139,15 @@ export function duplicateDocument(doc: RasterDocument, name: string, keep = true
     projectId: crypto.randomUUID(),
     name,
     layers,
+    marquee: doc.marquee && {
+      ...doc.marquee,
+      alphaSource: ids.get(doc.marquee.alphaSource ?? ''),
+      previousAlphaSource: ids.get(doc.marquee.previousAlphaSource ?? ''),
+      saved: doc.marquee.saved.map((slot) => ({
+        ...slot,
+        alphaSource: ids.get(slot.alphaSource ?? ''),
+      })),
+    },
     links,
     comps,
     activeComp: comps?.find((_, i) => doc.comps![i]?.id === doc.activeComp)?.id,

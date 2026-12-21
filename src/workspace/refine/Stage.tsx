@@ -51,7 +51,56 @@ export function Stage({ v }: { v: Session }) {
       return undefined
     }
   }, [tab, ox, oy, width, height, scale])
+  // The split line and before/after order only affect the final canvas draw.
+  const {
+    mode,
+    before,
+    transparency,
+    color,
+    opacity,
+    selected,
+    invert,
+    custom,
+    protections,
+    hintOpacity,
+    left: leftMode,
+    right: rightMode,
+    diagnostic,
+  } = d
+  const displayPixels = useMemo(
+    () => ({
+      mode,
+      before,
+      transparency,
+      color,
+      opacity,
+      selected,
+      invert,
+      custom,
+      protections,
+      hintOpacity,
+      left: leftMode,
+      right: rightMode,
+      diagnostic,
+    }),
+    [
+      mode,
+      before,
+      transparency,
+      color,
+      opacity,
+      selected,
+      invert,
+      custom,
+      protections,
+      hintOpacity,
+      leftMode,
+      rightMode,
+      diagnostic,
+    ],
+  )
   const pictures = useMemo(() => {
+    const d = { ...get()!.display, ...displayPixels }
     if (!input) return
     const s = { ...get()!, frame, preview: r, draft, output: o, display: d }
     try {
@@ -64,7 +113,7 @@ export function Stage({ v }: { v: Session }) {
     } catch {
       return
     }
-  }, [input, frame, r, draft, o, d])
+  }, [input, frame, r, draft, o, displayPixels])
   useLayoutEffect(() => {
     const c = el.current!,
       ob = new ResizeObserver(() => resize({ width: c.clientWidth, height: c.clientHeight }))
@@ -312,7 +361,7 @@ export function Stage({ v }: { v: Session }) {
       update({ view: zoomAt(view, area, z * (alt ? 0.5 : 2), { x: x - dx, y }) })
       return
     } else {
-      if (!inside || v.busy === 'stroke' || v.busy === 'output') return
+      if (!inside || v.busy === 'output') return
       const mode = alt
         ? brush.mode === 'smSubtract'
           ? 'smAdd'

@@ -1,3 +1,4 @@
+import { alpha } from '../selection/mask'
 import { createMatting } from '../matting/run'
 import { Budget, Sources } from '../color/cache'
 import { pause, type Execute } from '../color/tasks'
@@ -206,9 +207,7 @@ async function analyze(
       : undefined
   return { mask, guide, patches, pixels, bytes: bytes + mask.bytes + (guide?.bytes ?? 0) }
 }
-export function alpha(src: number, coverage: number, final: boolean) {
-  return final ? Math.min(src, coverage) : Math.round((src * coverage) / 255)
-}
+export { alpha } from '../selection/mask'
 // Slider preview is a separate, non-committable mask. Only size-based settings change units.
 export function reducedFrame(f: Frame, k: number): Frame {
   const { working: m, settings: s } = f

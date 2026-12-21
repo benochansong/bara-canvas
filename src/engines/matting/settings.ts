@@ -222,3 +222,12 @@ export type Evidence = {
   stats: Stats
   estimates?: import('../refine/model').Patch[]
 }
+
+export function analysisPlot(mode?: string) {
+  return mode &&
+    ['mtFront', 'mtBack', 'mtArea', 'mtHairMap', 'mtFineMap', 'mtSpillMap', 'mtRecovered'].includes(
+      mode,
+    )
+    ? mode
+    : undefined
+}

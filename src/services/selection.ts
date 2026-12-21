@@ -103,10 +103,12 @@ export function command(t: Tab, a: 'selAll' | 'selClear' | 'selBack' | 'selInver
   const m = active(t)
   if (a === 'selAll') apply(t, full(t.doc), 'replace', a)
   if (a === 'selClear') {
-    if (m) record(t, a, { active: undefined, previous: m })
+    if (m)
+      record(t, a, { active: undefined, previous: m, previousAlphaSource: base(t).alphaSource })
     else useWorkspace.getState().patch(t.session, (v) => ({ ...v, selectionMask: undefined }))
   }
-  if (a === 'selBack' && base(t).previous) apply(t, base(t).previous!, 'replace', a)
+  if (a === 'selBack' && base(t).previous)
+    apply(t, base(t).previous!, 'replace', a, undefined, base(t).previousAlphaSource)
   if (a === 'selInvert' && m) apply(t, invert(m), 'replace', a)
 }
 export function save(t: Tab, name: string, id?: string, source = active(t)) {
@@ -165,7 +167,7 @@ export function soften(t: Tab, radius: number, confirm = false) {
   if (!mask) return
   ui({ radius, hidden: false })
   return compute(t, { mask, radius }, (m) => {
-    if (confirm) apply(t, m, 'replace', 'selFeather')
+    if (confirm) apply(t, m, 'replace', 'selFeather', undefined, base(t).alphaSource)
     else ui({ draft: { session: t.session, mask: m } })
   })
 }

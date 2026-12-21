@@ -113,3 +113,7 @@ The Select and Mask dialog owns a Zustand session bound to the original tab revi
 ## PHASE 029
 
 The CPU matting pass executes through the Select and Mask worker. It computes a structure tensor, adaptive trimap, bounded foreground and background candidates, linear-light projection, confidence-weighted joint bilateral refinement and optional foreground correction. Results retain separate masks and sparse color patches. No model or external image service is involved. Export re-evaluates when output quality differs.
+
+## PHASE 030
+
+Document selection tiles drive the clipboard adapter, named slots, on-canvas overlay, local refinement and masks. The refine service subscribes to tab validity before mounting the dialog and discards queued strokes on cancellation. Worker failure during an old read cannot detach the new worker. Display modes consuming stored evidence bypass the solver. Tile reads visit the intersecting range and a narrow uniform strip of a mixed tile no longer triggers an unnecessary matting block.

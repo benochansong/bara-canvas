@@ -109,3 +109,9 @@ Ctrl+Alt+R opens Select and Mask. View → Rulers now uses Ctrl+Alt+Shift+R. On 
 ## PHASE 029
 
 Use the Select and Mask toolbar for Refine Hair, Auto Trimap, hint brushes and Recalculate. The local comparison, zoom and history bindings are shared with Phase 028. The tools do not take over any existing document shortcut.
+
+## PHASE 030
+
+Ctrl/Cmd+D and Ctrl/Cmd+Shift+D now preserve the source layer of loaded transparency. Ctrl/Cmd+Alt/Option+R opens Select and Mask. Ctrl/Cmd+Alt/Option+Shift+R toggles rulers. Escape stops current input or analysis before leaving the session. Use Layer for load, invert, toggle and delete mask.
+
+In a marquee gesture hold Shift, Alt/Option or both before pressing the pointer for Add, Subtract or Intersect. Press Shift or Alt/Option after the drag starts for aspect or center constraints. Use the command in Select when the browser intercepts the shortcut. Keyboard bindings apply outside text, numeric and editable controls.

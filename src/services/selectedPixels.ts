@@ -203,7 +203,14 @@ export async function cropSelection(t: Tab, keep = true, remove = false) {
     ...doc,
     marquee: keep
       ? doc.marquee
-      : { ...doc.marquee!, previous: doc.marquee?.active, active: undefined },
+      : {
+          ...doc.marquee!,
+          previous: doc.marquee?.active,
+          previousAlphaSource: doc.marquee?.alphaSource,
+          alphaSource: undefined,
+          recipe: undefined,
+          active: undefined,
+        },
   }
   if (p)
     next.precision = {

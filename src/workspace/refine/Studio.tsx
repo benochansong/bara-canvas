@@ -24,8 +24,7 @@ import {
 } from 'lucide-react'
 import { Wordmark } from '../../assets/brand/Wordmark'
 import { get, update, useRefine, type Session } from '../../stores/refine'
-import { useWorkspace, type Tab } from '../../stores/workspace'
-import { valid } from '../../services/selection'
+import type { Tab } from '../../stores/workspace'
 import { apply, close, travel, reset, display, preview, stop } from '../../services/refine'
 import { blocked } from '../../engines/refine/output'
 import { tools, type Tool } from '../../engines/refine/model'
@@ -167,12 +166,7 @@ export default function Studio({ tab }: { tab: Tab }) {
     el.showModal()
     el.focus()
     window.addEventListener('keydown', keyboard)
-    const off = useWorkspace.subscribe(() => {
-      if (!valid(tab)) close()
-    })
-    if (!valid(tab)) close()
     return () => {
-      off()
       window.removeEventListener('keydown', keyboard)
       el.close()
     }
@@ -193,7 +187,9 @@ export default function Studio({ tab }: { tab: Tab }) {
         <Wordmark compact />
         <h2>{t.smTitle}</h2>
         <small>{tab.doc.name}</small>
-        <Bar v={v} />
+        <div className="sm-analysis-tools">
+          <Bar v={v} />
+        </div>
         <div className="spacer" />
         <button onClick={() => setLanguage(lang === 'ko' ? 'en' : 'ko')}>
           {lang === 'ko' ? 'English' : '한국어'}

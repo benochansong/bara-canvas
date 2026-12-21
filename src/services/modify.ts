@@ -152,6 +152,7 @@ export async function commit() {
       const steps = v.plan.steps.filter((s) => s.enabled)
       record(t, steps.length === 1 ? steps[0]!.op : 'moCleanup', {
         active: r.selection.mask,
+        alphaSource: t.doc.marquee?.alphaSource,
         modification: { version: 1, plan: v.plan, presets: v.custom },
       })
     }

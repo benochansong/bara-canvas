@@ -1,4 +1,4 @@
-# BARA CANVAS 2.9.0-alpha · Getting started
+# BARA CANVAS 3.0.0-alpha · Getting started
 
 Use a current desktop browser at 1280 × 720 or larger. Keep the original files. Alpha works locally and stores recovery copies in this browser profile.
 
@@ -88,3 +88,7 @@ Open **Select → Select and Mask** or press Ctrl+Alt+R (Cmd+Option+R). Use Ctrl
 ## PHASE 029
 
 Open Select and Mask, then use Refine Hair on a selection or paint with the Hair Refinement Brush to restrict the region. The local CPU engine estimates alpha from multiple foreground and background samples in linear RGB. Refine hints with foreground, background, unknown, detail protection and eraser brushes. Inspect confidence and the trimap before applying. Balanced previews and High Quality output are the defaults. Export Alpha Mask, Trimap or the diagnostic Confidence Map as PNG. Choose a new layer, document or PNG for restored RGB. Estimates depend on the visible color evidence.
+
+## PHASE 030
+
+Select a masked layer. In Layer, load its mask as a selection, toggle it, invert it or delete it. Use Edit Layer Mask to refine the original mask. Select and Mask queues rapid strokes, keeps essential actions visible at narrow widths and reuses alpha, trimap and confidence views. Reselect and Duplicate Document retain the layer origin of a transparency selection. Save an editable .bcanvas before exporting PNG. See the feature matrix and QA report.

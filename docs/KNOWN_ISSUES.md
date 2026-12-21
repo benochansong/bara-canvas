@@ -1,4 +1,4 @@
-# BARA CANVAS 2.9.0-alpha · Known limitations
+# BARA CANVAS 3.0.0-alpha · Known limitations
 
 - **Persistence**. Download confirmation requires a manual disk check. Recent entries may require reselecting the file. Browser profile, origin, quota, permissions and private mode affect local backups. Last unsaved edits, undo stacks and session snapshots may be lost on reload. Save a separate .bcanvas before closing.
 - **Compatibility**. Desktop localhost or HTTPS is required for the complete workflow. Browser chrome can intercept shortcuts. Access to clipboard, fullscreen and direct file writes varies. Use menus, file input and downloads. Windows Playwright WebKit coverage does not establish Safari compatibility.
@@ -83,3 +83,22 @@ Local edge estimation needs distinct foreground and background samples. Hair and
 ## PHASE 029
 
 Sampling needs local color separation and visible sample pixels. Similar colors retain the starting mask. Hair candidates can include texture. Confidence is relative. Refraction, reflections and transmission through glass remain ambiguous. Hints and local history are session-only. One custom preset is stored per browser. Very large dense regions may exceed working memory limits.
+
+## PHASE 030
+
+High resolution exports still involve synchronous Canvas work. Selection origin is scoped to a single active layer. Copy Merged and geometric selection transforms use independent coverage. Soft detail in low contrast material still requires manual review. See [QA](QA_3_0_0_ALPHA.md).
+
+### 3.0.0-alpha · 재현 및 조치
+
+| ID      | 등급 | 조건과 재현 방법                                                  | 영향                                                 | 대응과 상태                                                                                                              |
+| ------- | ---- | ----------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| SEL-301 | P1   | 반투명 레이어의 투명도 선택 → 해제 → 재선택 → 복사                | 128이 64로 낮아질 수 있었음                          | 수정. 이전 선택에 레이어 출처를 저장하고 복제 시 ID를 재연결한다. 이전 파일에 이미 출처가 없으면 투명도를 새로 불러온다. |
+| SEL-302 | P1   | 분석 시작 직후 탭 전환 또는 문서 닫기                             | 대화상자 로딩 중 세션이 남음                         | 수정. 열기 시점에 서비스가 문서 유효성을 감시한다.                                                                       |
+| SEL-303 | P1   | 첫 획 처리 중 추가로 두 획을 그리고 보기 전환                     | 추가 획이 빠지거나 분석이 중단됨                     | 수정. 대기 획을 순서대로 처리하고 화면 전환과 출력 대상을 구분한다.                                                      |
+| SEL-304 | P1   | 픽셀 요청 직후 취소하고 새 작업을 시작한 뒤 첫 요청에서 오류 반환 | 새 Worker 참조가 끊길 가능성                         | 수정. 작업 번호, 취소 신호와 Worker 인스턴스를 함께 비교한다.                                                            |
+| SEL-305 | P2   | 좁은 화면에서 선택 및 마스크 진입                                 | 적용과 취소까지 가로 스크롤 필요                     | 수정. 1150 CSS px 이하에서 분석 도구가 둘째 줄로 이동한다.                                                               |
+| SEL-306 | P2   | 8K 이미지에서 전체 렌더와 PNG 인코딩 연속 실행                    | 메인 스레드 입력 지연                                | 열림. 작은 사본에서 미리 비교하고 원본 해상도로 마지막에 출력한다.                                                       |
+| SEL-307 | P2   | 저대비 가닥이나 반사 유리에 자동 매팅 적용                        | 경계와 색상을 잘못 추정할 수 있음                    | 열림. 저신뢰 지도와 전경·배경 보호 브러시로 확인한다.                                                                    |
+| SEL-308 | P2   | 저장 전에 탭을 닫거나 브라우저 저장소를 초기화                    | 미확정 보정 획, 세션 이력과 설정은 복구되지 않음     | 설계 제약. 적용 후 독립 .bcanvas로 저장한다.                                                                             |
+| SEL-309 | P3   | 브라우저가 키를 먼저 사용하는 환경                                | 일부 단축키가 편집기로 전달되지 않음                 | 환경 제약. 메뉴 또는 설정의 키 변경을 사용한다.                                                                          |
+| SEL-310 | P1   | 처음 마스크 반전 메뉴를 누르고 즉시 Ctrl+Z                        | 지연 로딩된 명령보다 실행 취소가 먼저 처리될 수 있음 | 수정. 레이어 마스크 명령을 동기 서비스로 분리하고 첫 클릭 직후 Undo/Redo를 검증했다.                                     |

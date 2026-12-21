@@ -15,6 +15,7 @@ export const selectionSchema = z
     recipe: recipe.optional(),
     paths: storedPaths.optional(),
     previous: maskValue.optional(),
+    previousAlphaSource: z.string().max(128).optional(),
     revision: z.int().nonnegative(),
     saved: z
       .array(

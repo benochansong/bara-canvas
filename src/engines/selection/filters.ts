@@ -1,5 +1,5 @@
 import { reframePath } from '../lasso/path'
-import { at, build, disjoint, tile, walk, type Mask, type Selection } from './mask'
+import { at, build, disjoint, tile, key, type Mask, type Selection } from './mask'
 import type { Size } from '../../core/types/geometry'
 import { project, inverse, rect, bounds, mapQuad, type Matrix } from '../transform/matrix'
 export type Method = 'nearest' | 'bilinear' | 'highQuality'
@@ -194,18 +194,21 @@ export function feather(m: Mask, radius: number) {
 }
 export function readPlane(m: Mask, x0: number, y0: number, w: number, h: number) {
   const a = new Uint8Array(w * h)
-  walk(m, (i, x, y, tw, th) => {
-    const t = m.tiles[i] ?? m.base
-    const left = Math.max(x, x0),
-      right = Math.min(x + tw, x0 + w)
-    if (!t || left >= right) return
-    for (let k = Math.max(y, y0); k < Math.min(y + th, y0 + h); k++) {
-      const start = (k - y0) * w + left - x0,
-        offset = (k - y) * tw + left - x
-      if (typeof t === 'number') a.fill(t, start, start + right - left)
-      else a.set(t.subarray(offset, offset + right - left), start)
+  for (let y = Math.max(0, Math.floor(y0 / 256) * 256); y < Math.min(m.height, y0 + h); y += 256)
+    for (let x = Math.max(0, Math.floor(x0 / 256) * 256); x < Math.min(m.width, x0 + w); x += 256) {
+      const tw = Math.min(256, m.width - x),
+        th = Math.min(256, m.height - y)
+      const t = m.tiles[key(x, y)] ?? m.base
+      const left = Math.max(x, x0),
+        right = Math.min(x + tw, x0 + w)
+      if (!t || left >= right) continue
+      for (let k = Math.max(y, y0); k < Math.min(y + th, y0 + h); k++) {
+        const start = (k - y0) * w + left - x0,
+          offset = (k - y) * tw + left - x
+        if (typeof t === 'number') a.fill(t, start, start + right - left)
+        else a.set(t.subarray(offset, offset + right - left), start)
+      }
     }
-  })
 
   return a
 }

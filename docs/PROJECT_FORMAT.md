@@ -107,3 +107,7 @@ Optional layerMaskV1 extends the existing pasteMaskV1 record to individual layer
 ## PHASE 029
 
 Final coverage uses the existing selection and linked layer mask records. Recovered color is materialized on a new image resource when requested. Session estimates, hints and analysis caches are ephemeral. One optional custom preset uses a versioned local storage key. No new archive feature is needed.
+
+## PHASE 030
+
+The optional previousAlphaSource field in marquee is written with the selectionOriginV1 requirement when reselect would recover a final alpha. Older documents omit it. Document duplication remaps current, previous and named layer references to the new layer IDs. Raster mask dimensions must agree with their pixel resource. The mask stays in its original coordinate frame when a layer is transformed.

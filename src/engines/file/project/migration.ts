@@ -20,6 +20,7 @@ const supported = [
   'pasteMaskV1',
   'precisionV1',
   'selectionV1',
+  'selectionOriginV1',
   'lassoV1',
   'magneticV1',
   'colorSelectionV1',
@@ -43,6 +44,7 @@ export function requiredFeatures(
   quick = false,
   modification = false,
   alphaSource = false,
+  previousAlpha = false,
 ) {
   const features = [...REQUIRED]
   if (layers.some((l) => l.blendMode !== 'normal')) features.push('blendModes')
@@ -90,6 +92,7 @@ export function requiredFeatures(
     features.push('layerMaskV1')
   if (layers.some((l) => l.pasteMask)) features.push('pasteMaskV1')
   if (marquee || layers.some((l) => l.pasteMask?.pixels)) features.push('selectionV1')
+  if (previousAlpha) features.push('selectionOriginV1')
   if (paths) features.push('lassoV1')
   if (magnetic) features.push('magneticV1')
   if (color) features.push('colorSelectionV1')

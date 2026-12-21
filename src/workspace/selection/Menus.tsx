@@ -1,3 +1,4 @@
+import { maskCommand } from '../../services/layerMask'
 import { LayerTree } from '../../core/layer/tree'
 import { enter, unavailable } from '../refine/Entry'
 import { useRef, useEffect } from 'react'
@@ -249,14 +250,13 @@ export function selectionMenus(tab: Tab | undefined, busy: boolean) {
         (t) => enter(t, true),
         off || !tab?.doc.layers.find((l) => l.id === tab.doc.activeLayerId)?.pasteMask,
       ),
-      {
-        ...item(
-          'smToggle',
-          async (t) => (await import('../../services/refine')).toggle(t),
-          off || !current?.pasteMask || maskLocked,
-        ),
-        hint: maskLocked ? ('smLocked' as const) : undefined,
-      },
+      ...(['smLoadMask', 'smToggle', 'smInvertMask', 'smRemoveMask'] as const).map((action) => {
+        const locked = maskLocked && action !== 'smLoadMask'
+        return {
+          ...item(action, (t) => maskCommand(t, action), off || !current?.pasteMask || locked),
+          hint: locked ? ('smLocked' as const) : undefined,
+        }
+      }),
     ],
     matting: [
       modify('moDefringe', 'moMatting'),

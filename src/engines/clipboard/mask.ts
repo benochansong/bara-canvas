@@ -1,6 +1,6 @@
 import type { Layer } from '../../core/layer/model'
 import { matrix } from '../transform/matrix'
-import { at, type Mask } from '../selection/mask'
+import { alpha as opacity, at, type Mask } from '../selection/mask'
 import { maskValue } from '../selection/persistence'
 import { z } from 'zod'
 import type { Point } from '../../core/types/geometry'
@@ -35,6 +35,7 @@ export const maskSchema = z
     transform: z.tuple([coord, coord, coord, coord, coord, coord, coord, coord, coord]),
   })
   .refine((m) => {
+    if (m.pixels && (m.width !== m.pixels.width || m.height !== m.pixels.height)) return false
     try {
       inverse(m.transform)
       return true
@@ -110,7 +111,7 @@ export function coverage(m: AlphaMask, screen: Matrix = identity) {
     return m.inverted ? 1 - value : value
   }
 }
-export function applyMask(g: CanvasRenderingContext2D, mask: AlphaMask) {
+export function applyMask(g: CanvasRenderingContext2D, mask: AlphaMask, finalAlpha = false) {
   const { a, b, c, d, e, f } = g.getTransform(),
     alpha = coverage(mask, [a, c, e, b, d, f, 0, 0, 1])
   const { width, height } = g.canvas
@@ -118,7 +119,10 @@ export function applyMask(g: CanvasRenderingContext2D, mask: AlphaMask) {
     const image = g.getImageData(0, y, width, Math.min(128, height - y))
     for (let i = 3; i < image.data.length; i += 4) {
       const j = i >> 2
-      image.data[i] = image.data[i]! * alpha((j % width) + 0.5, y + Math.floor(j / width) + 0.5)
+      const weight = alpha((j % width) + 0.5, y + Math.floor(j / width) + 0.5)
+      image.data[i] = finalAlpha
+        ? opacity(image.data[i]!, Math.round(255 * weight), true)
+        : image.data[i]! * weight
     }
     g.putImageData(image, 0, y)
   }

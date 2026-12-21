@@ -8,7 +8,7 @@ import type { Analysis, Job, Patch } from '../refine/model'
 import { gradients } from '../refine/analysis'
 import { solve, colorizer } from './solve'
 import { reach, search, u8, type Input } from './features'
-import { colors, type Stats } from './settings'
+import { analysisPlot, colors, type Stats } from './settings'
 type Block = {
   unknown: number
   missing: number
@@ -39,9 +39,26 @@ function intersects(m: Mask | undefined, b: Bounds, edge = false) {
   for (let y = b.y >> 8; y <= (b.y + b.height - 1) >> 8; y++)
     for (let x = b.x >> 8; x <= (b.x + b.width - 1) >> 8; x++) {
       const t = m.tiles[y * 32 + x] ?? m.base
-      if (typeof t !== 'number' || (edge ? (t !== 0 && t !== 255) || (v !== -1 && t !== v) : !!t))
-        return true
-      v = t
+      if (typeof t === 'number') {
+        if (edge ? (t !== 0 && t !== 255) || (v !== -1 && t !== v) : !!t) return true
+        v = t
+        continue
+      }
+      // The overlap may cover only a uniform strip of a mixed neighbour.
+      const left = x * 256,
+        top = y * 256,
+        w = Math.min(256, m.width - left)
+      const right = Math.min(left + w, b.x + b.width) - left,
+        bottom = Math.min(top + 256, b.y + b.height)
+      for (let j = Math.max(top, b.y); j < bottom; j++) {
+        const row = (j - top) * w
+        for (let i = Math.max(left, b.x) - left; i < right; i++) {
+          const value = t[row + i]!
+          if (edge ? (value !== 0 && value !== 255) || (v !== -1 && value !== v) : !!value)
+            return true
+          v = value
+        }
+      }
     }
   return false
 }
@@ -60,19 +77,7 @@ export function createMatting() {
       s = { ...f.mat! },
       prev = f.baseline
     if (q.final) s.quality = s.final
-    const plot =
-      q.plot &&
-      [
-        'mtFront',
-        'mtBack',
-        'mtArea',
-        'mtHairMap',
-        'mtFineMap',
-        'mtSpillMap',
-        'mtRecovered',
-      ].includes(q.plot)
-        ? q.plot
-        : undefined
+    const plot = analysisPlot(q.plot)
     const stats: Stats = {
       features: 0,
       trimap: 0,

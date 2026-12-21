@@ -81,6 +81,8 @@ export class Tasks<Q, R> {
                   const pixels = await read(data.ask)
                   if (!signal.aborted) w.postMessage({ id, pixels }, [pixels.data.buffer])
                 } catch (e) {
+                  // A late pixel read must never detach a newer job's Worker.
+                  if (signal.aborted || this.worker !== w || id !== this.id) return
                   w.terminate()
                   this.worker = undefined
                   reject(e)

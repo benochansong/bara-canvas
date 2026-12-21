@@ -1,4 +1,6 @@
 .sm-studio {
+  /* Pointer coordinates are viewport CSS pixels. Avoid the compact dialog scale. */
+  zoom: 1;
   margin: 0;
   padding: 0;
   width: 100vw;
@@ -389,5 +391,50 @@
   }
   .sm-studio header button {
     padding-inline: 6px;
+  }
+}
+
+.sm-analysis-tools {
+  display: flex;
+  align-items: center;
+  gap: inherit;
+}
+@media (max-width: 1150px) {
+  .sm-studio header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) repeat(6, auto);
+    padding-block: 4px;
+  }
+  .sm-studio header h2 {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sm-studio header .spacer {
+    display: none;
+  }
+  .sm-analysis-tools {
+    grid-row: 2;
+    grid-column: 1/-1;
+    overflow-x: auto;
+  }
+  .sm-studio .sm-bar {
+    padding-block: 4px;
+  }
+}
+@media (max-width: 740px) {
+  .sm-studio header h2 {
+    visibility: hidden;
+  }
+  .sm-studio header button.primary {
+    min-width: 66px;
+  }
+  .sm-studio .sm-main {
+    grid-template-columns: 42px minmax(0, 1fr) 274px;
+  }
+  .sm-studio footer {
+    padding: 3px 5px;
+  }
+  .sm-studio footer span {
+    margin-left: 2px;
   }
 }

@@ -52,6 +52,22 @@ export function usePrecisionMenus(tab: Tab | undefined, busy: boolean) {
   })
   modal('printSettings')
   toggle('precSnapGuide', 'snapGuide')
+  section = 'drShow'
+  view.push({
+    key: 'precPixels',
+    section,
+    checked: f.pixels || (!!tab && f.auto && tab.view.zoom * 100 >= f.pixelZoom),
+    run: () => {
+      const on = f.pixels || (!!tab && f.auto && tab.view.zoom * 100 >= f.pixelZoom)
+      configure({ pixels: !on, auto: false, ...(!on ? { extras: true } : {}) })
+    },
+  })
+  view.push({
+    key: 'precAuto',
+    section,
+    checked: f.auto,
+    run: () => configure({ auto: !f.auto, pixels: false, extras: true }),
+  })
   section = 'gridMenu'
   toggle('precGrid', 'grid', "Ctrl+'")
   modal('gridSettings')

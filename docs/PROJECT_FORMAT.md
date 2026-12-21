@@ -115,3 +115,7 @@ The optional previousAlphaSource field in marquee is written with the selectionO
 ## PHASE 031
 
 Brush strokes are materialized as lossless image resources or alpha masks in the current schema. Settings, custom preset and ink live in local browser preferences. The stroke queue, cursor, preview and cache stay out of the project. Saving during a stroke uses the last committed document.
+
+## PHASE 032
+
+The 3.2 editing tools use the existing lossless raster and layer mask entries. Newly created masks and the first removal form one command. Restore Mask reveals original pixels retained behind a mask. Deleted layer pixels require history or a saved original. Tool profiles, saved presets and Pixel Grid preferences live in browser storage.

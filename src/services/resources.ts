@@ -77,9 +77,9 @@ export class ImageResources {
     for (const id of ids) if (!live.has(id) && this.has(id)) add(id)
     return bytes
   }
-  get(id: string) {
+  get(id: string, forRender = false) {
     const v = this.entry(id).bitmap
-    return v instanceof Raster ? v.view(this.original(v.base)) : v
+    return v instanceof Raster ? v.view(this.original(v.base), forRender) : v
   }
   cached(id: string) {
     return this.entry(id).png

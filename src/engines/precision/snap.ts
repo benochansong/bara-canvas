@@ -21,7 +21,7 @@ export const initial = {
   tolerance: 6,
   guideAlpha: 1,
   pixelColor: '#aebdd4',
-  pixelOpacity: 0.5,
+  pixelOpacity: 0.25,
   navGrid: false,
   navGuides: false,
 }

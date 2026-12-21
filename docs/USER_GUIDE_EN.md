@@ -1,4 +1,4 @@
-# BARA CANVAS 3.1.0-alpha · Getting started
+# BARA CANVAS 3.2.0-alpha · Getting started
 
 Use a current desktop browser at 1280 × 720 or larger. Keep the original files. Alpha works locally and stores recovery copies in this browser profile.
 
@@ -96,3 +96,7 @@ Select a masked layer. In Layer, load its mask as a selection, toggle it, invert
 ## PHASE 031
 
 Create a transparent layer and press B. Click the foreground chip, enter a HEX color and confirm. Drag to paint, then Shift-click for a line. Open Brush Settings next to the tool name for six presets, pen size, stroke preview and sampling. In Layers, click the active mask thumbnail to paint luminance and the image thumbnail to return to color. Black hides and white reveals. Save the layers in .bcanvas or export a PNG.
+
+## PHASE 032
+
+Press B for the last brush or pencil, Shift+B to cycle. Press E for the last eraser, Shift+E to cycle through regular, background and magic erasers. Right-click a group to choose a tool. Select Pencil, zoom to 1600%, then choose View → Show → Pixel Grid. The Brush Settings button opens presets, tip shape, sampling and angle constraints. On a pixel layer, click the background with Magic Eraser to remove a connected color. Use Create Mask and Erase for a reversible cutout, then Restore Mask to reveal hidden pixels. Export transparent PNG and keep a layered .bcanvas master.

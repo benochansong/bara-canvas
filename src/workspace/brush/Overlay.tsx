@@ -1,18 +1,24 @@
 import { useLayoutEffect, useRef } from 'react'
-import {
-  state,
-  adjust,
-  update,
-  useBrush,
-  choose,
-  swap,
-  blackWhite,
-  maskActive,
-  targetId,
-} from '../../stores/brush'
+import { state, update, useBrush, choose, swap, blackWhite, targetId } from '../../stores/brush'
 import { useWorkspace } from '../../stores/workspace'
 import { getTab } from '../../services/selection'
-import { begin } from '../../services/brush'
+import {
+  activeTool,
+  draw as options,
+  profile,
+  modify as adjust,
+  useDrawing,
+  change,
+} from '../../stores/drawing'
+import { showProtection } from './protection'
+import { pixel } from '../../engines/brush/drawing'
+import { snapped, layout } from '../../engines/brush/pencil'
+import { layer } from '../../services/layerMask'
+import { magic } from '../../services/magicEraser'
+import { inDocument } from '../../engines/clipboard/mask'
+import { project, matrix, inverse } from '../../engines/transform/matrix'
+import { documentToViewport } from '../../engines/render/coordinates'
+import { begin, reason, onMask } from '../../services/brush'
 import { messages, type TextKey } from '../../i18n'
 import { point, diameter, type Sample } from '../../engines/brush/path'
 import { clamp, hex } from '../../engines/brush/settings'
@@ -23,7 +29,7 @@ import { sampleBox, sampleColor } from '../../engines/color/sample'
 const workspace = useWorkspace.getState
 const active = () => {
   const t = getTab()
-  return t ? targetId(t) + '/' + maskActive(t) : ''
+  return t ? targetId(t) + '/' + onMask(t) + '/' + activeTool() : ''
 }
 function connect(cursor: HTMLDivElement) {
   const canvas = cursor.parentElement!.querySelector('canvas')!
@@ -32,6 +38,10 @@ function connect(cursor: HTMLDivElement) {
   const alert = cursor.nextElementSibling as HTMLElement
   const ctrl = new AbortController(),
     signal = ctrl.signal
+  const protection = alert.nextElementSibling as HTMLElement
+  let job: ReturnType<typeof magic> | undefined,
+    click: { id: number; p: Sample } | undefined,
+    protectFrame = 0
   let event: PointerEvent | undefined,
     alt = false,
     frame = 0,
@@ -45,6 +55,7 @@ function connect(cursor: HTMLDivElement) {
         stroke: ReturnType<typeof begin>
         target: string
         last: Sample
+        line?: Sample
         finishing: boolean
       }
     | undefined
@@ -72,19 +83,57 @@ function connect(cursor: HTMLDivElement) {
     const pick = alt && !origin && !drag
     canvas.style.cursor = pick ? 'copy' : ''
     cursor.hidden = !event || !t || workspace().temporaryHand
+    protection.hidden = true
+    cancelAnimationFrame(protectFrame)
     if (cursor.hidden || !t || !event) return
-    const s = state().settings,
-      precise = state().precise && !origin,
-      rect = canvas.getBoundingClientRect()
-    const size = diameter(s, point({ x: 0, y: 0 }, event).pressure) * t.view.zoom
-    const width = pick || precise ? 18 : size
-    const height = pick || precise ? 18 : (size * s.roundness) / 100
-    cursor.style.left = event.clientX - rect.left + 'px'
-    cursor.style.top = event.clientY - rect.top + 'px'
-    cursor.style.width = width + 'px'
-    cursor.style.height = height + 'px'
-    cursor.style.transform =
-      'translate(-50%,-50%) rotate(' + (pick || precise ? 0 : s.angle) + 'deg)'
+    const s = profile(),
+      tool = activeTool(),
+      isMagic = tool === 'magicEraser'
+    const precise = (state().precise || isMagic) && !origin
+    const rect = canvas.getBoundingClientRect()
+    const d = diameter(s, point({ x: 0, y: 0 }, event).pressure)
+    let size = d * t.view.zoom,
+      x = event.clientX - rect.left,
+      y = event.clientY - rect.top,
+      transform = 'rotate(' + s.angle + 'deg)'
+    if (pixel(tool, s) && !pick && !precise) {
+      const l = layer(t)
+      try {
+        const m = onMask(t) && l.pasteMask ? inDocument(l, l.pasteMask).transform : matrix(l)
+        const center = layout(project(inverse(m), coords(event)), d)
+        const p = project(m, center)
+        const v = documentToViewport(p, t.doc, workspace().area, t.view)
+        x = v.x
+        y = v.y
+        size = center.size * t.view.zoom
+        const u = project(m, { ...center, x: center.x + 1 }),
+          b = project(m, { ...center, y: center.y + 1 })
+        transform = 'matrix(' + [u.x - p.x, u.y - p.y, b.x - p.x, b.y - p.y, 0, 0].join(',') + ')'
+      } catch {
+        return
+      }
+    }
+    if (tool === 'backgroundEraser' && s.protect && options().preview && !drag && !pick) {
+      const p = coords(event)
+      protectFrame = requestAnimationFrame(() => {
+        try {
+          showProtection(protection, t, s, p)
+        } catch {
+          protection.hidden = true
+        }
+      })
+    }
+    cursor.style.left = x + 'px'
+    cursor.style.top = y + 'px'
+    cursor.style.width = (pick || precise ? 18 : size) + 'px'
+    cursor.style.height = (pick || precise ? 18 : (size * s.roundness) / 100) + 'px'
+    cursor.style.transform = 'translate(-50%,-50%) ' + (pick || precise ? '' : transform)
+    cursor.classList.toggle(
+      'square',
+      pixel(tool, s) &&
+        (s.rubber === 'drBlock' || s.shape === 'drSquare' || s.shape === 'drHardSquare'),
+    )
+    cursor.classList.toggle('sample', tool === 'backgroundEraser')
     cursor.classList.toggle('precise', precise || pick)
     inner.style.transform = 'scale(' + s.hardness / 100 + ')'
     badge.style.transform = 'rotate(' + (precise || pick ? 0 : -s.angle) + 'deg)'
@@ -92,18 +141,27 @@ function connect(cursor: HTMLDivElement) {
       ? s.size + ' px · ' + s.hardness + '%'
       : pick
         ? messages().eyedropper
-        : ''
+        : isMagic
+          ? '✦'
+          : tool === 'backgroundEraser' && s.protect
+            ? messages().drProtect
+            : ''
   }
   function release(id: number) {
     if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id)
   }
   function cancel() {
-    const old = drag?.id ?? origin?.id
+    const old = drag?.id ?? origin?.id ?? click?.id
+    job?.cancel()
+    job = undefined
+    click = undefined
+    alert.textContent = ''
     drag?.stroke.cancel()
     drag = undefined
     origin = undefined
     cancelAnimationFrame(frame)
     frame = 0
+    if (options().tip) change({ tip: undefined })
     if (old !== undefined) release(old)
     draw()
   }
@@ -124,6 +182,7 @@ function connect(cursor: HTMLDivElement) {
       if (finishing) {
         drag = undefined
         if (stroke.commit()) anchor = { target, p: last }
+        if (options().tip) change({ tip: undefined })
         draw()
       }
     } catch (e) {
@@ -136,7 +195,15 @@ function connect(cursor: HTMLDivElement) {
   }
   function down(e: PointerEvent) {
     const t = getTab()
-    if (!t || workspace().temporaryHand || drag || origin || document.querySelector('dialog[open]'))
+    if (
+      !t ||
+      workspace().temporaryHand ||
+      drag ||
+      origin ||
+      click ||
+      job ||
+      document.querySelector('dialog[open]')
+    )
       return
     event = e
     alt = e.altKey
@@ -147,13 +214,16 @@ function connect(cursor: HTMLDivElement) {
         id: e.pointerId,
         x: e.clientX,
         y: e.clientY,
-        size: state().settings.size,
-        hardness: state().settings.hardness,
+        size: profile().size,
+        hardness: profile().hardness,
       }
       e.preventDefault()
-    } else if (e.button !== 0) return
+    } else if (e.button !== 0 && !(e.pointerType === 'pen' && (e.button === 5 || e.buttons === 32)))
+      return
     else {
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+      if (!alt && e.pointerType === 'pen' && (e.button === 5 || e.buttons === 32))
+        change({ tip: 'eraser' })
       const p = coords(e),
         target = active()
       try {
@@ -172,9 +242,21 @@ function connect(cursor: HTMLDivElement) {
           draw()
           return
         }
+        if (activeTool() === 'magicEraser') {
+          const problem = reason(t)
+          if (problem) throw Error(problem)
+          click = { id: e.pointerId, p }
+          try {
+            canvas.setPointerCapture(e.pointerId)
+          } catch {
+            /* synthetic */
+          }
+          return
+        }
         const from = e.shiftKey && anchor?.target === target ? anchor.p : undefined
-        const stroke = begin(t, !!from)
-        drag = { id: e.pointerId, stroke, target, last: p, finishing: false }
+        if (from) Object.assign(p, snapped(from, p, profile()))
+        const stroke = begin(t, !!from, p)
+        drag = { id: e.pointerId, stroke, target, last: p, line: from, finishing: false }
         if (from) stroke.engine.path.add({ ...p, x: from.x, y: from.y })
         stroke.engine.path.add(p)
         schedule()
@@ -205,7 +287,7 @@ function connect(cursor: HTMLDivElement) {
         size: clamp('size', origin.size + (e.clientX - origin.x) / getTab()!.view.zoom),
         hardness: clamp('hardness', origin.hardness + origin.y - e.clientY),
       })
-    } else if (drag) {
+    } else if (drag && !drag.line) {
       try {
         const events = e.getCoalescedEvents?.() ?? []
         for (const v of events.length ? events : [e]) {
@@ -222,6 +304,46 @@ function connect(cursor: HTMLDivElement) {
     draw()
   }
   function up(e: PointerEvent) {
+    if (click && click.id === e.pointerId) {
+      const t = getTab()!,
+        p = click.p,
+        opts = profile(),
+        target = active()
+      click = undefined
+      release(e.pointerId)
+      const task = magic(t, p, opts)
+      job = task
+      clearTimeout(timer)
+      alert.textContent = messages().drLoading
+      void task
+        .run()
+        .then((r) => {
+          if (job !== task) return
+          alert.textContent = ''
+          if (
+            !r?.mask.count ||
+            active() !== target ||
+            getTab()?.doc !== t.doc ||
+            profile() !== opts
+          ) {
+            job = undefined
+            return
+          }
+          const stroke = begin(t, false, p, r.mask)
+          job = undefined
+          drag = { id: e.pointerId, stroke, target, last: p, finishing: true }
+          stroke.engine.path.add(p)
+          stroke.engine.path.finish()
+          tick()
+        })
+        .catch((err) => {
+          if (job === task) {
+            cancel()
+            warn(err)
+          }
+        })
+      return
+    }
     if (origin?.id === e.pointerId) {
       origin = undefined
       release(e.pointerId)
@@ -230,7 +352,7 @@ function connect(cursor: HTMLDivElement) {
     }
     if (!drag || drag.id !== e.pointerId || drag.finishing) return
     try {
-      const p = coords(e)
+      const p = drag.line ? drag.last : coords(e)
       if (!p.pressure) p.pressure = drag.last.pressure
       drag.last = p
       drag.finishing = true
@@ -245,7 +367,12 @@ function connect(cursor: HTMLDivElement) {
     }
   }
   function lost(e: PointerEvent) {
-    if ((drag?.id === e.pointerId && !drag.finishing) || origin?.id === e.pointerId) cancel()
+    if (
+      click?.id === e.pointerId ||
+      (drag?.id === e.pointerId && !drag.finishing) ||
+      origin?.id === e.pointerId
+    )
+      cancel()
   }
   function keys(e: KeyboardEvent) {
     if (
@@ -257,7 +384,7 @@ function connect(cursor: HTMLDivElement) {
       return
     const mod = e.ctrlKey || e.metaKey
     if (
-      (drag || origin) &&
+      (drag || origin || job || click) &&
       (e.key === 'Escape' || (mod && ['KeyZ', 'KeyY', 'KeyS'].includes(e.code)))
     ) {
       cancel()
@@ -274,7 +401,7 @@ function connect(cursor: HTMLDivElement) {
     else if (/^Digit[0-9]$/.test(e.code))
       adjust({ [e.shiftKey ? 'flow' : 'opacity']: (Number(e.code.slice(-1)) || 10) * 10 })
     else if (e.code === 'BracketLeft' || e.code === 'BracketRight') {
-      const { size, hardness } = state().settings,
+      const { size, hardness } = profile(),
         dir = e.code === 'BracketLeft' ? -1 : 1
       adjust(
         e.shiftKey
@@ -285,7 +412,24 @@ function connect(cursor: HTMLDivElement) {
     e.preventDefault()
     e.stopImmediatePropagation()
   }
-  const unwatch = useWorkspace.subscribe((w) => {
+  const undraw = useDrawing.subscribe((s, prev) => {
+    if (
+      (drag && !drag.stroke.compatible()) ||
+      ((click || job) && (s.tool !== prev.tool || s.profiles !== prev.profiles))
+    )
+      cancel()
+    if (anchor && anchor.target !== active()) anchor = undefined
+    draw()
+  })
+  const unwatch = useWorkspace.subscribe((w, old) => {
+    if (
+      (job || click) &&
+      (w.tool !== 'brush' ||
+        w.activeId !== old.activeId ||
+        w.tabs.find((v) => v.doc.id === w.activeId)?.doc !==
+          old.tabs.find((v) => v.doc.id === old.activeId)?.doc)
+    )
+      cancel()
     if (drag && (w.tool !== 'brush' || !drag.stroke.compatible())) cancel()
     if (anchor && anchor.target !== active()) anchor = undefined
     draw()
@@ -342,6 +486,9 @@ function connect(cursor: HTMLDivElement) {
     ctrl.abort()
     unwatch()
     unbrush()
+    undraw()
+    cancelAnimationFrame(protectFrame)
+    event = undefined
     cancel()
     clearTimeout(timer)
     canvas.style.cursor = ''
@@ -358,6 +505,7 @@ export function BrushOverlay() {
         <output />
       </div>
       <div className="br-warning" role="status" />
+      <div className="dr-protect" hidden />
     </>
   )
 }

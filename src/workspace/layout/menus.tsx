@@ -1,3 +1,4 @@
+import { group as drawGroup } from '../brush/Group'
 import { selectEditorTool } from '../../engines/image/controller'
 import { useEffect, useLayoutEffect } from 'react'
 import { useText, type TextKey } from '../../i18n'
@@ -150,8 +151,13 @@ export function workspaceMenus() {
             : key === 'crop'
               ? 'C'
               : 'Z',
-    run: () => selectEditorTool(key),
+    run: () => (key === 'brush' ? drawGroup() : selectEditorTool(key)),
   }))
+  tools.push(
+    { key: 'drCycle', shortcut: 'Shift+B', run: () => drawGroup(false, true) },
+    { key: 'eraser', shortcut: 'E', run: () => drawGroup(true) },
+    { key: 'drRubCycle', shortcut: 'Shift+E', run: () => drawGroup(true, true) },
+  )
   return { windowItems, view, tools }
 }
 export function useInterface() {

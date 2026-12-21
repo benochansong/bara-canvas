@@ -81,6 +81,12 @@ export type Action =
   | 'smNew'
   | 'smNewMask'
   | 'brush'
+  | 'pencil'
+  | 'eraser'
+  | 'backgroundEraser'
+  | 'magicEraser'
+  | 'drRestore'
+  | 'drCreate'
   | 'lpMagnetic'
   | 'mgAdd'
   | 'mgSubtract'
@@ -341,6 +347,12 @@ export const registry = {
   smNew: 'smNew',
   smNewMask: 'smNewMask',
   brush: 'brush',
+  pencil: 'pencil',
+  eraser: 'eraser',
+  backgroundEraser: 'backgroundEraser',
+  magicEraser: 'magicEraser',
+  drRestore: 'drRestore',
+  drCreate: 'drCreate',
   lpMagnetic: 'lpMagnetic',
   mgAdd: 'mgAdd',
   mgSubtract: 'mgSubtract',

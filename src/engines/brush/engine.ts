@@ -1,3 +1,7 @@
+import { erase } from './erase'
+import { PixelPath } from './pencil'
+import { pixel, eraseTool, type Drawing, type Tool } from './drawing'
+import type { Gate } from './background'
 import type { Bounds, Size } from '../../core/types/geometry'
 import { at, edge, key, type Mask } from '../selection/mask'
 import { bounds, inverse, mapQuad, rect, type Matrix } from '../transform/matrix'
@@ -8,6 +12,11 @@ import { StrokePath, type Dab } from './path'
 import type { Settings, Ink } from './settings'
 import { cache } from './tip'
 export type PaintTarget = Size & {
+  autoErase?: boolean
+  tool?: Tool
+  settings?: Drawing
+  gate?: Gate
+  region?: Mask
   doc: Size
   matrix: Matrix
   selection?: Mask
@@ -19,7 +28,8 @@ type Tile = { original: Uint8ClampedArray; result: BufferTile; coverage: Float32
 const extent = (s: Size) => ({ x: 0, y: 0, width: s.width, height: s.height })
 // The path is independent of frame scheduling. Yield only at tile boundaries.
 export class Stroke {
-  readonly path: StrokePath
+  readonly path: StrokePath | PixelPath
+  private cells = false
   readonly tiles = new Map<number, Tile>()
   readonly updated = new Map<number, BufferTile>()
   dirty?: Bounds
@@ -35,11 +45,20 @@ export class Stroke {
     ink: Ink,
   ) {
     this.back = inverse(target.matrix)
-    this.compose = paint(s, ink, target.locked, target.mask)
-    this.path = new StrokePath(s, (d) => {
+    const k = target.tool ?? 'brush',
+      o = target.settings
+    this.cells = !!o && pixel(k, o)
+    this.compose =
+      eraseTool(k) || target.autoErase
+        ? erase(s.opacity, target.mask, o?.restore)
+        : paint(s, ink, target.locked, target.mask)
+    const emit = (d: Dab) => {
       if (this.queue.length >= 500000) throw Error('brMemory')
       this.queue.push(d)
-    })
+    }
+    this.path = this.cells
+      ? new PixelPath({ ...o!, ...s }, this.back, emit)
+      : new StrokePath(s, emit)
   }
   private open(id: number, x: number, y: number) {
     const t = this.target,
@@ -58,23 +77,40 @@ export class Stroke {
   }
   private *stamp(dab: Dab) {
     const t = this.target,
-      tip = cache.get(this.s, dab.size)
-    const area = intersection(extent(t.doc), {
-      x: dab.x - tip.xRadius,
-      y: dab.y - tip.yRadius,
-      width: 2 * tip.xRadius,
-      height: 2 * tip.yRadius,
-    })
+      o = t.settings,
+      magic = t.region
+    const tip = this.cells || magic ? undefined : cache.get(this.s, dab.size)
+    const square = o?.rubber === 'drBlock' || o?.shape === 'drSquare' || o?.shape === 'drHardSquare'
+    const r = dab.size / 2
+    const box = { x: dab.x - r, y: dab.y - r, width: dab.size, height: dab.size }
+    const area = intersection(
+      extent(t.doc),
+      magic
+        ? magic.box
+        : this.cells
+          ? bounds(mapQuad(t.matrix, rect(box, box)))
+          : {
+              x: dab.x - tip!.xRadius,
+              y: dab.y - tip!.yRadius,
+              width: 2 * tip!.xRadius,
+              height: 2 * tip!.yRadius,
+            },
+    )
     if (!nonempty(area) || !this.s.flow || !this.s.opacity) return
     const quad = rect(area, area)
     const horizon = quad.map((p) => p.x * this.back[6] + p.y * this.back[7] + this.back[8])
-    const local =
-      Math.min(...horizon) <= 0 && Math.max(...horizon) >= 0
+    const local = this.cells
+      ? intersection(extent(t), box)
+      : Math.min(...horizon) <= 0 && Math.max(...horizon) >= 0
         ? extent(t)
         : intersection(extent(t), bounds(mapQuad(this.back, quad)))
     if (!nonempty(local)) return
+    const gate = t.gate && tip ? yield* t.gate(dab, area, tip) : undefined
+    if (t.gate && !gate) return
     const [a, b, c, d, e, f, g, h, i] = t.matrix,
-      flow = this.s.flow / 100
+      flow =
+        (this.s.flow / 100) *
+        (o?.strength && eraseTool(t.tool ?? 'brush') ? (dab.pressure ?? 1) : 1)
     const left = Math.floor(local.x),
       top = Math.floor(local.y),
       right = Math.ceil(local.x + local.width),
@@ -101,7 +137,14 @@ export class Stroke {
               px = (a * r + bx) / w,
               py = (d * r + by) / w
             if (!(px >= 0 && py >= 0 && px < t.doc.width && py < t.doc.height)) continue
-            const sample = tip.sample(px - dab.x, py - dab.y)
+            const sample = magic
+              ? at(magic, Math.floor(px), Math.floor(py)) / 255
+              : this.cells
+                ? square || (u + 0.5 - dab.x) ** 2 + (v + 0.5 - dab.y) ** 2 <= r * r
+                  ? 1
+                  : 0
+                : tip!.sample(px - dab.x, py - dab.y) *
+                  (gate ? gate(Math.floor(px), Math.floor(py)) : 1)
             if (!sample) continue
             const selection = t.selection
               ? at(t.selection, Math.floor(px), Math.floor(py)) / 255

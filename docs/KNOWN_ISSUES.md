@@ -1,4 +1,4 @@
-# BARA CANVAS 3.1.0-alpha · Known limitations
+# BARA CANVAS 3.2.0-alpha · Known limitations
 
 - **Persistence**. Download confirmation requires a manual disk check. Recent entries may require reselecting the file. Browser profile, origin, quota, permissions and private mode affect local backups. Last unsaved edits, undo stacks and session snapshots may be lost on reload. Save a separate .bcanvas before closing.
 - **Compatibility**. Desktop localhost or HTTPS is required for the complete workflow. Browser chrome can intercept shortcuts. Access to clipboard, fullscreen and direct file writes varies. Use menus, file input and downloads. Windows Playwright WebKit coverage does not establish Safari compatibility.
@@ -106,3 +106,7 @@ High resolution exports still involve synchronous Canvas work. Selection origin 
 ## PHASE 031
 
 Painting is bounded by the raster and document. Low-resolution transformed sources can undersample narrow tips. 8K and 5000 px tips can take seconds to drain, including display surface recreation. The 512 MiB temporary stroke guard and existing history and decoded resource limits apply. Pen events were simulated. Physical device validation is pending.
+
+## PHASE 032
+
+Pencil aligns to local source cells. Document grid lines remain in document space. Extreme perspective can make the projected cursor approximate. Solid round and square pencil variants have binary edges. Color removal uses local color and contrast tests and can leave fringe pixels, especially on low-contrast subjects. The protection overlay covers up to 257 × 257 samples around the pointer. Large mask operations, transformed sources and 8K redraws can be slow. Physical stylus and tablet eraser hardware are unverified.

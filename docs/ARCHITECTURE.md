@@ -121,3 +121,7 @@ Document selection tiles drive the clipboard adapter, named slots, on-canvas ove
 ## PHASE 031
 
 A stroke snapshots settings and target. Distance resampling emits procedural ellipses. Inverse mapping finds candidate 256 px tiles. Local centers project to document space to evaluate coverage and selection. An immutable tile map shares the source bitmap and untouched tiles between revisions. Only completed commands enter the timeline. Raster views are disposable.
+
+## PHASE 032
+
+Pencil and erasers share the brush input and tile transaction. Integer paths hold one pending cell for corner removal. Direct erasure reduces straight alpha, while mask erasure and restoration operate on effective visibility. Background samples use the pre-stroke source and iterative connectivity within the tip. Magic removal uses the wand Worker and a separate removal mask. A private compositor view may transfer to the next raster revision, leaving immutable history tiles and externally acquired surfaces intact.

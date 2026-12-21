@@ -281,9 +281,17 @@ function ToolEditor() {
             />
             <span>
               {t[v.id]}{' '}
-              {!['hand', 'zoom', 'move', 'crop', 'brush', 'object', 'lasso', 'marquee'].includes(
-                v.id,
-              ) && <small> · {t.planned}</small>}
+              {![
+                'hand',
+                'zoom',
+                'move',
+                'crop',
+                'brush',
+                'eraser',
+                'object',
+                'lasso',
+                'marquee',
+              ].includes(v.id) && <small> · {t.planned}</small>}
             </span>
             <button
               aria-pressed={v.breakBefore}

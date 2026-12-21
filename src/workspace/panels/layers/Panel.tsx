@@ -1,4 +1,6 @@
-import { maskActive, useBrush, update as paintTarget } from '../../../stores/brush'
+import { useDrawing } from '../../../stores/drawing'
+import { target as paintTarget, onMask } from '../../../services/brush'
+import { useBrush } from '../../../stores/brush'
 import { MaskThumb } from '../../refine/Entry'
 import { run as selectRun } from '../../../services/selection'
 import { transparency } from '../../../services/selectedPixels'
@@ -197,7 +199,9 @@ useWorkspace.subscribe(({ tabs }, old) => {
 })
 export function LayerList({ tab, menu, screen }: Props) {
   const painting = useWorkspace((s) => s.tool === 'brush')
-  const paintingMask = useBrush((s) => maskActive(tab, s.mask))
+  useDrawing()
+  useBrush((s) => s.mask)
+  const paintingMask = onMask(tab)
   const t = useText(),
     { doc, selected } = tab,
     tree = useMemo(() => new LayerTree(doc.layers), [doc.layers])
@@ -583,7 +587,7 @@ export function LayerList({ tab, menu, screen }: Props) {
                     if ((e.ctrlKey || e.metaKey) && (e.target as HTMLElement).closest('.thumbnail'))
                       selectRun(() => transparency(tab, id, e.shiftKey))
                     else {
-                      if (painting) paintTarget({ mask: '' })
+                      if (painting) paintTarget(tab, false)
                       select(id, e.ctrlKey || e.metaKey, e.shiftKey)
                     }
                   }}

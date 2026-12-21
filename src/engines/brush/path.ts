@@ -7,6 +7,8 @@ export type Sample = Point & {
   twist: number
   time: number
   pointerType: string
+  button: number
+  buttons: number
   pointerId: number
 }
 export function point(p: Point, e?: PointerEvent): Sample {
@@ -22,12 +24,14 @@ export function point(p: Point, e?: PointerEvent): Sample {
     twist: e?.twist || 0,
     time: e?.timeStamp ?? 0,
     pointerType: e?.pointerType ?? 'mouse',
+    button: e?.button ?? 0,
+    buttons: e?.buttons ?? 0,
     pointerId: e?.pointerId ?? 0,
   }
 }
 export const diameter = (s: Settings, p: number) =>
   s.pressure ? Math.max(0.1, s.size * (s.minimum / 100 + (1 - s.minimum / 100) * p)) : s.size
-export type Dab = Point & { size: number }
+export type Dab = Point & { size: number; pressure?: number }
 export class StrokePath {
   private prev?: Sample
   private last?: Dab
@@ -39,7 +43,7 @@ export class StrokePath {
   ) {}
   private stamp(p: Point, pressure: number) {
     const size = diameter(this.s, pressure)
-    this.last = { x: p.x, y: p.y, size }
+    this.last = { x: p.x, y: p.y, size, pressure }
     this.emit(this.last)
     this.remaining = Math.max(0.25, (size * this.s.spacing) / 100)
   }

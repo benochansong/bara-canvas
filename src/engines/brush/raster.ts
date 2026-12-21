@@ -14,6 +14,8 @@ let viewBytes = 0
 const budget = 160 * 1024 ** 2
 // Tile payloads are immutable once committed. Only the display surface is expendable.
 export class Raster {
+  private parent?: WeakRef<Raster>
+  private shared = false
   readonly tiles: Map<number, BufferTile>
   readonly width: number
   readonly height: number
@@ -25,6 +27,7 @@ export class Raster {
     this.width = size.width
     this.height = size.height
     this.tiles = new Map(previous?.tiles)
+    if (previous) this.parent = new WeakRef(previous)
   }
   get bytes() {
     return this.width * this.height * 4
@@ -51,7 +54,8 @@ export class Raster {
       viewBytes -= this.bytes
     }
   }
-  view(base?: ImageBitmap) {
+  view(base?: ImageBitmap, forRender = false) {
+    if (!forRender) this.shared = true
     const old = views.get(this)
     if (old && !old.isContextLost?.()) {
       views.delete(this)
@@ -59,6 +63,25 @@ export class Raster {
       return old.canvas
     }
     this.release()
+    // Only borrow a private rendering surface. References returned for IO or
+    // other asynchronous consumers must keep their original pixels.
+    const parent = this.parent?.deref(),
+      source = parent && views.get(parent)
+    if (
+      parent &&
+      source &&
+      !parent.shared &&
+      !source.isContextLost?.() &&
+      parent.width === this.width &&
+      parent.height === this.height
+    ) {
+      parent.release()
+      for (const [id, tile] of this.tiles) if (parent.tiles.get(id) !== tile) this.put(source, tile)
+      if (source.isContextLost?.()) throw Error('canvasError')
+      views.set(this, source)
+      viewBytes += this.bytes
+      return source.canvas
+    }
     while (views.size && viewBytes + this.bytes > budget) views.keys().next().value!.release()
     const canvas = document.createElement('canvas')
     canvas.width = this.width

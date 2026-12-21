@@ -23,6 +23,8 @@ import {
 } from '../../engines/brush/settings'
 import { reason } from '../../services/brush'
 import { showPanel } from '../layout/store'
+import { DrawingOptions, DrawingPanel } from './Drawing'
+import { useDrawing } from '../../stores/drawing'
 import { Preview } from './Preview'
 import './brush.css'
 const names = {
@@ -127,6 +129,8 @@ function Presets() {
 export function BrushOptions({ tab }: { tab?: Tab }) {
   const t = useText(),
     mask = useBrush((s) => tab && maskActive(tab, s.mask))
+  const drawing = useDrawing()
+  if ((drawing.tip ?? drawing.tool) !== 'brush') return <DrawingOptions tab={tab} />
   const warning = tab && reason(tab, mask)
   return (
     <div className="options br-options">
@@ -163,6 +167,8 @@ export function BrushPanel() {
   const t = useText(),
     { settings: s, recent, current } = useBrush(),
     colors = useInk()
+  const drawing = useDrawing()
+  if ((drawing.tip ?? drawing.tool) !== 'brush') return <DrawingPanel />
   const picked = tips.find((k) => {
     const p = tipShape(k)
     return p.roundness === s.roundness && p.hardness === s.hardness

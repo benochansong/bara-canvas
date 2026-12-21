@@ -1,3 +1,5 @@
+import { useDrawing } from '../../stores/drawing'
+import { icons } from '../brush/Group'
 import { BrushOptions } from '../brush/Controls'
 import { lazy, Suspense } from 'react'
 import { SelectionOptions } from '../selection/Options'
@@ -127,7 +129,8 @@ export function Status() {
   const tab = current(state)
   const t = useText()
   const tool = state.temporaryHand ? 'hand' : state.tool
-  const Icon = tools[tool]
+  const drawing = useDrawing((s) => s.tip ?? s.tool)
+  const Icon = tool === 'brush' ? icons[drawing] : tools[tool]
   return (
     <footer className="status">
       <span>
@@ -147,7 +150,7 @@ export function Status() {
       )}
       <span>
         <Icon />
-        {t[tool]}
+        {t[tool === 'brush' ? drawing : tool]}
       </span>
       {tab && (
         <small>

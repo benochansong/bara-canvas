@@ -119,3 +119,7 @@ In a marquee gesture hold Shift, Alt/Option or both before pressing the pointer 
 ## PHASE 031
 
 B selects Brush. [ and ] change size. Shift with brackets changes hardness. Digits 1 to 0 set 10 to 100 percent opacity. Shift with digits sets flow. X swaps colors and D restores black and white. Caps Lock switches precision. Alt samples, Alt + right drag adjusts size and hardness. Shift-click connects endpoints. Esc cancels. Space pans.
+
+## PHASE 032
+
+B / Shift+B select and cycle Brush and Pencil. E / Shift+E select and cycle erasers. Right-click a tool group for its members. Shift-click draws a line. The panel supports horizontal, vertical, 45° and custom increments. Pencil Auto Erase uses the first sample. Matching a foreground color uses background ink, or erases to transparency if Use Background Color is off. Alt samples a color. Esc cancels the current stroke or color search.

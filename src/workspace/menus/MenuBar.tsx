@@ -28,6 +28,7 @@ export interface MenuItem {
     | 'repeatMenu'
     | 'guideMenu'
     | 'gridMenu'
+    | 'drShow'
     | 'measureMenu'
     | 'moMenu'
     | 'moCleanMenu'

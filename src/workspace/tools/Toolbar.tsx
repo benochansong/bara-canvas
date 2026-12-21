@@ -1,3 +1,4 @@
+import { DrawingButton } from '../brush/Group'
 import { GroupButton } from '../quick/Button'
 import { LassoButton } from '../lasso/Button'
 import { MarqueeButton } from '../selection/Menus'
@@ -89,26 +90,15 @@ export function Toolbar() {
             if (key === 'object') return <GroupButton key={key} binding={bindings.wand} />
             if (key === 'lasso') return <LassoButton key={key} binding={bindings[key]} />
             if (key === 'marquee') return <MarqueeButton key={key} binding={bindings[key]} />
-            const enabled =
-              key === 'brush' ||
-              key === 'hand' ||
-              key === 'zoom' ||
-              key === 'move' ||
-              key === 'crop'
+            if (key === 'brush' || key === 'eraser')
+              return <DrawingButton key={key} erase={key === 'eraser'} binding={bindings[key]} />
+            const enabled = key === 'hand' || key === 'zoom' || key === 'move' || key === 'crop'
             const tip =
               t[key] +
               ' · ' +
               (enabled
                 ? (bindings[key] ??
-                  (key === 'brush'
-                    ? 'B'
-                    : key === 'hand'
-                      ? 'H'
-                      : key === 'move'
-                        ? 'V'
-                        : key === 'crop'
-                          ? 'C'
-                          : 'Z'))
+                  (key === 'hand' ? 'H' : key === 'move' ? 'V' : key === 'crop' ? 'C' : 'Z'))
                 : t.planned)
             return (
               <button

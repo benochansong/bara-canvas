@@ -1,3 +1,12 @@
+import type { Point } from '../core/types/geometry'
+import { eraseTool, type Tool } from '../engines/brush/drawing'
+import { profile, activeTool, modify } from '../stores/drawing'
+import { background, matches } from '../engines/brush/background'
+import { sample } from '../engines/magnetic/source'
+import { initial } from '../engines/magnetic/settings'
+import { sampleBox, sampleColor } from '../engines/color/sample'
+import { full } from '../engines/selection/mask'
+import { update, targetId } from '../stores/brush'
 import { create } from 'zustand'
 import { build, type Mask } from '../engines/selection/mask'
 import { Stroke } from '../engines/brush/engine'
@@ -12,18 +21,27 @@ import { layer, existing } from './layerMask'
 import { publish } from './smart'
 import { getTab, valid } from './selection'
 import { useWorkspace, type Tab } from '../stores/workspace'
-import { ink, maskActive, state } from '../stores/brush'
+import { ink, maskActive } from '../stores/brush'
 import { cache } from '../engines/brush/tip'
-export function reason(t: Tab, mask = maskActive(t)) {
+export const onMask = (t: Tab, k: Tool = activeTool()) =>
+  eraseTool(k) ? profile(k).target !== 'drPixels' : maskActive(t)
+export function target(t: Tab, mask: boolean) {
+  if (eraseTool(activeTool())) modify({ target: mask ? 'smMask' : 'drPixels', restore: false })
+  else update({ mask: mask ? targetId(t) : '' })
+}
+export function reason(t: Tab, mask = onMask(t)) {
   if (t.pending || t.selected.length !== 1) return 'brSelect'
   const l = layer(t),
     tree = new LayerTree(t.doc.layers)
   if (!tree.visible(l) || (t.solo && t.solo !== l.id)) return 'brHidden'
   if (!mask && (l.smart || l.type === 'group' || l.type === 'background')) return 'brRaster'
   if (!tree.allowed(l, 'pixels')) return 'brLocked'
-  if (mask && (!l.pasteMask || l.pasteMask.enabled === false)) return 'brDisabled'
+  if (!mask && eraseTool(activeTool()) && !tree.allowed(l, 'alpha')) return 'drLocked'
+  if (mask && !l.pasteMask && (profile().target !== 'drCreate' || profile().restore))
+    return 'drMissing'
+  if (mask && l.pasteMask?.enabled === false) return 'brDisabled'
   try {
-    inverse(mask ? inDocument(l, l.pasteMask!).transform : matrix(l))
+    inverse(mask && l.pasteMask ? inDocument(l, l.pasteMask).transform : matrix(l))
   } catch {
     return 'badTransform'
   }
@@ -39,22 +57,56 @@ function maskReader(m: Mask, inverted: boolean) {
 }
 type Preview = { session: string; source: RasterDocument; doc: RasterDocument; cancel: () => void }
 export const usePaintPreview = create<{ frame?: Preview }>(() => ({}))
-export function begin(t: Tab, straight = false) {
-  const mask = maskActive(t),
+export function begin(t: Tab, straight = false, p?: Point, region?: Mask) {
+  const tool = activeTool(),
+    o = profile()
+  if (tool === 'magicEraser' && !region) throw Error('selEmpty')
+  const mask = onMask(t),
     error = reason(t, mask)
   if (!valid(t) || error) throw Error(error ?? 'smartStale')
   const source = t.doc,
     l = layer(t),
     locked = !new LayerTree(source.layers).allowed(l, 'alpha')
-  const m = mask ? (l.pasteMask!.pixels ? l.pasteMask! : attached(l, existing(t)!)) : undefined
+  const m = mask
+    ? l.pasteMask?.pixels
+      ? l.pasteMask
+      : attached(l, existing(t) ?? full(source))
+    : undefined
+  const read = (box: import('../core/types/geometry').Bounds) =>
+    sample(source, { ...initial, source: 'mgLayer', effects: false }, box, 1)
+  let color = ink(),
+    autoErase = false
+  if (
+    tool === 'pencil' &&
+    o.auto &&
+    p &&
+    p.x >= 0 &&
+    p.y >= 0 &&
+    p.x < source.width &&
+    p.y < source.height
+  ) {
+    const c = sampleColor(read(sampleBox(source, p, 1)), 'cwWeighted')
+    if (matches(o, c, color)) {
+      if (o.useBackground) color = ink('background')
+      else if (locked && !mask) throw Error('drLocked')
+      else autoErase = true
+    }
+  }
+  const gate =
+    tool === 'backgroundEraser' ? background(source, o, color, ink('background'), read) : undefined
   const fork = m ? undefined : resources.fork(l.resourceId, l)
   let pixels = m?.pixels
-  const settings = state().settings
+  const settings = tool === 'magicEraser' ? { ...o, flow: 100 } : o
   const engine = new Stroke(
     {
       width: m?.width ?? l.width,
       height: m?.height ?? l.height,
       doc: source,
+      tool,
+      settings: o,
+      autoErase,
+      gate,
+      region,
       matrix: m ? inDocument(l, m).transform : matrix(l),
       locked,
       mask,
@@ -62,7 +114,7 @@ export function begin(t: Tab, straight = false) {
       read: m ? maskReader(pixels!, m.inverted) : fork!.read,
     },
     straight ? { ...settings, stabilize: false } : settings,
-    ink(),
+    color,
   )
   let next: RasterDocument | undefined,
     ended = false,
@@ -73,7 +125,9 @@ export function begin(t: Tab, straight = false) {
       valid(t) &&
       active?.doc === source &&
       active.selected.length === 1 &&
-      maskActive(active) === mask
+      activeTool() === tool &&
+      onMask(active) === mask &&
+      profile().target === o.target
     )
   }
   function cancel() {
@@ -125,7 +179,15 @@ export function begin(t: Tab, straight = false) {
     }
     usePaintPreview.setState({ frame: undefined })
     try {
-      publish(t, 'brush', next)
+      publish(
+        t,
+        mask && !l.pasteMask
+          ? 'drCreate'
+          : mask && o.restore && eraseTool(tool)
+            ? 'drRestore'
+            : tool,
+        next,
+      )
       ended = true
       return true
     } catch (e) {

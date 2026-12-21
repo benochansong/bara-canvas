@@ -184,7 +184,7 @@ export function composite(
         l,
         doc.id,
         (g) => {
-          const bitmap = l.resourceId && resources.get(l.resourceId)
+          const bitmap = l.resourceId && resources.get(l.resourceId, true)
           const m = g.getTransform()
           const resampled =
             bitmap &&
@@ -267,7 +267,7 @@ export function composite(
           }
       } else {
         if (l.resourceId && (precise || l.projection || l.interpolation === 'bilinear')) {
-          drawMapped(out, l, painted(resources.get(l.resourceId), l))
+          drawMapped(out, l, painted(resources.get(l.resourceId, true), l))
           return
         }
         if (l.interpolation === 'nearest') out.imageSmoothingEnabled = false
@@ -286,7 +286,7 @@ export function composite(
         out.translate(l.x, l.y)
         if (!isIdentity(l.transform)) out.transform(...l.transform)
         if (l.resourceId) {
-          const img = painted(resources.get(l.resourceId), l, stabilize)
+          const img = painted(resources.get(l.resourceId, true), l, stabilize)
           const { a, b, c, d } = out.getTransform()
           out.drawImage(
             l.smart ? reduced(img, Math.max(Math.hypot(a, b), Math.hypot(c, d)), l) : img,

@@ -1,7 +1,9 @@
 import { toggle } from '../../services/layerMask'
 import { useEffect, useRef, useState } from 'react'
 import { ScanLine } from 'lucide-react'
-import { useBrush, maskActive, targetId, update } from '../../stores/brush'
+import { useDrawing } from '../../stores/drawing'
+import { target, onMask } from '../../services/brush'
+import { useBrush } from '../../stores/brush'
 import { useWorkspace, type Tab } from '../../stores/workspace'
 import { useText } from '../../i18n'
 import { requestEdit } from '../../engines/image/controller'
@@ -47,7 +49,9 @@ export function Entry({ tab, text = false }: { tab: Tab; text?: boolean }) {
 }
 export function MaskThumb({ tab, l }: { tab: Tab; l: Layer }) {
   const painting = useWorkspace((s) => s.tool === 'brush')
-  const active = useBrush((s) => maskActive(tab, s.mask))
+  useDrawing()
+  useBrush((s) => s.mask)
+  const active = onMask(tab)
   const t = useText(),
     ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
@@ -85,10 +89,17 @@ export function MaskThumb({ tab, l }: { tab: Tab; l: Layer }) {
         opacity: l.pasteMask?.enabled === false ? 0.5 : 1,
       }}
       onClick={(e) => {
-        if (l.id !== tab.doc.activeLayerId) return
+        if (l.id !== tab.doc.activeLayerId) {
+          if (painting && !e.shiftKey) {
+            e.stopPropagation()
+            useWorkspace.getState().selectLayer(l.id)
+            target({ ...tab, doc: { ...tab.doc, activeLayerId: l.id } }, true)
+          }
+          return
+        }
         e.stopPropagation()
         if (e.shiftKey) run(() => toggle(tab))
-        else if (painting) update({ mask: targetId(tab) })
+        else if (painting) target(tab, true)
         else enter(tab, true)
       }}
     />

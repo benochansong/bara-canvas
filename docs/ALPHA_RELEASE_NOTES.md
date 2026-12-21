@@ -1,4 +1,10 @@
-# BARA CANVAS · Digital Image Studio · 4.1.0-alpha
+# BARA CANVAS · Digital Image Studio · 4.2.0-alpha
+
+## 4.2.0-alpha · Mask precision
+
+Use the mask thumbnail's context menu for a transform, a gradient or edge refinement. Compare both sides in the options bar, then apply once. Density and feather are reversible. A mask move between layers and its replacement are one history step. New projects can require maskPropertiesV1. Keep the layered original when sharing with older readers.
+
+See [Phase 042 validation](PHASE_042_REPORT.md).
 
 ## 4.1.0-alpha · Layer masks
 

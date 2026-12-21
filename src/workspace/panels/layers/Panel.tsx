@@ -5,6 +5,7 @@ import { openLibrary } from '../../../stores/library'
 import { useDrawing } from '../../../stores/drawing'
 import { target as paintTarget, onMask } from '../../../services/brush'
 import { useBrush } from '../../../stores/brush'
+import { dragging } from '../../masks/Transfer'
 import { MaskThumb, AddMask } from '../../masks/Panel'
 import { run as selectRun } from '../../../services/selection'
 import { transparency } from '../../../services/selectedPixels'
@@ -525,12 +526,15 @@ export function LayerList({ tab, menu, screen }: Props) {
                   e.dataTransfer.effectAllowed = 'move'
                   e.dataTransfer.setData('application/x-bara-layer', id)
                 }}
-                onDragOver={(e) => over(e, l)}
+                onDragOver={(e) => {
+                  if (!dragging(e, id)) over(e, l)
+                }}
                 onDragEnd={() => {
                   mark(undefined)
                   drag.current = []
                 }}
                 onDrop={(e) => {
+                  if (dragging(e, id, true)) return
                   e.preventDefault()
                   if (drop?.valid && drop.id === id && drag.current.length && !filtering) {
                     perform({ kind: 'drop', target: id, where: drop.where }, drag.current)

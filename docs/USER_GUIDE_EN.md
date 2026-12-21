@@ -1,4 +1,13 @@
-# BARA CANVAS 4.1.0-alpha · Getting started
+# BARA CANVAS 4.2.0-alpha · Getting started
+
+## Edit a layer mask
+
+Select the grayscale thumbnail, then Properties. Lower Density to restore hidden areas. Feather uses document pixels and leaves the original bytes intact. Enter commits a numeric entry and Escape cancels the preview. Use Mask Preset to save these two settings in this browser. Restore Default Presets applies Hard Edge and keeps your saved entries.
+
+- Right-click the thumbnail and choose Transform Mask Only, or use the frame button on the canvas. Drag the outline to move, squares to resize, center to change origin or the round outer handle to rotate. Hold Shift for 15° increments, Alt on a side to skew or Ctrl/Command when moving to bypass snapping. Arrow keys move one pixel, Shift moves ten. Apply or cancel in the top bar. The browser may reserve Ctrl/Command+T.
+- Gradient Mask uses the current selection. Draw a line or drag its points. Shift snaps angles. Refine Mask Edges combines edge edits, inversion and appearance in one transaction. Choose an isolated background or split the preview and drag the divider. Hold for Original temporarily shows the starting mask.
+- Move the thumbnail to another layer, or hold Alt/Option to duplicate. Confirm before replacing a mask. Copy Mask and Paste Mask also support fitting and centering. Copy Mask Properties transfers density and feather. Load Original excludes feather and density. Load Effective includes them.
+- Reset Transform returns to the initial matrix. Reset Properties also re-enables and links the mask, removes inversion, and resets appearance. Neither clears the pixels. Apply Layer Mask bakes coverage into eligible raster alpha. Save an editable .bcanvas before applying.
 
 ## Editing a layer mask in 4.1
 

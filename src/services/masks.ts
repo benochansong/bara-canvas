@@ -56,7 +56,7 @@ export function accessMask(t: Tab) {
     move: edit && !!m && !m.linked && tree.allowed(l, 'position'),
   }
 }
-function replace(t: Tab, type: Action, m?: AlphaMask, editing = maskActive(t)) {
+export function replace(t: Tab, type: Action, m?: AlphaMask, editing = maskActive(t)) {
   const l = layer(t)
   if (m === l.pasteMask || !currentMaskTask(t)) return
   const before = maskActive(t)
@@ -103,9 +103,9 @@ export async function fillMask(t: Tab, value: number | 'invert', all = false) {
     : await compute(t, () => editMask(l, m, active(t), value), value)
   if (v && v !== m) replace(t, value === 'invert' ? 'smInvertMask' : 'lmFill', v)
 }
-export async function loadMask(t: Tab, mode: Mode = 'replace') {
+export async function loadMask(t: Tab, mode: Mode = 'replace', effective = false) {
   if (!layer(t).pasteMask || !currentMaskTask(t)) return
-  const m = await compute(t, () => existing(t))
+  const m = await compute(t, () => existing(t, effective), undefined, effective)
   if (!m || !currentMaskTask(t)) return
   const result = combine(active(t), m, mode)
   if (!same(active(t), result) || t.doc.marquee?.alphaSource)

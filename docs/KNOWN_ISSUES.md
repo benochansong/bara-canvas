@@ -1,4 +1,11 @@
-# BARA CANVAS 4.1.0-alpha · Known limitations
+# BARA CANVAS 4.2.0-alpha · Known limitations
+
+## 4.2.0-alpha · Mask precision
+
+- The project and 256-pixel tile index still cap either axis at 8192. A 10000 × 10000 document is rejected. Tests at 8K use sparse edits. Dense masks, many layers and large transformed feather radii can use substantially more time and memory. The 80 MiB feather budget covers cached tiles only. Some first reads, reopening and export compute missing patches synchronously.
+- Feather above 12 px uses three box passes. Transform sampling is nearest-neighbor on the source grid. Expand and contract use mask pixels, with square neighborhoods above 12 px. Shift Edge approximates document units using the center scale, capped at 500 source pixels. Strong perspective and unequal scales can produce direction-dependent results.
+- Full-mask presets and cross-application clipboard exchange are outside this release. User presets live in browser storage. Ctrl/Command+T can open a tab. Drag-and-drop was tested with a desktop mouse in Chrome.
+- Existing Apply Layer Mask restrictions remain. Smart objects, groups, filters, clipped and styled layers and transformed layer content require a supported raster target. Mask-only transforms are supported. See [the validation report](PHASE_042_REPORT.md).
 
 ## 041 · 레이어 마스크
 

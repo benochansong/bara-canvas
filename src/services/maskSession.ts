@@ -1,3 +1,6 @@
+import type { Session, Transfer } from '../engines/masks/studio'
+import type { AlphaMask } from '../engines/clipboard/mask'
+import { clearFeather } from '../engines/masks/feather'
 import { create } from 'zustand'
 import { current, useWorkspace, type Tab } from '../stores/workspace'
 import { maskActive, switchPalette, targetId, state } from '../stores/brush'
@@ -5,6 +8,10 @@ import { ui, prefs } from '../stores/selection'
 import type { TextKey } from '../i18n'
 export type View = 'normal' | 'only' | 'overlay'
 export const useMasks = create(() => ({
+  draft: undefined as Session | undefined,
+  clipboard: undefined as AlphaMask | undefined,
+  properties: undefined as Pick<AlphaMask, 'feather' | 'density'> | undefined,
+  transfer: undefined as Transfer | undefined,
   view: 'normal' as View,
   color: '#ff0000',
   opacity: 50,
@@ -43,6 +50,7 @@ useWorkspace.subscribe((w, old) => {
   if (session || t?.doc !== prev?.doc) {
     const s = useMasks.getState()
     s.cancel?.()
+    if (s.transfer) maskUI({ transfer: undefined })
     if (s.confirm) maskUI({ confirm: undefined })
   }
   if (prev && session && maskActive(prev)) sessions.set(prev.session, prev.doc.activeLayerId)
@@ -50,6 +58,7 @@ useWorkspace.subscribe((w, old) => {
   if (w.tabs.length < old.tabs.length)
     for (const k of sessions.keys()) if (!w.tabs.some((v) => v.session === k)) sessions.delete(k)
   if (!t) {
+    clearFeather()
     switchPalette('')
     maskView('normal')
     return

@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.2.0-alpha · Phase 042
+
+- Added mask density, document-space feather, mask-only transform handles, gradients, edge refinement, comparison views and presets.
+- Added mask copy, guarded drag transfers and an effective-selection path. Extended project compatibility checks and regression coverage. [Report](docs/PHASE_042_REPORT.md).
+
 ## 4.1.0-alpha · Phase 041
 
 - Added editable grayscale layer masks, thumbnails, keyboard and pointer gestures, properties, isolated views, overlays and selection operations.

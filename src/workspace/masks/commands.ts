@@ -8,6 +8,8 @@ import { gray, ink, maskActive } from '../../stores/brush'
 import type { Tab } from '../../stores/workspace'
 import { target } from '../../services/brush'
 import { enter, unavailable } from '../refine/Entry'
+import { askTransfer, copyMask, accepts } from '../../services/maskTransfer'
+import { appearance, canTransform, startDraft } from '../../services/maskEditor'
 import { showPanel } from '../layout/store'
 
 export function safely(fn: () => unknown) {
@@ -108,6 +110,32 @@ export function maskMenu(tab?: Tab, busy = false) {
     (t) => maskUI({ confirm: { t, action: 'smRemoveMask' } }),
     a?.special ? 'lmNeeded' : undefined,
   )
+  const raster = !!m?.pixels,
+    editable = raster && mutable,
+    clip = useMasks.getState()
+  item('mxTransform', !!tab && canTransform(tab), (t) => startDraft(t, 'mxTransform'), 'brLocked')
+  item('mxRefine', editable, (t) => startDraft(t, 'mxRefine'))
+  item('mxGradient', editable, (t) => startDraft(t, 'mxGradient'))
+  item('mxCopy', raster, (t) => copyMask(t))
+  item('mxPaste', !!clip.clipboard && !!tab && accepts(tab, tab.doc.activeLayerId), (t) =>
+    askTransfer(t, 'mxPaste'),
+  )
+  item('mxDuplicate', raster, (t) => askTransfer(t, 'mxDuplicate'))
+  item('mxMove', editable && !a?.special, (t) => askTransfer(t, 'mxMove'))
+  item('mxCopyProps', raster, (t) => copyMask(t, true))
+  item('mxPasteProps', editable && !!clip.properties, (t) =>
+    appearance(t, clip.properties!, 'mxPasteProps'),
+  )
+  for (const [k, op] of [
+    ['mxRawSel', 'replace'],
+    ['mxFinalSel', 'replace'],
+    ['mxFinalAdd', 'add'],
+    ['mxFinalSub', 'subtract'],
+    ['mxFinalAnd', 'intersect'],
+  ] as const)
+    item(k, raster && (selection || op === 'replace' || op === 'add'), (t) =>
+      loadMask(t, op, k !== 'mxRawSel'),
+    )
   return list
 }
 export function confirmMask(remove = false) {

@@ -16,7 +16,7 @@ export function applyRetouch(g: CanvasRenderingContext2D, l: Layer, field?: Filt
     !m ||
     m.enabled === false ||
     !alpha ||
-    (!m.inverted && m.pixels?.count === 0)
+    (m.density === 1 && !m.inverted && m.pixels?.count === 0)
   )
     return
   const { a, b, c, d, e, f } = g.getTransform(),
@@ -30,7 +30,7 @@ export function applyRetouch(g: CanvasRenderingContext2D, l: Layer, field?: Filt
     y = 0,
     right = g.canvas.width,
     bottom = g.canvas.height
-  if (!mask.inverted && mask.pixels && !tr[6] && !tr[7]) {
+  if (mask.density === 1 && !mask.feather && !mask.inverted && mask.pixels && !tr[6] && !tr[7]) {
     const box = mask.pixels.box
     const area = bounds(mapQuad(tr, rect(box, box)))
     x = Math.max(0, Math.floor(area.x))

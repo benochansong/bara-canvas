@@ -1,4 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
+import { snapDelta } from './snap'
+import { geometry } from '../../engines/masks/geometry'
 import { coverage, inDocument } from '../../engines/clipboard/mask'
 import { origin } from '../../engines/render/coordinates'
 import { shiftMask } from '../../engines/masks/raster'
@@ -28,7 +30,8 @@ export function MaskView({ tab, warning }: { tab: Tab; warning: boolean }) {
     const read = coverage(inDocument(l, m)),
       o = origin(doc, area, tab.view),
       z = tab.view.zoom
-    // Snap clipped edges to document pixels. At low zoom retain one sample per device pixel.
+    // Snap clipped edges to document pixels. Retain a second sample at low zoom to stabilize
+    // brush centers on fractional device pixel ratios.
     const startX = Math.max(0, Math.floor(-o.x / z)),
       startY = Math.max(0, Math.floor(-o.y / z))
     const wPixels = Math.max(0, Math.min(doc.width, Math.ceil((area.width - o.x) / z)) - startX)
@@ -37,8 +40,8 @@ export function MaskView({ tab, warning }: { tab: Tab; warning: boolean }) {
       y = o.y + startY * z,
       w = wPixels * z,
       h = hPixels * z
-    c.width = Math.min(wPixels, Math.ceil(w * devicePixelRatio))
-    c.height = Math.min(hPixels, Math.ceil(h * devicePixelRatio))
+    c.width = Math.min(wPixels, Math.ceil(w * devicePixelRatio * (z < 0.5 ? 2 : 1)))
+    c.height = Math.min(hPixels, Math.ceil(h * devicePixelRatio * (z < 0.5 ? 2 : 1)))
     Object.assign(c.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' })
     if (!c.width || !c.height) return
     const ctx = c.getContext('2d')!,
@@ -97,8 +100,11 @@ export function MaskDrag({ tab }: { tab: Tab }) {
     function drag(e: PointerEvent) {
       if (!gesture || gesture.id !== e.pointerId) return
       if (getTab()?.doc !== tab.doc) return cancel()
-      const x = Math.round((e.clientX - gesture.x) / tab.view.zoom),
-        y = Math.round((e.clientY - gesture.y) / tab.view.zoom)
+      const d = {
+        x: Math.round((e.clientX - gesture.x) / tab.view.zoom),
+        y: Math.round((e.clientY - gesture.y) / tab.view.zoom),
+      }
+      const { x, y } = e.ctrlKey || e.metaKey ? d : snapDelta(tab, geometry(l, l.pasteMask!).q, d)
       if (e.type === 'pointerup') {
         cancel()
         safely(() => moveMask(tab, x, y))

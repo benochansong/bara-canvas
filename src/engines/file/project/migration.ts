@@ -17,6 +17,7 @@ const supported = [
   'layerStyleV1',
   'smartObjectV1',
   'layerMaskV1',
+  'maskPropertiesV1',
   'localFilterV1',
   'localRetouchV1',
   'pasteMaskV1',
@@ -92,6 +93,13 @@ export function requiredFeatures(
     layers.some((l) => l.pasteMask && (l.type !== 'group' || l.pasteMask.enabled !== undefined))
   )
     features.push('layerMaskV1')
+  if (
+    layers.some(
+      ({ pasteMask: m }) =>
+        m && (m.origin || m.initialTransform || (m.pixels && (m.feather || m.density !== 1))),
+    )
+  )
+    features.push('maskPropertiesV1')
   if (layers.some((l) => l.localFilter)) features.push('localFilterV1')
   if (layers.some((l) => l.retouch)) features.push('localRetouchV1')
   if (layers.some((l) => l.pasteMask)) features.push('pasteMaskV1')

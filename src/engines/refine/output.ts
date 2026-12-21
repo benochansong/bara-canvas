@@ -152,6 +152,8 @@ export function install(t: Tab, l: Layer, pixels: Mask) {
   const mask = attached(l, pixels)
   if (old) {
     mask.id = old.id
+    mask.density = old.density
+    mask.feather = old.feather
     mask.linked = !!old.linked
     if (!mask.linked) mask.transform = identity
   } else if (l.type === 'group') mask.linked = true

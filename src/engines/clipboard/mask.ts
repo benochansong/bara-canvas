@@ -1,3 +1,4 @@
+import { density, softened } from '../masks/feather'
 import type { Layer } from '../../core/layer/model'
 import { matrix } from '../transform/matrix'
 import { alpha as opacity, at, type Mask } from '../selection/mask'
@@ -29,8 +30,12 @@ export const maskSchema = z
       .array(point.refine((p) => p.x >= 0 && p.y >= 0 && p.x <= 1 && p.y <= 1))
       .min(3)
       .max(64),
-    density: z.number().min(0).max(1),
-    feather: z.number().min(0).max(512),
+    density: z.number().min(0).max(1).default(1),
+    feather: z.number().min(0).max(1000).default(0),
+    origin: point.optional(),
+    initialTransform: z
+      .tuple([coord, coord, coord, coord, coord, coord, coord, coord, coord])
+      .optional(),
     inverted: z.boolean(),
     transform: z.tuple([coord, coord, coord, coord, coord, coord, coord, coord, coord]),
   })
@@ -38,6 +43,7 @@ export const maskSchema = z
     if (m.pixels && (m.width !== m.pixels.width || m.height !== m.pixels.height)) return false
     try {
       inverse(m.transform)
+      if (m.initialTransform) inverse(m.initialTransform)
       return true
     } catch {
       return false
@@ -66,6 +72,7 @@ export function selection(width: number, height: number): AlphaMask {
 export const mapMask = (mask: AlphaMask, m: Matrix) => ({
   ...mask,
   transform: mul(m, mask.transform),
+  ...(mask.initialTransform ? { initialTransform: mul(m, mask.initialTransform) } : {}),
 })
 export function maskBounds(mask: AlphaMask) {
   const b = mask.pixels?.box
@@ -86,6 +93,8 @@ function poly(p: Point, points: Point[]) {
   return (inside ? 1 : -1) * Math.sqrt(d)
 }
 export function coverage(m: AlphaMask, screen: Matrix = identity) {
+  if (m.pixels && m.density === 0) return () => 1
+  if (m.pixels && m.feather > 0) return softened(m, screen)
   const back = inverse(mul(screen, m.transform)),
     a = m.width / 2,
     b = m.height / 2
@@ -94,7 +103,7 @@ export function coverage(m: AlphaMask, screen: Matrix = identity) {
     return (x: number, y: number) => {
       const p = project(back, { x, y })
       const v = at(raster, Math.floor(p.x), Math.floor(p.y)) / 255
-      return m.inverted ? 1 - v : v
+      return density(m.inverted ? 1 - v : v, m.density)
     }
   const pts = m.points.map((p) => ({ x: p.x * m.width, y: p.y * m.height }))
   return (x: number, y: number) => {

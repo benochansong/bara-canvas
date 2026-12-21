@@ -1,3 +1,5 @@
+import { useMasks } from '../../services/maskSession'
+import { MaskBar } from '../masks/Controls'
 import { useBrush, maskActive } from '../../stores/brush'
 import { SquareDashed, ImageIcon } from 'lucide-react'
 import { filtering } from '../../engines/local/model'
@@ -36,6 +38,8 @@ export function Options() {
   const tab = current(state)
   const active = temporaryHand ? 'hand' : tool
   const crop = useImage((s) => s.crop)
+  const session = useMasks((s) => s.draft)
+  if (session) return <MaskBar s={session} />
   if (active === 'healing' || active === 'spotHealing')
     return <HealingOptions manual={active === 'healing'} />
   if (filtering(active)) return <FilterOptions />

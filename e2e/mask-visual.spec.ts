@@ -1,10 +1,10 @@
 import { test, expect } from '@playwright/test'
 import { fixture, button } from './helpers'
-test('Layer Mask · pointer, grayscale and overlay centers at eight zoom levels after pan on two DPRs', async ({
+test('Layer Mask · pointer, grayscale and overlay centers at eight zoom levels after pan on four DPRs', async ({
   browser,
 }) => {
   test.setTimeout(150000)
-  for (const ratio of [1, 2]) {
+  for (const ratio of [1, 1.25, 1.5, 2]) {
     const page = await browser.newPage({
       viewport: { width: 1280, height: 720 },
       deviceScaleFactor: ratio,
@@ -95,6 +95,12 @@ test('Layer Mask · pointer, grayscale and overlay centers at eight zoom levels 
           rgba: [0, 255],
         })
         await page.keyboard.press('Control+z')
+        await page.locator('.mx-launch button').first().click()
+        const pivot = (await page.locator('[data-part=pivot]').boundingBox())!
+        expect(Math.abs(pivot.x + pivot.width / 2 - (b.x + b.width / 2 + 18))).toBeLessThan(0.6)
+        expect(Math.abs(pivot.y + pivot.height / 2 - (b.y + b.height / 2 - 9))).toBeLessThan(0.6)
+        await page.keyboard.press('Escape')
+        await expect(page.locator('.mx-handles')).toHaveCount(0)
       }
       expect(errors).toEqual([])
     } finally {

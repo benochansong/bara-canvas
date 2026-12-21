@@ -79,7 +79,10 @@ export function markPaint(layer: Layer, next: Layer, area: Bounds) {
   if (layer.projection || layer.style || layer.effects?.length || layer.type === 'group') return
   const [a, b, c, d] = layer.transform
   const pad = 4 * Math.max(1, Math.abs(a) + Math.abs(c), Math.abs(b) + Math.abs(d))
-  history.set(next, { source: new WeakRef(layer), area: expand(area, pad) })
+  history.set(next, {
+    source: new WeakRef(layer),
+    area: expand(area, pad + 3 * Math.ceil(next.pasteMask?.feather ?? 0)),
+  })
 }
 function paintArea(a: Layer, b: Layer) {
   const p = history.get(a),

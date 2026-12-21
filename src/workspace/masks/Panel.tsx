@@ -1,5 +1,7 @@
 import { useRef, useLayoutEffect, useState, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
+import { startDrag, endDrag } from './Transfer'
+import { Advanced, SessionPanel } from './Controls'
 import { Link2, Unlink } from 'lucide-react'
 import { Dialog } from '../../components/Dialog'
 import { type Layer } from '../../core/layer/model'
@@ -69,6 +71,13 @@ function Thumbnail({ tab, l, large = false }: { tab: Tab; l: Layer; large?: bool
   )
 }
 const quickKeys: TextKey[] = [
+  'mxTransform',
+  'mxRefine',
+  'mxGradient',
+  'mxCopy',
+  'mxPaste',
+  'mxDuplicate',
+  'mxMove',
   'lmEnable',
   'lmDisable',
   'lmLink',
@@ -169,6 +178,9 @@ export function MaskThumb({ tab, l }: { tab: Tab; l: Layer }) {
         {m.linked ? <Link2 /> : <Unlink />}
       </span>
       <span
+        draggable={!!m.pixels}
+        onDragStart={(e) => startDrag(e, pick())}
+        onDragEnd={endDrag}
         className={'lm-target' + (m.enabled === false ? ' lm-off' : '')}
         role="button"
         tabIndex={0}
@@ -261,77 +273,109 @@ export function MaskProperties({ tab }: { tab: Tab }) {
       <small>
         {l.name} · {m.width} × {m.height}
       </small>
-      <Thumbnail tab={tab} l={l} large />
-      <label>
-        {t.lmValue}
-        <input
-          type="range"
-          min={0}
-          max={255}
-          value={gray(color)}
-          onChange={(e) =>
-            choose('foreground', { hex: grayHex(e.target.valueAsNumber), alpha: 100 })
-          }
-        />
-        <input
-          type="number"
-          min={0}
-          max={255}
-          aria-label={t.lmValue}
-          value={gray(color)}
-          onChange={(e) => {
-            if (Number.isFinite(e.target.valueAsNumber))
-              choose('foreground', { hex: grayHex(e.target.valueAsNumber), alpha: 100 })
-          }}
-        />
-      </label>
-      <div className="lm-actions">
-        {maskMenu(tab)
-          .filter(
-            (v) => (quickKeys.includes(v.key) && v.key !== 'lmProperties') || v.key === 'lmReset',
-          )
-          .map((v) => (
-            <button
-              key={v.key}
-              disabled={v.disabled}
-              title={v.hint && t[v.hint]}
-              aria-pressed={
-                v.key === 'lmOnly'
-                  ? s.view === 'only'
-                  : v.key === 'lmOverlay'
-                    ? s.view === 'overlay'
-                    : undefined
+      <details className="mx-preview" open>
+        <summary>
+          {t.lmPreview} · {t[m.enabled === false ? 'lmDisable' : 'lmEnable']} ·{' '}
+          {t[m.linked ? 'lmLink' : 'lmUnlink']}
+        </summary>
+        <Thumbnail tab={tab} l={l} large />
+      </details>
+      {s.draft && !['mxDensity', 'mxFeather', 'mxPreset'].includes(s.draft.kind) && (
+        <SessionPanel s={s.draft} />
+      )}
+      {(!s.draft || ['mxDensity', 'mxFeather', 'mxPreset'].includes(s.draft.kind)) && m.pixels && (
+        <Advanced tab={tab} l={l} />
+      )}
+      {!s.draft && (
+        <>
+          <label>
+            {t.lmValue}
+            <input
+              type="range"
+              min={0}
+              max={255}
+              value={gray(color)}
+              onChange={(e) =>
+                choose('foreground', { hex: grayHex(e.target.valueAsNumber), alpha: 100 })
               }
-              onClick={() => v.run?.()}
-            >
-              {t[v.key]}
-            </button>
-          ))}
-      </div>
-      <label>
-        {t.lmColor}
-        <input type="color" value={s.color} onChange={(e) => maskUI({ color: e.target.value })} />
-      </label>
-      <label>
-        {t.lmOpacity}
-        <input
-          type="range"
-          min={0}
-          max={100}
-          value={s.opacity}
-          onChange={(e) => maskUI({ opacity: e.target.valueAsNumber })}
-        />
-        {s.opacity}%
-      </label>
-      <select
-        value={+s.selected}
-        aria-label={t.lmOverlay}
-        onChange={(e) => maskUI({ selected: e.target.value === '1' })}
-      >
-        <option value="0">{t.lmHidden}</option>
-        <option value="1">{t.lmShow}</option>
-      </select>
-      <button onClick={() => target(tab, false)}>{t.lmLayer}</button>
+            />
+            <input
+              type="number"
+              min={0}
+              max={255}
+              aria-label={t.lmValue}
+              value={gray(color)}
+              onChange={(e) => {
+                if (Number.isFinite(e.target.valueAsNumber))
+                  choose('foreground', { hex: grayHex(e.target.valueAsNumber), alpha: 100 })
+              }}
+            />
+          </label>
+          <div className="lm-actions">
+            {maskMenu(tab)
+              .filter(
+                (v) =>
+                  (quickKeys.includes(v.key) &&
+                    !v.key.startsWith('mx') &&
+                    (!m.pixels
+                      ? v.key !== 'lmProperties'
+                      : ![
+                          'lmProperties',
+                          'smInvertMask',
+                          'lmRefine',
+                          'lmApply',
+                          'smRemoveMask',
+                        ].includes(v.key))) ||
+                  v.key === 'lmReset',
+              )
+              .map((v) => (
+                <button
+                  key={v.key}
+                  disabled={v.disabled}
+                  title={v.hint && t[v.hint]}
+                  aria-pressed={
+                    v.key === 'lmOnly'
+                      ? s.view === 'only'
+                      : v.key === 'lmOverlay'
+                        ? s.view === 'overlay'
+                        : undefined
+                  }
+                  onClick={() => v.run?.()}
+                >
+                  {t[v.key]}
+                </button>
+              ))}
+          </div>
+          <label>
+            {t.lmColor}
+            <input
+              type="color"
+              value={s.color}
+              onChange={(e) => maskUI({ color: e.target.value })}
+            />
+          </label>
+          <label>
+            {t.lmOpacity}
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={s.opacity}
+              onChange={(e) => maskUI({ opacity: e.target.valueAsNumber })}
+            />
+            {s.opacity}%
+          </label>
+          <select
+            value={+s.selected}
+            aria-label={t.lmOverlay}
+            onChange={(e) => maskUI({ selected: e.target.value === '1' })}
+          >
+            <option value="0">{t.lmHidden}</option>
+            <option value="1">{t.lmShow}</option>
+          </select>
+          <button onClick={() => target(tab, false)}>{t.lmLayer}</button>
+        </>
+      )}
     </div>
   )
 }

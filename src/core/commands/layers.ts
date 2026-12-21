@@ -120,6 +120,28 @@ export type Action =
   | 'moCleanup'
   | 'smTitle'
   | 'smMask'
+  | 'mxDensity'
+  | 'mxFeather'
+  | 'mxTransform'
+  | 'mxRotate'
+  | 'mxFlip'
+  | 'mxDuplicate'
+  | 'mxMove'
+  | 'mxPaste'
+  | 'mxPasteProps'
+  | 'mxRefine'
+  | 'mxExpand'
+  | 'mxContract'
+  | 'mxSmooth'
+  | 'mxContrast'
+  | 'mxShift'
+  | 'mxGradient'
+  | 'mxPreset'
+  | 'mxReset'
+  | 'mxResetTransform'
+  | 'mxResetDensity'
+  | 'mxResetFeather'
+  | 'mxResetAppearance'
   | 'lmAdd'
   | 'lmTransfer'
   | 'lmApply'
@@ -397,6 +419,28 @@ export const registry = {
   moCleanup: 'moCleanup',
   smTitle: 'smTitle',
   smMask: 'smMask',
+  mxDensity: 'mxDensity',
+  mxFeather: 'mxFeather',
+  mxTransform: 'mxTransform',
+  mxRotate: 'mxRotate',
+  mxFlip: 'mxFlip',
+  mxDuplicate: 'mxDuplicate',
+  mxMove: 'mxMove',
+  mxPaste: 'mxPaste',
+  mxPasteProps: 'mxPasteProps',
+  mxRefine: 'mxRefine',
+  mxExpand: 'mxExpand',
+  mxContract: 'mxContract',
+  mxSmooth: 'mxSmooth',
+  mxContrast: 'mxContrast',
+  mxShift: 'mxShift',
+  mxGradient: 'mxGradient',
+  mxPreset: 'mxPreset',
+  mxReset: 'mxReset',
+  mxResetTransform: 'mxResetTransform',
+  mxResetDensity: 'mxResetDensity',
+  mxResetFeather: 'mxResetFeather',
+  mxResetAppearance: 'mxResetAppearance',
   lmAdd: 'lmAdd',
   lmTransfer: 'lmTransfer',
   lmApply: 'lmApply',

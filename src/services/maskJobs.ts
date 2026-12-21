@@ -22,7 +22,7 @@ export async function maskTask<T>(t: Tab, work: (signal: AbortSignal) => Promise
     if (useMasks.getState().cancel === cancel) maskUI({ cancel: undefined })
   }
 }
-export function compute<T>(t: Tab, local: () => T, fill?: MaskJob['fill']) {
+export function compute<T>(t: Tab, local: () => T, fill?: MaskJob['fill'], effective = false) {
   const l = layer(t),
     m = l.pasteMask!
   if (
@@ -57,6 +57,7 @@ export function compute<T>(t: Tab, local: () => T, fill?: MaskJob['fill']) {
             height,
             selection: fill === undefined ? undefined : t.doc.marquee?.active,
             fill,
+            effective,
           } satisfies MaskJob)
         } catch {
           stop()

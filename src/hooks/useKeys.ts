@@ -1,3 +1,6 @@
+import { transformMask } from '../engines/masks/geometry'
+import { translate } from '../engines/transform/matrix'
+import { changeDraft, startDraft, applyDraft, cancelDraft, draft } from '../services/maskEditor'
 import { maskActive, swap, blackWhite } from '../stores/brush'
 import { fillMask, moveMask } from '../services/masks'
 import { useMasks, maskUI } from '../services/maskSession'
@@ -35,6 +38,39 @@ export function useKeys(
       if (image().dragging) return
       const w = useWorkspace.getState(),
         a = current(w)
+      if (draft() && (e.key === 'Escape' || e.key === 'Enter')) {
+        e.preventDefault()
+        if (e.key === 'Escape') cancelDraft()
+        else applyDraft()
+        return
+      }
+      if (a && maskActive(a) && chord(e) === 'Ctrl+T') {
+        e.preventDefault()
+        startDraft(a, 'mxTransform')
+        return
+      }
+      const d = draft()
+      if (d && e.key.startsWith('Arrow')) {
+        e.preventDefault()
+        const n = e.shiftKey ? 10 : 1
+        if (d.kind === 'mxTransform')
+          changeDraft({
+            mask: transformMask(
+              d.l,
+              d.mask,
+              translate(
+                e.key === 'ArrowLeft' ? -n : e.key === 'ArrowRight' ? n : 0,
+                e.key === 'ArrowUp' ? -n : e.key === 'ArrowDown' ? n : 0,
+              ),
+            ),
+            action: 'lmMove',
+          })
+        return
+      }
+      if (draft() && ['Delete', 'Backspace'].includes(e.key)) {
+        e.preventDefault()
+        return
+      }
       if (e.key === 'Escape' && useMasks.getState().cancel) {
         useMasks.getState().cancel?.()
         e.preventDefault()

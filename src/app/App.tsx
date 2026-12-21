@@ -1,4 +1,7 @@
 import { maskActive, useBrush } from '../stores/brush'
+import { TransferDialog } from '../workspace/masks/Transfer'
+import { useMasks } from '../services/maskSession'
+import { Handles, MaskTools } from '../workspace/masks/Handles'
 import { MaskDialog } from '../workspace/masks/Panel'
 import { MaskView, MaskDrag } from '../workspace/masks/View'
 import { maskMenu } from '../workspace/masks/commands'
@@ -144,6 +147,9 @@ export function App() {
   const tab = current(state)
   const doc = tab?.doc
   const masking = useBrush((s) => !!tab && maskActive(tab, s.mask))
+  const maskEdit = useMasks((s) => s.draft)
+  useMasks((s) => s.clipboard)
+  useMasks((s) => s.properties)
   const maskMove = masking && tab && !accessMask(tab).m?.linked
   const maskBlocked =
     masking &&
@@ -340,7 +346,7 @@ export function App() {
       ...clip.layer,
       ...blending.menu,
       ...styles.menu,
-      ...maskMenu(tab, !!busy),
+      ...maskMenu(tab, !!busy || !!maskEdit),
       ...selection.refine,
       ...selection.matting,
       ...smart.layer,
@@ -585,7 +591,8 @@ export function App() {
                   />
                   {tab && masking && <MaskView tab={tab} warning={maskBlocked} />}
                   <Overlay key={'precision-' + tab.session} tab={tab} />
-                  {state.tool === 'move' &&
+                  {!maskEdit &&
+                    state.tool === 'move' &&
                     !state.temporaryHand &&
                     !alignment.screen &&
                     (maskMove ? (
@@ -596,7 +603,8 @@ export function App() {
                   {imaging.crop && !state.temporaryHand && (
                     <CropOverlay s={imaging.crop} tab={tab} />
                   )}
-                  {!maskBlocked &&
+                  {!maskEdit &&
+                    !maskBlocked &&
                     state.tool === 'patchTool' &&
                     !filling &&
                     !refining &&
@@ -607,7 +615,8 @@ export function App() {
                     !busy && <PatchOverlay key={'patch-' + tab.session} tab={tab} />}
                   <SmartInk tab={tab} key={'align' + tab.session} />
                   <Outline tab={tab} />
-                  {!maskBlocked &&
+                  {!maskEdit &&
+                    !maskBlocked &&
                     brushOverlay(state.tool) &&
                     !refining &&
                     !modifying &&
@@ -631,6 +640,8 @@ export function App() {
                     </Suspense>
                   )}
                   <SelectionOverlay key={'selection-' + tab.session} tab={tab} />
+                  {masking && !maskEdit && !busy && !state.temporaryHand && <MaskTools tab={tab} />}
+                  {maskEdit && !state.temporaryHand && <Handles tab={tab} s={maskEdit} />}
                   <Isolation tab={tab} />
                   <PreviewExit tab={tab} />
                   {settings.diagnostics && <Monitor tab={tab} />}
@@ -649,6 +660,7 @@ export function App() {
         </Studio>
       </div>
       <MaskDialog />
+      <TransferDialog />
       {!focus && space.chrome.statusBar && <Status />}
       {ui.modal && (
         <Suspense>

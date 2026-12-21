@@ -57,13 +57,18 @@ export function gaussian(
   r: number,
   mode: Boundary = 'moZero',
   fast = false,
+  matchVariance = false,
 ) {
   if (!r) return a
   const useBox = r > (fast ? 2 : 12),
     tmp = useBox ? new Uint8Array(a.length) : new Float32Array(a.length),
     out = new Uint8Array(a.length)
   let src = a
-  for (const span of useBox ? widths(r) : [r]) {
+  // Three discrete uniform kernels with total variance closest to sigma squared.
+  const k = Math.floor((Math.sqrt(4 * r * r + 1) - 1) / 2)
+  const extras = Math.round((3 * (r * r - k * (k + 1))) / (2 * (k + 1)))
+  const spans = matchVariance ? [0, 1, 2].map((i) => k + Number(i < extras)) : widths(r)
+  for (const span of useBox ? spans : [r]) {
     pass(src, tmp, w, span, mode, false, useBox)
     pass(tmp, out, w, span, mode, true, useBox)
     src = out

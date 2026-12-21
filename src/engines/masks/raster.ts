@@ -1,7 +1,16 @@
 import type { Layer } from '../../core/layer/model'
 import { attached, coverage, inDocument, mapMask, type AlphaMask } from '../clipboard/mask'
 import { at, build, disjoint, invert, tile, type Mask } from '../selection/mask'
-import { bounds, inverse, mapQuad, matrix, project, rect, translate } from '../transform/matrix'
+import {
+  bounds,
+  inverse,
+  mapQuad,
+  matrix,
+  mul,
+  project,
+  rect,
+  translate,
+} from '../transform/matrix'
 
 export type Creation = 'lmReveal' | 'lmHide' | 'lmShowSelection' | 'lmHideSelection'
 
@@ -31,7 +40,11 @@ export function linkMask(l: Layer, m: AlphaMask, linked: boolean): AlphaMask {
 export function shiftMask(m: AlphaMask, x: number, y: number) {
   if (m.linked || (!x && !y)) return m
   if (!Number.isFinite(x + y) || Math.abs(x) + Math.abs(y) > 1e8) throw Error('badTransform')
-  return mapMask(m, translate(x, y))
+  return {
+    ...m,
+    initialTransform: m.initialTransform ?? m.transform,
+    transform: mul(translate(x, y), m.transform),
+  }
 }
 export function maskMix(value: number, next: number, weight: number) {
   return Math.max(0, Math.min(255, Math.round(value + ((next - value) * weight) / 255)))
@@ -77,11 +90,19 @@ export function editMask(
   })
   return changed ? { ...m, pixels } : m
 }
-export function projectedMask(doc: { width: number; height: number }, l: Layer, m: AlphaMask) {
-  const src = inDocument(l, m),
+export function projectedMask(
+  doc: { width: number; height: number },
+  l: Layer,
+  m: AlphaMask,
+  effective = false,
+) {
+  if (effective && m.enabled === false) return build(doc, 255)
+  const src = inDocument(l, !effective && m.pixels ? { ...m, feather: 0, density: 1 } : m),
     read = coverage(src)
   if (
     src.pixels &&
+    !src.feather &&
+    src.density === 1 &&
     src.width === doc.width &&
     src.height === doc.height &&
     src.transform.every((v, i) => Math.abs(v - Number(i % 4 === 0)) < 1e-9)

@@ -1,3 +1,4 @@
+import { canRefineMask, startDraft } from '../../services/maskEditor'
 import { useLayoutEffect, useRef } from 'react'
 import {
   Feather,
@@ -228,6 +229,20 @@ export default function Studio({ tab }: { tab: Tab }) {
       <section className="sm-bar">
         <strong>{t[v.tool]}</strong>
         <ToolSettings v={v} />
+        {v.output.target === 'smMask' &&
+          v.initial.working === v.existing &&
+          !v.undo.length &&
+          !v.redo.length &&
+          canRefineMask(tab) && (
+            <button
+              onClick={() => {
+                close()
+                startDraft(tab, 'mxRefine')
+              }}
+            >
+              {t.mxRefine}
+            </button>
+          )}
         <div className="spacer" />
         <button
           aria-pressed={v.display.before}

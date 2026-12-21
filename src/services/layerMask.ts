@@ -4,11 +4,11 @@ import type { Tab } from '../stores/workspace'
 import { record, valid } from './selection'
 import { publish } from './smart'
 export const layer = (t: Tab) => new LayerTree(t.doc.layers).get(t.doc.activeLayerId)
-export function existing(t: Tab) {
+export function existing(t: Tab, effective = false) {
   const l = layer(t),
     p = l.pasteMask
   if (!p) return
-  return projectedMask(t.doc, l, p)
+  return projectedMask(t.doc, l, p, effective)
 }
 export function toggle(t: Tab) {
   maskCommand(t, 'smToggle')

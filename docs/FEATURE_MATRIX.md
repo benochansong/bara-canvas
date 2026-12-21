@@ -1,4 +1,4 @@
-# BARA CANVAS 기능 검증표 · 3.4.0-alpha
+# BARA CANVAS 기능 검증표 · 3.5.0-alpha
 
 아래는 현재 버전의 판정이다. 표 아래의 과거 단계별 기록은 각 단계 당시의 결과다. COMPLETE는 명시한 범위에서 구현과 표본 검증을 마쳤다는 의미다. PARTIAL은 지원 범위가 제한된다. 경로는 src 기준, 시험은 e2e의 파일명 접두어 또는 Vitest 영역이다. [실행 결과와 환경](QA_3_0_0_ALPHA.md)을 함께 확인한다.
 
@@ -48,6 +48,10 @@
 | 034 질감·분산·이중 브러시·색상     | COMPLETE | 창 → 브러시                            | engines/library/shader, brush/engine                         | library, library-load                     | [49개 목록과 성능](PHASE_034_REPORT.md)                       |
 | 034 보관·이식                      | COMPLETE | 가져오기, 내보내기, 라이브러리 백업    | library/archive, vault                                       | library-load, library-ui                  | v1, 단일 프로필에서 편집                                      |
 | 034 외부 형식                      | PARTIAL  | 이미지 도장                            | library/source                                               | library-ui                                | ABR, GBR, GIH 미지원                                          |
+| 035 복제 도장                      | COMPLETE | S, Alt 클릭, 창 → 복제 원본            | engines/clone, services/clone, brush/engine                  | clone, clone-ui, clone-scenes             | 원본 5개, 정렬·변형, 마스크·문서 간 복제                      |
+| 035 비파괴 복제·이력               | COMPLETE | 새 레이어, 리터칭 레이어               | services/brush, services/clone                               | clone-safety, clone-scenes                | 대상에 확정된 픽셀만 저장                                     |
+| 035 대형 도장·오버레이             | PARTIAL  | 복제 원본 → 복제 미리보기              | clone/sampler, workspace/clone/preview                       | clone-load, clone-ui                      | [CPU와 미리보기 범위](PHASE_035_REPORT.md)                    |
+| 035 실물 펜·macOS                  | NOT RUN  | 펜 및 Option 입력                      | Pointer Events                                               | 합성 펜과 Windows Alt만 시험              | 실제 기기 추가 시험 필요                                      |
 
 ## 3.0 파일 형식
 

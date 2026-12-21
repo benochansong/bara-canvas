@@ -83,7 +83,8 @@ export function applyPen(k: Pen) {
   switchTool(tool)
   modify(s, tool)
   configure(d, tool)
-  useWorkspace.getState().selectTool('brush')
+  if (useWorkspace.getState().tool !== 'stamp' || tool !== 'brush')
+    useWorkspace.getState().selectTool('brush')
 }
 export const capabilities = new Capabilities()
 export function snapshot(zoom = 1, straight = false, tool = activeTool()): Options {

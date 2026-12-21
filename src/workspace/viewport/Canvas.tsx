@@ -143,7 +143,7 @@ export function Canvas({ session, doc: base, view, layer, navigatorView, live }:
           view
             ? hand
               ? 'hand'
-              : tool === 'brush'
+              : tool === 'brush' || tool === 'stamp'
                 ? 'paint-canvas'
                 : tool === 'quick' || tool === 'wand' || tool === 'lasso' || tool === 'marquee'
                   ? 'sel-cursor'
@@ -161,6 +161,7 @@ export function Canvas({ session, doc: base, view, layer, navigatorView, live }:
           if (
             !view ||
             ((tool === 'brush' ||
+              tool === 'stamp' ||
               tool === 'quick' ||
               tool === 'wand' ||
               tool === 'lasso' ||

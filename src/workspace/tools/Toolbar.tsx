@@ -37,6 +37,7 @@ export const tools = {
   wand: WandSparkles,
   quick: Paintbrush,
   brush: Paintbrush,
+  stamp: Stamp,
   measureTool: Ruler,
   hand: Hand,
   zoom: ZoomIn,
@@ -92,13 +93,26 @@ export function Toolbar() {
             if (key === 'marquee') return <MarqueeButton key={key} binding={bindings[key]} />
             if (key === 'brush' || key === 'eraser')
               return <DrawingButton key={key} erase={key === 'eraser'} binding={bindings[key]} />
-            const enabled = key === 'hand' || key === 'zoom' || key === 'move' || key === 'crop'
+            const enabled =
+              key === 'stamp' ||
+              key === 'hand' ||
+              key === 'zoom' ||
+              key === 'move' ||
+              key === 'crop'
             const tip =
               t[key] +
               ' · ' +
               (enabled
                 ? (bindings[key] ??
-                  (key === 'hand' ? 'H' : key === 'move' ? 'V' : key === 'crop' ? 'C' : 'Z'))
+                  (key === 'stamp'
+                    ? 'S'
+                    : key === 'hand'
+                      ? 'H'
+                      : key === 'move'
+                        ? 'V'
+                        : key === 'crop'
+                          ? 'C'
+                          : 'Z'))
                 : t.planned)
             return (
               <button

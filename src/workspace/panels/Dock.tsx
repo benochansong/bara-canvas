@@ -1,3 +1,5 @@
+import { ClonePanel } from '../clone/Panel'
+import { Stamp } from 'lucide-react'
 import { QuickProperties } from '../quick/Properties'
 import { SelectionStats } from '../selection/Overlay'
 import { AlignHorizontalJustifyCenter } from 'lucide-react'
@@ -210,7 +212,7 @@ export function Colors({ swatches = false }: { swatches?: boolean }) {
 }
 export type PanelProps = { tab?: Tab; screen?: RasterDocument; menu: MenuItem[] }
 function Properties({ tab, menu }: PanelProps) {
-  const painting = useWorkspace((s) => s.tool === 'brush')
+  const painting = useWorkspace((s) => s.tool === 'brush' || s.tool === 'stamp')
   const brush = useWorkspace((s) => s.tool === 'quick')
   const crop = useImage((s) => s.crop)
   const t = useText()
@@ -281,6 +283,7 @@ function Properties({ tab, menu }: PanelProps) {
   )
 }
 const panels = {
+  clPanel: [Stamp, () => <ClonePanel />],
   alPanel: [
     AlignHorizontalJustifyCenter,
     ({ tab }: PanelProps) => (tab ? <AlignPanel key={tab.session} tab={tab} /> : null),

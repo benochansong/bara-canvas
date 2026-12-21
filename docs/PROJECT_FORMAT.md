@@ -127,3 +127,7 @@ Document storage retains rendered pixels and masks. Pressure profiles and input 
 ## PHASE 034
 
 Brushes are kept in the browser library, outside document data. Applied paint stays in document tiles even when a preset is deleted. Standalone and pack exchange use [BARA Brush v1](BBRUSH_FORMAT.md) and [BARA Brush Pack v1](BBRUSHPACK_FORMAT.md).
+
+## PHASE 035
+
+Cloned pixels, mask tiles, layer placement and visibility use existing .bcanvas fields. Source session references, transient snapshots, thumbnails and overlay controls are excluded. Opening a saved target requires no external source file. No project schema bump.

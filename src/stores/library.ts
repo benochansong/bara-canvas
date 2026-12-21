@@ -107,7 +107,8 @@ export async function activate(b: Brush, close = true) {
     switchTool(b.tool)
     modify(b.settings, b.tool)
     configure(b.dynamics, b.tool)
-    useWorkspace.getState().selectTool('brush')
+    if (useWorkspace.getState().tool !== 'stamp' || b.tool !== 'brush')
+      useWorkspace.getState().selectTool('brush')
     patch({ active: { brush: b, assets }, error: '', page: close ? undefined : page })
     await persist({ recent: recent(data, b.id) })
   } catch {

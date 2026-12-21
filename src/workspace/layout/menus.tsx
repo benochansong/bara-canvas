@@ -139,20 +139,24 @@ export function workspaceMenus() {
       checked: key === mode,
       run: () => void screenMode(mode === key ? 'standard' : key),
     })
-  const tools: MenuItem[] = (['hand', 'zoom', 'move', 'crop', 'brush'] as const).map((key) => ({
-    key,
-    shortcut:
-      key === 'brush'
-        ? 'B'
-        : key === 'hand'
-          ? 'H'
-          : key === 'move'
-            ? 'V'
-            : key === 'crop'
-              ? 'C'
-              : 'Z',
-    run: () => (key === 'brush' ? drawGroup() : selectEditorTool(key)),
-  }))
+  const tools: MenuItem[] = (['hand', 'zoom', 'move', 'crop', 'brush', 'stamp'] as const).map(
+    (key) => ({
+      key,
+      shortcut:
+        key === 'stamp'
+          ? 'S'
+          : key === 'brush'
+            ? 'B'
+            : key === 'hand'
+              ? 'H'
+              : key === 'move'
+                ? 'V'
+                : key === 'crop'
+                  ? 'C'
+                  : 'Z',
+      run: () => (key === 'brush' ? drawGroup() : selectEditorTool(key)),
+    }),
+  )
   tools.push(
     { key: 'drCycle', shortcut: 'Shift+B', run: () => drawGroup(false, true) },
     { key: 'eraser', shortcut: 'E', run: () => drawGroup(true) },

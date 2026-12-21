@@ -1,3 +1,4 @@
+import { useClone } from '../../stores/clone'
 import { toggle } from '../../services/layerMask'
 import { useEffect, useRef, useState } from 'react'
 import { ScanLine } from 'lucide-react'
@@ -48,7 +49,8 @@ export function Entry({ tab, text = false }: { tab: Tab; text?: boolean }) {
   )
 }
 export function MaskThumb({ tab, l }: { tab: Tab; l: Layer }) {
-  const painting = useWorkspace((s) => s.tool === 'brush')
+  const painting = useWorkspace((s) => s.tool === 'brush' || s.tool === 'stamp')
+  useClone((s) => s.transfer)
   useDrawing()
   useBrush((s) => s.mask)
   const active = onMask(tab)

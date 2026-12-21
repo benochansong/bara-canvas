@@ -131,3 +131,7 @@ Window → Brush Dynamics opens the right panel. Edit → Preferences → Tablet
 ## PHASE 034
 
 Window → Brushes supports Tab, Enter to activate a focused brush, Ctrl/Cmd-click or Shift-click for multiple items and Escape to return. Right-click a card or open Actions for management.
+
+## PHASE 035
+
+S activates Clone Stamp Tool. Alt-click (Option-click) sets the active source, Shift-click draws a straight segment. [ and ] adjust diameter, Shift with either adjusts hardness. Arrow keys move the sample offset 1 document pixel, Shift moves it 10. Space pans, Caps Lock switches cursor precision, Escape cancels. Ctrl+Z and Ctrl+Shift+Z undo and redo. Number keys continue to control opacity and flow.

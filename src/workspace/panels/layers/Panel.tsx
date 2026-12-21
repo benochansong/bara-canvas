@@ -1,3 +1,4 @@
+import { useClone } from '../../../stores/clone'
 import { openLibrary } from '../../../stores/library'
 import { useDrawing } from '../../../stores/drawing'
 import { target as paintTarget, onMask } from '../../../services/brush'
@@ -199,9 +200,10 @@ useWorkspace.subscribe(({ tabs }, old) => {
     for (const key of memory.keys()) if (!tabs.some((t) => t.session === key)) memory.delete(key)
 })
 export function LayerList({ tab, menu, screen }: Props) {
-  const painting = useWorkspace((s) => s.tool === 'brush')
+  const painting = useWorkspace((s) => s.tool === 'brush' || s.tool === 'stamp')
   useDrawing()
   useBrush((s) => s.mask)
+  useClone((s) => s.transfer)
   const paintingMask = onMask(tab)
   const t = useText(),
     { doc, selected } = tab,

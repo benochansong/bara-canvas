@@ -19,6 +19,12 @@ export interface Reversible<T> {
   dispose(): void
 }
 export type Action =
+  | 'clStroke'
+  | 'clLine'
+  | 'clNew'
+  | 'clRetouched'
+  | 'clMaskStroke'
+  | 'clCrossDoc'
   | 'cwNew'
   | 'cwAdd'
   | 'cwSubtract'
@@ -346,6 +352,12 @@ export const registry = {
   smRemoveMask: 'smRemoveMask',
   smNew: 'smNew',
   smNewMask: 'smNewMask',
+  clStroke: 'clStroke',
+  clLine: 'clLine',
+  clNew: 'clNew',
+  clRetouched: 'clRetouched',
+  clMaskStroke: 'clMaskStroke',
+  clCrossDoc: 'clCrossDoc',
   brush: 'brush',
   pencil: 'pencil',
   eraser: 'eraser',

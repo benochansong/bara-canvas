@@ -1,3 +1,5 @@
+import { useClone, change as changeClone } from '../../stores/clone'
+import { modes as cloneModes, type Mode as CloneMode } from '../../engines/clone/mapping'
 import { Drawer } from '../library/Library'
 import { openLibrary } from '../../stores/library'
 import { panel as openDynamics } from '../../stores/dynamics'
@@ -88,16 +90,22 @@ function NumberField({ field, panel = false }: { field: Field; panel?: boolean }
   )
 }
 function Mode() {
+  const stamping = useWorkspace((s) => s.tool === 'stamp'),
+    cloneMode = useClone((s) => s.mode)
   const t = useText(),
     mode = useBrush((s) => s.settings.mode)
   return (
     <select
       aria-label={t.brMode}
       title={t.brMode}
-      value={mode}
-      onChange={(e) => adjust({ mode: e.target.value as Settings['mode'] })}
+      value={stamping ? cloneMode : mode}
+      onChange={(e) =>
+        stamping
+          ? changeClone({ mode: e.target.value as CloneMode })
+          : adjust({ mode: e.target.value as Settings['mode'] })
+      }
     >
-      {modes.map((k) => (
+      {(stamping ? cloneModes : modes).map((k) => (
         <option key={k} value={k}>
           {t[k]}
         </option>
@@ -105,7 +113,7 @@ function Mode() {
     </select>
   )
 }
-function Presets() {
+export function Presets() {
   const t = useText(),
     { custom, current } = useBrush()
   return (

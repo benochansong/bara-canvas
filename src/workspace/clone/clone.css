@@ -1,0 +1,257 @@
+.cl-ghost,
+.cl-info,
+.cl-marker {
+  pointer-events: none;
+  position: absolute;
+  z-index: 7;
+}
+.cl-ghost[hidden],
+.cl-info[hidden],
+.cl-marker[hidden] {
+  display: none;
+}
+.cl-ghost {
+  max-width: none;
+  inset: auto;
+}
+.cl-info {
+  left: 12px;
+  bottom: 14px;
+  letter-spacing: 0.2px;
+  background: #10151eee;
+  border: 1px solid var(--border);
+  padding: 6px 9px;
+  font-size: 11px;
+  color: white;
+  font-variant-numeric: tabular-nums;
+  border-radius: 5px;
+}
+.cl-marker {
+  width: 17px;
+  height: 17px;
+  margin: -8.5px;
+  line-height: 16px;
+  text-indent: 22px;
+  border: 1px solid white;
+  box-shadow:
+    0 0 0 1px #000,
+    inset 0 0 0 1px #000;
+  border-radius: 50%;
+  color: white;
+  text-shadow:
+    0 0 3px #000,
+    1px 1px 1px black;
+  font-size: 12px;
+}
+.cl-marker::before,
+.cl-marker::after {
+  position: absolute;
+  content: '';
+  width: 29px;
+  height: 1px;
+  background: white;
+  box-shadow: 0 0 0 1px #0009;
+  left: -7px;
+  top: 7px;
+}
+.cl-marker::after {
+  transform: rotate(90deg);
+}
+.cl-panel {
+  height: 100%;
+  padding: 10px 12px 18px;
+  overflow: auto;
+  min-height: 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.cl-bar .cl-scroll {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow: auto;
+  min-width: 0;
+  scrollbar-width: thin;
+  flex: 1;
+}
+.cl-bar .cl-scroll > select,
+.cl-bar .cl-scroll > .cl-preset {
+  flex: none;
+}
+.cl-bar .cl-scroll .cl-tip {
+  max-width: 97px;
+}
+.cl-bar .cl-scroll select {
+  max-width: 142px;
+}
+.cl-bar .cl-scroll {
+  container-type: inline-size;
+}
+.cl-bar [aria-pressed='true'] {
+  color: var(--accent);
+}
+@container (max-width:1340px) {
+  .cl-scroll > .cl-preset {
+    display: none;
+  }
+}
+@container (max-width:1200px) {
+  .cl-scroll > .cl-tip {
+    display: none;
+  }
+}
+@container (max-width:1090px) {
+  .cl-bar .cl-scroll {
+    gap: 6px;
+  }
+  .cl-scroll > label:nth-last-of-type(1) {
+    display: none;
+  }
+}
+@container (max-width:960px) {
+  .cl-scroll > label:nth-last-of-type(4) {
+    display: none;
+  }
+}
+.cl-panel label,
+.cl-bar label,
+.cl-bar button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cl-bar label,
+.cl-bar button {
+  flex: none;
+  white-space: nowrap;
+}
+.cl-bar button span {
+  max-width: min(13vw, 133px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cl-panel label {
+  justify-content: space-between;
+  margin: 6px 0;
+}
+.cl-panel .cl-check {
+  justify-content: flex-start;
+}
+.cl-panel input[type='range'] {
+  width: 55px;
+  min-width: 22px;
+  flex: 1;
+}
+.cl-panel :is(input, select, button),
+.cl-bar :is(input, select) {
+  accent-color: var(--accent);
+  font-size: 12px;
+}
+.cl-panel :is(input[type='number'], select, button),
+.cl-bar :is(input[type='number'], select) {
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  padding: 4px 6px;
+  background: var(--field);
+  min-height: 26px;
+  color: inherit;
+  max-width: 100%;
+}
+.cl-panel input[type='number'],
+.cl-bar input[type='number'] {
+  width: 64px;
+  min-width: 45px;
+  font-variant-numeric: tabular-nums;
+}
+.cl-bar input[type='number'] {
+  width: 56px;
+}
+.cl-bar select {
+  max-width: 133px;
+}
+.cl-panel label select {
+  max-width: 66%;
+  min-width: 70px;
+}
+.cl-panel input[type='checkbox'],
+.cl-bar input[type='checkbox'] {
+  width: 14px;
+  min-width: 14px;
+  height: 14px;
+  margin: 0;
+}
+.cl-panel :is(button, select, input):focus-visible,
+.cl-bar :is(button, select, input):focus-visible {
+  outline: 1px solid var(--accent);
+}
+.cl-panel button:hover,
+.cl-panel button[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.cl-panel .cl-caption {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  color: var(--accent);
+  margin: 9px 0 3px;
+}
+.cl-panel small {
+  display: block;
+  font-size: 11px;
+  color: var(--sub);
+  margin: 4px 0 8px;
+}
+.cl-panel details {
+  margin-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.cl-panel summary {
+  padding: 7px 0;
+  cursor: pointer;
+  font-weight: 600;
+}
+.cl-row {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-block: 6px;
+}
+.cl-slots {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+.cl-panel .cl-slots button {
+  position: relative;
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 2px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.cl-slots button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.cl-slots canvas {
+  position: static;
+  inset: auto;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  border-radius: 3px;
+}
+.cl-slots b,
+.cl-slots svg {
+  position: absolute;
+}
+.cl-slots b {
+  font-size: 10px;
+  right: 2px;
+  bottom: 2px;
+  line-height: 14px;
+  background: #10151ec9;
+  color: white;
+  width: 13px;
+  border-radius: 3px;
+}

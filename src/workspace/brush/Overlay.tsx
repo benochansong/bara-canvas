@@ -1,3 +1,6 @@
+import { clone, define, useClone, editSlot, current as cloneSlot } from '../../stores/clone'
+import { prepare } from '../../services/clone'
+import { preview } from '../clone/preview'
 import { batch, eraser } from '../../engines/brush/input'
 import { signalInput, useProfiles } from '../../stores/dynamics'
 import { useLayoutEffect, useRef } from 'react'
@@ -34,6 +37,8 @@ const active = () => {
   return t ? targetId(t) + '/' + onMask(t) + '/' + activeTool() : ''
 }
 function connect(cursor: HTMLDivElement) {
+  const stamping = workspace().tool === 'stamp'
+  const ghost = stamping ? preview(cursor.parentElement!) : undefined
   const canvas = cursor.parentElement!.querySelector('canvas')!
   const inner = cursor.querySelector('i')!,
     badge = cursor.querySelector('output')!
@@ -70,7 +75,7 @@ function connect(cursor: HTMLDivElement) {
   }
   function coords(e: PointerEvent) {
     const t = getTab()!
-    return point(
+    const sample = point(
       screenToDocument(
         { x: e.clientX, y: e.clientY },
         canvas.getBoundingClientRect(),
@@ -80,16 +85,24 @@ function connect(cursor: HTMLDivElement) {
       ),
       e,
     )
+    if (stamping && profile().size === 1 && clone().quality === 'clNearest') {
+      sample.x = Math.floor(sample.x) + 0.5
+      sample.y = Math.floor(sample.y) + 0.5
+    }
+    return sample
   }
   function draw() {
     const t = getTab()
     const pick = alt && !origin && !drag
-    canvas.style.cursor = pick ? 'copy' : ''
+    canvas.style.cursor = pick ? (stamping ? 'crosshair' : 'copy') : ''
     cursor.hidden = !event || !t || workspace().temporaryHand
     protection.hidden = true
     guide.style.display = 'none'
     cancelAnimationFrame(protectFrame)
-    if (cursor.hidden || !t || !event) return
+    if (cursor.hidden || !t || !event) {
+      ghost?.clear()
+      return
+    }
     const s = profile(),
       tool = activeTool(),
       isMagic = tool === 'magicEraser'
@@ -122,6 +135,10 @@ function connect(cursor: HTMLDivElement) {
         x = v.x
         y = v.y
       }
+    }
+    if (ghost) {
+      cursor.hidden = !clone().outline && !pick
+      ghost.draw(t, pick ? undefined : (stabilized ?? coords(event)), drag?.stroke.clone, dab)
     }
     if (pixel(tool, s) && !pick && !precise) {
       const l = layer(t)
@@ -168,7 +185,9 @@ function connect(cursor: HTMLDivElement) {
     badge.textContent = origin
       ? s.size + ' px · ' + s.hardness + '%'
       : pick
-        ? messages().eyedropper
+        ? stamping
+          ? messages().clPoint
+          : messages().eyedropper
         : isMagic
           ? '✦'
           : tool === 'backgroundEraser' && s.protect
@@ -272,11 +291,17 @@ function connect(cursor: HTMLDivElement) {
     } else if (e.button !== 0 && !eraser(e)) return
     else {
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
-      if (!alt && eraser(e)) change({ tip: 'eraser' })
+      if (!alt && !stamping && eraser(e)) change({ tip: 'eraser' })
       const p = coords(e),
         target = active()
       try {
         if (alt) {
+          if (stamping) {
+            define(t, p)
+            anchor = undefined
+            draw()
+            return
+          }
           const { all, sample: size } = state()
           const rgba = sampleColor(
             sample(
@@ -304,7 +329,13 @@ function connect(cursor: HTMLDivElement) {
         }
         const from = e.shiftKey && anchor?.target === target ? anchor.p : undefined
         if (from) Object.assign(p, snapped(from, p, profile()))
-        const stroke = begin(t, !!from, p)
+        const stroke = begin(
+          t,
+          !!from,
+          p,
+          undefined,
+          stamping ? prepare(t, from ?? p, !!from) : undefined,
+        )
         drag = { id: e.pointerId, stroke, target, last: p, line: from, finishing: false }
         if (from) stroke.engine.path.add({ ...p, x: from.x, y: from.y })
         feed(p)
@@ -442,7 +473,15 @@ function connect(cursor: HTMLDivElement) {
       alt = true
       draw()
     } else if (e.altKey) return
-    else if (e.code === 'CapsLock') {
+    else if (stamping && !drag && e.key.startsWith('Arrow')) {
+      const v = cloneSlot(),
+        step = e.shiftKey ? 10 : 1
+      const dir = e.key
+      editSlot({
+        dx: v.dx + (dir === 'ArrowRight' ? step : dir === 'ArrowLeft' ? -step : 0),
+        dy: v.dy + (dir === 'ArrowDown' ? step : dir === 'ArrowUp' ? -step : 0),
+      })
+    } else if (e.code === 'CapsLock') {
       if (!e.repeat) update({ precise: !state().precise })
     } else if (e.code === 'KeyX' && !e.shiftKey) swap()
     else if (e.code === 'KeyD' && !e.shiftKey) blackWhite()
@@ -478,7 +517,7 @@ function connect(cursor: HTMLDivElement) {
           old.tabs.find((v) => v.doc.id === old.activeId)?.doc)
     )
       cancel()
-    if (drag && (w.tool !== 'brush' || !drag.stroke.compatible())) cancel()
+    if (drag && (w.tool !== (stamping ? 'stamp' : 'brush') || !drag.stroke.compatible())) cancel()
     if (anchor && anchor.target !== active()) anchor = undefined
     draw()
   })
@@ -487,6 +526,12 @@ function connect(cursor: HTMLDivElement) {
     if (anchor && anchor.target !== active()) anchor = undefined
     draw()
   })
+  const uncl = stamping
+    ? useClone.subscribe(() => {
+        if (drag && !drag.stroke.compatible()) cancel()
+        draw()
+      })
+    : undefined
   const unsub = useProfiles.subscribe(() => draw())
   document.addEventListener(
     'visibilitychange',
@@ -543,6 +588,8 @@ function connect(cursor: HTMLDivElement) {
     unsub()
     unwatch()
     unbrush()
+    uncl?.()
+    ghost?.clear()
     undraw()
     cancelAnimationFrame(protectFrame)
     event = undefined
@@ -552,6 +599,7 @@ function connect(cursor: HTMLDivElement) {
   }
 }
 export function BrushOverlay() {
+  const stamping = useWorkspace((s) => s.tool === 'stamp')
   const ref = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => connect(ref.current!), [])
   return (
@@ -563,6 +611,13 @@ export function BrushOverlay() {
       </div>
       <div className="br-warning" role="status" />
       <div className="dr-protect" hidden />
+      {stamping && (
+        <>
+          <canvas className="cl-ghost" hidden aria-hidden />
+          <div className="cl-marker" hidden aria-hidden />
+          <div className="cl-info" hidden aria-hidden />
+        </>
+      )}
       <svg
         className="dyn-guide"
         aria-hidden

@@ -133,3 +133,7 @@ The per-stroke Pipeline holds a Tracker, Stabilizer, resampler and deterministic
 ## PHASE 034
 
 The library store selects a brush definition and lazy asset set. A worker converts image or selection pixels. The stamp sampler supplies coverage and optional straight RGB to the existing brush tile pipeline. Seeded previews and painted strokes share the renderer. IndexedDB holds a versioned catalog plus immutable pixel records. Each transaction updates references before retired assets are dropped. File validators share the project ZIP reader under a separate path and size policy.
+
+## PHASE 035
+
+The Clone Source store retains five reference records. prepare resolves a document session and layer, builds an immutable source view and a reverse transform, and optionally plans an uncommitted retouch layer. The sampler fetches 256 px source tiles on demand through the compositor. Stroke integrates shape and flow, samples RGB and alpha per document pixel, and writes through the ordinary fork and mask paths. Commit publishes a single history entry with target selection and pixel resources. Replaying history requires no source document or current brush. Preview draws to a separate element.

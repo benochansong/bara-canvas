@@ -1,3 +1,5 @@
+import { clone as cloning, change as changeClone } from '../stores/clone'
+import type { ClonePlan } from './clone'
 import { style, strokeOptions } from '../stores/library'
 import { snapshot, capabilities } from '../stores/dynamics'
 import type { Point } from '../core/types/geometry'
@@ -26,8 +28,21 @@ import { useWorkspace, type Tab } from '../stores/workspace'
 import { ink, maskActive } from '../stores/brush'
 import { cache } from '../engines/brush/tip'
 export const onMask = (t: Tab, k: Tool = activeTool()) =>
-  eraseTool(k) ? profile(k).target !== 'drPixels' : maskActive(t)
+  useWorkspace.getState().tool === 'stamp'
+    ? cloning().transfer !== 'clImage'
+    : eraseTool(k)
+      ? profile(k).target !== 'drPixels'
+      : maskActive(t)
 export function target(t: Tab, mask: boolean) {
+  if (useWorkspace.getState().tool === 'stamp') {
+    if (mask)
+      changeClone({
+        destination: 'clActive',
+        transfer: cloning().transfer === 'clMask' ? 'clMask' : 'clLuma',
+      })
+    else if (cloning().transfer !== 'clImage') changeClone({ transfer: 'clImage' })
+    return
+  }
   if (eraseTool(activeTool())) modify({ target: mask ? 'smMask' : 'drPixels', restore: false })
   else update({ mask: mask ? targetId(t) : '' })
 }
@@ -59,24 +74,25 @@ function maskReader(m: Mask, inverted: boolean) {
 }
 type Preview = { session: string; source: RasterDocument; doc: RasterDocument; cancel: () => void }
 export const usePaintPreview = create<{ frame?: Preview }>(() => ({}))
-export function begin(t: Tab, straight = false, p?: Point, region?: Mask) {
-  const tool = activeTool(),
-    o = profile()
+export function begin(t: Tab, straight = false, p?: Point, region?: Mask, clone?: ClonePlan) {
+  const dest = clone?.target ?? t
+  const tool = clone ? 'brush' : activeTool(),
+    o = clone?.settings ?? profile()
   if (tool === 'magicEraser' && !region) throw Error('selEmpty')
-  const mask = onMask(t),
-    error = reason(t, mask)
+  const mask = clone?.mask ?? onMask(t),
+    error = reason(dest, mask)
   if (!valid(t) || error) throw Error(error ?? 'smartStale')
-  const source = t.doc,
-    l = layer(t),
+  const source = dest.doc,
+    l = layer(dest),
     locked = !new LayerTree(source.layers).allowed(l, 'alpha')
   const m = mask
     ? l.pasteMask?.pixels
       ? l.pasteMask
-      : attached(l, existing(t) ?? full(source))
+      : attached(l, existing(dest) ?? full(source))
     : undefined
   const read = (box: import('../core/types/geometry').Bounds) =>
     sample(source, { ...initial, source: 'mgLayer', effects: false }, box, 1)
-  let color = ink(),
+  let color = clone ? { hex: '#000000', alpha: 100 } : ink(),
     autoErase = false
   if (
     tool === 'pencil' &&
@@ -104,7 +120,8 @@ export function begin(t: Tab, straight = false, p?: Point, region?: Mask) {
       width: m?.width ?? l.width,
       height: m?.height ?? l.height,
       doc: source,
-      style: region ? undefined : style(tool),
+      style: clone ? clone.style : region ? undefined : style(tool),
+      clone: clone?.paint,
       dynamics: region ? undefined : strokeOptions(snapshot(t.view.zoom, straight, tool)),
       caps: capabilities,
       tool,
@@ -128,11 +145,14 @@ export function begin(t: Tab, straight = false, p?: Point, region?: Mask) {
     const active = getTab()
     return (
       valid(t) &&
-      active?.doc === source &&
+      active?.doc === t.doc &&
       active.selected.length === 1 &&
       activeTool() === tool &&
-      onMask(active) === mask &&
-      profile().target === o.target
+      (clone
+        ? clone.compatible()
+        : useWorkspace.getState().tool !== 'stamp' &&
+          onMask(active) === mask &&
+          profile().target === o.target)
     )
   }
   function cancel() {
@@ -140,6 +160,7 @@ export function begin(t: Tab, straight = false, p?: Point, region?: Mask) {
     ended = true
     if (usePaintPreview.getState().frame?.cancel === cancel)
       usePaintPreview.setState({ frame: undefined })
+    clone?.snapshot.clear()
     if (fork) resources.release(fork.id)
   }
   function flush(ms = Infinity, live = false) {
@@ -173,7 +194,9 @@ export function begin(t: Tab, straight = false, p?: Point, region?: Mask) {
       markPaint(l, change, dirty)
       next = { ...source, layers: source.layers.map((p) => (p === l ? change : p)) }
       if (live)
-        usePaintPreview.setState({ frame: { session: t.session, source, doc: next, cancel } })
+        usePaintPreview.setState({
+          frame: { session: t.session, source: t.doc, doc: next, cancel },
+        })
     }
     return done
   }
@@ -187,13 +210,18 @@ export function begin(t: Tab, straight = false, p?: Point, region?: Mask) {
     try {
       publish(
         t,
-        mask && !l.pasteMask
-          ? 'drCreate'
-          : mask && o.restore && eraseTool(tool)
-            ? 'drRestore'
-            : tool,
+        clone
+          ? clone.label
+          : mask && !l.pasteMask
+            ? 'drCreate'
+            : mask && o.restore && eraseTool(tool)
+              ? 'drRestore'
+              : tool,
         next,
+        dest.selected,
       )
+      clone?.snapshot.clear()
+      clone?.complete()
       engine.path.metrics.commit = performance.now() - start
       ended = true
       return true
@@ -204,6 +232,7 @@ export function begin(t: Tab, straight = false, p?: Point, region?: Mask) {
   }
   return {
     engine,
+    clone,
     flush,
     cancel,
     commit,

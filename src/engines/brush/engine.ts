@@ -1,3 +1,4 @@
+import type { PaintSource } from '../clone/mapping'
 import { scatter, shader, type Style } from '../library/shader'
 import type { RGB } from '../blend/math'
 import { erase } from './erase'
@@ -19,6 +20,7 @@ import type { Settings, Ink } from './settings'
 import { cache } from './tip'
 export type PaintTarget = Size & {
   style?: Style
+  clone?: PaintSource
   dynamics?: Options
   caps?: Capabilities
   autoErase?: boolean
@@ -67,7 +69,7 @@ export class Stroke {
     this.compose =
       eraseTool(k) || target.autoErase
         ? erase(s.opacity, target.mask, o?.restore)
-        : paint(s, ink, target.locked, target.mask)
+        : paint(s, ink, target.locked, target.mask, target.clone?.mode)
     const enqueue = (d: Dab) => {
       if (this.queue.length >= 500000) throw Error('brMemory')
       this.queue.push(d)
@@ -123,7 +125,7 @@ export class Stroke {
         ? shader(t.style, dab, t.dynamics?.seed ?? 1, this.ink, this.first)
         : undefined
     const extra = fx?.custom ? dab.size * 0.708 + 1 : 0
-    const pigment = fx?.color && !t.mask && !eraseTool(t.tool ?? 'brush')
+    const pigment = !t.clone && fx?.color && !t.mask && !eraseTool(t.tool ?? 'brush')
     const rgb: RGB = [0, 0, 0]
     const tip =
       this.cells || magic
@@ -219,6 +221,9 @@ export class Stroke {
               ? at(t.selection, Math.floor(px), Math.floor(py)) / 255
               : 1
             if (!selection) continue
+            // A clone transform is fixed for the whole stroke. Only brush coverage builds up.
+            const sourceAlpha = t.clone ? t.clone.read(px, py, rgb) : 1
+            if (!sourceAlpha) continue
             const value =
               cap === 1
                 ? accumulate(prev, sample * flow)
@@ -237,8 +242,8 @@ export class Stroke {
                 result.data,
                 original,
                 j * stride,
-                value * selection,
-                tile.pigment ? rgb : undefined,
+                value * selection * sourceAlpha,
+                tile.pigment || t.clone ? rgb : undefined,
               )
             )
               modified = true

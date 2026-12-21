@@ -287,6 +287,7 @@ function ToolEditor() {
                 'move',
                 'crop',
                 'brush',
+                'stamp',
                 'eraser',
                 'object',
                 'lasso',

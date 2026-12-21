@@ -62,9 +62,20 @@ test('Wand · product, blueprint, game controls, jewelry, alpha, save and recove
         resources.add(await createImageBitmap(c.canvas)),
       )
       c.canvas.width = 0
+      const previous = document.querySelector('.cw-cursor')
       a.add(doc)
       a.selectTool('wand')
-      await new Promise((r) => setTimeout(r, 120))
+      // Each document mounts a lazy, session-keyed overlay. Its cleanup cancels pending selections.
+      const deadline = performance.now() + 8000
+      while (performance.now() < deadline) {
+        await new Promise(requestAnimationFrame)
+        const cursor = document.querySelector('.cw-cursor')
+        if (cursor && cursor !== previous && tab().doc.id === doc.id) {
+          await new Promise(requestAnimationFrame)
+          if (cursor.isConnected) return
+        }
+      }
+      throw Error('Magic Wand overlay did not mount for ' + name)
     }
     async function select(
       x: number,

@@ -1,3 +1,4 @@
+import { CloneOptions } from '../clone/Panel'
 import { useDrawing } from '../../stores/drawing'
 import { icons } from '../brush/Group'
 import { BrushOptions } from '../brush/Controls'
@@ -27,6 +28,7 @@ export function Options() {
   const tab = current(state)
   const active = temporaryHand ? 'hand' : tool
   const crop = useImage((s) => s.crop)
+  if (active === 'stamp') return <CloneOptions />
   if (active === 'brush') return <BrushOptions tab={tab} />
   if (crop && active === 'crop') return <CropOptions s={crop} />
   if (active === 'measureTool' && tab) return <MeasureOptions tab={tab} />
@@ -156,6 +158,8 @@ export function Status() {
         <small>
           {tool === 'quick' || tool === 'wand' || tool === 'lasso' || tool === 'marquee' ? (
             <SelectionStats tab={tab} small />
+          ) : tool === 'stamp' ? (
+            t.clHint
           ) : tool === 'brush' ? (
             t.brAdjust
           ) : tool === 'hand' ? (

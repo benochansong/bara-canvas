@@ -555,13 +555,13 @@ export function App() {
                   )}
                   <SmartInk tab={tab} key={'align' + tab.session} />
                   <Outline tab={tab} />
-                  {state.tool === 'brush' &&
+                  {(state.tool === 'brush' || state.tool === 'stamp') &&
                     !refining &&
                     !modifying &&
                     !rangeTab &&
                     !modal &&
                     !ui.modal &&
-                    !busy && <BrushOverlay key={tab.session} />}
+                    !busy && <BrushOverlay key={state.tool + tab.session} />}
                   {state.tool === 'quick' && (
                     <Suspense fallback={null}>
                       <QuickOverlay key={tab.session} />

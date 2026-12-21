@@ -1,4 +1,4 @@
-# BARA CANVAS 2.3.0-alpha · Known limitations
+# BARA CANVAS 2.4.0-alpha · Known limitations
 
 - **Persistence**. Download confirmation requires a manual disk check. Recent entries may require reselecting the file. Browser profile, origin, quota, permissions and private mode affect local backups. Last unsaved edits, undo stacks and session snapshots may be lost on reload. Save a separate .bcanvas before closing.
 - **Compatibility**. Desktop localhost or HTTPS is required for the complete workflow. Browser chrome can intercept shortcuts. Access to clipboard, fullscreen and direct file writes varies. Use menus, file input and downloads. Windows Playwright WebKit coverage does not establish Safari compatibility.
@@ -59,3 +59,7 @@ Lasso paths support 100,000 input points each, up to 64 closed paths and 150,000
 ## PHASE 023
 
 Magnetic Lasso can follow reflections, miss weak boundaries or bridge gaps. Use manual pins. The 24 MiB budget covers feature tiles only. Long traces use local refinement with a time budget. Saved magnetic paths require a reader with magneticV1 support.
+
+## PHASE 024
+
+Color matching uses 8-bit sRGB and D65. Border colors may include parts of the subject. Keep the original and inspect the mask. Projects with color sample metadata require colorSelectionV1. Large noisy images and CIEDE2000 can take longer.

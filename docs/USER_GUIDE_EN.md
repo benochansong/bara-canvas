@@ -1,4 +1,4 @@
-# BARA CANVAS 2.3.0-alpha · Getting started
+# BARA CANVAS 2.4.0-alpha · Getting started
 
 Use a current desktop browser at 1280 × 720 or larger. Keep the original files. Alpha works locally and stores recovery copies in this browser profile.
 
@@ -64,3 +64,7 @@ Press L to resume the lasso or Shift+L to cycle tools. Drag for freehand, click 
 ## PHASE 023
 
 Right-click Lasso and choose Magnetic Lasso. Click once and follow the edge with the pointer up. Ctrl-click for an exact anchor. Alt-click or Alt-drag after starting to correct a segment. Enter closes, Q previews and Esc cancels. Use Edit Selection Path to lock or redraw sections and save the path before applying.
+
+## PHASE 024
+
+Press W for Magic Wand. Click a color or drag horizontally for tolerance. Toggle Contiguous or choose Lab. Live Preview keeps a draft until Apply. Select → Similar, Grow and Background by Color use the same sampling settings. Invert a background and use Ctrl+J to preserve the subject on a new layer.

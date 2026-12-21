@@ -89,3 +89,7 @@ The viewport hosts a separate path surface. The input controller buffers samples
 ## PHASE 023
 
 Magnetic Lasso reads rendered regions, runs tiled edge detection and a local shortest-path tree in a session worker, and hands an ordered outline to the existing rasterizer. See [Magnetic Lasso](MAGNETIC_LASSO.md).
+
+## PHASE 024
+
+Wand jobs use shared color sampling and conversion, bounded stripe caches and a worker with per-request cancellation. See [Magic Wand](MAGIC_WAND.md).

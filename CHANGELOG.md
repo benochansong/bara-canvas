@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.4.0-alpha · PHASE 024
+
+Press W for Magic Wand. Click a color or drag horizontally for tolerance. Toggle Contiguous or choose Lab. Live Preview keeps a draft until Apply. Select → Similar, Grow and Background by Color use the same sampling settings. Invert a background and use Ctrl+J to preserve the subject on a new layer.
+
+[Korean validation report](docs/PHASE_024_REPORT.md)
+
 ## 2.3.0-alpha · PHASE 023
 
 Right-click Lasso and choose Magnetic Lasso. Click once and follow the edge with the pointer up. Ctrl-click for an exact anchor. Alt-click or Alt-drag after starting to correct a segment. Enter closes, Q previews and Esc cancels. Use Edit Selection Path to lock or redraw sections and save the path before applying.

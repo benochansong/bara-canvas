@@ -2,7 +2,7 @@
 
 **DIGITAL IMAGE STUDIO** · Imagine. Create. Transform.
 
-Desktop browser raster editor · 2.3.0-alpha · Alpha channel. The app processes images locally.
+Desktop browser raster editor · 2.4.0-alpha · Alpha channel. The app processes images locally.
 
 [English guide](docs/USER_GUIDE_EN.md) · [한국어 사용법](docs/USER_GUIDE_KO.md) · [Alpha release notes](docs/ALPHA_RELEASE_NOTES.md) · [Known limitations](docs/KNOWN_ISSUES.md) · [Phase 011 validation](docs/PHASE_011_REPORT.md) · [Phase 012 validation](docs/PHASE_012_REPORT.md)
 
@@ -73,6 +73,12 @@ Press L to resume the lasso or Shift+L to cycle tools. Drag for freehand, click 
 Right-click Lasso and choose Magnetic Lasso. Click once and follow the edge with the pointer up. Ctrl-click for an exact anchor. Alt-click or Alt-drag after starting to correct a segment. Enter closes, Q previews and Esc cancels. Use Edit Selection Path to lock or redraw sections and save the path before applying.
 
 [한국어 검증 보고서](docs/PHASE_023_REPORT.md)
+
+## PHASE 024
+
+Press W for Magic Wand. Click a color or drag horizontally for tolerance. Toggle Contiguous or choose Lab. Live Preview keeps a draft until Apply. Select → Similar, Grow and Background by Color use the same sampling settings. Invert a background and use Ctrl+J to preserve the subject on a new layer.
+
+[한국어 검증 보고서](docs/PHASE_024_REPORT.md)
 
 ## Layer workflow
 
@@ -149,6 +155,6 @@ With Chrome already installed, use `$env:BARA_BROWSER='chrome'` in PowerShell be
 
 ## Local Alpha candidate
 
-Run `pnpm build` and then `pnpm package:web`. Extract `release/BARA-CANVAS-2.3.0-alpha-web.zip` and run `python -m http.server 4173 --bind 127.0.0.1 --directory app` from the extracted folder. Visit [localhost](http://127.0.0.1:4173/). Opening the HTML file directly can block module workers. The package contains no installer. ZIPs, build output and test profiles stay local.
+Run `pnpm build` and then `pnpm package:web`. Extract `release/BARA-CANVAS-2.4.0-alpha-web.zip` and run `python -m http.server 4173 --bind 127.0.0.1 --directory app` from the extracted folder. Visit [localhost](http://127.0.0.1:4173/). Opening the HTML file directly can block module workers. The package contains no installer. ZIPs, build output and test profiles stay local.
 
 For browser coverage and reproducible visual checks see the [QA report](docs/QA_REPORT.md) and [browser results](docs/BROWSER_COMPATIBILITY.md).

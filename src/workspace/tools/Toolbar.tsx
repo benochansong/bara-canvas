@@ -7,7 +7,7 @@ import {
   Move,
   SquareDashed,
   Lasso,
-  MousePointerSquareDashed,
+  WandSparkles,
   Crop,
   Pipette,
   Bandage,
@@ -32,6 +32,7 @@ import { useWorkspace } from '../../stores/workspace'
 export const tools = {
   marquee: SquareDashed,
   lasso: Lasso,
+  wand: WandSparkles,
   measureTool: Ruler,
   hand: Hand,
   zoom: ZoomIn,
@@ -43,7 +44,7 @@ const groups: [TextKey, LucideIcon][][] = [
     ['move', Move],
     ['marquee', SquareDashed],
     ['lasso', Lasso],
-    ['object', MousePointerSquareDashed],
+    ['object', WandSparkles],
     ['crop', Crop],
     ['eyedropper', Pipette],
   ],
@@ -83,6 +84,22 @@ export function Toolbar() {
       {order.map((group, i) => (
         <div key={i}>
           {group.map(([key, Icon]) => {
+            if (key === 'object')
+              return (
+                <button
+                  key={key}
+                  className="cw-button"
+                  title={t.wand + ' · ' + (bindings.wand ?? 'W')}
+                  aria-label={t.wand}
+                  aria-pressed={tool === 'wand' && !temporaryHand}
+                  onClick={() => requestEdit(() => selectEditorTool('wand'))}
+                >
+                  <Icon />
+                  <span className="tip">
+                    {t.wand} · {bindings.wand ?? 'W'}
+                  </span>
+                </button>
+              )
             if (key === 'lasso') return <LassoButton key={key} binding={bindings[key]} />
             if (key === 'marquee') return <MarqueeButton key={key} binding={bindings[key]} />
             const enabled = key === 'hand' || key === 'zoom' || key === 'move' || key === 'crop'

@@ -8,6 +8,7 @@ export type Mask = Size & Stats & { id: string; base: number; tiles: Tiles }
 export type Mode = 'replace' | 'add' | 'subtract' | 'intersect'
 export const modes: Mode[] = ['replace', 'add', 'subtract', 'intersect']
 export type Saved = {
+  recipe?: import('../color/recipe').Recipe
   id: string
   name: string
   created: number
@@ -16,6 +17,7 @@ export type Saved = {
   mask: Mask
 }
 export type Selection = {
+  recipe?: import('../color/recipe').Recipe
   active?: Mask
   previous?: Mask
   saved: Saved[]

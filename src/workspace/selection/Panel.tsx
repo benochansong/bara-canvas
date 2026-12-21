@@ -200,7 +200,19 @@ function Library({ tab }: { tab: Tab }) {
         <button
           className="primary"
           disabled={!preview}
-          onClick={() => run(() => preview && apply(tab, preview, mode, 'selLoad'))}
+          onClick={() =>
+            run(
+              () =>
+                preview &&
+                apply(
+                  tab,
+                  preview,
+                  mode,
+                  !incoming && slot?.recipe ? 'cwLoad' : 'selLoad',
+                  !incoming && mode === 'replace' ? slot?.recipe : undefined,
+                ),
+            )
+          }
         >
           {t.selLoad}
         </button>

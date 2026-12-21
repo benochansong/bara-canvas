@@ -1,3 +1,4 @@
+import { recipe } from '../color/recipe'
 import { storedPaths, sanitize } from '../lasso/persistence'
 import { z } from 'zod'
 import { build, walk, type Mask, type Tiles } from './mask'
@@ -8,6 +9,7 @@ export const maskValue = z.custom<Mask>(
 export const selectionSchema = z
   .strictObject({
     active: maskValue.optional(),
+    recipe: recipe.optional(),
     paths: storedPaths.optional(),
     previous: maskValue.optional(),
     revision: z.int().nonnegative(),
@@ -20,6 +22,7 @@ export const selectionSchema = z
           modified: z.int().nonnegative(),
           revision: z.int().positive(),
           mask: maskValue,
+          recipe: recipe.optional(),
         }),
       )
       .max(64),

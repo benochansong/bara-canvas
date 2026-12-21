@@ -13,6 +13,7 @@ export default defineConfig({
           schema: ['zod'],
           language: ['./src/i18n/messages.ts'],
           geometry: [
+            './src/engines/wand/engine.ts',
             './src/engines/magnetic/engine.ts',
             './src/engines/magnetic/model.ts',
             './src/engines/lasso/raster.ts',

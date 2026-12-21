@@ -19,6 +19,16 @@ export interface Reversible<T> {
   dispose(): void
 }
 export type Action =
+  | 'cwNew'
+  | 'cwAdd'
+  | 'cwSubtract'
+  | 'cwIntersect'
+  | 'cwSimilar'
+  | 'cwGrow'
+  | 'cwBackground'
+  | 'cwClear'
+  | 'cwDrag'
+  | 'cwLoad'
   | 'lpMagnetic'
   | 'mgAdd'
   | 'mgSubtract'
@@ -217,6 +227,16 @@ export type Action =
   | 'restoreSnapshot'
   | 'batch'
 export const registry = {
+  cwNew: 'cwNew',
+  cwAdd: 'cwAdd',
+  cwSubtract: 'cwSubtract',
+  cwIntersect: 'cwIntersect',
+  cwSimilar: 'cwSimilar',
+  cwGrow: 'cwGrow',
+  cwBackground: 'cwBackground',
+  cwClear: 'cwClear',
+  cwDrag: 'cwDrag',
+  cwLoad: 'cwLoad',
   lpMagnetic: 'lpMagnetic',
   mgAdd: 'mgAdd',
   mgSubtract: 'mgSubtract',

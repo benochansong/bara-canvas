@@ -63,7 +63,7 @@ export function display(
               Math.floor(((x + 0.5) / dpr - p.x) / z),
               Math.floor(((y + 0.5) / dpr - p.y) / z),
             ),
-            a = reverse ? 255 - v : v
+            a = reverse !== (view === 'cwSelected') ? 255 - v : v
           if (view === 'selBW') {
             data[i++] = a
             data[i++] = a
@@ -72,7 +72,14 @@ export function display(
           } else {
             const value = (Math.floor(x / (8 * dpr)) + Math.floor(y / (8 * dpr))) % 2 ? 180 : 232
             for (let j = 0; j < 3; j++) data[i++] = view === 'selTrans' ? value : rgb[j]!
-            data[i++] = (255 - a) * (view === 'selBlue' || view === 'selRed' ? opacity / 100 : 1)
+            data[i++] =
+              (255 - a) *
+              (view === 'selBlue' ||
+              view === 'selRed' ||
+              view === 'cwSelected' ||
+              view === 'cwMasked'
+                ? opacity / 100
+                : 1)
           }
         }
       g.putImageData(img, x0, y0)

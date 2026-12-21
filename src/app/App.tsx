@@ -66,6 +66,7 @@ import { useDisplay, display } from '../stores/display'
 import { Start } from '../workspace/viewport/Start'
 
 import type { Topic } from '../workspace/dialogs/Help'
+const WandOverlay = lazy(() => import('../workspace/wand/Overlay'))
 const LassoOverlay = lazy(() => import('../workspace/lasso/Overlay'))
 const SelectionPanel = lazy(() =>
   import('../workspace/selection/Panel').then((m) => ({ default: m.SelectionPanel })),
@@ -383,7 +384,17 @@ export function App() {
   }
   const registered = {
     ...menus,
-    tools: [...layout.tools, ...selection.tools, ...lassoMenu(!!busy || !tab || !!tab.pending)],
+    tools: [
+      {
+        key: 'wand' as const,
+        shortcut: 'W',
+        disabled: !!busy || !tab || !!tab.pending,
+        run: () => state.selectTool('wand'),
+      },
+      ...layout.tools,
+      ...selection.tools,
+      ...lassoMenu(!!busy || !tab || !!tab.pending),
+    ],
   }
   if (editing) {
     const allowed = new Set(transform ? moveMenus(tab).map((i) => i.key) : [])
@@ -510,6 +521,11 @@ export function App() {
                   )}
                   <SmartInk tab={tab} key={'align' + tab.session} />
                   <Outline tab={tab} />
+                  {state.tool === 'wand' && (
+                    <Suspense fallback={null}>
+                      <WandOverlay key={tab.session} />
+                    </Suspense>
+                  )}
                   {state.tool === 'lasso' && (
                     <Suspense fallback={null}>
                       <LassoOverlay key={'lasso-' + tab.session} />

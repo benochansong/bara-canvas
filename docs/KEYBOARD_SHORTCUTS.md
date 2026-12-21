@@ -85,3 +85,7 @@ L resumes the last lasso. Shift+L cycles freehand, polygonal and hybrid. Use Shi
 ## PHASE 023
 
 L / Shift+L selects and cycles through the four lasso tools. Magnetic tracing uses [ and ] for radius, Caps Lock for precision, Space-drag for pan, Ctrl-click for exact placement, Alt after the first click for manual corrections and Backspace for the last open anchor.
+
+## PHASE 024
+
+W activates Magic Wand. Shift, Alt or both select add, subtract or intersection at pointer down. Drag horizontally to adjust tolerance. Press Shift after starting for fine control. Enter applies a preview and Escape cancels.

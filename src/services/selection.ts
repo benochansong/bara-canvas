@@ -65,7 +65,12 @@ export function run(f: () => unknown) {
 }
 export function record(t: Tab, type: Action, patch: Partial<Selection>) {
   if (!valid(t)) return
-  const marquee = { ...base(t), ...patch, revision: base(t).revision + 1 }
+  const marquee = {
+    ...base(t),
+    ...('active' in patch ? { recipe: undefined } : {}),
+    ...patch,
+    revision: base(t).revision + 1,
+  }
   selectionSchema.parse(marquee)
   let bytes = 0
   for (const m of new Set([
@@ -82,10 +87,16 @@ export function record(t: Tab, type: Action, patch: Partial<Selection>) {
   cancel()
   ui({ hidden: false })
 }
-export function apply(t: Tab, m: Mask, mode: Mode = 'replace', action: Action = labels[mode]) {
+export function apply(
+  t: Tab,
+  m: Mask,
+  mode: Mode = 'replace',
+  action: Action = labels[mode],
+  recipe?: Selection['recipe'],
+) {
   check(m.width === t.doc.width && m.height === t.doc.height)
   const next = combine(active(t), m, mode)
-  record(t, action, { active: next })
+  record(t, action, { active: next, recipe })
 }
 export function command(t: Tab, a: 'selAll' | 'selClear' | 'selBack' | 'selInvert') {
   const m = active(t)
@@ -105,6 +116,7 @@ export function save(t: Tab, name: string, id?: string, source = active(t)) {
     name: name.trim(),
     id: id ?? crypto.randomUUID(),
     mask: source,
+    recipe: source === active(t) ? base(t).recipe : old?.mask === source ? old.recipe : undefined,
     created: old?.created ?? now,
     modified: now,
     revision: (old?.revision ?? 0) + 1,

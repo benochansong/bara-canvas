@@ -15,6 +15,8 @@ export const views = [
   'selWhite',
   'selTrans',
   'selOriginal',
+  'cwSelected',
+  'cwMasked',
 ] as const
 const preference = z.object({
   shape: z.enum(shapes),

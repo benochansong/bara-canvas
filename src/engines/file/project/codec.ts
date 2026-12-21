@@ -31,6 +31,7 @@ export async function encode(snapshot: Snapshot) {
     !!doc.marquee,
     !!doc.marquee?.paths,
     doc.marquee?.paths?.some((p) => !!p.magnetic),
+    !!doc.marquee?.recipe || doc.marquee?.saved.some((s) => !!s.recipe),
   )
   const binary: Entries = {},
     persist = writer(binary)

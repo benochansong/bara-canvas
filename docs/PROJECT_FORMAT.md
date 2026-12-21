@@ -83,3 +83,7 @@ An optional marquee.paths array holds saved path version 1 records. Each closed 
 ## PHASE 023
 
 Saved magnetic paths require magneticV1. The optional magnetic field stores version 1, ordered anchor indices, mode, confidence, lock flags, smoothing and tracking options. An anchor references its incoming segment. The first represents the closing segment. Edge tiles and search arrays stay transient.
+
+## PHASE 024
+
+The optional recipe on an active or saved selection requires colorSelectionV1. It includes version 1, kind wand, up to eight RGBA samples and validated settings. Mask bytes remain authoritative. User presets stay in local storage.

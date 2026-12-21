@@ -142,6 +142,15 @@ export function selectionMenus(tab: Tab | undefined, busy: boolean) {
       },
     }
   }
+  const beginWand = async (kind: 'cwSimilar' | 'cwGrow' | 'cwBackground') => {
+    const { beginWand: open } = await import('../../services/wand')
+    if (
+      tab?.session ===
+      useWorkspace.getState().tabs.find((t) => t.doc.id === useWorkspace.getState().activeId)
+        ?.session
+    )
+      open(kind)
+  }
   const select = [
     item('selAll', (t) => command(t, 'selAll'), off, 'Ctrl+A'),
     item('selClear', (t) => command(t, 'selClear'), off || !tab?.selectionMask, 'Ctrl+D'),
@@ -154,6 +163,9 @@ export function selectionMenus(tab: Tab | undefined, busy: boolean) {
     item('selInvert', (t) => command(t, 'selInvert'), off || !m, 'Ctrl+Shift+I'),
     item('selFeather', startFeather, no, 'Shift+F6'),
     item('selTransform', startTransform, no),
+    item('cwSimilar', () => beginWand('cwSimilar'), no),
+    item('cwGrow', () => beginWand('cwGrow'), no),
+    item('cwBackground', () => beginWand('cwBackground')),
     item('selAlpha', (t) => transparency(t)),
     item('selAlphaFx', (t) => transparency(t, undefined, true)),
     item('selSave', () => show('selSave'), no),

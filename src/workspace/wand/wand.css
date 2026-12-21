@@ -1,0 +1,80 @@
+.options.cw-options > select {
+  width: auto;
+  max-width: 145px;
+}
+.cw-options input[type='range'] {
+  width: 80px;
+}
+.cw-options input[type='number'] {
+  padding-inline: 3px;
+  width: 52px;
+}
+.cw-options input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.cw-editor {
+  font-variant-numeric: tabular-nums;
+  color: #b9c9dd;
+  font-size: 11px;
+}
+.cw-sample {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.cw-chip,
+.cw-sample i {
+  width: 17px;
+  height: 17px;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px #a5bdd3;
+}
+.cw-cursor {
+  position: fixed;
+  top: -6px;
+  left: -6px;
+  z-index: 15;
+  pointer-events: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow:
+    0 0 0 1px black,
+    inset 0 0 0 1px black;
+  color: white;
+  filter: drop-shadow(0 1px 1px #000);
+}
+.cw-cursor svg {
+  position: absolute;
+  left: 7px;
+  bottom: 7px;
+  filter: drop-shadow(0 0 1px black);
+}
+.cw-cursor:after,
+.cw-cursor b {
+  position: absolute;
+  top: 7px;
+  left: 13px;
+  font-size: 14px;
+  text-shadow: 1px 1px black;
+}
+.cw-cursor b {
+  top: 22px;
+  font-size: 11px;
+  background: #14202e;
+  border-radius: 3px;
+  padding: 3px;
+}
+.cw-cursor[data-mode='add']:after {
+  content: '+';
+}
+.cw-cursor[data-mode='subtract']:after {
+  content: '−';
+}
+.cw-cursor[data-mode='intersect']:after {
+  content: '∩';
+}
+.stage canvas.sel-cursor:has(~ .cw-cursor:not([hidden])) {
+  cursor: none;
+}

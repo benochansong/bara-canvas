@@ -2,7 +2,7 @@ import { colors } from '../matting/settings'
 import { attached } from '../clipboard/mask'
 import { alpha, build, tile, at, type Mask } from '../selection/mask'
 import { resample } from '../selection/filters'
-import { translate } from '../transform/matrix'
+import { identity, translate } from '../transform/matrix'
 import type { Tab } from '../../stores/workspace'
 import type { Session } from '../../stores/refine'
 import { Chains } from '../../core/layer/clipping'
@@ -21,7 +21,7 @@ import { sample } from '../magnetic/source'
 import { initial } from '../magnetic/settings'
 import { check } from '../file/project/limits'
 import type { Pixels } from '../magnetic/edges'
-import { layer } from '../../services/layerMask'
+import { layer, existing } from '../../services/layerMask'
 export { layer, existing } from '../../services/layerMask'
 export function original(t: Tab) {
   const l = layer(t)
@@ -38,7 +38,8 @@ export function blocked(v: Session, target = v.output.target) {
     (hasColor(frame.settings) || colors(frame.mat))
   )
     return 'smColorOnly' as const
-  if (target === 'smMask' && !tree.allowed(l, 'alpha')) return 'smLocked' as const
+  if (target === 'smMask' && (!tree.allowed(l, 'pixels') || !tree.visible(l)))
+    return 'smLocked' as const
   if (
     (target === 'smNew' || target === 'smNewMask') &&
     l.parentId &&
@@ -146,7 +147,14 @@ function canvas(p: Pixels, b: ReturnType<typeof targetSize>) {
   }
 }
 export function install(t: Tab, l: Layer, pixels: Mask) {
+  const old = l.pasteMask
+  if (old?.enabled !== false && old && same(existing(t), pixels)) return
   const mask = attached(l, pixels)
+  if (old) {
+    mask.id = old.id
+    mask.linked = !!old.linked
+    if (!mask.linked) mask.transform = identity
+  } else if (l.type === 'group') mask.linked = true
   const bytes = new Set([
     pixels,
     t.doc.marquee?.active,
@@ -158,7 +166,7 @@ export function install(t: Tab, l: Layer, pixels: Mask) {
   const layers = t.doc.layers.map((p) =>
     p.id === l.id ? { ...p, pasteMask: mask, thumbnailRevision: p.thumbnailRevision + 1 } : p,
   )
-  publish(t, 'smMask', { ...t.doc, layers })
+  publish(t, l.pasteMask ? 'lmRefine' : 'smMask', { ...t.doc, layers })
 }
 export async function deliver(v: Session, live: () => boolean) {
   const { tab: t, output: o } = v,

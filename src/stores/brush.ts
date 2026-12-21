@@ -53,9 +53,43 @@ export const useBrush = create(() => ({
 }))
 export const state = useBrush.getState,
   update = useBrush.setState
+let savedInk: { colors: typeof colors; foreground: number; background: number } | undefined
+let maskColors = { ...defaultInk }
+export function switchPalette(key: string) {
+  if (key === state().mask) return
+  if (key && !savedInk) {
+    savedInk = {
+      colors: useInk.getState(),
+      foreground: state().foreground,
+      background: state().background,
+    }
+    useInk.setState(maskColors)
+    update({ foreground: 100, background: 100 })
+  } else if (!key && savedInk) {
+    maskColors = useInk.getState()
+    const previous = savedInk
+    useInk.setState(previous.colors)
+    update({ foreground: previous.foreground, background: previous.background })
+    savedInk = undefined
+  }
+  update({ mask: key, picker: undefined })
+}
+export function gray(hex: string) {
+  const rgb = parseInt(hex.slice(1), 16)
+  return Math.round((rgb >> 16) * 0.2126 + ((rgb >> 8) & 255) * 0.7152 + (rgb & 255) * 0.0722)
+}
+export const grayHex = (value: number) =>
+  '#' +
+  Math.max(0, Math.min(255, Math.round(value)))
+    .toString(16)
+    .padStart(2, '0')
+    .repeat(3)
 function persist() {
   try {
-    localStorage.setItem(id, JSON.stringify(prefs.parse({ ...state(), colors: useInk.getState() })))
+    localStorage.setItem(
+      id,
+      JSON.stringify(prefs.parse({ ...state(), colors: useInk.getState(), ...savedInk })),
+    )
   } catch {
     /* optional preferences */
   }
@@ -68,6 +102,7 @@ export const ink = (slot: Slot = 'foreground'): Ink => ({
 })
 export function choose(slot: Slot, v: Ink) {
   if (!color.safeParse(v.hex).success || !alpha.safeParse(v.alpha).success) return
+  if (savedInk) v = { hex: grayHex(gray(v.hex)), alpha: 100 }
   useInk.setState({ [slot]: v.hex })
   update({
     [slot]: v.alpha,

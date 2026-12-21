@@ -120,6 +120,17 @@ export type Action =
   | 'moCleanup'
   | 'smTitle'
   | 'smMask'
+  | 'lmAdd'
+  | 'lmTransfer'
+  | 'lmApply'
+  | 'lmLink'
+  | 'lmUnlink'
+  | 'lmMove'
+  | 'lmPaint'
+  | 'lmFill'
+  | 'lmEnable'
+  | 'lmDisable'
+  | 'lmRefine'
   | 'smToggle'
   | 'smLoadMask'
   | 'smInvertMask'
@@ -386,6 +397,17 @@ export const registry = {
   moCleanup: 'moCleanup',
   smTitle: 'smTitle',
   smMask: 'smMask',
+  lmAdd: 'lmAdd',
+  lmTransfer: 'lmTransfer',
+  lmApply: 'lmApply',
+  lmLink: 'lmLink',
+  lmUnlink: 'lmUnlink',
+  lmMove: 'lmMove',
+  lmPaint: 'lmPaint',
+  lmFill: 'lmFill',
+  lmEnable: 'lmEnable',
+  lmDisable: 'lmDisable',
+  lmRefine: 'lmRefine',
   smToggle: 'smToggle',
   smLoadMask: 'smLoadMask',
   smInvertMask: 'smInvertMask',
@@ -863,15 +885,18 @@ export class Command implements Reversible<EditState> {
     return (
       512 +
       selectionCost(this.before.marquee, this.after.marquee) +
-      this.after.layers.reduce(
-        (sum, l) =>
+      this.after.layers.reduce((sum, l) => {
+        const next = l.pasteMask?.pixels
+        if (!next || this.before.layers.some((p) => p.pasteMask?.pixels === next)) return sum
+        const old = this.before.layers.find((p) => p.id === l.id)?.pasteMask?.pixels
+        return (
           sum +
-          (l.pasteMask?.pixels &&
-          !this.before.layers.some((p) => p.pasteMask?.pixels === l.pasteMask?.pixels)
-            ? l.pasteMask.pixels.bytes
-            : 0),
-        0,
-      ) +
+          selectionCost(
+            { active: old, saved: [], revision: 0 },
+            { active: next, saved: [], revision: 0 },
+          )
+        )
+      }, 0) +
       this.params.name.length * 2 +
       (this.before.precision === this.after.precision
         ? 0

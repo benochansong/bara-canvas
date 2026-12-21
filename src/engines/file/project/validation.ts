@@ -2,6 +2,7 @@ import { layerSettings } from '../../local/model'
 import { retouchLayer } from '../../retouch/model'
 import { reader, selectionSchema } from '../../selection/persistence'
 import { precisionSchema } from '../../precision/model'
+import { migrateMask } from '../../masks/raster'
 import { maskSchema } from '../../clipboard/mask'
 import { entry, wireSmart, type Smart, type Asset } from '../../smart/model'
 import { directory } from './compression'
@@ -383,5 +384,7 @@ export async function validate(files: Entries, limit: number) {
       Object.entries(actual).every(([path, value]) => hashes[path] === value),
     'integrityError',
   )
+  // Validate the original feature list before adding defaults to legacy group masks.
+  for (const layer of layers) if (layer.pasteMask) layer.pasteMask = migrateMask(layer.pasteMask)
   return { data, layers, view, assets: [...assets], preview }
 }

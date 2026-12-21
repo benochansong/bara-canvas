@@ -1,3 +1,4 @@
+import { mapMask, coverage, inDocument } from '../clipboard/mask'
 import { scaled } from '../styles/model'
 import { resolveLinks, motionSets } from '../../core/layer/links'
 import type { EditState } from '../../core/commands/layers'
@@ -30,6 +31,10 @@ export function hits(
   const tree = new LayerTree(layers),
     result = new Set<Layer>()
   const memo = new Map<string, number>()
+  const weight = (l: Layer) =>
+    l.pasteMask && l.pasteMask.enabled !== false
+      ? coverage(inDocument(l, l.pasteMask))(p.x, p.y)
+      : 1
   function alpha(l: Layer): number {
     if (!l.visible) return 0
     if (memo.has(l.id)) return memo.get(l.id)!
@@ -41,14 +46,14 @@ export function hits(
       if (local.x >= 0 && local.y >= 0 && local.x < l.width && local.y < l.height)
         a = l.resourceId ? read(l, local) / 255 : l.type === 'background' && l.color ? 1 : 0
     }
-    a *= l.fillOpacity * l.opacity
+    a *= l.fillOpacity * l.opacity * weight(l)
     memo.set(l.id, a)
     return a
   }
   function effective(l: Layer) {
     let a = alpha(l)
     for (const n of [l, ...tree.ancestors(l)]) {
-      if (n !== l) a *= n.fillOpacity * n.opacity
+      if (n !== l) a *= n.fillOpacity * n.opacity * weight(n)
       if (n.clip) a *= alpha(tree.get(n.clip.base))
     }
     return a * 255
@@ -127,14 +132,25 @@ export function applyMatrix(
     quality ||
     pivot
   )
-  const { allowed, ids, leaves, canTransform } = targets(state, transform ?? changing)
+  const { allowed, ids, leaves, canTransform, roots, tree } = targets(state, transform ?? changing)
   if (
     !canTransform &&
     (m[0] !== 1 || m[4] !== 1 || m[8] !== 1 || m[1] || m[3] || m[6] || m[7] || quality)
   )
     throw Error('lockedTransform')
   if (!allowed) throw Error('lockedTransform')
+  const groups = new Set(
+    roots
+      .flatMap((root) => tree.branch(root))
+      .filter((l) => l.type === 'group' && l.pasteMask?.linked),
+  )
   const layers = state.doc.layers.map((l) => {
+    if (groups.has(l))
+      return {
+        ...l,
+        pasteMask: mapMask(l.pasteMask!, m),
+        thumbnailRevision: l.thumbnailRevision + 1,
+      }
     if (!ids.has(l.id)) return l
     const next = transformed(l, m, leaves.length === 1 ? pivot : undefined)
     if (l.style?.withGeometry && changing)

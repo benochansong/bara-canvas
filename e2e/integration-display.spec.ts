@@ -86,6 +86,11 @@ test('Integration · keyboard undo immediately follows the first mask menu actio
   await expect.poll(pixel).toBe(180)
   const action = async (name: string) => {
     await page.getByRole('button', { name: 'Layer', exact: true }).first().click()
+    await page
+      .getByRole('menuitem')
+      .filter({ hasText: /^Layer Mask/ })
+      .first()
+      .click()
     await page.getByRole('menuitem').filter({ hasText: name }).first().click()
   }
   await action('Invert Layer Mask')
@@ -103,6 +108,8 @@ test('Integration · keyboard undo immediately follows the first mask menu actio
     )
     .toBe(75)
   await action('Delete Layer Mask')
+  await expect(page.locator('.sm-thumb')).toHaveCount(1)
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete Mask', exact: true }).click()
   await expect(page.locator('.sm-thumb')).toHaveCount(0)
   await page.keyboard.press('Control+z')
   await expect.poll(pixel).toBe(75)

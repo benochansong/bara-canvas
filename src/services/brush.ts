@@ -1,7 +1,7 @@
 import { backdrops } from '../engines/local/cache'
 import { filtering } from '../engines/local/model'
 import { remember } from '../engines/local/coverage'
-import { currentFB, setFB } from '../stores/local'
+import { currentFB, setFB, fb, updateFB } from '../stores/local'
 import type { LocalPlan } from './local'
 import type { RetouchPlan } from './retouch'
 import { clone as cloning, change as changeClone } from '../stores/clone'
@@ -10,13 +10,13 @@ import { style, strokeOptions } from '../stores/library'
 import { snapshot, capabilities } from '../stores/dynamics'
 import type { Point } from '../core/types/geometry'
 import { eraseTool, type Tool } from '../engines/brush/drawing'
-import { profile, activeTool, modify } from '../stores/drawing'
+import { profile, activeTool, modify, useDrawing } from '../stores/drawing'
 import { background, matches } from '../engines/brush/background'
 import { sample } from '../engines/magnetic/source'
 import { initial } from '../engines/magnetic/settings'
 import { sampleBox, sampleColor } from '../engines/color/sample'
 import { full } from '../engines/selection/mask'
-import { update, targetId } from '../stores/brush'
+import { focusMask, trackMaskEdit } from './maskSession'
 import { create } from 'zustand'
 import { build, type Mask } from '../engines/selection/mask'
 import { Stroke } from '../engines/brush/engine'
@@ -31,33 +31,26 @@ import { layer, existing } from './layerMask'
 import { publish } from './smart'
 import { getTab, valid } from './selection'
 import { useWorkspace, type Tab } from '../stores/workspace'
-import { ink, maskActive } from '../stores/brush'
+import { maskBytes } from '../engines/masks/raster'
+import { ink, maskActive, useBrush } from '../stores/brush'
 import { cache } from '../engines/brush/tip'
 export const onMask = (t: Tab, k: Tool = activeTool()) =>
-  filtering(useWorkspace.getState().tool)
+  maskActive(t) ||
+  (filtering(useWorkspace.getState().tool)
     ? currentFB().output === 'fbMask' ||
       (currentFB().output === 'fbLocal' && !!layer(t).localFilter)
     : useWorkspace.getState().tool === 'stamp'
       ? cloning().transfer !== 'clImage'
       : eraseTool(k)
         ? profile(k).target !== 'drPixels'
-        : maskActive(t)
+        : false)
 export function target(t: Tab, mask: boolean) {
-  if (filtering(useWorkspace.getState().tool)) {
-    setFB({ output: mask ? 'fbMask' : 'fbDirect' })
-    return
-  }
-  if (useWorkspace.getState().tool === 'stamp') {
-    if (mask)
-      changeClone({
-        destination: 'clActive',
-        transfer: cloning().transfer === 'clMask' ? 'clMask' : 'clLuma',
-      })
-    else if (cloning().transfer !== 'clImage') changeClone({ transfer: 'clImage' })
-    return
-  }
-  if (eraseTool(activeTool())) modify({ target: mask ? 'smMask' : 'drPixels', restore: false })
-  else update({ mask: mask ? targetId(t) : '' })
+  focusMask(t, mask)
+  if (maskActive(t)) return alignMaskTarget()
+  const k = useWorkspace.getState().tool
+  if (filtering(k) && currentFB().output === 'fbMask') setFB({ output: 'fbDirect' })
+  if (k === 'stamp' && cloning().transfer !== 'clImage') changeClone({ transfer: 'clImage' })
+  if (k === 'brush' && eraseTool(activeTool())) modify({ target: 'drPixels', restore: false })
 }
 export function reason(t: Tab, mask = onMask(t)) {
   if (t.pending || t.selected.length !== 1) return 'brSelect'
@@ -105,6 +98,11 @@ export function begin(
   if (tool === 'magicEraser' && !region) throw Error('selEmpty')
   const mask = clone?.mask ?? rt?.mask ?? onMask(t),
     error = reason(dest, mask)
+  if (maskActive(t) && (!mask || (rt && 'compose' in rt && rt.compose))) {
+    clone?.snapshot.clear()
+    if (rt && 'effect' in rt) rt.effect?.clear()
+    throw Error('lmSwitch')
+  }
   if (!valid(t) || error) throw Error(error ?? 'smartStale')
   const source = dest.doc,
     l = layer(dest),
@@ -251,11 +249,13 @@ export function begin(
     const start = performance.now()
     usePaintPreview.setState({ frame: undefined })
     try {
+      if (mask && maskBytes(next.layers, next.marquee) > 192 * 1024 ** 2) throw Error('tooLarge')
       if (local?.effect && !mask)
         remember(
           next.layers.find((v) => v.id === l.id)!,
           engine,
         )
+      const editing = maskActive(t)
       publish(
         t,
         rt
@@ -266,10 +266,13 @@ export function begin(
               ? 'drCreate'
               : mask && o.restore && eraseTool(tool)
                 ? 'drRestore'
-                : tool,
+                : mask
+                  ? 'lmPaint'
+                  : tool,
         next,
         dest.selected,
       )
+      if (mask && editing) trackMaskEdit(t, true, true)
       clone?.snapshot.clear()
       engine.target.effect?.clear()
       clone?.complete()
@@ -296,7 +299,62 @@ export function begin(
     },
   }
 }
+
+// Keep the tool's prior destination when focus leaves the mask.
+const erasers = new Map<Tool, Pick<ReturnType<typeof profile>, 'target' | 'restore'>>()
+let stamp: Pick<ReturnType<typeof cloning>, 'destination' | 'transfer'> | undefined
+let filters: ReturnType<typeof fb>['profiles'] | undefined
+function releaseMaskTarget() {
+  for (const [k, original] of erasers) if (profile(k).target === 'smMask') modify(original, k)
+  erasers.clear()
+  if (stamp && cloning().transfer !== 'clImage') changeClone(stamp)
+  stamp = undefined
+  if (filters) {
+    const profiles = { ...fb().profiles }
+    for (const k of Object.keys(profiles) as (keyof typeof profiles)[]) {
+      const p = profiles[k],
+        old = filters[k]
+      if (p.output === 'fbMask')
+        profiles[k] = {
+          ...p,
+          output: old.output,
+          settings: { ...p.settings, scope: old.settings.scope },
+        }
+    }
+    updateFB({ profiles })
+    filters = undefined
+  }
+}
+function alignMaskTarget() {
+  const t = getTab()
+  if (!t || !maskActive(t)) return
+  const k = useWorkspace.getState().tool
+  if (k === 'brush' && eraseTool(activeTool()) && profile().target === 'drPixels') {
+    erasers.set(activeTool(), { target: profile().target, restore: profile().restore })
+    modify({ target: 'smMask', restore: false })
+  }
+  if (k === 'stamp' && (cloning().transfer === 'clImage' || cloning().destination !== 'clActive')) {
+    stamp ??= { destination: cloning().destination, transfer: cloning().transfer }
+    changeClone({
+      destination: 'clActive',
+      transfer: cloning().transfer === 'clMask' ? 'clMask' : 'clLuma',
+    })
+  }
+  if (filtering(k) && currentFB().output !== 'fbMask') {
+    filters ??= fb().profiles
+    setFB({ output: 'fbMask' })
+  }
+}
+useBrush.subscribe((s, old) => {
+  if (s.mask === old.mask) return
+  if (!s.mask) releaseMaskTarget()
+  else alignMaskTarget()
+})
+useDrawing.subscribe((s, old) => {
+  if (s.tool !== old.tool || s.tip !== old.tip) alignMaskTarget()
+})
 useWorkspace.subscribe((w, old) => {
+  if (w.tool !== old.tool || w.activeId !== old.activeId) alignMaskTarget()
   if (old.tabs.length > w.tabs.length) backdrops.clear()
   if (!w.tabs.length && old.tabs.length) cache.clear()
 })

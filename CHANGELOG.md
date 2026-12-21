@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.1.0-alpha · Phase 041
+
+- Added editable grayscale layer masks, thumbnails, keyboard and pointer gestures, properties, isolated views, overlays and selection operations.
+- Added reversible transparency transfer with a hidden original, guarded application and deletion, linked and independent movement, sparse fill workers and projection of legacy masks.
+- Added round trips, alpha and fringe checks, input coverage and worker cancellation tests.
+
 ## 4.0.0-alpha · Phase 040
 
 - Added foreground and background sampling with I, overflow controls for retouch and filter settings, and fractional filter radii.

@@ -5,7 +5,7 @@ import { openLibrary } from '../../../stores/library'
 import { useDrawing } from '../../../stores/drawing'
 import { target as paintTarget, onMask } from '../../../services/brush'
 import { useBrush } from '../../../stores/brush'
-import { MaskThumb } from '../../refine/Entry'
+import { MaskThumb, AddMask } from '../../masks/Panel'
 import { run as selectRun } from '../../../services/selection'
 import { transparency } from '../../../services/selectedPixels'
 import { Badge } from '../smart/Details'
@@ -600,7 +600,7 @@ export function LayerList({ tab, menu, screen }: Props) {
                     if ((e.ctrlKey || e.metaKey) && (e.target as HTMLElement).closest('.thumbnail'))
                       selectRun(() => transparency(tab, id, e.shiftKey))
                     else {
-                      if (painting) paintTarget(tab, false)
+                      if (painting || paintingMask) paintTarget(tab, false)
                       select(id, e.ctrlKey || e.metaKey, e.shiftKey)
                     }
                   }}
@@ -622,7 +622,7 @@ export function LayerList({ tab, menu, screen }: Props) {
                   )}
                   <span
                     className={
-                      painting && !paintingMask && id === tab.doc.activeLayerId
+                      (painting || l.pasteMask) && !paintingMask && id === tab.doc.activeLayerId
                         ? 'thumbnail br-target'
                         : 'thumbnail'
                     }
@@ -745,6 +745,7 @@ export function LayerList({ tab, menu, screen }: Props) {
         >
           ƒx
         </button>
+        <AddMask tab={tab} />
         {tools.map(([key, Icon]) => (
           <button
             key={key}

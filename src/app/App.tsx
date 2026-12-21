@@ -1,3 +1,9 @@
+import { maskActive, useBrush } from '../stores/brush'
+import { MaskDialog } from '../workspace/masks/Panel'
+import { MaskView, MaskDrag } from '../workspace/masks/View'
+import { maskMenu } from '../workspace/masks/commands'
+import { accessMask } from '../services/masks'
+import { isRetouch } from '../engines/retouch/model'
 import { brushOverlay } from '../engines/brush/tools'
 import { Library as BrushLibrary } from '../workspace/library/Library'
 import { openLibrary } from '../stores/library'
@@ -137,6 +143,14 @@ export function App() {
   const { zoom, dock, tabs } = state
   const tab = current(state)
   const doc = tab?.doc
+  const masking = useBrush((s) => !!tab && maskActive(tab, s.mask))
+  const maskMove = masking && tab && !accessMask(tab).m?.linked
+  const maskBlocked =
+    masking &&
+    (state.tool === 'healing' ||
+      state.tool === 'spotHealing' ||
+      state.tool === 'patchTool' ||
+      isRetouch(state.tool))
   const movingDialog = useMove((s) => !!s.next || !!s.panel)
   const transform = useMove((s) => !!s.active)
   const imaging = useImage(),
@@ -292,7 +306,7 @@ export function App() {
       ...selection.edit,
       {
         key: 'ptCommand',
-        disabled: busy || !canFill || !!tab?.pending,
+        disabled: busy || masking || !canFill || !!tab?.pending,
         run: openFill,
         divider: true,
       },
@@ -313,7 +327,7 @@ export function App() {
       {
         key: 'ptCommand',
         section: 'ptRestoration',
-        disabled: busy || !canFill || !!tab?.pending,
+        disabled: busy || masking || !canFill || !!tab?.pending,
         run: openFill,
       },
       ...imageMenus(tab),
@@ -326,6 +340,7 @@ export function App() {
       ...clip.layer,
       ...blending.menu,
       ...styles.menu,
+      ...maskMenu(tab, !!busy),
       ...selection.refine,
       ...selection.matting,
       ...smart.layer,
@@ -568,14 +583,21 @@ export function App() {
                     doc={screen!}
                     view={tab.view}
                   />
+                  {tab && masking && <MaskView tab={tab} warning={maskBlocked} />}
                   <Overlay key={'precision-' + tab.session} tab={tab} />
-                  {state.tool === 'move' && !state.temporaryHand && !alignment.screen && (
-                    <MoveOverlay key={'move-' + tab.session} tab={tab} menu={bound.layer!} />
-                  )}
+                  {state.tool === 'move' &&
+                    !state.temporaryHand &&
+                    !alignment.screen &&
+                    (maskMove ? (
+                      <MaskDrag tab={tab} />
+                    ) : (
+                      <MoveOverlay key={'move-' + tab.session} tab={tab} menu={bound.layer!} />
+                    ))}
                   {imaging.crop && !state.temporaryHand && (
                     <CropOverlay s={imaging.crop} tab={tab} />
                   )}
-                  {state.tool === 'patchTool' &&
+                  {!maskBlocked &&
+                    state.tool === 'patchTool' &&
                     !filling &&
                     !refining &&
                     !modifying &&
@@ -585,7 +607,8 @@ export function App() {
                     !busy && <PatchOverlay key={'patch-' + tab.session} tab={tab} />}
                   <SmartInk tab={tab} key={'align' + tab.session} />
                   <Outline tab={tab} />
-                  {brushOverlay(state.tool) &&
+                  {!maskBlocked &&
+                    brushOverlay(state.tool) &&
                     !refining &&
                     !modifying &&
                     !rangeTab &&
@@ -625,6 +648,7 @@ export function App() {
           </main>
         </Studio>
       </div>
+      <MaskDialog />
       {!focus && space.chrome.statusBar && <Status />}
       {ui.modal && (
         <Suspense>

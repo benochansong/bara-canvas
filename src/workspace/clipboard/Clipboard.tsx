@@ -1,3 +1,4 @@
+import { maskActive } from '../../stores/brush'
 import { useState } from 'react'
 import { useText } from '../../i18n'
 import { type Tab, useWorkspace } from '../../stores/workspace'
@@ -128,7 +129,10 @@ export function useClip(tab: Tab | undefined, busy: boolean, style: MenuItem[]) 
     key,
     shortcut,
     run: () => void job(() => copy(tab!, key)),
-    disabled: none || ((key === 'layerCut' || key === 'layerCopy') && !mask),
+    disabled:
+      none ||
+      (!!tab && maskActive(tab) && (key === 'layerCut' || key === 'clipCut')) ||
+      ((key === 'layerCut' || key === 'layerCopy') && !mask),
   })
   const edit: MenuItem[] = [
     copyItem('clipCut', 'Ctrl+X'),

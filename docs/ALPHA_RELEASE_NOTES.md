@@ -1,4 +1,10 @@
-# BARA CANVAS · Digital Image Studio · 4.0.0-alpha
+# BARA CANVAS · Digital Image Studio · 4.1.0-alpha
+
+## 4.1.0-alpha · Layer masks
+
+Add a mask from the Layers footer and switch editing targets with the thumbnails. Use Layer → Layer Mask for reveal, hide, transparency transfer, selection operations, fills, linking and application. The editable master keeps grayscale tiles losslessly. Inspection views are excluded from image exports.
+
+Apply and transfer require an unlocked, untransformed pixel layer with a native image, integer position and no dependent clipping or effects. Review the confirmation and save a separate master. Keep the hidden source from a transfer for recovery. See [the validation report](PHASE_041_REPORT.md).
 
 ## 4.0.0-alpha · Painting and restoration integration
 

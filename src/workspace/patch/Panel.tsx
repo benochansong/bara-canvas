@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { maskActive, useBrush } from '../../stores/brush'
 import { Blend, RotateCcw } from 'lucide-react'
 import { useText, type TextKey } from '../../i18n'
 import {
@@ -25,14 +26,17 @@ import { requestEdit } from '../../engines/image/controller'
 import { paint } from './preview'
 import './patch.css'
 export function openFill() {
-  requestEdit(() => start(getTab(), true))
+  const t = getTab()
+  if (t && !maskActive(t)) requestEdit(() => start(t, true))
 }
 export function FillEntry() {
   const t = useText(),
     selection = usePatch((s) => (s.session ? s.draft.selection : undefined)),
-    m = useWorkspace((s) => current(s)?.doc.marquee?.active)
+    tab = useWorkspace(current),
+    masked = useBrush((s) => !!tab && maskActive(tab, s.mask)),
+    m = tab?.doc.marquee?.active
   return (
-    <button disabled={!(selection ?? m)?.count} onClick={openFill}>
+    <button disabled={masked || !(selection ?? m)?.count} onClick={openFill}>
       {t.ptCommand}
     </button>
   )

@@ -1,4 +1,13 @@
-# BARA CANVAS 4.0.0-alpha · Getting started
+# BARA CANVAS 4.1.0-alpha · Getting started
+
+## Editing a layer mask in 4.1
+
+1. Select one visible, editable image. Click **Add Layer Mask** below Layers. With a selection, this reveals the selected portion. Otherwise the whole layer stays visible. Hold Alt to reverse either result.
+2. Click the mask thumbnail. Check the target in the status bar. Press D for black and white, then B to paint. Black hides and white restores. X swaps colors. Enter 128 in Layer Mask Properties for roughly half coverage. A selection limits the stroke.
+3. Shift-click the mask to disable it temporarily. Alt or Option-click to isolate it. Ctrl or Command-click to load a selection. Right-click for refinement or a colored overlay. Views stay out of the exported image.
+4. Unlink the mask, select it, then drag with V or use the arrow keys. Relinking keeps the position. Click the image thumbnail to return to your original colors.
+5. Under Layer → Layer Mask, loading transparency makes a selection. Transferring transparency moves recoverable alpha to an editable mask and keeps a hidden original. View one copy at a time. Fully lost color cannot be reconstructed.
+6. **Apply Layer Mask** changes layer alpha. **Delete Mask** leaves the pixels intact. The Delete key fills the mask with black. Use Ctrl+Z to undo. Save a separate .bcanvas before applying if you need to edit the mask later.
 
 ## Sampling and duplicate output in 4.0
 

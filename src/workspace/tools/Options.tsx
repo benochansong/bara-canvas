@@ -1,3 +1,5 @@
+import { useBrush, maskActive } from '../../stores/brush'
+import { SquareDashed, ImageIcon } from 'lucide-react'
 import { filtering } from '../../engines/local/model'
 import { FilterOptions } from '../local/Panel'
 import { RetouchOptions } from '../retouch/Panel'
@@ -139,6 +141,7 @@ export function Options() {
 }
 
 export function Status() {
+  const target = useBrush((s) => s.mask)
   const state = useWorkspace()
   const tab = current(state)
   const t = useText()
@@ -154,6 +157,21 @@ export function Status() {
       {tab && (
         <>
           <span>{percent(tab.view.zoom)}</span>
+          {tab.doc.layers.find((l) => l.id === tab.doc.activeLayerId)?.pasteMask && (
+            <span className="lm-status">
+              {maskActive(tab, target) ? (
+                <>
+                  <SquareDashed />
+                  {t.lmEditing}
+                </>
+              ) : (
+                <>
+                  <ImageIcon />
+                  {t.lmLayer}
+                </>
+              )}
+            </span>
+          )}
           <span>
             {tab.doc.width} × {tab.doc.height} px
           </span>

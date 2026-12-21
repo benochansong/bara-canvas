@@ -40,7 +40,8 @@ import {
   Database,
   ArrowLeftRight,
 } from 'lucide-react'
-import { useInk, choose, swap } from '../../stores/brush'
+import { MaskProperties } from '../masks/Panel'
+import { useInk, choose, swap, useBrush, maskActive } from '../../stores/brush'
 import { BrushPanel } from '../brush/Controls'
 import { useWorkspace, type Tab } from '../../stores/workspace'
 import { useText } from '../../i18n'
@@ -218,6 +219,7 @@ export function Colors({ swatches = false }: { swatches?: boolean }) {
 }
 export type PanelProps = { tab?: Tab; screen?: RasterDocument; menu: MenuItem[] }
 function Properties({ tab, menu }: PanelProps) {
+  const mask = useBrush((s) => tab && maskActive(tab, s.mask))
   const painting = useWorkspace(
     (s) =>
       s.tool === 'brush' || s.tool === 'stamp' || s.tool === 'healing' || s.tool === 'spotHealing',
@@ -226,6 +228,7 @@ function Properties({ tab, menu }: PanelProps) {
   const crop = useImage((s) => s.crop)
   const t = useText()
   if (!tab) return <div className="empty">{t.noDoc}</div>
+  if (mask) return <MaskProperties tab={tab} />
   const { doc } = tab,
     l = doc.layers.find((l) => l.id === doc.activeLayerId)!
   return (

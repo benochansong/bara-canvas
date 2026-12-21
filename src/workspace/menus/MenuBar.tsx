@@ -11,6 +11,7 @@ export interface MenuItem {
   title?: string
   hint?: TextKey
   section?:
+    | 'smMask'
     | 'libGroup'
     | 'automate'
     | 'exportGroup'

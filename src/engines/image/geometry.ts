@@ -39,7 +39,9 @@ export function reframe(
       ? { ...l, width, height, pasteMask: l.pasteMask && mapMask(l.pasteMask, m) }
       : same && l.type !== 'background'
         ? l
-        : transformed(l, m),
+        : l.pasteMask && !l.pasteMask.linked
+          ? { ...transformed(l, m), pasteMask: mapMask(l.pasteMask, m) }
+          : transformed(l, m),
   )
   return {
     ...doc,

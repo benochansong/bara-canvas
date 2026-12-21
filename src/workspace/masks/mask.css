@@ -1,0 +1,178 @@
+.lm-link,
+.lm-target {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  position: relative;
+  cursor: pointer;
+}
+.lm-link {
+  width: 15px;
+  height: 27px;
+  color: var(--muted);
+}
+.lm-link svg {
+  width: 13px;
+  height: 13px;
+}
+.lm-link:hover,
+.lm-link:focus-visible {
+  color: var(--accent);
+}
+.lm-link:focus-visible,
+.lm-target:focus-visible {
+  outline: 1px solid var(--accent);
+}
+.lm-target .sm-thumb {
+  position: static;
+  width: 30px;
+  height: 24px;
+  border: 1px solid #798497;
+  background: black;
+  image-rendering: pixelated;
+}
+.lm-target.lm-off::before,
+.lm-target.lm-off::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  width: 34px;
+  height: 2px;
+  transform: rotate(37deg);
+  background: #ff4058;
+  box-shadow: 0 0 1px #000;
+}
+.lm-target.lm-off::after {
+  transform: rotate(-37deg);
+}
+.lm-panel {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 12px;
+  overflow: auto;
+  height: 100%;
+  min-width: 0;
+}
+.lm-panel strong {
+  font-size: 13px;
+}
+.lm-panel small {
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+.lm-panel .lm-preview {
+  position: static;
+  align-self: center;
+  max-width: 100%;
+  border: 1px solid var(--border);
+}
+.lm-panel label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: space-between;
+}
+.lm-panel input[type='range'] {
+  flex: 1;
+  min-width: 32px;
+  width: 50px;
+  accent-color: var(--accent);
+}
+.lm-panel input[type='number'] {
+  width: 57px;
+}
+.lm-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+.lm-panel :is(button, select, input[type='number']) {
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: #171c23;
+  color: inherit;
+  min-height: 27px;
+  padding: 4px 6px;
+  font-size: 11px;
+  white-space: normal;
+}
+.lm-panel button:hover,
+.lm-panel button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.lm-dialog {
+  width: min(422px, 94vw);
+}
+.lm-dialog p {
+  padding: 8px 18px;
+  line-height: 1.65;
+  font-size: 13px;
+}
+.lm-dialog footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 12px;
+}
+.dropdown.lm-popup {
+  position: fixed;
+  z-index: 3020;
+  top: 0;
+  left: 0;
+  width: 245px;
+  height: auto;
+  max-height: calc(100vh - 12px);
+  overflow: auto;
+}
+.dropdown.lm-popup button {
+  display: flex;
+  min-height: 27px;
+  width: 100%;
+  padding: 6px 12px;
+}
+.lm-busy,
+.lm-blocked {
+  position: fixed;
+  bottom: 46px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2000;
+  font-size: 12px;
+  background: #151b23f7;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: white;
+  padding: 9px 12px;
+}
+.lm-blocked {
+  position: absolute;
+  bottom: 14px;
+  pointer-events: none;
+  z-index: 9;
+  max-width: 95%;
+}
+.stage canvas.lm-screen {
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+  image-rendering: pixelated;
+}
+.lm-drag {
+  position: absolute;
+  inset: 0;
+  cursor: move;
+  touch-action: none;
+  z-index: 4;
+}
+.status .lm-status {
+  color: var(--accent);
+  flex: none;
+}
+.lm-add {
+  width: 16px;
+  height: 16px;
+}

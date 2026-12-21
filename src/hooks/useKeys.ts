@@ -1,3 +1,6 @@
+import { maskActive, swap, blackWhite } from '../stores/brush'
+import { fillMask, moveMask } from '../services/masks'
+import { useMasks, maskUI } from '../services/maskSession'
 import { requestEdit } from '../engines/image/controller'
 
 import { cropKey, image } from '../engines/image/controller'
@@ -30,6 +33,34 @@ export function useKeys(
         return
       if (layoutGesture || e.defaultPrevented) return
       if (image().dragging) return
+      const w = useWorkspace.getState(),
+        a = current(w)
+      if (e.key === 'Escape' && useMasks.getState().cancel) {
+        useMasks.getState().cancel?.()
+        e.preventDefault()
+        return
+      }
+      if (a && maskActive(a) && !image().crop && !move().active) {
+        if (['Delete', 'Backspace'].includes(e.key) && !e.ctrlKey && !e.metaKey) {
+          e.preventDefault()
+          if (!e.repeat) void fillMask(a, 0).catch(() => maskUI({ failure: 'lmFail' }))
+          return
+        }
+        if (
+          w.tool === 'move' &&
+          !a.doc.layers.find((l) => l.id === a.doc.activeLayerId)?.pasteMask?.linked &&
+          /^Arrow/.test(e.key)
+        ) {
+          const step = e.shiftKey ? 10 : 1
+          e.preventDefault()
+          moveMask(
+            a,
+            e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0,
+            e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0,
+          )
+          return
+        }
+      }
       if (cropKey(e) || (!image().crop && moveKey(e))) {
         e.preventDefault()
         return
@@ -82,6 +113,22 @@ export function useKeys(
         } else if (!item.disabled && !e.repeat) item.run?.()
       }
       if (item) return
+      if (
+        a &&
+        maskActive(a) &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        !e.shiftKey &&
+        ['KeyX', 'KeyD'].includes(e.code)
+      ) {
+        e.preventDefault()
+        if (!e.repeat) {
+          if (e.code === 'KeyX') swap()
+          else blackWhite()
+        }
+        return
+      }
       if (e.code === 'Space' && !e.ctrlKey && !e.metaKey) {
         e.preventDefault()
         if (!e.repeat) hand(true)

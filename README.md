@@ -2,11 +2,17 @@
 
 **DIGITAL IMAGE STUDIO** · Imagine. Create. Transform.
 
-Desktop browser raster editor · 4.0.0-alpha · Alpha channel. The app processes images locally.
+Desktop browser raster editor · 4.1.0-alpha · Alpha channel. The app processes images locally.
 
 [English guide](docs/USER_GUIDE_EN.md) · [한국어 사용법](docs/USER_GUIDE_KO.md) · [Alpha release notes](docs/ALPHA_RELEASE_NOTES.md) · [Known limitations](docs/KNOWN_ISSUES.md) · [Phase 011 validation](docs/PHASE_011_REPORT.md) · [Phase 012 validation](docs/PHASE_012_REPORT.md)
 
 Keep a .bcanvas master and verify downloads. This web candidate targets desktop editing and layered RGB/8 projects. Advanced PSD, TIFF, color management, animation and GPU support have limitations. See the [feature matrix](docs/FEATURE_MATRIX.md) before relying on an exchange format.
+
+## PHASE 041
+
+[레이어 마스크 검증](docs/PHASE_041_REPORT.md) · [지원 범위](docs/FEATURE_MATRIX.md) · [다음 단계 준비](docs/PHASE_042_PREPARATION.md)
+
+Select one image and click Add Layer Mask in Layers. Paint black to hide, X to swap to white and restore. Alt-click the mask to isolate it or Shift-click to compare. Save a .bcanvas master before applying a mask.
 
 ## PHASE 040
 

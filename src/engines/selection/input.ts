@@ -1,3 +1,4 @@
+import { maskActive } from '../../stores/brush'
 import { lp } from '../../stores/lasso'
 import { physicalToDocument } from '../precision/math'
 import type { Point } from '../../core/types/geometry'
@@ -294,7 +295,7 @@ export function interact(canvas: HTMLCanvasElement) {
       if ((x || y) && state().tool === 'marquee') {
         if (o.transform) ui({ transform: mul(translate(x, y), o.transform) })
         else run(() => nudge(t, x, y))
-      } else if ((e.key === 'Delete' || e.key === 'Backspace') && !o.transform)
+      } else if ((e.key === 'Delete' || e.key === 'Backspace') && !o.transform && !maskActive(t))
         run(() => paintSelection(t, 'selDelete'))
       else return
     } else return

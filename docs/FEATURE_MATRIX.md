@@ -1,4 +1,25 @@
-# BARA CANVAS 기능 검증표 · 4.0.0-alpha
+# BARA CANVAS 기능 검증표 · 4.1.0-alpha
+
+## 041 · 비파괴 레이어 마스크
+
+4.1.0-alpha의 변경분이다. 아래 040 항목은 당시의 평가 기록이며 이번 표의 행을 중복 합산하지 않는다. [검증 보고서](PHASE_041_REPORT.md)와 [제한사항](KNOWN_ISSUES.md)을 함께 참조한다.
+
+| ID      | 기능                                                       | 상태            | 검증 근거                                  |
+| ------- | ---------------------------------------------------------- | --------------- | ------------------------------------------ |
+| F041-01 | 모두 표시·숨김, 선택 영역 표시·숨김과 빈 선택              | COMPLETE        | masks.test, mask-scenes, mask-ui           |
+| F041-02 | 원본 투명도 읽기, 숨긴 백업을 갖는 투명도 이전             | COMPLETE        | mask-scenes의 0·128·255 알파 및 실행 취소  |
+| F041-03 | 흑백·회색, 별도 색상, 부분 선택, 브러시, 불투명도·플로우   | COMPLETE        | masks.test, mask-ui, master-selection      |
+| F041-04 | 썸네일과 편집 대상, 마스크 속성, 우클릭 및 단축키          | COMPLETE        | mask-ui, integration-display               |
+| F041-05 | 마스크 단독 보기와 오버레이, 출력 분리                     | COMPLETE        | mask-visual, mask-scenes                   |
+| F041-06 | 전체·선택 반전, 단색 채우기와 초기화, 선택으로 읽기와 결합 | COMPLETE        | masks.test, mask-scenes, mask-load         |
+| F041-07 | 활성화, 연결 변경, 독립 이동, 취소                         | COMPLETE        | mask-ui, masks.test                        |
+| F041-08 | 래스터 적용과 삭제, 이력 및 저장·복원                      | COMPLETE        | mask-scenes, mask-ui, selection-engine     |
+| F041-09 | 선택 및 마스크, 헤어 매팅과 최종 알파 처리                 | COMPLETE        | refine-output, refine-ui, matting-ui       |
+| F041-10 | 그룹, 스마트, 보정 레이어와 다른 도구                      | PARTIAL         | 적용 및 삭제 제한. RGB 전용 도구는 차단    |
+| F041-11 | 1080p·4K·8K 타일과 워커 취소                               | COMPLETE        | mask-load. 전체 밀도 및 장시간 부하는 별도 |
+| F041-12 | 래스터 농도·페더 매개변수                                  | FOUNDATION ONLY | 도형용 필드 유지, 래스터 슬라이더 미노출   |
+| F041-13 | 10000×10000 문서 편집                                      | BLOCKED         | MAX_SIDE 8192, 범위 밖 입력 거부           |
+| F041-14 | 실제 태블릿과 macOS 키보드                                 | NOT RUN         | 시험 환경에 실기기 없음                    |
 
 ## 040 · 평가 원장
 

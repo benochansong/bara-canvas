@@ -8,6 +8,7 @@ import { check } from '../engines/file/project/limits'
 import { crop } from '../engines/image/geometry'
 import { at, build, walk, type Mask } from '../engines/selection/mask'
 import { matrix, project, rect, sub } from '../engines/transform/matrix'
+import { maskActive } from '../stores/brush'
 import type { Tab } from '../stores/workspace'
 import { active, record, valid } from './selection'
 import { resources } from './resources'
@@ -22,11 +23,12 @@ export function readMask(g: CanvasRenderingContext2D, channel = 3) {
   check(!g.isContextLost?.(), 'canvasError')
   return m
 }
-export function transparency(t: Tab, id = t.doc.activeLayerId, appearance = false) {
+export function transparency(t: Tab, id = t.doc.activeLayerId, appearance = false, raw = false) {
   const layers = appearance
     ? t.doc.layers
     : t.doc.layers.map((l) => ({
         ...l,
+        pasteMask: raw ? undefined : l.pasteMask,
         style: undefined,
         effects: undefined,
         opacity: l.id === id ? 1 : l.opacity,
@@ -143,6 +145,7 @@ async function edit(l: Layer, m: Mask, paint: Paint, color: string, amount: numb
   }
 }
 export async function paintSelection(t: Tab, paint: Paint, color = '#e4b548', amount = 100) {
+  check(!maskActive(t), 'selProtect')
   const m = active(t)
   if (!m?.count) return
   const tree = new LayerTree(t.doc.layers),
@@ -168,7 +171,7 @@ export async function paintSelection(t: Tab, paint: Paint, color = '#e4b548', am
     : l
   const id = await edit(b, m, paint, color, amount)
   try {
-    check(valid(t))
+    check(valid(t) && !maskActive(t), 'selProtect')
     const layer: Layer = {
       ...b,
       type: 'image',

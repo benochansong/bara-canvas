@@ -528,6 +528,7 @@ function connect(cursor: HTMLDivElement) {
       cancel()
   }
   function keys(e: KeyboardEvent) {
+    if (e.defaultPrevented) return
     if (
       e.isComposing ||
       document.querySelector('dialog[open]') ||

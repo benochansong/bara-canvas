@@ -1,6 +1,5 @@
+import { maskActive } from '../../stores/brush'
 import { openLibrary } from '../../stores/library'
-import { maskCommand } from '../../services/layerMask'
-import { LayerTree } from '../../core/layer/tree'
 import { enter, unavailable } from '../refine/Entry'
 import { useRef, useEffect } from 'react'
 import { createPortal } from 'react-dom'
@@ -142,12 +141,7 @@ export function selectionMenus(tab: Tab | undefined, busy: boolean) {
   const off = busy || !tab || !!tab.pending,
     m = tab && active(tab),
     no = off || !m?.count,
-    current = tab?.doc.layers.find((l) => l.id === tab.doc.activeLayerId),
-    maskLocked = !!(
-      tab &&
-      current?.pasteMask &&
-      !new LayerTree(tab.doc.layers).allowed(current, 'alpha')
-    )
+    protect = no || (!!tab && maskActive(tab))
   function item(
     key: MenuItem['key'],
     f: (t: Tab) => unknown,
@@ -247,10 +241,10 @@ export function selectionMenus(tab: Tab | undefined, busy: boolean) {
     item('selView', () => show('selMore')),
   ]
   const edit = [
-    item('selFill', () => show('selFill'), no),
-    item('selEdit', () => show('selEdit'), no),
-    item('selDelete', (t) => paintSelection(t, 'selDelete'), no),
-    item('selOutside', (t) => paintSelection(t, 'selOutside'), no),
+    item('selFill', () => show('selFill'), protect),
+    item('selEdit', () => show('selEdit'), protect),
+    item('selDelete', (t) => paintSelection(t, 'selDelete'), protect),
+    item('selOutside', (t) => paintSelection(t, 'selOutside'), protect),
   ]
   return {
     select,
@@ -262,13 +256,6 @@ export function selectionMenus(tab: Tab | undefined, busy: boolean) {
         (t) => enter(t, true),
         off || !tab?.doc.layers.find((l) => l.id === tab.doc.activeLayerId)?.pasteMask,
       ),
-      ...(['smLoadMask', 'smToggle', 'smInvertMask', 'smRemoveMask'] as const).map((action) => {
-        const locked = maskLocked && action !== 'smLoadMask'
-        return {
-          ...item(action, (t) => maskCommand(t, action), off || !current?.pasteMask || locked),
-          hint: locked ? ('smLocked' as const) : undefined,
-        }
-      }),
     ],
     matting: [
       modify('moDefringe', 'moMatting'),

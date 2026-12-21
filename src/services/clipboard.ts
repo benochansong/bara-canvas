@@ -1,3 +1,4 @@
+import { maskActive } from '../stores/brush'
 import { painted } from '../engines/render/effects'
 import { LayerTree } from '../core/layer/tree'
 import { type RasterDocument } from '../core/document/model'
@@ -179,6 +180,7 @@ export async function copy(tab: Tab, mode: CopyMode, system = true) {
   const cut = mode === 'clipCut' || mode === 'layerCut',
     via = mode === 'layerCut' || mode === 'layerCopy',
     merged = mode === 'clipMerged'
+  check(!cut || !maskActive(tab), 'selProtect')
   const ids: string[] = [],
     free = resources.pin(tab.doc)
   try {
@@ -210,6 +212,7 @@ export async function copy(tab: Tab, mode: CopyMode, system = true) {
       }
     }
     if (via) {
+      check(!cut || !maskActive(tab), 'selProtect')
       check(tab.selectionMask, 'pasteNoSelection')
       const out = assemble({ ...tab, doc }, part)
       commit(tab, mode === 'layerCut' ? mode : 'duplicateLayer', out)
@@ -231,6 +234,7 @@ export async function copy(tab: Tab, mode: CopyMode, system = true) {
         g.canvas.width = 0
       }
     }
+    if (cut) check(!maskActive(tab), 'selProtect')
     if (cut) commit(tab, 'clipCut', { doc, selected })
     return entry
   } finally {

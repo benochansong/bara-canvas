@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.9.0-alpha · PHASE 039
+
+- Added five local blur modes, signed detail sharpening, noise and halo controls, six smudge modes, distance-based foreground paint and 14 presets.
+- Added editable filter masks, direct mask filtering, duplicate output, a separate static retouch output and Worker detail previews. Projects with editable filters declare `localFilterV1`.
+
 ## 3.8.0-alpha · PHASE 038
 
 - Added Dodge, Burn and Sponge with smooth tonal weighting, pressure control, linear-light exposure, adaptive saturation and protected color samples.

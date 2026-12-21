@@ -63,6 +63,7 @@ type Tool =
   | 'stamp'
   | 'healing'
   | 'spotHealing'
+  | import('../engines/local/model').Tool
   | import('../engines/retouch/model').RetouchTool
   | 'patchTool'
   | 'brush'

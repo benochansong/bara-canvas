@@ -1,3 +1,4 @@
+import { FilterField } from '../local/filter'
 import { applyRetouch } from '../retouch/render'
 import { applyMask, inDocument } from '../clipboard/mask'
 import { renderStyle } from '../styles/renderer'
@@ -85,6 +86,7 @@ export function composite(
       l.type === 'group' ? undefined : layerRegions(doc, l).visual,
     )
   }
+  const fields = new Map<Layer, FilterField>()
   function drawList(out: CanvasRenderingContext2D, list: Layer[]) {
     for (let i = 0; i < list.length; i++) {
       const base = list[i]!
@@ -92,7 +94,38 @@ export function composite(
       const items: Layer[] = []
       while (list[i + 1]?.clip?.base === base.id) items.push(list[++i]!)
       if (!items.length && !base.clipView) {
-        draw(out, base)
+        if (base.localFilter) {
+          if (base.visible) {
+            let field = fields.get(base)
+            if (!field) {
+              // Reconstruct a document-space patch of the lower stack including its halo.
+              const prefix = list.slice(0, i)
+              field = new FilterField(
+                {
+                  size: doc,
+                  copy: (b) => {
+                    const g = surface(b.width, b.height)
+                    g.translate(-b.x, -b.y)
+                    sampling++
+                    try {
+                      drawList(g, prefix)
+                      return { ...b, data: g.getImageData(0, 0, b.width, b.height).data }
+                    } finally {
+                      sampling--
+                      g.canvas.width = 0
+                    }
+                  },
+                },
+                base.localFilter.settings,
+                false,
+                24,
+                doc.id + '/' + base.id,
+              )
+              fields.set(base, field)
+            }
+            applyRetouch(out, base, field)
+          }
+        } else draw(out, base)
         continue
       }
       if (base.composition === 'passThrough' || items.some((l) => l.composition === 'passThrough'))

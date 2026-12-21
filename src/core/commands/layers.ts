@@ -19,6 +19,19 @@ export interface Reversible<T> {
   dispose(): void
 }
 export type Action =
+  | 'fbBlurStroke'
+  | 'fbGaussianStroke'
+  | 'fbSurfaceStroke'
+  | 'fbSharpStroke'
+  | 'fbPassStroke'
+  | 'fbSmearStroke'
+  | 'fbPaintStroke'
+  | 'fbMaskBlur'
+  | 'fbMaskSharp'
+  | 'fbMaskSmudge'
+  | 'fbCreate'
+  | 'fbChange'
+  | 'fbReset'
   | 'rtDodgeStroke'
   | 'rtBurnStroke'
   | 'rtDesaturate'
@@ -379,6 +392,19 @@ export const registry = {
   smRemoveMask: 'smRemoveMask',
   smNew: 'smNew',
   smNewMask: 'smNewMask',
+  fbBlurStroke: 'fbBlurStroke',
+  fbGaussianStroke: 'fbGaussianStroke',
+  fbSurfaceStroke: 'fbSurfaceStroke',
+  fbSharpStroke: 'fbSharpStroke',
+  fbPassStroke: 'fbPassStroke',
+  fbSmearStroke: 'fbSmearStroke',
+  fbPaintStroke: 'fbPaintStroke',
+  fbMaskBlur: 'fbMaskBlur',
+  fbMaskSharp: 'fbMaskSharp',
+  fbMaskSmudge: 'fbMaskSmudge',
+  fbCreate: 'fbCreate',
+  fbChange: 'fbChange',
+  fbReset: 'fbReset',
   rtDodgeStroke: 'rtDodgeStroke',
   rtBurnStroke: 'rtBurnStroke',
   rtDesaturate: 'rtDesaturate',

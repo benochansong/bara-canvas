@@ -1,3 +1,8 @@
+import { backdrops } from '../engines/local/cache'
+import { filtering } from '../engines/local/model'
+import { remember } from '../engines/local/coverage'
+import { currentFB, setFB } from '../stores/local'
+import type { LocalPlan } from './local'
 import type { RetouchPlan } from './retouch'
 import { clone as cloning, change as changeClone } from '../stores/clone'
 import type { ClonePlan } from './clone'
@@ -29,12 +34,19 @@ import { useWorkspace, type Tab } from '../stores/workspace'
 import { ink, maskActive } from '../stores/brush'
 import { cache } from '../engines/brush/tip'
 export const onMask = (t: Tab, k: Tool = activeTool()) =>
-  useWorkspace.getState().tool === 'stamp'
-    ? cloning().transfer !== 'clImage'
-    : eraseTool(k)
-      ? profile(k).target !== 'drPixels'
-      : maskActive(t)
+  filtering(useWorkspace.getState().tool)
+    ? currentFB().output === 'fbMask' ||
+      (currentFB().output === 'fbLocal' && !!layer(t).localFilter)
+    : useWorkspace.getState().tool === 'stamp'
+      ? cloning().transfer !== 'clImage'
+      : eraseTool(k)
+        ? profile(k).target !== 'drPixels'
+        : maskActive(t)
 export function target(t: Tab, mask: boolean) {
+  if (filtering(useWorkspace.getState().tool)) {
+    setFB({ output: mask ? 'fbMask' : 'fbDirect' })
+    return
+  }
   if (useWorkspace.getState().tool === 'stamp') {
     if (mask)
       changeClone({
@@ -52,7 +64,10 @@ export function reason(t: Tab, mask = onMask(t)) {
   const l = layer(t),
     tree = new LayerTree(t.doc.layers)
   if (!tree.visible(l) || (t.solo && t.solo !== l.id)) return 'brHidden'
-  if (!mask && (l.retouch || l.smart || l.type === 'group' || l.type === 'background'))
+  if (
+    !mask &&
+    (l.localFilter || l.retouch || l.smart || l.type === 'group' || l.type === 'background')
+  )
     return 'brRaster'
   if (!tree.allowed(l, 'pixels')) return 'brLocked'
   if (!mask && eraseTool(activeTool()) && !tree.allowed(l, 'alpha')) return 'drLocked'
@@ -82,7 +97,7 @@ export function begin(
   p?: Point,
   region?: Mask,
   clone?: ClonePlan,
-  rt?: RetouchPlan,
+  rt?: RetouchPlan | LocalPlan,
 ) {
   const dest = clone?.target ?? rt?.target ?? t
   const tool = clone || rt ? 'brush' : activeTool(),
@@ -124,16 +139,21 @@ export function begin(
   const fork = m ? undefined : resources.fork(l.resourceId, l)
   let pixels = m?.pixels
   const settings = tool === 'magicEraser' ? { ...o, flow: 100 } : o
+  const dynamics = region ? undefined : strokeOptions(snapshot(t.view.zoom, straight, tool))
+  const opacity = dynamics?.d.controls.opacity
+  const local = rt && 'effect' in rt ? rt : undefined
   const engine = new Stroke(
     {
       width: m?.width ?? l.width,
       height: m?.height ?? l.height,
       doc: source,
       compose: rt?.compose,
-      pressureAmount: rt?.pressure,
+      effect: local?.effect,
+      minimumStrength: local?.minimum,
+      pressureAmount: rt?.pressure && !(local && opacity?.enabled && opacity.source === 'pressure'),
       style: rt ? rt.style : clone ? clone.style : region ? undefined : style(tool),
       clone: clone?.paint,
-      dynamics: region ? undefined : strokeOptions(snapshot(t.view.zoom, straight, tool)),
+      dynamics,
       caps: capabilities,
       tool,
       settings: o,
@@ -174,6 +194,7 @@ export function begin(
     if (usePaintPreview.getState().frame?.cancel === cancel)
       usePaintPreview.setState({ frame: undefined })
     clone?.snapshot.clear()
+    engine.target.effect?.clear()
     if (fork) resources.release(fork.id)
   }
   function flush(ms = Infinity, live = false) {
@@ -214,13 +235,27 @@ export function begin(
     return done
   }
   function commit() {
-    if (ended || !compatible() || !next || !engine.changed) {
+    if (
+      ended ||
+      !compatible() ||
+      !next ||
+      !engine.changed ||
+      (local &&
+        !Array.from(engine.tiles.values()).some(({ result, original }) =>
+          result.data.some((v, i) => v !== original[i]),
+        ))
+    ) {
       cancel()
       return false
     }
     const start = performance.now()
     usePaintPreview.setState({ frame: undefined })
     try {
+      if (local?.effect && !mask)
+        remember(
+          next.layers.find((v) => v.id === l.id)!,
+          engine,
+        )
       publish(
         t,
         rt
@@ -236,6 +271,7 @@ export function begin(
         dest.selected,
       )
       clone?.snapshot.clear()
+      engine.target.effect?.clear()
       clone?.complete()
       engine.path.metrics.commit = performance.now() - start
       ended = true
@@ -261,5 +297,6 @@ export function begin(
   }
 }
 useWorkspace.subscribe((w, old) => {
+  if (old.tabs.length > w.tabs.length) backdrops.clear()
   if (!w.tabs.length && old.tabs.length) cache.clear()
 })

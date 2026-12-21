@@ -282,7 +282,7 @@ export function RetouchOptions() {
     </div>
   )
 }
-function Compare({ enabled }: { enabled: boolean }) {
+export function Compare({ enabled, filter = false }: { enabled: boolean; filter?: boolean }) {
   const t = useText(),
     s = useRetouch(),
     hold = useRef(s.view)
@@ -292,7 +292,11 @@ function Compare({ enabled }: { enabled: boolean }) {
       <div className="cl-caption">{t.rtCompare}</div>
       <Choice
         label={t.rtView}
-        items={views}
+        items={
+          filter
+            ? views.filter((v) => v !== 'rtSkinView')
+            : views.filter((v) => v !== 'fbDetailMap' && v !== 'fbEdgeMap')
+        }
         value={s.view}
         set={(view) => updateRT({ view, hide: false })}
       />

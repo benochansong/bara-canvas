@@ -19,6 +19,8 @@ import { type Dab } from './path'
 import type { Settings, Ink } from './settings'
 import { cache } from './tip'
 export type PaintTarget = Size & {
+  effect?: import('../local/stroke').Effect
+  minimumStrength?: number
   compose?: ReturnType<typeof paint>
   pressureAmount?: boolean
   coverageOnly?: boolean
@@ -94,6 +96,7 @@ export class Stroke {
         this.queue = []
         this.index = 0
         this.current = undefined
+        target.effect?.reset()
         this.changed = false
         for (const [id, t] of this.tiles) {
           t.result.data.set(t.original)
@@ -129,7 +132,8 @@ export class Stroke {
         ? shader(t.style, dab, t.dynamics?.seed ?? 1, this.ink, this.first)
         : undefined
     const extra = fx?.custom ? dab.size * 0.708 + 1 : 0
-    const pigment = !t.compose && !t.clone && fx?.color && !t.mask && !eraseTool(t.tool ?? 'brush')
+    const pigment =
+      !t.effect && !t.compose && !t.clone && fx?.color && !t.mask && !eraseTool(t.tool ?? 'brush')
     const rgb: RGB = [0, 0, 0]
     const tip =
       this.cells || magic
@@ -166,7 +170,7 @@ export class Stroke {
       : Math.min(...horizon) <= 0 && Math.max(...horizon) >= 0
         ? extent(t)
         : intersection(extent(t), bounds(mapQuad(this.back, quad)))
-    if (!nonempty(local)) return
+    if (!nonempty(local) || t.effect?.start(dab) === false) return
     const gate = t.gate && tip ? yield* t.gate(dab, area, tip) : undefined
     if (t.gate && !gate) return
     const [a, b, c, d, e, f, g, h, i] = t.matrix,
@@ -176,8 +180,11 @@ export class Stroke {
         (o?.strength && !t.dynamics?.d.controls.opacity.enabled && eraseTool(t.tool ?? 'brush')
           ? (dab.pressure ?? 1)
           : 1)
+    const minimum = (t.minimumStrength ?? 0) / 100
     const cap =
-      (dab.opacity ?? 1) * (fx?.opacity ?? 1) * (t.pressureAmount ? (dab.pressure ?? 1) : 1)
+      (dab.opacity ?? 1) *
+      (fx?.opacity ?? 1) *
+      (t.pressureAmount ? minimum + (1 - minimum) * (dab.pressure ?? 1) : 1)
     const left = Math.floor(local.x),
       top = Math.floor(local.y),
       right = Math.ceil(local.x + local.width),
@@ -204,7 +211,7 @@ export class Stroke {
           for (let u = Math.max(left, x); u < endX; u++) {
             const j = (v - y) * result.width + u - x,
               prev = coverage[j]!
-            if (!cap || (!pigment && prev >= cap)) continue
+            if (!cap || (!t.effect?.serial && !pigment && prev >= cap)) continue
             const r = u + 0.5,
               w = g * r + bw,
               px = (a * r + bx) / w,
@@ -234,6 +241,21 @@ export class Stroke {
                 ? accumulate(prev, sample * flow)
                 : prev + Math.max(0, cap - prev) * sample * flow
             coverage[j] = value
+            if (t.effect) {
+              if (
+                t.effect.apply(
+                  result.data,
+                  original,
+                  j * stride,
+                  t.effect.serial ? cap * sample * flow : value,
+                  selection,
+                  px,
+                  py,
+                )
+              )
+                modified = true
+              continue
+            }
             if (t.coverageOnly) {
               modified = true
               continue
@@ -265,6 +287,7 @@ export class Stroke {
         }
         yield
       }
+    t.effect?.finish()
   }
   flush(ms = Infinity) {
     const a = performance.now()

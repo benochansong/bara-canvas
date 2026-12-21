@@ -1,3 +1,5 @@
+import { filtering as filterBrush } from '../../../engines/local/model'
+import { useFilter } from '../../../stores/local'
 import { useClone } from '../../../stores/clone'
 import { openLibrary } from '../../../stores/library'
 import { useDrawing } from '../../../stores/drawing'
@@ -200,9 +202,14 @@ useWorkspace.subscribe(({ tabs }, old) => {
     for (const key of memory.keys()) if (!tabs.some((t) => t.session === key)) memory.delete(key)
 })
 export function LayerList({ tab, menu, screen }: Props) {
+  useFilter((s) => s.profiles[s.last].output)
   const painting = useWorkspace(
     (s) =>
-      s.tool === 'brush' || s.tool === 'stamp' || s.tool === 'healing' || s.tool === 'spotHealing',
+      filterBrush(s.tool) ||
+      s.tool === 'brush' ||
+      s.tool === 'stamp' ||
+      s.tool === 'healing' ||
+      s.tool === 'spotHealing',
   )
   useDrawing()
   useBrush((s) => s.mask)

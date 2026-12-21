@@ -1,3 +1,10 @@
+import {
+  filtering,
+  direction as fbDirection,
+  type Tool as FilterTool,
+} from '../../engines/local/model'
+import { prepareFB } from '../../services/local'
+import { updateFB } from '../../stores/local'
 import { direction, type RetouchTool } from '../../engines/retouch/model'
 import { rt, updateRT, currentRT, configureRT } from '../../stores/retouch'
 import { prepareRT } from '../../services/retouch'
@@ -47,8 +54,9 @@ const active = () => {
 function connect(cursor: HTMLDivElement) {
   const initialTool = workspace().tool,
     healing = healingTool(initialTool),
+    filter = filtering(initialTool),
     retouch = isRetouch(initialTool)
-  let held: RetouchTool | undefined
+  let held: FilterTool | RetouchTool | undefined
   const stamping = initialTool === 'stamp' || initialTool === 'healing'
   const ghost = stamping ? preview(cursor.parentElement!) : undefined
   const canvas = cursor.parentElement!.querySelector('canvas')!
@@ -105,7 +113,7 @@ function connect(cursor: HTMLDivElement) {
   }
   function draw() {
     const t = getTab()
-    const pick = (retouch ? rt().pick : alt) && !origin && !drag
+    const pick = (retouch ? rt().pick : !filter && alt) && !origin && !drag
     canvas.style.cursor = pick ? (stamping ? 'crosshair' : 'copy') : ''
     cursor.hidden = !event || !t || workspace().temporaryHand
     protection.hidden = true
@@ -201,15 +209,17 @@ function connect(cursor: HTMLDivElement) {
         ? stamping
           ? messages().clPoint
           : messages().eyedropper
-        : retouch
-          ? rt().erase
-            ? messages().rtErase
-            : messages()[drag && held ? held : direction(initialTool, alt)]
-          : isMagic
-            ? '✦'
-            : tool === 'backgroundEraser' && s.protect
-              ? messages().drProtect
-              : ''
+        : filter
+          ? messages()[drag && held ? held : fbDirection(initialTool, alt)]
+          : retouch
+            ? rt().erase
+              ? messages().rtErase
+              : messages()[drag && held ? held : direction(initialTool, alt)]
+            : isMagic
+              ? '✦'
+              : tool === 'backgroundEraser' && s.protect
+                ? messages().drProtect
+                : ''
   }
   function release(id: number) {
     if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id)
@@ -248,7 +258,7 @@ function connect(cursor: HTMLDivElement) {
       }
       if (finishing) {
         drag = undefined
-        if (stroke.commit()) anchor = { target: retouch ? active() : target, p: last }
+        if (stroke.commit()) anchor = { target: retouch || filter ? active() : target, p: last }
         if (options().tip) change({ tip: undefined })
         draw()
       }
@@ -309,7 +319,8 @@ function connect(cursor: HTMLDivElement) {
     } else if (e.button !== 0 && !eraser(e)) return
     else {
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
-      if (!retouch && !alt && !healing && !stamping && eraser(e)) change({ tip: 'eraser' })
+      if (!filter && !retouch && !alt && !healing && !stamping && eraser(e))
+        change({ tip: 'eraser' })
       const p = coords(e),
         target = active()
       try {
@@ -337,8 +348,8 @@ function connect(cursor: HTMLDivElement) {
           draw()
           return
         }
-        if (retouch && rt().view === 'rtPair') return
-        if (alt && !retouch) {
+        if ((retouch || filter) && rt().view === 'rtPair') return
+        if (alt && !retouch && !filter) {
           if (stamping) {
             define(t, p)
             anchor = undefined
@@ -372,7 +383,11 @@ function connect(cursor: HTMLDivElement) {
         }
         const from = e.shiftKey && anchor?.target === target ? anchor.p : undefined
         if (from) Object.assign(p, snapped(from, p, profile()))
-        const local = retouch ? prepareRT(t, alt) : undefined
+        const local = retouch ? prepareRT(t, alt) : filter ? prepareFB(t, alt) : undefined
+        if (filter) {
+          if (!local) return
+          held = fbDirection(initialTool, alt)
+        }
         if (retouch) {
           if (!local) return
           held = direction(initialTool, alt)
@@ -516,7 +531,8 @@ function connect(cursor: HTMLDivElement) {
     )
       return
     const mod = e.ctrlKey || e.metaKey
-    if (retouch && !drag && e.key === 'Escape') {
+    if ((retouch || filter) && !drag && e.key === 'Escape') {
+      if (filter) updateFB({ erase: false })
       updateRT({ pick: false, view: 'rtAfter', hide: false, erase: false })
       draw()
       return
@@ -686,7 +702,7 @@ export function BrushOverlay() {
       </div>
       <div className="br-warning" role="status" />
       <div className="dr-protect" hidden />
-      {isRetouch(tool) && <RetouchOverlay />}
+      {(filtering(tool) || isRetouch(tool)) && <RetouchOverlay />}
       {healingTool(tool) && <HealingOverlay />}
       {stamping && (
         <>

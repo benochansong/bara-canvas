@@ -1,3 +1,5 @@
+import { filtering } from '../../engines/local/model'
+import { useFilter } from '../../stores/local'
 import { FillEntry } from '../patch/Panel'
 import { useClone } from '../../stores/clone'
 import { toggle } from '../../services/layerMask'
@@ -50,9 +52,14 @@ export function Entry({ tab, text = false }: { tab: Tab; text?: boolean }) {
   )
 }
 export function MaskThumb({ tab, l }: { tab: Tab; l: Layer }) {
+  useFilter((s) => s.profiles[s.last].output)
   const painting = useWorkspace(
     (s) =>
-      s.tool === 'brush' || s.tool === 'stamp' || s.tool === 'healing' || s.tool === 'spotHealing',
+      filtering(s.tool) ||
+      s.tool === 'brush' ||
+      s.tool === 'stamp' ||
+      s.tool === 'healing' ||
+      s.tool === 'spotHealing',
   )
   useClone((s) => s.transfer)
   useDrawing()

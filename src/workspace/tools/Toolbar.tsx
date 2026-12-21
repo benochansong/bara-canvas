@@ -6,6 +6,8 @@ import { MarqueeButton } from '../selection/Menus'
 import { requestEdit, selectEditorTool } from '../../engines/image/controller'
 import {
   Ruler,
+  Triangle,
+  Fingerprint,
   Fullscreen,
   Move,
   SquareDashed,
@@ -41,6 +43,9 @@ export const tools = {
   quick: Paintbrush,
   brush: Paintbrush,
   stamp: Stamp,
+  fbBlur: Droplet,
+  fbSharpen: Triangle,
+  fbSmudge: Fingerprint,
   rtDodge: SunMedium,
   rtBurn: Moon,
   rtSponge: Droplets,
@@ -97,6 +102,7 @@ export function Toolbar() {
       {order.map((group, i) => (
         <div key={i}>
           {group.map(([key, Icon]) => {
+            if (key === 'blur') return <HealingButton filter key={key} binding={bindings.fbBlur} />
             if (key === 'dodge')
               return <HealingButton retouch key={key} binding={bindings.rtDodge} />
             if (key === 'healing') return <HealingButton key={key} binding={bindings.healing} />

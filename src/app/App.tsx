@@ -1,3 +1,4 @@
+import { filtering } from '../engines/local/model'
 import { isRetouch } from '../engines/retouch/model'
 import { Library as BrushLibrary } from '../workspace/library/Library'
 import { openLibrary } from '../stores/library'
@@ -589,6 +590,7 @@ export function App() {
                     state.tool === 'stamp' ||
                     state.tool === 'healing' ||
                     state.tool === 'spotHealing' ||
+                    filtering(state.tool) ||
                     isRetouch(state.tool)) &&
                     !refining &&
                     !modifying &&

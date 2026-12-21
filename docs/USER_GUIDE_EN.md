@@ -1,4 +1,13 @@
-# BARA CANVAS 3.8.0-alpha · Getting started
+# BARA CANVAS 3.9.0-alpha · Getting started
+
+## Local filter brushes
+
+Press K and cycle Blur, Sharpen and Smudge with Shift+K. Open Window → Filter Brush Settings for 14 presets, brush tips, pressure, output and comparison controls. Use brackets for size, Shift with brackets for hardness and Shift-click for a straight segment. Hold Alt for one opposite blur or sharpen stroke. Esc cancels a stroke or closes comparison.
+
+- Invert a subject selection and brush Gaussian Blur over the background. Auto sigma is about one third of the radius. Surface and Edge Preserving reduce mixing across strong boundaries. Start with a low threshold.
+- For eyes and architecture try Unsharp Mask at 1.5 px and 30% strength. Inspect at 100% with Noise Protection and Halo Reduction. Detail and edge maps are previews.
+- Drag Smudge from one color toward the other. Low pickup carries the first color farther. Enable Finger Painting or hold Alt to load the foreground color. Adjust wetness, mixing and fade. To spread onto transparency choose Affect Transparency and unlock alpha.
+- Local Filter Mask affects the composite below a blur or sharpen layer. Select it and use Load Filter Settings, edit the values, then Apply Filter Settings before painting again. Different settings create a new mask when you paint. Layer Mask edits an existing mask. Smudge can hide the original and paint a duplicate. Switch to Current Layer to keep working on that copy. Save editable layers in .bcanvas and export PNG for sharing. See [validation](PHASE_039_REPORT.md).
 
 Use a current desktop browser at 1280 × 720 or larger. Keep the original files. Alpha works locally and stores recovery copies in this browser profile.
 

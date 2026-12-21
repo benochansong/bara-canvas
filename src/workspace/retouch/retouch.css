@@ -1,3 +1,16 @@
+.fb-bar .cl-scroll > label:has(select) {
+  max-width: 185px;
+}
+.fb-bar .cl-scroll > label {
+  margin-inline: 2px;
+}
+.fb-panel details[open] {
+  display: grid;
+  gap: 7px;
+}
+.fb-panel small {
+  line-height: 1.5;
+}
 .rt-panel .cl-row button {
   flex: 1 1 auto;
   overflow-wrap: anywhere;

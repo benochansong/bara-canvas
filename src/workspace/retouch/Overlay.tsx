@@ -1,3 +1,8 @@
+import { analyze, validTicket, type Ticket } from '../../engines/local/analysis'
+import { lastCoverage } from '../../engines/local/coverage'
+import { filtering } from '../../engines/local/model'
+import { currentFB, useFilter } from '../../stores/local'
+let sequence = 0
 import { useEffect, useRef } from 'react'
 import { current, useWorkspace } from '../../stores/workspace'
 import { rt, useRetouch, updateRT } from '../../stores/retouch'
@@ -30,12 +35,19 @@ function render(
   if (!ctx) return
   const active = doc.layers.find((l) => l.id === doc.activeLayerId)
   const after =
-    s.hide && active?.retouch
+    s.hide && (active?.retouch || active?.localFilter)
       ? { ...doc, layers: doc.layers.map((l) => (l === active ? { ...l, visible: false } : l)) }
       : doc
   const ref = (s.reference === 'rtStroke' ? s.stroke : undefined) ?? s.session ?? doc
   const m = active?.pasteMask
-  const mask = m && active ? coverage(inDocument(active, m)) : undefined
+  const direct =
+    active &&
+    filtering(useWorkspace.getState().tool) &&
+    currentFB().output !== 'fbMask' &&
+    !active.localFilter
+      ? lastCoverage(active)
+      : undefined
+  const mask = direct ?? (m && active ? coverage(inDocument(active, m)) : undefined)
   const sel = s.inside ? doc.marquee?.active : undefined
   const skin = protection(s.profiles[s.last].settings)
   const v = s.view,
@@ -76,6 +88,49 @@ function render(
     img = g.createImageData(box.width, box.height),
     data = img.data
   ctx.imageSmoothingEnabled = false
+  if (v === 'fbDetailMap' || v === 'fbEdgeMap') {
+    const ticket: Ticket = {
+      id: ++sequence,
+      document: doc.id,
+      layer: doc.activeLayerId,
+      revision: active?.contentRevision ?? 0,
+      view: v,
+      width: box.width,
+      height: box.height,
+      radius: (currentFB().settings.radius * z) / step,
+    }
+    let worker: Worker | undefined,
+      cancelled = false
+    const finish = (pixels: Uint8ClampedArray) => {
+      if (cancelled) return
+      data.set(pixels)
+      g.putImageData(img, 0, 0)
+      ctx.drawImage(tile, left, top, box.width * step, box.height * step)
+      tile.width = 0
+      worker?.terminate()
+    }
+    const fallback = () => finish(analyze(ticket, now))
+    try {
+      worker = new Worker(new URL('../../engines/local/analysis.worker.ts', import.meta.url), {
+        type: 'module',
+      })
+      worker.onmessage = (e) => {
+        if (validTicket(ticket, e.data.ticket)) finish(e.data.pixels)
+      }
+      worker.onerror = (e) => {
+        e.preventDefault()
+        fallback()
+      }
+      worker.postMessage({ ticket, pixels: now })
+    } catch {
+      fallback()
+    }
+    return () => {
+      cancelled = true
+      worker?.terminate()
+      tile.width = 0
+    }
+  }
   for (let side = 0; side < (pair ? 2 : 1); side++) {
     for (let i = 0; i < now.length; i += 4) {
       const j = i >>> 2,
@@ -138,14 +193,19 @@ export function RetouchOverlay() {
     view = useWorkspace((w) => current(w)?.view),
     area = useWorkspace((w) => w.area)
   const ref = useRef<HTMLCanvasElement>(null)
+  const radius = useFilter((v) => v.profiles[v.last].settings.radius)
   const on = s.view !== 'rtAfter' || s.hide
   useEffect(() => {
     if (!on || !doc || !view) return
+    let cancel: (() => void) | undefined
     const frame = requestAnimationFrame(() => {
-      if (ref.current) render(ref.current, doc, area, view, s)
+      if (ref.current) cancel = render(ref.current, doc, area, view, s)
     })
-    return () => cancelAnimationFrame(frame)
-  }, [doc, area, s, view, on])
+    return () => {
+      cancelAnimationFrame(frame)
+      cancel?.()
+    }
+  }, [doc, area, s, view, on, radius])
   if (!on) return null
   const horiz = s.view === 'rtHorizontal'
   return (

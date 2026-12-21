@@ -1,3 +1,5 @@
+import { filtering } from '../engines/local/model'
+import { fb, updateFB, currentFB, setFB } from './local'
 import { create } from 'zustand'
 import { z } from 'zod'
 import {
@@ -26,6 +28,8 @@ export const views = [
   'rtShowMask',
   'rtWarning',
   'rtSkinView',
+  'fbDetailMap',
+  'fbEdgeMap',
 ] as const
 export const scopes = ['rtImage', 'rtLayer', 'rtSelection', 'rtLocalArea'] as const
 export const channels = ['crRGB', 'crRed', 'crGreenChannel', 'crBlueChannel', 'crLum'] as const
@@ -150,14 +154,24 @@ useBrush.subscribe((s, old) => {
   if (!updating && s.settings !== old.settings && useWorkspace.getState().tool === rt().last) {
     const { size, hardness, spacing, smoothing, flow, opacity } = s.settings
     setProfile({ brush: { size, hardness, spacing, smoothing, flow, opacity } })
+  } else if (
+    !updating &&
+    s.settings !== old.settings &&
+    useWorkspace.getState().tool === fb().last
+  ) {
+    const { size, hardness, spacing, smoothing, flow, opacity } = s.settings
+    setFB({ tip: { size, hardness, spacing, smoothing, flow, opacity } })
   }
 })
 let normal: ReturnType<typeof state>['settings'] | undefined
 useWorkspace.subscribe((w, prev) => {
   const k = w.tool,
-    active = isRetouch(k),
-    was = isRetouch(prev.tool)
-  if ((active || was) && (active !== was || w.activeId !== prev.activeId)) {
+    active = isRetouch(k) || filtering(k),
+    was = isRetouch(prev.tool) || filtering(prev.tool)
+  if (
+    (active || was) &&
+    (active !== was || filtering(k) !== filtering(prev.tool) || w.activeId !== prev.activeId)
+  ) {
     const doc = active ? w.tabs.find((t) => t.doc.id === w.activeId)?.doc : undefined
     sessionRelease?.()
     strokeRelease?.()
@@ -178,9 +192,18 @@ useWorkspace.subscribe((w, prev) => {
   try {
     if (active) {
       if (!was) normal = state().settings
+      if (filtering(k)) {
+        const output = currentFB().output
+        updateFB({ last: k, erase: false })
+        if (filtering(prev.tool)) setFB({ output })
+        switchTool('brush')
+        modify({ ...currentFB().tip, mode: 'normal', angle: 0, roundness: 100 }, 'brush')
+        return
+      }
       const output = currentRT().output
       updateRT({ last: k, erase: false, pick: false })
-      if (was) setProfile({ output: output === 'rtGray' && k === 'rtSponge' ? 'rtMask' : output })
+      if (isRetouch(prev.tool))
+        setProfile({ output: output === 'rtGray' && k === 'rtSponge' ? 'rtMask' : output })
       switchTool('brush')
       modify({ ...currentRT().brush, mode: 'normal', angle: 0, roundness: 100 }, 'brush')
     } else if (was && normal && k !== 'stamp' && k !== 'healing' && k !== 'spotHealing')

@@ -1,3 +1,4 @@
+import { extent } from '../local/model'
 import { overflow } from '../styles/model'
 import { LayerTree } from '../../core/layer/tree'
 import { Dependencies } from '../../core/layer/dependencies'
@@ -54,6 +55,7 @@ function samePaint(a: Layer, b: Layer) {
       a.fillOpacity === b.fillOpacity &&
       a.composition === b.composition &&
       a.smart === b.smart &&
+      a.localFilter === b.localFilter &&
       a.retouch === b.retouch &&
       a.pasteMask === b.pasteMask &&
       a.style === b.style &&
@@ -132,6 +134,13 @@ export function documentDamage(
     const graph = new Dependencies(new LayerTree(doc.layers))
     for (const id of [...layers]) for (const dep of graph.invalidate(id)) layers.add(dep)
   }
+  const pad = doc.layers.reduce(
+    (r, l) => (l.visible && l.localFilter ? r + extent(l.localFilter.settings) : r),
+    0,
+  )
+  if (pad)
+    for (let i = 0; i < rects.length; i++)
+      rects[i] = intersection(bounds(doc), expand(rects[i]!, pad))
   return rects.length ? { kind: 'region', rects, layers: [...layers] } : null
 }
 export function sameThumbnail(a: Layer, b: Layer) {

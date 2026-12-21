@@ -1,4 +1,15 @@
-# BARA CANVAS 기능 검증표 · 3.8.0-alpha
+# BARA CANVAS 기능 검증표 · 3.9.0-alpha
+
+## 039 · 국소 필터
+
+| ID    | 경로와 UI                                                 | 상태     | 검증과 제한                                                                   |
+| ----- | --------------------------------------------------------- | -------- | ----------------------------------------------------------------------------- |
+| 039.1 | engines/local/convolution, filter · K 흐림                | COMPLETE | filter.test, filter-scenes. 5종, 자동 반경 36 초과 근사                       |
+| 039.2 | engines/local/filter · 선명 효과                          | COMPLETE | 언샵, 하이 패스, 3반경, 명도, 노이즈와 테두리 차트                            |
+| 039.3 | engines/local/smudge · 문지르기                           | COMPLETE | 방향, 습윤도, 채취, 색상 혼합, 손가락 채색. 팁 격자 512 한도                  |
+| 039.4 | services/local, engines/retouch/render · 국소 필터 마스크 | PARTIAL  | retouch-project, filter-ui. 정적 2종 재편집, 마스크 3종. 스머지는 래스터 결과 |
+| 039.5 | workspace/local, workspace/retouch · 필터 브러시 설정     | COMPLETE | filter-ui. 한영, 5개 화면, 전후·분할·경계·고주파                              |
+| 039.6 | engines/brush · 필압과 대형 브러시                        | PARTIAL  | 합성 펜, filter-load. 실물 펜과 대형 실시간 보장 제외                         |
 
 아래는 현재 버전의 판정이다. 표 아래의 과거 단계별 기록은 각 단계 당시의 결과다. COMPLETE는 명시한 범위에서 구현과 표본 검증을 마쳤다는 의미다. PARTIAL은 지원 범위가 제한된다. 경로는 src 기준, 시험은 e2e의 파일명 접두어 또는 Vitest 영역이다. [실행 결과와 환경](QA_3_0_0_ALPHA.md)을 함께 확인한다.
 

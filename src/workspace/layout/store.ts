@@ -1,3 +1,4 @@
+import { filtering } from '../../engines/local/model'
 import { isRetouch } from '../../engines/retouch/model'
 import { create } from 'zustand'
 import { baseline, recover, storageKey, switchLayout, type Collection } from './storage'
@@ -55,11 +56,13 @@ export function commitLayout(data: Collection) {
       (v) =>
         v.visible &&
         v.id ===
-          (isRetouch(state.tool)
-            ? 'dodge'
-            : state.tool === 'spotHealing' || state.tool === 'patchTool'
-              ? 'healing'
-              : state.tool),
+          (filtering(state.tool)
+            ? 'blur'
+            : isRetouch(state.tool)
+              ? 'dodge'
+              : state.tool === 'spotHealing' || state.tool === 'patchTool'
+                ? 'healing'
+                : state.tool),
     )
   )
     state.selectTool(state.tool === 'hand' ? 'zoom' : 'hand')

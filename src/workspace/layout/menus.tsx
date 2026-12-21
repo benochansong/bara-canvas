@@ -1,3 +1,5 @@
+import { fb } from '../../stores/local'
+import { tools as fbTools } from '../../engines/local/model'
 import { rt } from '../../stores/retouch'
 import { tools as rtTools } from '../../engines/retouch/model'
 import { group as drawGroup } from '../brush/Group'
@@ -160,6 +162,12 @@ export function workspaceMenus() {
     }),
   )
   tools.push(
+    { key: 'fbBlur', shortcut: 'K', run: () => selectEditorTool(fb().last) },
+    {
+      key: 'fbCycle',
+      shortcut: 'Shift+K',
+      run: () => selectEditorTool(fbTools[(fbTools.indexOf(fb().last) + 1) % 3]!),
+    },
     { key: 'rtDodge', shortcut: 'O', run: () => selectEditorTool(rt().last) },
     {
       key: 'rtCycle',

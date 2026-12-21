@@ -84,9 +84,17 @@ export function applyPen(k: Pen) {
   modify(s, tool)
   configure(d, tool)
   if (
-    !['stamp', 'healing', 'spotHealing', 'rtDodge', 'rtBurn', 'rtSponge'].includes(
-      useWorkspace.getState().tool,
-    ) ||
+    ![
+      'stamp',
+      'healing',
+      'spotHealing',
+      'rtDodge',
+      'rtBurn',
+      'rtSponge',
+      'fbBlur',
+      'fbSharpen',
+      'fbSmudge',
+    ].includes(useWorkspace.getState().tool) ||
     tool !== 'brush'
   )
     useWorkspace.getState().selectTool('brush')

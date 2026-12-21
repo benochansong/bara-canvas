@@ -1,3 +1,4 @@
+import { filtering } from '../../engines/local/model'
 import { isRetouch } from '../../engines/retouch/model'
 import { usePaintPreview } from '../../services/brush'
 import { useLayoutEffect, useRef, useState } from 'react'
@@ -148,6 +149,7 @@ export function Canvas({ session, doc: base, view, layer, navigatorView, live }:
                   tool === 'stamp' ||
                   tool === 'healing' ||
                   tool === 'spotHealing' ||
+                  filtering(tool) ||
                   isRetouch(tool) ||
                   tool === 'patchTool'
                 ? 'paint-canvas'
@@ -170,6 +172,7 @@ export function Canvas({ session, doc: base, view, layer, navigatorView, live }:
               tool === 'stamp' ||
               tool === 'healing' ||
               tool === 'spotHealing' ||
+              filtering(tool) ||
               isRetouch(tool) ||
               tool === 'patchTool' ||
               tool === 'quick' ||

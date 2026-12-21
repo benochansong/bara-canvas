@@ -1,3 +1,5 @@
+import { FilterPanel } from '../local/Panel'
+import { Droplet } from 'lucide-react'
 import { RetouchPanel } from '../retouch/Panel'
 import { SunMedium } from 'lucide-react'
 import { ClonePanel } from '../clone/Panel'
@@ -291,6 +293,7 @@ function Properties({ tab, menu }: PanelProps) {
   )
 }
 const panels = {
+  fbPanel: [Droplet, ({ tab }: PanelProps) => <FilterPanel tab={tab} />],
   rtPanel: [SunMedium, ({ tab }: PanelProps) => <RetouchPanel tab={tab} />],
   ptPanel: [Bandage, () => <PatchPanel />],
   hlPanel: [Bandage, () => <HealingPanel />],

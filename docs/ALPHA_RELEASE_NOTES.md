@@ -1,4 +1,6 @@
-# BARA CANVAS · Digital Image Studio · 3.8.0-alpha
+# BARA CANVAS · Digital Image Studio · 3.9.0-alpha
+
+K opens Blur, Sharpen and Smudge. Use Window → Filter Brush Settings to compare the result with the original. Local Filter Mask stores editable blur and sharpen settings. Save a new master before working in this alpha. Earlier readers cannot render the required localFilterV1 feature. Large brushes can take seconds. See [Phase 039](PHASE_039_REPORT.md).
 
 Alpha channel for local evaluation. Open the web app from a local HTTP server. See README.md in the extracted folder and the English or Korean user guide.
 

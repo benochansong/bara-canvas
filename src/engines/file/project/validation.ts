@@ -1,3 +1,4 @@
+import { layerSettings } from '../../local/model'
 import { retouchLayer } from '../../retouch/model'
 import { reader, selectionSchema } from '../../selection/persistence'
 import { precisionSchema } from '../../precision/model'
@@ -103,6 +104,7 @@ const base = {
   style: styleSchema.optional(),
   effects: stackSchema.optional(),
   pasteMask: maskSchema.optional(),
+  localFilter: layerSettings.optional(),
   retouch: retouchLayer.optional(),
   clip: clipSchema.optional(),
   id,
@@ -291,6 +293,7 @@ export async function validate(files: Entries, limit: number) {
     }
   }
   for (const l of layers) {
+    if (l.localFilter) check(l.type === 'raster' && !l.resourceId && !l.retouch)
     if (l.retouch)
       check(
         l.type === 'raster' &&

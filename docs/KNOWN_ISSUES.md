@@ -1,4 +1,10 @@
-# BARA CANVAS 3.8.0-alpha · Known limitations
+# BARA CANVAS 3.9.0-alpha · Known limitations
+
+## 039 · Local filter brushes
+
+- Automatic Gaussian above 36 px uses three box passes. Custom sigma stays exact. Very large kernels, edge-aware filters and stacked adjustments can block input during a tile. Smudge samples a maximum 512 × 512 tip grid. It uses linear RGB mixing and stores raster results.
+- Local Filter Mask reads the stack below inside its group. Use a fixed directional angle. Keep filters as unclipped adjustment layers in a normal stack. Pass-through groups, clipped adjustment bases, custom blending and complex styles on the adjustment itself are outside the verified scope. Earlier apps reject localFilterV1. Preview maps and the last direct stroke coverage are transient.
+- Direct edits need an unlocked raster or an enabled mask. Duplicate output hides the original for each stroke and excludes clipped chains, groups and Smart Objects. Use a local filter above those sources. Separate retouch output preserves transparency by restricting the source to opaque pixels. Sampling a composite into a partially transparent layer cannot reproduce every stack exactly. Tablet behavior has synthetic input coverage.
 
 - **Persistence**. Download confirmation requires a manual disk check. Recent entries may require reselecting the file. Browser profile, origin, quota, permissions and private mode affect local backups. Last unsaved edits, undo stacks and session snapshots may be lost on reload. Save a separate .bcanvas before closing.
 - **Compatibility**. Desktop localhost or HTTPS is required for the complete workflow. Browser chrome can intercept shortcuts. Access to clipboard, fullscreen and direct file writes varies. Use menus, file input and downloads. Windows Playwright WebKit coverage does not establish Safari compatibility.

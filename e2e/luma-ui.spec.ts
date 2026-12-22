@@ -1,0 +1,68 @@
+import { test, expect } from '@playwright/test'
+import { fixture, menu } from './helpers'
+import { decode } from '../src/engines/channels/png'
+import { readFileSync } from 'node:fs'
+test('Studio controls, live preview, shortcuts, Korean, channel and group output', async ({
+  page: p,
+}) => {
+  test.setTimeout(145000)
+  const errors: string[] = []
+  p.on('pageerror', (e) => errors.push(e.message))
+  p.setDefaultTimeout(12000)
+  await p.goto('/')
+  await p
+    .locator('input[type=file]')
+    .first()
+    .setInputFiles(await fixture(p))
+  await expect(p.locator('.layer')).toHaveCount(2)
+  const sheet = p.locator('dialog.lu'),
+    b = (name: string) => sheet.getByRole('button', { name, exact: true })
+  await menu(p, 'Image', 'Luminosity Studio')
+  await expect(sheet.locator('.lu-six button')).toHaveCount(18)
+  await expect(sheet.locator('.lu-zones canvas')).toHaveCount(11)
+  await expect(sheet.locator('.lu-paper canvas')).toBeVisible()
+  await b('H3').click()
+  await expect(sheet.locator('.lu-status')).toContainText('Full · Coverage')
+  await p.screenshot({ path: '.tmp/luma48.png' })
+  await b('Zone V').click()
+  await b('Zone VIII').click({ modifiers: ['Shift'] })
+  await expect(sheet.locator('.lu-zones [aria-pressed=true]')).toHaveCount(4)
+  await b('Luminosity Range').click()
+  const pins = sheet.locator('.lu-pin')
+  await expect(pins).toHaveCount(5)
+  for (let i = 0; i < 6; i++) await pins.nth(1).press('ArrowRight')
+  await b('Curve').click()
+  await sheet.getByLabel('Curve presets').selectOption('6')
+  await expect(pins).toHaveCount(5)
+  for (let i = 0; i < 8; i++) await pins.nth(2).press('ArrowUp')
+  await b('800%').click()
+  await expect(sheet.locator('.lu-paper')).toHaveCSS('width', '384px')
+  await sheet.getByLabel('Preview', { exact: true }).selectOption('falseColor')
+  await expect(sheet.locator('.lu-legend')).toBeVisible()
+  await b('H2').click()
+  await sheet.getByLabel('Destination').selectOption('allSeries')
+  await sheet.locator('footer .ch-primary').click()
+  await expect(sheet).toHaveCount(0)
+  await menu(p, 'Image', 'Exposure Blend')
+  await b('Auto align · translation').click()
+  await expect(sheet).toContainText('Check manually')
+  await b('Split').click()
+  const file = p.waitForEvent('download')
+  await b('PNG').click()
+  expect(decode(readFileSync(await (await file).path())).width).toBe(48)
+  await b('Create group').click()
+  await expect(sheet).toHaveCount(0)
+  await menu(p, 'Image', 'Exposure Blend')
+  await expect(b('Update group')).toBeVisible()
+  await p.keyboard.press('Escape')
+  await expect(sheet).toHaveCount(0)
+  await menu(p, 'Image', 'Luminosity Studio')
+  await p.evaluate(async () => {
+    const path = '/src/i18n/index.ts'
+    ;(await import(path)).setLanguage('ko')
+  })
+  await expect(sheet).toContainText('광도 마스크 스튜디오')
+  await b('취소').click()
+  await expect(sheet).toHaveCount(0)
+  expect(errors).toEqual([])
+})

@@ -1,4 +1,10 @@
-# BARA CANVAS 4.7.0-alpha · Known limitations
+# BARA CANVAS 4.8.0-alpha · Known limitations
+
+## 048 · Luminosity Studio
+
+- The 8-bit output can show steps in extreme curves. Approximate previews use fewer pixels. Full resolution, exact analysis and live updates can consume substantial memory or pause the editor. A 192 MiB mask budget can prevent batch creation. Beyond 4096² pixels use feather alone for spatial refinement.
+- Dynamic masks follow eligible lower layers and independent saved alpha channels in this document. Editing their pixels or losing a dependency freezes the last result. Reconnect external documents and PNGs manually. The project stores static mask pixels.
+- Exposure Blend fits three sources to the canvas. Automatic registration estimates translation. Use manual transforms and a protection mask for moving subjects. The output is SDR. Preserve the four group members for re-editing.
 
 ## 4.7.0-alpha · Channel and texture limits
 

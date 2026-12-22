@@ -2,7 +2,11 @@
 
 **DIGITAL IMAGE STUDIO** · Imagine. Create. Transform.
 
-Desktop browser raster editor · 4.7.0-alpha · Alpha channel. The app processes images locally.
+Desktop browser raster editor · 4.8.0-alpha · Alpha channel. The app processes images locally.
+
+## PHASE 048
+
+**Image → Luminosity Studio** builds reusable tonal selections, channels and local adjustments. **Image → Exposure Blend** combines three exposures in linear RGB and keeps an editable source group. [Tests, measurements and limits](docs/PHASE_048_REPORT.md)
 
 ## PHASE 047
 

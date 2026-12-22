@@ -1,4 +1,9 @@
-# BARA CANVAS 기능 검증표 · 4.7.0-alpha
+# BARA CANVAS 기능 검증표 · 4.8.0-alpha
+
+## 048 · Luminosity and exposure
+
+- COMPLETE · 9 luminance inputs, H/S/M 1–6, 11 zones, weighted histograms, range and curve editors, clipping preview, alpha and selection output, layer, adjustment and filter masks.
+- PARTIAL · Live updates use independent channels and earlier sources. Three-exposure blending supports translation and manual ghost protection. [Coverage](PHASE_048_REPORT.md)
 
 ## 047 · [채널 및 텍스처 패킹](PHASE_047_REPORT.md)
 

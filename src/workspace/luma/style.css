@@ -1,0 +1,155 @@
+.lu .lu-frame {
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+.lu-frame .ch-scroll {
+  align-items: flex-start;
+}
+.lu-paper {
+  background: repeating-conic-gradient(#353e4a 0 25%, #2a303a 0 50%) 0 / 16px 16px;
+  overflow: hidden;
+}
+.lu .lu-paper canvas {
+  position: absolute;
+  inset: 0;
+}
+.lu .lu-head {
+  justify-content: space-between;
+}
+.lu .lu-head select,
+.lu .lu-viewbar select,
+.lu .lu-tools select,
+.lu.ch .lu-tools input {
+  width: auto;
+}
+.lu .lu-head select {
+  max-width: 55%;
+}
+.lu .lu-head h3 {
+  margin: 0;
+}
+.lu .ch-center {
+  gap: 6px;
+}
+.lu .ch-center .ch-row,
+.lu .ch-center small {
+  margin: 0;
+}
+.lu .lu-graph {
+  height: 100px;
+  margin: 12px 6px 4px;
+  position: relative;
+  background: #10161d;
+  border: 1px solid #435061;
+}
+.ch.lu .lu-graph svg {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.lu .lu-graph button.lu-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-height: 0;
+  width: 11px;
+  height: 11px;
+  cursor: grab;
+  touch-action: none;
+  border-radius: 50%;
+  padding: 0;
+  background: #cfedff;
+  border: 2px solid #356282;
+}
+.lu .lu-graph button.lu-pin[aria-pressed='true'] {
+  background: #60e0fb;
+  border-color: #fff;
+}
+.lu-ramp {
+  height: 6px;
+  background: linear-gradient(to right, black, white);
+  margin: 6px;
+}
+.lu-six,
+.lu-zones {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 3px;
+}
+.ch .lu-six button,
+.ch .lu-zones button {
+  display: block;
+  padding: 2px;
+  min-width: 0;
+  overflow: hidden;
+  text-align: center;
+  height: auto;
+}
+.lu .lu-zones button small {
+  margin: 1px 0;
+  font-size: 9px;
+  line-height: 12px;
+}
+.lu .lu-zones i {
+  display: block;
+  height: 3px;
+  margin-bottom: 2px;
+}
+.lu .lu-focus canvas {
+  display: block;
+  margin: 4px auto;
+}
+.ch .lu-six canvas,
+.ch .lu-zones canvas {
+  width: 100%;
+  height: 26px;
+  display: block;
+  object-fit: cover;
+}
+.lu-legend {
+  display: flex;
+}
+.lu-legend i {
+  flex: 1;
+  text-align: center;
+  color: white;
+  text-shadow:
+    0 1px 3px #000,
+    0 0 2px #000;
+  font-style: normal;
+}
+.lu .lu-zoom button {
+  font-size: 10px;
+  padding: 3px 4px;
+  min-height: 21px;
+}
+.lu-status {
+  text-align: center;
+  color: #9bdfff;
+  font-variant-numeric: tabular-nums;
+}
+.lu label.lu-file {
+  border: 1px dashed #557995;
+  text-align: center;
+  padding: 4px;
+  color: #a6dcff;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.lu details {
+  border-bottom: 1px solid #333d4a;
+}
+.lu .lu-focus {
+  color: #8cdafa;
+}
+@media (max-width: 1020px) {
+  .lu .ch-columns {
+    grid-template-columns: 202px minmax(295px, 1fr) 220px;
+    overflow: auto;
+  }
+  .lu .ch-columns aside,
+  .lu .ch-center {
+    padding: 7px;
+  }
+}

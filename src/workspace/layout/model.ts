@@ -2,6 +2,7 @@ import { z } from 'zod'
 export const panelIds = [
   'vxPaths',
   'channels',
+  'luPanel',
   'layers',
   'history',
   'navigator',
@@ -218,7 +219,7 @@ export function preset(key: Preset = 'essentials'): Layout {
   const right = docks.right
   right.child = split(
     group('navigator', 'color', 'swatches'),
-    group('layers', 'history', 'properties', 'channels', 'vxPaths'),
+    group('layers', 'history', 'properties', 'channels', 'vxPaths', 'luPanel'),
     'column',
     0.34,
   )

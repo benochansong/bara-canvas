@@ -1,3 +1,5 @@
+import { preview as lumaPreview, generate, batch } from '../luma/engine'
+import { align, blend } from '../luma/exposure'
 import { type Mask } from '../selection/mask'
 import { colors, materialKeys, type Part, type Packing } from './model'
 import { type Sources, pack, maps, dimensions, bundle, stem, zip } from './packing'
@@ -98,6 +100,12 @@ export function mixer(src: Image, v: Extract<Adjustment, { kind: 'channelMixer' 
   return mask({ ...src, data: out }, 'r')
 }
 export const tasks = {
+  lumaPreview,
+  generate,
+  batch,
+  align,
+  blend,
+  encode: (image: Image) => png(image),
   decode: (data: Uint8Array) => decode(data),
   histogram: (p: Input, part: Part | 'rgb', data: boolean) => histogram(p, part, data),
   paint: (m: Mask, points: Point[], ink: Ink, sel?: Mask) => {

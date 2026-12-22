@@ -68,7 +68,7 @@ export function download(bytes: Uint8Array, name: string) {
   link.click()
   setTimeout(() => URL.revokeObjectURL(link.href), 30000)
 }
-export function useTask(t: Tab) {
+export function useTask(t: Tab, onClose = close) {
   const [busy, pending] = useState(false),
     [error, fail] = useState(''),
     ctrl = useRef<AbortController | null>(null)
@@ -101,11 +101,67 @@ export function useTask(t: Tab) {
     run,
     dismiss: () => {
       cancel()
-      close()
+      onClose()
     },
   }
 }
 const ko: Record<string, string> = {
+  perceptual: '화면 밝기',
+  relative: '상대 휘도',
+  luma: '감마 인코딩 명도',
+  lightness: 'HSL 명도',
+  average: 'RGB 평균',
+  red: '빨강',
+  green: '초록',
+  blue: '파랑',
+  highlights: '밝은 영역',
+  shadows: '어두운 영역',
+  midtones: '중간톤',
+  zone: '명도 구간',
+  range: '광도 범위',
+  curve: '광도 커브',
+  none: '없음',
+  hue: '색상',
+  saturation: '채도',
+  similarity: '색상 유사도',
+  original: '원본',
+  maskOnly: '마스크 단독',
+  redOverlay: '빨간색 오버레이',
+  onBlack: '검은색 배경',
+  onWhite: '흰색 배경',
+  selected: '선택 영역 결과',
+  unselected: '선택되지 않은 영역',
+  falseColor: '의사 색상',
+  zones: '명도 구간 색상',
+  below: '하단 레이어',
+  saved: '저장된 선택',
+  composite: '합성 결과',
+  weights: '합성 가중치',
+  dark: '어두운 노출',
+  bright: '밝은 노출',
+  point: '샘플 선택',
+  plus: '샘플 추가',
+  minus: '샘플 제외',
+  pan: '화면 이동',
+  alphaSeries: '현재 계열 6개',
+  allSeries: '광도 마스크 18개',
+  zoneSeries: '선택된 구간 각각',
+  adjustment: '조정 레이어',
+  filter: '개별 필터 마스크',
+  layerMask: '레이어 마스크',
+  dodgeMask: '닷지 브러시',
+  burnMask: '번 브러시',
+  all: '전체',
+  weighted: '선택 영역 가중치',
+  distribution: '마스크 분포',
+  customRange: '광도 범위',
+  'Linear Highlights': '선형 밝은 영역',
+  'Linear Shadows': '선형 어두운 영역',
+  'Soft Midtones': '부드러운 중간톤',
+  'Narrow Midtones': '좁은 중간톤',
+  'Strong Highlights': '강한 밝은 영역',
+  'Strong Shadows': '강한 어두운 영역',
+  'Double Peak': '이중 정점',
   'Red Extraction': '빨강 추출',
   'Green Extraction': '초록 추출',
   'Blue Extraction': '파랑 추출',
@@ -237,6 +293,23 @@ const ko: Record<string, string> = {
   levels: '레벨·커브',
 }
 const en: Record<string, string> = {
+  perceptual: 'Perceptual Brightness',
+  relative: 'Relative Luminance',
+  lightness: 'HSL Lightness',
+  average: 'RGB Average',
+  alphaSeries: 'Current series (6)',
+  allSeries: 'Save all 18',
+  zoneSeries: 'Selected zones separately',
+  layerMask: 'Layer Mask',
+  filter: 'Individual Filter Mask',
+  stackMask: 'Smart Filter Mask',
+  point: 'Select Sample',
+  plus: 'Add Sample',
+  minus: 'Subtract Sample',
+  below: 'Layers Below',
+  saved: 'Saved Selection',
+  weighted: 'Weighted selection',
+  distribution: 'Mask distribution',
   ORM: 'ORM',
   ARM: 'ARM',
   RMA: 'RMA',
@@ -310,6 +383,7 @@ export function Source({
   label,
   constant = false,
   viewOnly = false,
+  extra = [],
 }: {
   doc: RasterDocument
   assets?: Asset[]
@@ -318,6 +392,7 @@ export function Source({
   label: string
   constant?: boolean
   viewOnly?: boolean
+  extra?: [string, string][]
 }) {
   const l = useLang(),
     items = refs(doc, assets).filter((k) => !viewOnly || /^(merged|layer:|asset:)/.test(k))
@@ -327,7 +402,12 @@ export function Source({
     <label>
       {label}
       <select aria-label={label} value={value} onChange={(e) => on(e.target.value)}>
-        {!items.includes(value) && (
+        {extra.map(([id, name]) => (
+          <option key={id} value={id}>
+            {name}
+          </option>
+        ))}
+        {!items.includes(value) && !extra.some((x) => x[0] === value) && (
           <option disabled value={value}>
             {l('Missing source', '원본 없음')}
           </option>

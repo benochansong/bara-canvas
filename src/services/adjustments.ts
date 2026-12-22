@@ -12,7 +12,11 @@ export function addAdjustments(
   t: Tab,
   items: Adjustment[],
   name?: string,
-  action: 'ajCreate' | 'ajPreset' | 'ajAuto' = 'ajCreate',
+  action: 'ajCreate' | 'ajPreset' | 'ajAuto' | 'luStudio' = 'ajCreate',
+  luminosity?: {
+    pixels: import('../engines/selection/mask').Mask
+    binding: import('../engines/luma/model').Binding
+  },
 ) {
   const doc = t.doc,
     tree = new LayerTree(doc.layers),
@@ -56,8 +60,9 @@ export function addAdjustments(
   })
   const last = layers.at(-1)!,
     owner = group ?? last
-  const selection = doc.marquee?.active
+  const selection = luminosity?.pixels ?? doc.marquee?.active
   if (selection) owner.pasteMask = createMask(owner, doc, 'lmShowSelection', selection)
+  if (luminosity && owner.pasteMask) owner.pasteMask.luminosity = luminosity.binding
   rows.splice(index, 0, ...layers, ...(group ? [group] : []))
   requireLayer(maskBytes(rows, doc.marquee) <= 192 * 1024 ** 2, 'tooLarge')
   publish(t, action, { ...doc, layers: rows, activeLayerId: last.id }, [last.id])

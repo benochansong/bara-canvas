@@ -1,4 +1,11 @@
-# BARA CANVAS 4.7.0-alpha · Getting started
+# BARA CANVAS 4.8.0-alpha · Getting started
+
+## 048 · Select by brightness
+
+1. Open **Image → Luminosity Studio**. Choose a document and a layer, then H3 for bright detail, S2 for shadows or M2 for midtones. Shift selects a span of zones. Ctrl or Command toggles a zone. Click the image to sample a range. Alt-drag to pan.
+2. Use **Color Range** and **Spatial selection** to exclude unrelated details. Check **False Color**, the histogram and **Exact stats** before saving a channel. Export personal presets as .bluma files.
+3. Choose **Adjustment → Layers Below** as destination and source respectively, then **Dynamic Mask**. After applying, edit the adjustment. Reopen the studio on the layer for **Freeze Mask**. Choose Dodge or Burn and paint strokes to limit a new correction layer.
+4. In **Image → Exposure Blend**, set dark, normal and bright inputs. Check alignment in Difference. Select a mask to favor the reference in moving regions. Create a group and save as .bcanvas. Select that group to reopen it. PNG stores the flattened result.
 
 ## Make a mask from a color channel
 

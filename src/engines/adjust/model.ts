@@ -9,7 +9,7 @@ const pct = n(-100, 100),
 const point = z.strictObject({ x: byte, y: byte })
 const ordered = (a: { x: number }[], end: number) =>
   a[0]?.x === 0 && a.at(-1)?.x === end && a.every((p, i) => !i || p.x - a[i - 1]!.x >= 0.001)
-const curve = z
+export const curve = z
   .array(point)
   .min(2)
   .max(64)

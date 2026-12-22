@@ -1,3 +1,4 @@
+import { refresh } from '../../engines/luma/live'
 import { maskBytes } from '../../engines/masks/raster'
 import { extraBytes, streams } from '../../engines/channels/model'
 import { cost as selectionCost } from '../../engines/selection/mask'
@@ -300,6 +301,10 @@ export type Action =
   | 'chEdit'
   | 'chCalc'
   | 'chPaint'
+  | 'luMask'
+  | 'luStudio'
+  | 'luExposure'
+  | 'luFreeze'
   | 'chLab'
   | 'chMask'
   | 'chApply'
@@ -723,6 +728,10 @@ export const registry = {
   chEdit: 'chEdit',
   chCalc: 'chCalc',
   chPaint: 'chPaint',
+  luMask: 'luMask',
+  luStudio: 'luStudio',
+  luExposure: 'luExposure',
+  luFreeze: 'luFreeze',
   chLab: 'chLab',
   chMask: 'chMask',
   chApply: 'chApply',
@@ -926,6 +935,7 @@ export class Command implements Reversible<EditState> {
     this.documentId = source.doc.id
     this.labelKey = registry[type]
     this.before = contents(source)
+    if (!children.length) target = { ...target, doc: refresh(source.doc, target.doc) }
     this.after = contents(target)
     const depth = children.reduce((n, c) => Math.max(n, c.metadata.depth + 1), 0)
     requireLayer(

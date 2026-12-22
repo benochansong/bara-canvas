@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.8.0-alpha
+
+- Added 18 tonal masks, zones 0–X, tone curves, source sampling, color and spatial constraints, and 36 presets.
+- Added dynamic masks with dependency checks, history, freezing and project persistence.
+- Added exposure alignment, reference protection, linear RGB blending and editable groups.
+
 ## 4.7.0-alpha · Phase 047
 
 - Added Channels, independent tiled planes, RGB painting, selection and mask conversion, Calculations and Apply Image.

@@ -1,4 +1,8 @@
-# BARA CANVAS · Digital Image Studio · 4.7.0-alpha
+# BARA CANVAS · Digital Image Studio · 4.8.0-alpha
+
+## 4.8.0-alpha · Luminosity Studio
+
+Choose a region by its tone, narrow it with a color or a selection, and save a weighted mask. Create a new adjustment over **Layers Below** for live updates. Exposure Blend saves three inputs and a composite in one group. [Results and limits](PHASE_048_REPORT.md)
 
 ## 4.7.0-alpha · Channels and Texture Lab
 

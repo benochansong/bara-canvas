@@ -1,3 +1,4 @@
+import { binding } from '../luma/model'
 import { z } from 'zod'
 import { build, type Mask } from '../selection/mask'
 import { resample } from '../selection/filters'
@@ -100,6 +101,7 @@ export const pixelSchema = z.custom<Mask>(
   (v) => !!v && typeof v === 'object' && 'tiles' in v && 'box' in v && 'width' in v,
 )
 export const alphaSchema = z.strictObject({
+  luminosity: binding.optional(),
   id: z.uuid(),
   name: title,
   kind: z.enum(['alpha', 'textureData']),

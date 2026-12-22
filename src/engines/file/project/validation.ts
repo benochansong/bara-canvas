@@ -1,3 +1,5 @@
+import { stack as exposureSchema } from '../../luma/exposure'
+import { checkGraph } from '../../luma/dependencies'
 import { channelSchema } from '../../channels/model'
 import { stackSchema as filterStackSchema, recover } from '../../filters/model'
 import { vectorSchema, vectorsSchema, validateVectors } from '../../vector/model'
@@ -112,6 +114,7 @@ const base = {
   effects: stackSchema.optional(),
   vectorMask: vectorSchema.optional(),
   pasteMask: maskSchema.optional(),
+  exposureBlend: exposureSchema.optional(),
   filterStack: filterStackSchema.optional(),
   localFilter: layerSettings.optional(),
   retouch: retouchLayer.optional(),
@@ -327,6 +330,8 @@ export async function validate(files: Entries, limit: number, opening = false) {
     layerRegistry[l.type].validate(l)
   }
   validateVectors(layers, data.vectors)
+  checkGraph(layers)
+  for (const l of layers) if (l.exposureBlend) check(l.type === 'group')
   check(
     requiredFeatures(
       layers,

@@ -17,6 +17,7 @@ const supported = [
   'adjustmentsV1',
   'smartStackV1',
   'channelsV1',
+  'luminosityV1',
   'advancedBlendV1',
   'layerStyleV1',
   'smartObjectV1',
@@ -86,6 +87,16 @@ export function requiredFeatures(
 ) {
   const features = [...REQUIRED]
   if (channels) features.push('channelsV1')
+  if (
+    layers.some(
+      (l) =>
+        l.exposureBlend ||
+        l.pasteMask?.luminosity ||
+        l.filterStack?.mask?.luminosity ||
+        l.filterStack?.filters.some((f) => f.mask?.luminosity),
+    )
+  )
+    features.push('luminosityV1')
   if (layers.some((l) => l.filterStack)) features.push('smartStackV1')
   if (
     layers.some((l) => l.type === 'adjustment') ||

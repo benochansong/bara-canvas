@@ -1,3 +1,4 @@
+import { LuminosityPanel } from '../luma/Launch'
 import { ChannelPanel } from '../channels/Panel'
 import { useCh } from '../channels/ui'
 import { FilterProperties } from '../filters/Layers'
@@ -314,6 +315,7 @@ function Properties({ tab, menu }: PanelProps) {
   )
 }
 const panels = {
+  luPanel: [SunMedium, ({ tab }: PanelProps) => (tab ? <LuminosityPanel tab={tab} /> : null)],
   channels: [
     SlidersHorizontal,
     ({ tab }: PanelProps) => (tab ? <ChannelPanel key={tab.session} tab={tab} /> : null),

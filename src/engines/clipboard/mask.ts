@@ -1,3 +1,4 @@
+import { binding } from '../luma/model'
 import { density, softened } from '../masks/feather'
 import type { Layer } from '../../core/layer/model'
 import { matrix } from '../transform/matrix'
@@ -20,6 +21,7 @@ const coord = z.number().min(-1e9).max(1e9),
 export const maskSchema = z
   .strictObject({
     id: z.uuid(),
+    luminosity: binding.optional(),
     enabled: z.boolean().optional(),
     linked: z.boolean().optional(),
     pixels: maskValue.optional(),

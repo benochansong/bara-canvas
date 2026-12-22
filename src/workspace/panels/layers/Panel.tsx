@@ -1,3 +1,5 @@
+import { SymbolIcon } from '../../adjust/chooser'
+import { showPanel } from '../../layout/store'
 import { VectorThumb, vectorDrop } from '../../vector/Thumb'
 import { leave, vectorTarget, useVector } from '../../../services/vectorEditor'
 import { filtering as filterBrush } from '../../../engines/local/model'
@@ -502,7 +504,7 @@ export function LayerList({ tab, menu, screen }: Props) {
           const linked = links.get(id),
             paused = linked && (!linked.enabled || tab.independent?.includes(linked.id))
           const border = baseBelow(tree, l)
-          const canClip = border && tree.allowed(l) && !tab.pending
+          const canClip = border && border.type !== 'adjustment' && tree.allowed(l) && !tab.pending
           const relation = l.clip ? tree.get(l.clip.base) : undefined,
             chain = chains.byBase.get(id)
           const visible = tab.solo ? screen.layers.find((n) => n.id === id)!.visible : l.visible
@@ -651,6 +653,16 @@ export function LayerList({ tab, menu, screen }: Props) {
                   title={[...tree.ancestors(l).reverse(), l].map((n) => n.name).join(' / ')}
                   aria-pressed={selected.includes(id)}
                   onClick={(e) => {
+                    if (
+                      l.type === 'adjustment' &&
+                      (e.target as HTMLElement).closest('.thumbnail')
+                    ) {
+                      leave()
+                      paintTarget(tab, false)
+                      select(id, false, false)
+                      showPanel('properties')
+                      return
+                    }
                     if ((e.ctrlKey || e.metaKey) && (e.target as HTMLElement).closest('.thumbnail'))
                       selectRun(() => transparency(tab, id, e.shiftKey))
                     else {
@@ -660,13 +672,15 @@ export function LayerList({ tab, menu, screen }: Props) {
                     }
                   }}
                   onDoubleClick={(e) =>
-                    action(
-                      (e.target as HTMLElement).closest('.layer-title')
-                        ? 'rename'
-                        : l.smart && (e.target as HTMLElement).closest('.thumbnail')
-                          ? 'smartEdit'
-                          : 'layerStyle',
-                    )?.run?.()
+                    l.type === 'adjustment' && (e.target as HTMLElement).closest('.thumbnail')
+                      ? showPanel('properties')
+                      : action(
+                          (e.target as HTMLElement).closest('.layer-title')
+                            ? 'rename'
+                            : l.smart && (e.target as HTMLElement).closest('.thumbnail')
+                              ? 'smartEdit'
+                              : 'layerStyle',
+                        )?.run?.()
                   }
                 >
                   {group && <Folder />}
@@ -687,11 +701,15 @@ export function LayerList({ tab, menu, screen }: Props) {
                     style={{ height: height - 12, width: height - 5 }}
                   >
                     {l.smart && <Badge a={l.smart.asset} />}
-                    <Canvas
-                      session={tab.session}
-                      doc={screen}
-                      layer={screen.layers.find((n) => n.id === id)!}
-                    />
+                    {l.type === 'adjustment' ? (
+                      <SymbolIcon kind={l.adjustment.kind} />
+                    ) : (
+                      <Canvas
+                        session={tab.session}
+                        doc={screen}
+                        layer={screen.layers.find((n) => n.id === id)!}
+                      />
+                    )}
                   </span>
                   {l.pasteMask && <MaskThumb tab={tab} l={l} />}
                   {l.vectorMask && <VectorThumb tab={tab} l={l} />}

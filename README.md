@@ -2,7 +2,11 @@
 
 **DIGITAL IMAGE STUDIO** · Imagine. Create. Transform.
 
-Desktop browser raster editor · 4.4.0-alpha · Alpha channel. The app processes images locally.
+Desktop browser raster editor · 4.5.0-alpha · Alpha channel. The app processes images locally.
+
+## PHASE 045
+
+Open Window → Adjustments or Layer → New Adjustment Layer. Edit curves, sample the underlying colors, compare, then save masks and settings in .bcanvas. [Tests and measurements](docs/PHASE_045_REPORT.md)
 
 [English guide](docs/USER_GUIDE_EN.md) · [한국어 사용법](docs/USER_GUIDE_KO.md) · [Alpha release notes](docs/ALPHA_RELEASE_NOTES.md) · [Known limitations](docs/KNOWN_ISSUES.md) · [Phase 011 validation](docs/PHASE_011_REPORT.md) · [Phase 012 validation](docs/PHASE_012_REPORT.md)
 

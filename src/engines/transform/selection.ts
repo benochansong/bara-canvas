@@ -145,7 +145,11 @@ export function applyMatrix(
   const groups = new Set(
     roots
       .flatMap((root) => tree.branch(root))
-      .filter((l) => l.type === 'group' && (l.pasteMask?.linked || l.vectorMask?.linked)),
+      .filter(
+        (l) =>
+          (l.type === 'group' || l.type === 'adjustment') &&
+          (l.pasteMask?.linked || l.vectorMask?.linked),
+      ),
   )
   const layers = state.doc.layers.map((l) => {
     if (groups.has(l))

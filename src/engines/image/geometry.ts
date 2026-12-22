@@ -37,7 +37,7 @@ export function reframe(
   if (same && doc.width === width && doc.height === height) return doc
   const layers = doc.layers
     .map((l) =>
-      l.type === 'group'
+      l.type === 'group' || l.type === 'adjustment'
         ? { ...l, width, height, pasteMask: l.pasteMask && mapMask(l.pasteMask, m) }
         : same && l.type !== 'background'
           ? l
@@ -46,7 +46,7 @@ export function reframe(
             : transformed(l, m),
     )
     .map((l) =>
-      l.vectorMask && (l.type === 'group' || !l.vectorMask.linked)
+      l.vectorMask && (l.type === 'group' || l.type === 'adjustment' || !l.vectorMask.linked)
         ? { ...l, vectorMask: mapVector(l.vectorMask, m) }
         : l,
     )

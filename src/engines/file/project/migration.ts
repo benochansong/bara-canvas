@@ -14,6 +14,7 @@ const supported = [
   'advancedLayerV1',
   'layerRelationsV1',
   'groupCompositingV1',
+  'adjustmentsV1',
   'advancedBlendV1',
   'layerStyleV1',
   'smartObjectV1',
@@ -81,6 +82,11 @@ export function requiredFeatures(
   vectors = false,
 ) {
   const features = [...REQUIRED]
+  if (
+    layers.some((l) => l.type === 'adjustment') ||
+    versions?.some((c) => Object.values(c.states).some((s) => s.type === 'adjustment'))
+  )
+    features.push('adjustmentsV1')
   const bases = new Set(layers.map((l) => l.clip?.base))
   if (
     layers.some(

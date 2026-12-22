@@ -11,6 +11,7 @@ export interface MenuItem {
   title?: string
   hint?: TextKey
   section?:
+    | 'ajNew'
     | 'smMask'
     | 'vxVector'
     | 'libGroup'

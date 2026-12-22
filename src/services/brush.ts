@@ -59,7 +59,12 @@ export function reason(t: Tab, mask = onMask(t)) {
   if (!tree.visible(l) || (t.solo && t.solo !== l.id)) return 'brHidden'
   if (
     !mask &&
-    (l.localFilter || l.retouch || l.smart || l.type === 'group' || l.type === 'background')
+    (l.localFilter ||
+      l.retouch ||
+      l.smart ||
+      l.type === 'group' ||
+      l.type === 'adjustment' ||
+      l.type === 'background')
   )
     return 'brRaster'
   if (!tree.allowed(l, 'pixels')) return 'brLocked'

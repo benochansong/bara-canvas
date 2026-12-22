@@ -69,6 +69,14 @@ export type Layer = LayerBase &
     | { type: 'image'; resourceId: string }
     | { type: 'raster'; resourceId: string | null }
     | { type: 'group'; resourceId: null }
+    | {
+        type: 'adjustment'
+        resourceId: null
+        adjustment: import('../../engines/adjust/model').Adjustment
+        parameterVersion: 1
+        processingVersion: 1
+        compare?: import('../../engines/adjust/render').Comparison
+      }
   )
 export function layerDefaults(name: string, width: number, height: number): LayerBase {
   return {

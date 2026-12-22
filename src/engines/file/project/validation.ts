@@ -1,5 +1,6 @@
 import { vectorSchema, vectorsSchema, validateVectors } from '../../vector/model'
 import { layerSettings } from '../../local/model'
+import { schema as adjustmentSchema } from '../../adjust/model'
 import { retouchLayer } from '../../retouch/model'
 import { reader, selectionSchema } from '../../selection/persistence'
 import { precisionSchema } from '../../precision/model'
@@ -149,6 +150,14 @@ const layersSchema = (smart: z.ZodType<Smart>) =>
           type: z.literal('group'),
           resourceId: z.null(),
         }),
+        z.strictObject({
+          ...base,
+          type: z.literal('adjustment'),
+          resourceId: z.null(),
+          adjustment: adjustmentSchema,
+          parameterVersion: z.literal(1),
+          processingVersion: z.literal(1),
+        }),
         z.strictObject({ ...base, type: z.literal('raster'), resourceId: id.nullable() }),
         z.strictObject({
           ...base,
@@ -215,6 +224,10 @@ export async function validate(files: Entries, limit: number, opening = false) {
       check(
         l &&
           Object.hasOwn(layerRegistry, l.type) &&
+          (l.type !== 'adjustment' ||
+            (l.processingVersion === 1 &&
+              l.parameterVersion === 1 &&
+              adjustmentSchema.safeParse(l.adjustment).success)) &&
           (!('schemaVersion' in l) || l.schemaVersion === 1),
         'unsupportedFeature',
       )

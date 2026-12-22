@@ -1,0 +1,254 @@
+.aj {
+  font-size: 11px;
+  padding: 8px 10px;
+  color: #c6d0df;
+  min-width: 0;
+  height: 100%;
+  overflow: auto;
+  scrollbar-width: thin;
+  accent-color: #4ccbf8;
+}
+.aj fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.aj h4 {
+  margin: 4px 0 7px;
+  letter-spacing: 0.08em;
+  color: #8eabc1;
+  text-transform: uppercase;
+}
+.aj section {
+  border-top: 1px solid #343d48;
+  margin-top: 7px;
+  padding-top: 6px;
+}
+.aj header,
+.aj-row,
+.aj label,
+.aj button,
+.aj-symbol {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.aj label {
+  margin: 4px 0;
+}
+.aj-symbol {
+  justify-content: center;
+  color: #88d6ff;
+  min-width: 20px;
+}
+.thumbnail .aj-symbol {
+  height: 100%;
+  background: #182535;
+}
+.thumbnail .aj-symbol svg {
+  width: 20px;
+  height: 20px;
+}
+.aj header {
+  margin-bottom: 7px;
+  gap: 2px;
+}
+.aj header strong {
+  flex: 1;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.aj header svg {
+  width: 14px;
+  height: 14px;
+}
+.aj header button {
+  padding: 4px;
+}
+.aj-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(105px, 100%), 1fr));
+  gap: 4px;
+  margin: 4px 0;
+}
+.aj button,
+.aj select,
+.aj input:not([type='range'], [type='checkbox']) {
+  background: #242d38;
+  color: inherit;
+  border: 1px solid #374451;
+  border-radius: 4px;
+  padding: 3px 5px;
+  min-height: 24px;
+  max-width: 100%;
+  min-width: 0;
+  font: inherit;
+}
+.aj .aj-grid button {
+  text-align: left;
+  line-height: 1.25;
+}
+.aj select,
+.aj input:not([type='checkbox'], [type='color']),
+.aj-hold {
+  width: 100%;
+}
+.aj .aj-hold {
+  justify-content: center;
+  background: #1a222b;
+  margin-top: 4px;
+  touch-action: none;
+}
+.aj .aj-row select {
+  flex: 1;
+}
+.aj .aj-row label {
+  display: flex;
+  flex-wrap: wrap;
+}
+.aj input[type='number'] {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  appearance: textfield;
+}
+.aj input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.aj button:hover:not(:disabled),
+.aj button[aria-pressed='true'],
+.aj button:active {
+  color: #ecfaff;
+  border-color: #56c9fb;
+  background: #244464;
+}
+.aj button:disabled,
+.aj fieldset:disabled {
+  opacity: 0.52;
+}
+.aj input:focus,
+.aj select:focus {
+  outline: 1px solid #60d9fe;
+}
+.aj input[type='range'] {
+  margin: 0;
+  min-width: 36px;
+  height: 14px;
+}
+.aj-slider {
+  display: grid;
+  grid-template-columns: minmax(56px, 32%) 1fr 56px;
+  gap: 6px;
+  align-items: center;
+  margin: 5px 0;
+}
+.aj-slider span {
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.aj-graph,
+.aj-hist {
+  display: block;
+  width: 100%;
+  background: #10151c;
+  margin: 5px 0;
+  isolation: isolate;
+  border: 1px solid #35414c;
+}
+.aj-graph {
+  cursor: crosshair;
+  aspect-ratio: 1;
+  touch-action: none;
+  overflow: visible;
+  margin: 9px auto;
+  width: calc(100% - 12px);
+}
+.aj-hist {
+  height: 64px;
+}
+.aj-data {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: 6px 0;
+  color: #a2b1c1;
+}
+.aj-data b {
+  color: #dce7f6;
+}
+.aj-strip {
+  height: 9px;
+  margin: 2px 0;
+  background: linear-gradient(90deg, black, white);
+}
+.aj details summary {
+  cursor: pointer;
+  padding: 4px;
+  color: #96b5ce;
+}
+.aj summary:hover {
+  color: #90dfff;
+}
+.aj .aj-ramp {
+  height: 24px;
+  position: relative;
+  margin: 12px 8px 20px;
+}
+.aj .aj-ramp button {
+  position: absolute;
+  top: 85%;
+  border: 2px solid #b0bbcd;
+  transform: translateX(-50%);
+  padding: 4px;
+  min-height: 14px;
+}
+.aj .aj-ramp button[aria-pressed='true'] {
+  outline: 2px solid #4accff;
+}
+.aj-overlay {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 14;
+  touch-action: none;
+}
+.aj-v,
+.aj-h {
+  position: absolute;
+  background: #71dafc;
+  box-shadow: 0 0 2px #01070f;
+  cursor: ew-resize;
+  width: 2px;
+  top: 0;
+  bottom: 0;
+}
+.aj-h {
+  width: auto;
+  height: 2px;
+  left: 0;
+  right: 0;
+  cursor: ns-resize;
+}
+.aj-v:before,
+.aj-h:before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+.aj-v:after,
+.aj-h:after {
+  content: '↔';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  color: #0e1e2b;
+  background: #87e4ff;
+  padding: 3px 6px;
+  border-radius: 6px;
+}
+.aj-h:after {
+  content: '↕';
+}

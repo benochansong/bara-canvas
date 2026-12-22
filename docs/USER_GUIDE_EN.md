@@ -1,4 +1,12 @@
-# BARA CANVAS 4.4.0-alpha · Getting started
+# BARA CANVAS 4.5.0-alpha · Getting started
+
+## Adjust a photograph
+
+1. Select an image and optionally a region for the mask. Choose Window → Adjustments → Curves.
+2. Click to add points. Drag or type Input and Output. Right-click to remove an interior point. Drag on image samples lower layers. Escape cancels a drag.
+3. Select Vertical split and All adjustments. Drag the divider. Comparison stays out of exported pixels.
+4. Click the adjustment icon in Layers for Properties or the mask thumbnail to paint. Use Layer → Layer Mask to add a mask. Ctrl+Alt+G clips the adjustment to the underlying image.
+5. Expand Auto Adjustment for a distribution-based edit. Use My presets to save settings. Apply edits the same kind or adds layers. Export a selected preset or clear the selection to export all user presets. Save As .bcanvas for later editing.
 
 ## Fit a photograph into a silhouette
 

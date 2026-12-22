@@ -1,4 +1,8 @@
-# BARA CANVAS · Digital Image Studio · 4.4.0-alpha
+# BARA CANVAS · Digital Image Studio · 4.5.0-alpha
+
+## 4.5.0-alpha · Editable adjustments
+
+Use Window → Adjustments to add tone, color and creative edits. Properties supports comparison and presets. Save a new .bcanvas copy before exchanging files with older editors. [Verification](PHASE_045_REPORT.md)
 
 ## 4.4.0-alpha · Clipping stacks and group masks
 

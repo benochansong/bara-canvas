@@ -1,3 +1,4 @@
+import { adjustmentMenu } from '../workspace/adjust/chooser'
 import { VectorStage } from '../workspace/vector/Stage'
 import { VectorDialogs } from '../workspace/vector/Panel'
 import { vectorMenu } from '../workspace/vector/menu'
@@ -349,6 +350,7 @@ export function App() {
       ...layers.menu
         .slice(0, 6)
         .map((m) => (m.key === 'duplicateLayer' && clip.via ? clip.via : m)),
+      ...adjustmentMenu(busy || maskEdit ? undefined : tab),
       ...clip.layer,
       ...blending.menu,
       ...styles.menu,

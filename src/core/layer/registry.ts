@@ -1,3 +1,4 @@
+import { schema as adjustmentSchema } from '../../engines/adjust/model'
 import { styleSchema } from '../../engines/styles/model'
 import { active, blendingSchema } from '../../engines/blend/settings'
 import { modes } from './blend'
@@ -8,7 +9,7 @@ import type { TextKey } from '../../i18n'
 function register(
   type: Layer['type'],
   icon: string,
-  source: 'bitmap' | 'color' | 'children',
+  source: 'bitmap' | 'color' | 'children' | 'adjust',
   optional = false,
 ) {
   const validate = (l: Layer) => {
@@ -26,6 +27,19 @@ function register(
       modes.includes(l.blendMode) && (!l.blending || blendingSchema.safeParse(l.blending).success),
       'unsupportedFeature',
     )
+    if (l.type === 'adjustment')
+      requireLayer(
+        l.parameterVersion === 1 &&
+          l.processingVersion === 1 &&
+          adjustmentSchema.safeParse(l.adjustment).success &&
+          !l.localFilter &&
+          !l.retouch &&
+          !l.smart &&
+          !l.style &&
+          !l.effects?.length &&
+          !l.compare,
+        'unsupportedFeature',
+      )
     if (l.style) requireLayer(styleSchema.safeParse(l.style).success, 'unsupportedFeature')
     if (l.effects) requireLayer(stackSchema.safeParse(l.effects).success, 'unsupportedFeature')
     if (l.composition === 'passThrough')
@@ -59,13 +73,13 @@ export const layerRegistry = {
   image: register('image', 'image', 'bitmap'),
   raster: register('raster', 'pixels', 'bitmap', true),
   background: register('background', 'square', 'color'),
+  adjustment: register('adjustment', 'sliders', 'adjust'),
   group: register('group', 'folder', 'children'),
 }
 export const reservedTypes = [
   'text',
   'vector',
   'shape',
-  'adjustment',
   'solid',
   'gradient',
   'pattern',

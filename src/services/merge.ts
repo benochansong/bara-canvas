@@ -32,6 +32,11 @@ export function mergePlan(tab: Tab, kind: Merge) {
       targets.length >= 2 &&
         targets.every(
           (l, i) =>
+            !(
+              l.type === 'adjustment' &&
+              !l.clip &&
+              (start > 0 || tree.ancestors(l).some((p) => p.composition === 'passThrough'))
+            ) &&
             l.composition !== 'passThrough' &&
             l === siblings[start + i] &&
             tree.visible(l) &&

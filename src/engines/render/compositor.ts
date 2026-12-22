@@ -1,3 +1,4 @@
+import { drawAdjustment } from '../adjust/render'
 import { applyVector } from '../vector/raster'
 import { FilterField } from '../local/filter'
 import { applyRetouch } from '../retouch/render'
@@ -189,6 +190,7 @@ export function composite(
   }
   function draw(out: CanvasRenderingContext2D, l: Layer) {
     if (l !== single && !l.visible) return
+    if (l.type === 'adjustment') return drawAdjustment(out, l, doc)
     if (l.retouch) return applyRetouch(out, l)
     if (visibleStyle(l.style)) {
       if (

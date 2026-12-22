@@ -19,6 +19,7 @@ export type ClipMode =
   | 'cxOutside'
   | 'cxVectorView'
 export const clippable = (l: Layer) => l.composition !== 'passThrough' || l.type === 'group'
+const providesShape = (l: Layer) => clippable(l) && l.type !== 'adjustment'
 export function baseBelow(tree: LayerTree, l: Layer) {
   const siblings = tree.list(l.parentId)
   const lower = siblings[siblings.indexOf(l) - 1]
@@ -34,7 +35,10 @@ export class Chains {
           base = l
           continue
         }
-        requireLayer(base && l.clip.base === base.id && clippable(l) && clippable(base), 'badClip')
+        requireLayer(
+          base && l.clip.base === base.id && clippable(l) && providesShape(base),
+          'badClip',
+        )
         const items = this.byBase.get(base.id) ?? []
         items.push(l)
         this.byBase.set(base.id, items)
@@ -98,7 +102,7 @@ export function reconcileClips(layers: Layer[], moving?: Set<string>) {
     let next = l
     if (l.clip && base?.id !== l.clip.base) {
       requireLayer(tree.allowed(l), 'protectedLayer')
-      next = setClip(l, moving?.has(l.id) && base && clippable(base) ? base.id : undefined)
+      next = setClip(l, moving?.has(l.id) && base && providesShape(base) ? base.id : undefined)
     }
     if (!next.clip) bases.set(next.parentId, next)
     return next
@@ -119,11 +123,11 @@ export function editClips(tree: LayerTree, ids: string[], op: ClipEdit) {
       selectedHere = selected.has(l)
     let next = l
     if (selectedHere && creating) {
-      requireLayer(base && clippable(base) && clippable(l), 'badClip')
+      requireLayer(base && providesShape(base) && clippable(l), 'badClip')
       next = setClip(l, base.id)
     } else if (selectedHere && !creating) next = setClip(l)
     else if (l.clip && base?.id !== l.clip.base) {
-      requireLayer(base && clippable(base), 'badClip')
+      requireLayer(base && providesShape(base), 'badClip')
       next = setClip(l, base.id)
     }
     if (next !== l) requireLayer(tree.allowed(l), 'protectedLayer')

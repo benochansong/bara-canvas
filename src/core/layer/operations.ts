@@ -208,6 +208,7 @@ export function plan(
       for (const item of tree.branch(l))
         block.push({
           ...item,
+          ...(item.type === 'adjustment' ? { adjustment: structuredClone(item.adjustment) } : {}),
           ...(item.smart
             ? {
                 smart: {

@@ -1,4 +1,10 @@
-# BARA CANVAS 4.4.0-alpha · Known limitations
+# BARA CANVAS 4.5.0-alpha · Known limitations
+
+## 4.5.0-alpha · Adjustment layers
+
+- RGB/8 rounds between compositing stages. Selective Color approximates ink controls in RGB. Vibrance uses a skin hue heuristic. Auto Color depends on near-neutral midtones.
+- Split comparison lasts for the Properties session. Sampled histograms use a maximum side of 512 pixels. Full analysis can take time. The maximum document side is 8192.
+- PSD exchange flattens adjustments. Unknown parameters stop native import to protect the source. Preset names remain in English. Export local presets before clearing browser storage.
 
 ## 4.4.0-alpha · Clipping and groups
 

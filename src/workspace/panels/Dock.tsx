@@ -1,3 +1,5 @@
+import { AdjustmentProperties } from '../adjust/Properties'
+import { Adjustments } from '../adjust/chooser'
 import { PenTool } from 'lucide-react'
 import { VectorPanel } from '../vector/Panel'
 import { useVector, active as vectorActive } from '../../services/vectorEditor'
@@ -236,6 +238,8 @@ function Properties({ tab, menu }: PanelProps) {
   if (mask) return <MaskProperties tab={tab} />
   const { doc } = tab,
     l = doc.layers.find((l) => l.id === doc.activeLayerId)!
+  if (l.type === 'adjustment')
+    return <AdjustmentProperties key={l.id} l={l} tab={tab} menu={menu} />
   return (
     <div className="selected-props">
       {painting && <BrushPanel />}
@@ -301,6 +305,7 @@ function Properties({ tab, menu }: PanelProps) {
   )
 }
 const panels = {
+  ajPanel: [SlidersHorizontal, ({ tab }: PanelProps) => <Adjustments tab={tab} />],
   fbPanel: [Droplet, ({ tab }: PanelProps) => <FilterPanel tab={tab} />],
   rtPanel: [SunMedium, ({ tab }: PanelProps) => <RetouchPanel tab={tab} />],
   ptPanel: [Bandage, () => <PatchPanel />],

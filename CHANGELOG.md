@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.5.0-alpha · Phase 045
+
+- Add 15 adjustment types, input sampling, weighted histograms and six automatic adjustments.
+- Add 30 looks, 20 photographic filters, 20 gradient maps and portable presets.
+- Integrate comparison, masking, clipping stacks, pass-through groups, history and native projects.
+
 ## 4.4.0-alpha · Phase 044
 
 - Add clipping stack transforms, mask-based placement, drag feedback, whole-stack duplication and group conversion.

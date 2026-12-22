@@ -1,3 +1,5 @@
+import { previewDoc, useAdjust } from '../adjust/session'
+import { Overlay } from '../adjust/Overlay'
 import { brushOverlay } from '../../engines/brush/tools'
 import { usePaintPreview } from '../../services/brush'
 import { useLayoutEffect, useRef, useState } from 'react'
@@ -35,7 +37,7 @@ export function Canvas({ session, doc: base, view, layer, navigatorView, live }:
   const frame = usePaintPreview((s) => (live && s.frame?.source === live.doc ? s.frame : undefined))
   const outside = useMove((s) => live && s.active?.source.session === session && s.active.outside)
   const edit = draft ?? frame?.doc
-  const doc =
+  const actual =
     live && edit
       ? displayDoc({
           ...live,
@@ -43,6 +45,8 @@ export function Canvas({ session, doc: base, view, layer, navigatorView, live }:
           clipPreview: outside ? { id: edit.activeLayerId, mode: 'cxOutside' } : live.clipPreview,
         })
       : base
+  const adjustments = useAdjust((s) => (live && live.session === s.session ? s : undefined))
+  const doc = previewDoc(actual, adjustments)
   const ref = useRef<HTMLCanvasElement>(null)
   const area = useSize(ref)
   const { resize, zoom, pan, temporaryHand, tool, area: viewport } = useWorkspace()
@@ -206,6 +210,9 @@ export function Canvas({ session, doc: base, view, layer, navigatorView, live }:
           drag.current = null
         }}
       />
+      {view && live && adjustments && !temporaryHand && (
+        <Overlay tab={live} area={area} view={view} />
+      )}
       {corner && navigatorView && (
         <div
           className="nav-mask"

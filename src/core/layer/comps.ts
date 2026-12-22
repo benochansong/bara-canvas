@@ -36,7 +36,7 @@ const capture = z.strictObject({
   effects: z.boolean(),
 })
 const entry = z.strictObject({
-  type: z.enum(['image', 'background', 'group', 'raster']),
+  type: z.enum(['image', 'background', 'group', 'raster', 'adjustment']),
   visible: z.boolean().optional(),
   position: position.optional(),
   appearance: appearance.optional(),

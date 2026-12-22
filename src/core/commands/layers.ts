@@ -333,6 +333,12 @@ export type Action =
   | 'mergeLinks'
   | 'moveLinked'
   | 'transformLinked'
+  | 'ajCreate'
+  | 'ajEdit'
+  | 'ajReset'
+  | 'ajPreset'
+  | 'ajAuto'
+  | 'ajPaste'
   | 'cxDuplicate'
   | 'cxConvert'
   | 'cxEdit'
@@ -721,6 +727,12 @@ export const registry = {
   mergeLinks: 'mergeLinks',
   moveLinked: 'moveLinked',
   transformLinked: 'transformLinked',
+  ajCreate: 'ajCreate',
+  ajEdit: 'ajEdit',
+  ajReset: 'ajReset',
+  ajPreset: 'ajPreset',
+  ajAuto: 'ajAuto',
+  ajPaste: 'ajPaste',
   cxDuplicate: 'cxDuplicate',
   cxConvert: 'cxConvert',
   cxEdit: 'cxEdit',

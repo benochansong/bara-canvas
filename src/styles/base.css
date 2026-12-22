@@ -324,6 +324,22 @@ nav {
   border-right: 1px solid var(--border);
   color: var(--sub);
 }
+.status small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+@media (max-width: 1080px) {
+  .status .pixel-memory {
+    display: none;
+  }
+}
+.new-summary {
+  font-variant-numeric: tabular-nums;
+  color: var(--sub);
+  margin: 0;
+}
 .status i,
 .tabs i {
   width: 6px;

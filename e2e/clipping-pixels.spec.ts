@@ -82,6 +82,16 @@ test('05–16, 24–33, 41–45 · coverage, masked backdrops, tile boundaries, 
     const rect = { x: 512, y: 0, width: 512, height: 32 }
     const vector = createVector(g, path('gate', [shape(rect)]))
     const leaf = { ...blue, parentId: g.id }
+    // Outside the path, 50% density leaves half coverage. Verify that each
+    // independent factor is applied only once (0.5^4 = 6.25%).
+    const quarter = pixels({
+      ...base,
+      pasteMask: attached(base, build(size, 128)),
+      vectorMask: { ...vector, density: 0.5 },
+      opacity: 0.5,
+    })
+    near(quarter[3]!, 16, 'source × raster × vector × opacity')
+    near(quarter[4 * 512 + 3]!, 32, 'inside vector')
     const dual = { ...g, pasteMask: raster, vectorMask: vector, opacity: 0.5 }
     const p = pixels(leaf, dual, clip(dual, red))
     for (const x of [0, 511, 512, 1023, 1024, 1029])

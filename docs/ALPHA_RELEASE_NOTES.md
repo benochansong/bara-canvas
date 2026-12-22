@@ -1,4 +1,8 @@
-# BARA CANVAS · Digital Image Studio · 4.9.0-alpha
+# BARA CANVAS · Digital Image Studio · 5.0.0-alpha
+
+## 050 · Integrated web alpha
+
+Keep .bcanvas originals and separate copies of recovery downloads. This build corrects group-source luminosity refresh, adds selected-area raster insertion, physical size controls and a recovery shortcut. [Release criteria](RELEASE_READINESS.md) · [QA](QA_TEST_REPORT.md) · [Limits](KNOWN_ISSUES.md).
 
 ## 4.9.0-alpha · Composite Studio
 

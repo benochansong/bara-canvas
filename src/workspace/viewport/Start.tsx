@@ -1,5 +1,6 @@
 import {
   FolderOpen,
+  ArchiveRestore,
   Plus,
   ImageUp,
   SlidersHorizontal,
@@ -17,13 +18,26 @@ import { SLOGAN, SUBTITLE } from '../../app/identity'
 import { presets, type PresetKey } from '../../core/document/presets'
 import { useText } from '../../i18n'
 
-const icons = [Monitor, TvMinimal, Square, Smartphone, File, Box, Boxes] as const
+const icons = {
+  fullHD: Monitor,
+  qhd: Monitor,
+  uhd: TvMinimal,
+  square: Square,
+  portrait: Smartphone,
+  a4: File,
+  a3: File,
+  texture: Box,
+  textureHD: Boxes,
+  texture4K: Boxes,
+}
 export function Start({
   create,
+  recover,
   open,
   browse,
 }: {
   browse: (fileName?: string) => void
+  recover: () => void
   create: (key?: PresetKey) => void
   open: () => void
 }) {
@@ -50,8 +64,8 @@ export function Start({
         </header>
         <h2>{t.presets}</h2>
         <div className="presets">
-          {presets.map(({ key, width, height }, i) => {
-            const Icon = icons[i]!
+          {presets.map(({ key, width, height }) => {
+            const Icon = icons[key]
             return (
               <button key={key} onClick={() => create(key)}>
                 <Icon />
@@ -69,6 +83,13 @@ export function Start({
             <span>
               {t.custom}
               <small>{t.setDimensions}</small>
+            </span>
+          </button>
+          <button onClick={recover}>
+            <ArchiveRestore />
+            <span>
+              {t.recoveryCenter}
+              <small>{t.artLocal}</small>
             </span>
           </button>
         </div>

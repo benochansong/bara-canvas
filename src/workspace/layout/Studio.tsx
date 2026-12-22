@@ -106,8 +106,27 @@ function Pane({
   }, [menu])
   useLayoutEffect(() => {
     const el = ref.current?.querySelector<HTMLElement>('[aria-pressed=true]')
-    if (el && ref.current) ref.current.scrollLeft = el.offsetLeft - ref.current.offsetLeft - 8
-  }, [p])
+    const bar = ref.current
+    if (!el || !bar) return
+    const update = () => {
+      bar.classList.toggle('more-before', bar.scrollLeft > 1)
+      bar.classList.toggle('more-after', bar.scrollWidth - bar.clientWidth - bar.scrollLeft > 1)
+    }
+    if (
+      el.offsetLeft < bar.scrollLeft + 10 ||
+      el.offsetLeft + el.offsetWidth > bar.scrollLeft + bar.clientWidth - 10
+    )
+      bar.scrollLeft = el.offsetLeft - 10
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(bar)
+    for (const child of bar.children) observer.observe(child)
+    bar.addEventListener('scroll', update)
+    return () => {
+      observer.disconnect()
+      bar.removeEventListener('scroll', update)
+    }
+  }, [p, box.width])
   return (
     <aside
       data-group={g.id}
@@ -168,12 +187,15 @@ function Pane({
                 onKeyDown={(e) => {
                   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
                     e.preventDefault()
-                    showPanel(
+                    const next =
                       g.tabs[
                         (g.tabs.indexOf(id) + (e.key === 'ArrowRight' ? 1 : -1) + g.tabs.length) %
                           g.tabs.length
-                      ]!,
-                    )
+                      ]!
+                    showPanel(next)
+                    ref.current
+                      ?.querySelector<HTMLButtonElement>('[data-tab="' + next + '"]')
+                      ?.focus({ preventScroll: true })
                   }
                 }}
               >
@@ -198,7 +220,11 @@ function Pane({
             </button>
           )}
           <button
-            title={t.panelActions}
+            title={
+              g.tabs.length > 1
+                ? t.switchPane + ' · ' + g.tabs.map((id) => t[id]).join(' / ')
+                : t.panelActions
+            }
             aria-label={t.panelActions}
             aria-expanded={!!menu}
             onClick={(e) => show(e.currentTarget)}

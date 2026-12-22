@@ -60,6 +60,22 @@ export function missing(d: RasterDocument, b: Binding) {
     (/^(layer|raw):/.test(b.source) && !d.layers.some((l) => l.id === b.source.split(':')[1]))
   )
 }
+// A group can keep its identity while a descendant changes. Root branches are
+// contiguous in postorder, so compare their members without rebuilding the tree.
+function changedSource(old: RasterDocument, doc: RasterDocument, ref: string) {
+  if (ref.startsWith('alpha:')) return alpha(old, ref) !== alpha(doc, ref)
+  const id = ref.split(':')[1]
+  let i = old.layers.findIndex((l) => l.id === id),
+    j = doc.layers.findIndex((l) => l.id === id)
+  if (i < 0 || j < 0 || old.layers[i] !== doc.layers[j]) return true
+  if (doc.layers[j]!.type !== 'group') return false
+  while (old.layers[i - 1]?.parentId || doc.layers[j - 1]?.parentId) {
+    i--
+    j--
+    if (old.layers[i] !== doc.layers[j]) return true
+  }
+  return false
+}
 export function refresh(old: RasterDocument, doc: RasterDocument) {
   if (!doc.layers.some((l) => masks(l).some((m) => m?.luminosity?.mode === 'dynamic'))) return doc
   const rows = doc.layers.slice()
@@ -79,11 +95,10 @@ export function refresh(old: RasterDocument, doc: RasterDocument) {
         if (was?.luminosity?.id !== b.id) throw Error('protectedLayer')
         return { ...m, luminosity: { ...b, mode: 'static' as const, revision: b.revision + 1 } }
       }
-      const dep = (d: RasterDocument) => d.layers.find((x) => x.id === b.source.split(':')[1])
       const inputsChanged =
         b.source === 'below'
           ? old.layers.indexOf(prev!) !== i || rows.slice(0, i).some((r, j) => r !== old.layers[j])
-          : dep(d) !== dep(old) || alpha(old, b.source) !== alpha(d, b.source)
+          : changedSource(old, d, b.source)
       if (
         was?.luminosity === b &&
         !inputsChanged &&

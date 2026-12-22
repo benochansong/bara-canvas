@@ -1,15 +1,16 @@
-import { ui, type Start } from './state'
+import { lazy, Suspense, useEffect } from 'react'
+import { ui, close, type Start } from './state'
 import { current, useWorkspace, type Tab } from '../../stores/workspace'
 import { useText } from '../../i18n'
 import { useLang } from '../channels/ui'
 import { families, presets, type Settings } from '../../engines/luma/model'
 import { layer } from '../../services/channels'
 import { masks } from '../../engines/luma/dependencies'
-import { Studio } from './Studio'
-import { Exposure } from './Exposure'
 import './style.css'
+const Studio = lazy(() => import('./Studio').then((m) => ({ default: m.Studio })))
+const Exposure = lazy(() => import('./Exposure').then((m) => ({ default: m.Exposure })))
 function open(t: Tab, mode: Start['mode'], preset?: Settings) {
-  if (!t.pending && !t.solo) ui.setState({ session: t.session, mode, preset })
+  if (!t.pending && !t.solo) ui.setState({ session: t.session, stateId: t.stateId, mode, preset })
 }
 export function lumaMenu(t?: Tab) {
   return (['luStudio', 'luExposure'] as const).map((key, i) => ({
@@ -22,8 +23,16 @@ export function lumaMenu(t?: Tab) {
 export function LuminosityDialogs() {
   const s = ui(),
     t = useWorkspace(current)
-  if (!t || !s.mode || t.session !== s.session) return null
-  return s.mode === 'luStudio' ? <Studio tab={t} initial={s.preset} /> : <Exposure tab={t} />
+  const stale = !!s.mode && (!t || t.session !== s.session || t.stateId !== s.stateId)
+  useEffect(() => {
+    if (stale && ui.getState() === s) close()
+  }, [stale, s])
+  if (!t || !s.mode || stale) return null
+  return (
+    <Suspense>
+      {s.mode === 'luStudio' ? <Studio tab={t} initial={s.preset} /> : <Exposure tab={t} />}
+    </Suspense>
+  )
 }
 export function LuminosityPanel({ tab: t }: { tab: Tab }) {
   const tr = useText(),
@@ -52,7 +61,11 @@ export function LuminosityPanel({ tab: t }: { tab: Tab }) {
           <h4>{l(name)}</h4>
           <div className="lu-six">
             {Array.from({ length: 6 }, (_, i) => (
-              <button key={i} onClick={() => open(t, 'luStudio', presets[k * 6 + i]!.value)}>
+              <button
+                disabled={!!t.pending || !!t.solo}
+                key={i}
+                onClick={() => open(t, 'luStudio', presets[k * 6 + i]!.value)}
+              >
                 {name[0]!.toUpperCase()}
                 {i + 1}
               </button>

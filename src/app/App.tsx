@@ -1,5 +1,5 @@
 import { LuminosityDialogs, lumaMenu } from '../workspace/luma/Launch'
-import { CompositeDialogs, compositeMenu } from '../workspace/composite/Studio'
+import { CompositeDialogs, compositeMenu } from '../workspace/composite/Launch'
 import { ChannelDialogs } from '../workspace/channels/Editor'
 import { menu as channelMenu } from '../workspace/channels/ui'
 import { filterMenu } from '../workspace/filters/Layers'
@@ -676,7 +676,12 @@ export function App() {
                 </div>
               </>
             ) : (
-              <Start create={create} open={open} browse={browse} />
+              <Start
+                create={create}
+                open={open}
+                browse={browse}
+                recover={() => show({ type: 'recovery' })}
+              />
             )}
             {drag && (
               <div className="overlay">

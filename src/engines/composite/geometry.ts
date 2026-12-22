@@ -1,6 +1,7 @@
 import type { Point, Size, Bounds } from '../../core/types/geometry'
 import {
   around,
+  identity,
   bounds,
   inverse,
   mapQuad,
@@ -53,7 +54,7 @@ export function projector(s: Size, v: Options) {
     if (Math.abs(t) >= Math.PI / 2 || (sphere && Math.abs(u) >= Math.PI / 2)) return pt(-1e9, -1e9)
     return pt(cx + f * Math.tan(t), cy + (f * (sphere ? Math.tan(u) : u)) / Math.cos(t))
   }
-  return { forward, undo, f }
+  return { forward, undo, f, unchanged: flat && level.every((v, i) => v === identity[i]) }
 }
 export type Projection = ReturnType<typeof projector>
 export function extent(s: Source, p: Projection) {
@@ -133,6 +134,30 @@ export function resample(a: Input, pj: Projection, b: Bounds, s: Size): Surface 
   const { width, height } = s,
     { data: d, width: w, height: h } = a.image,
     m = inverse(a.s.matrix)
+  // Return an independent surface. Ignore latent RGB and mask values where
+  // alpha is zero, just like the general premultiplied sampler below.
+  if (
+    pj.unchanged &&
+    m.every((v, i) => v === identity[i]) &&
+    !b.x &&
+    !b.y &&
+    width === w &&
+    height === h &&
+    b.width === w &&
+    b.height === h
+  ) {
+    const data = d.slice(),
+      manual = a.mask ? new Uint8Array(w * h).fill(128) : undefined
+    for (let i = 0, j = 0; j < data.length; i++, j += 4) {
+      if (!data[j + 3]) {
+        data[j] = data[j + 1] = data[j + 2] = 0
+        continue
+      }
+      if (manual && a.mask) manual[i] = at(a.mask, i % w, Math.floor(i / w))
+      data[j + 3] = Math.round(data[j + 3]! * a.s.opacity)
+    }
+    return { image: { width, height, data }, manual }
+  }
   const data = new Uint8Array(width * height * 4),
     manual = a.mask ? new Uint8Array(width * height).fill(128) : undefined
   for (let y = 0, j = 0; y < height; y++)

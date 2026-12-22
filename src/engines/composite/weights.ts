@@ -32,19 +32,24 @@ export function mean(d: Float32Array, w: number, r: number) {
 }
 export function light(im: Image) {
   const d = im.data
-  return Float32Array.from(
-    { length: d.length / 4 },
-    (_, i) => (0.2126 * d[i * 4]! + 0.7152 * d[4 * i + 1]! + 0.0722 * d[4 * i + 2]!) / 255,
-  )
+  const result = new Float32Array(d.length / 4)
+  for (let i = 0, j = 0; i < result.length; i++, j += 4)
+    result[i] = (0.2126 * d[j]! + 0.7152 * d[j + 1]! + 0.0722 * d[j + 2]!) / 255
+  return result
 }
 export function contrast(im: Image, l: Float32Array) {
   const w = im.width
-  return Float32Array.from(l, (x, i) => {
-    const delta = (j: number) => (im.data[4 * j + 3] ? x - l[j]! : 0)
-    return Math.abs(
-      (i % w ? delta(i - 1) : 0) + (i % w < w - 1 ? delta(i + 1) : 0) + delta(i - w) + delta(i + w),
+  const result = new Float32Array(l.length)
+  const delta = (i: number, j: number) => (im.data[4 * j + 3] ? l[i]! - l[j]! : 0)
+  for (let i = 0; i < l.length; i++) {
+    result[i] = Math.abs(
+      (i % w ? delta(i, i - 1) : 0) +
+        (i % w < w - 1 ? delta(i, i + 1) : 0) +
+        delta(i, i - w) +
+        delta(i, i + w),
     )
-  })
+  }
+  return result
 }
 export function focusMap(im: Image, v: Options, scale = 1) {
   const a = light(im),
@@ -223,11 +228,12 @@ export function maps(items: Surface[], ref: number, v: Options, scale = 1) {
       const a = ghostMap(im, base, v, scale)
       for (let i = 0; i < n; i++) ghost[i] = Math.max(ghost[i]!, a[i]!)
     }
-    return Float32Array.from({ length: n }, (_, i) => {
+    const score = new Float32Array(n)
+    for (let i = 0; i < n; i++) {
       const j = 4 * i
-      if (!d[j + 3]) return 0
+      if (!d[j + 3]) continue
       const l = edges?.[i] ?? 0
-      return (
+      score[i] =
         ((focus
           ? (l + 0.003) ** v.sensitivity
           : exposed
@@ -235,8 +241,8 @@ export function maps(items: Surface[], ref: number, v: Options, scale = 1) {
             : 1) *
           d[j + 3]!) /
         255
-      )
-    })
+    }
+    return score
   })
   const order = items.map((_, i) => i).sort((a, b) => +(a !== ref) - +(b !== ref))
   if (v.seam && (v.mode === 'autoBlend' || v.mode === 'panorama'))

@@ -1,0 +1,26 @@
+.art-preview {
+  height: min(25vh, 195px);
+  display: grid;
+  place-items: center;
+  background: #15181e;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.art-preview canvas {
+  max-height: min(25vh, 195px);
+  max-width: 100%;
+  background: repeating-conic-gradient(#c2c2c2 0 25%, #e8e8e8 0 50%) 0/18px 18px;
+}
+.artwork small {
+  color: var(--sub);
+}
+.artwork input[type='color'] {
+  min-width: 44px;
+  width: 100%;
+}
+.artwork .fields label {
+  min-width: 0;
+}
+.artwork input[type='checkbox'] {
+  align-self: flex-start;
+}

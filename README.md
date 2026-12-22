@@ -2,7 +2,35 @@
 
 **DIGITAL IMAGE STUDIO** · Imagine. Create. Transform.
 
-Desktop browser raster editor · 4.9.0-alpha · Alpha channel. The app processes images locally.
+Desktop browser raster editor · 5.0.0-alpha · Alpha channel. The app processes images locally.
+
+## PHASE 050 · Integrated desktop web alpha
+
+Create a print document in physical units, open local backups from the welcome screen, or insert a gradient, text or a shape on a new raster layer. Keep an editable .bcanvas copy before exporting. See the [audit](docs/PHASE_050_MASTER_AUDIT.md), [test evidence](docs/QA_TEST_REPORT.md), [shortcuts](docs/SHORTCUTS.md), [limits](docs/KNOWN_ISSUES.md) and [release decision](docs/RELEASE_READINESS.md).
+
+Windows PowerShell with Node.js ≥22.13 and pnpm 11.25.0
+
+```powershell
+pnpm.cmd install --frozen-lockfile
+pnpm.cmd dev --host 127.0.0.1
+```
+
+For verification with local Chrome, stop the development server first if it occupies port 5187.
+
+```powershell
+pnpm.cmd list --depth 0
+pnpm.cmd qa:audit
+pnpm.cmd lint
+pnpm.cmd format:check
+pnpm.cmd test --maxWorkers=3
+$env:BARA_BROWSER = "chrome"
+pnpm.cmd test:e2e --workers=4 --output=.tmp/full50
+pnpm.cmd build
+pnpm.cmd package:web
+pnpm.cmd preview --host 127.0.0.1
+```
+
+Build runs the strict TypeScript check before Vite. Use one worker for isolated timing runs. The ZIP is local and requires an HTTP server. Data and recovery storage are per browser and origin.
 
 ## PHASE 049
 
@@ -297,6 +325,6 @@ With Chrome already installed, use `$env:BARA_BROWSER='chrome'` in PowerShell be
 
 ## Local Alpha candidate
 
-Run `pnpm build` and then `pnpm package:web`. Extract `release/BARA-CANVAS-3.9.0-alpha-web.zip` and run `python -m http.server 4173 --bind 127.0.0.1 --directory app` from the extracted folder. Visit [localhost](http://127.0.0.1:4173/). Opening the HTML file directly can block module workers. The package contains no installer. ZIPs, build output and test profiles stay local.
+Run `pnpm build` and then `pnpm package:web`. Extract `release/BARA-CANVAS-5.0.0-alpha-web.zip` and run `python -m http.server 4173 --bind 127.0.0.1 --directory app` from the extracted folder. Visit [localhost](http://127.0.0.1:4173/). Opening the HTML file directly can block module workers. The package contains no installer. ZIPs, build output and test profiles stay local.
 
 For browser coverage and reproducible visual checks see the [QA report](docs/QA_REPORT.md) and [browser results](docs/BROWSER_COMPATIBILITY.md).

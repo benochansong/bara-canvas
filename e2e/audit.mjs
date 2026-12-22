@@ -5,6 +5,7 @@ const files = readdirSync('src', { recursive: true })
   .map((n) => 'src/' + n.replaceAll('\\', '/'))
   .filter((n) => /\.tsx?$/.test(n) && !n.startsWith('src/tests/'))
 const controls = { total: 0, guarded: 0, review: [] }
+const locales = new Map()
 const graph = new Map(),
   packages = new Set(),
   findings = []
@@ -12,6 +13,25 @@ for (const path of files) {
   const source = readFileSync(path, 'utf8')
   const tree = ts.createSourceFile(path, source, ts.ScriptTarget.Latest)
   function inspect(node) {
+    if (
+      path.endsWith('/i18n/messages.ts') &&
+      ts.isVariableDeclaration(node) &&
+      ts.isObjectLiteralExpression(node.initializer)
+    ) {
+      const locale = node.name.getText(tree)
+      const keys = new Set()
+      for (const prop of node.initializer.properties) {
+        const key = prop.name?.text
+        if (
+          !key ||
+          keys.has(key) ||
+          (ts.isStringLiteral(prop.initializer) && !prop.initializer.text.trim())
+        )
+          findings.push({ locale, key, problem: 'duplicate or blank translation' })
+        keys.add(key)
+      }
+      locales.set(locale, keys)
+    }
     if (
       (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) &&
       node.tagName.getText(tree) === 'button'
@@ -47,10 +67,21 @@ for (const path of files) {
     if (node) imports.push(node)
   }
   const warnings = source.match(
-    /@ts-(?:ignore|nocheck)|console\.log\(|\bfetch\(|XMLHttpRequest|sendBeacon|\bTODO\b|:\s*any\b/g,
+    /@ts-(?:ignore|nocheck)|console\.log\(|\bfetch\(|XMLHttpRequest|sendBeacon|\b(?:TODO|FIXME)\b|\balert\s*\(|onClick=\{\(\) => \{\}\}|:\s*any\b/g,
   )
   if (warnings) findings.push({ path, warnings })
 }
+for (const [locale, other] of [
+  ['ko', 'en'],
+  ['en', 'ko'],
+]) {
+  if (!locales.get(locale)?.size) throw Error('missing ' + locale)
+  for (const key of locales.get(other))
+    if (!locales.get(locale).has(key))
+      findings.push({ locale, key, problem: 'missing translation' })
+}
+if (findings.some((f) => f.locale)) process.exitCode = 1
+const translations = Object.fromEntries([...locales].map(([lang, keys]) => [lang, keys.size]))
 const seen = new Set(),
   cycles = []
 function visit(file, stack = []) {
@@ -86,6 +117,7 @@ const assets = existsSync('dist/assets')
   : []
 const result = {
   controls,
+  translations,
   files: files.length,
   cycles,
   packages: [...packages],
@@ -98,6 +130,7 @@ writeFileSync('.tmp/audit-' + pkg.version + '.json', JSON.stringify(result, null
 console.log(
   JSON.stringify({
     controls,
+    translations,
     modules: files.length,
     cycles: cycles.length,
     findings,

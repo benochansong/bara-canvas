@@ -1,4 +1,14 @@
-# BARA CANVAS 4.9.0-alpha · Getting started
+# BARA CANVAS 5.0.0-alpha · Getting started
+
+## 050 · Start, edit and recover
+
+1. Choose **File → New Document**. Set the unit, dimensions and PPI. A3 and A4 start at 300 PPI. Swapping dimensions preserves PPI. Verify pixel dimensions before creating the RGB 8-bit document.
+2. Choose **File → Open** or drop an image or .bcanvas file. Reselect the original if a recent entry has lost access. Each tab keeps independent history.
+3. Open **Gradient Tool**, **Type Tool** or **Shape Tool** on the left. Set position and colors. Choose **New Layer** to rasterize. Selection strength limits the output. An empty active selection prevents insertion. Use Ctrl+D to deselect.
+4. Focus a panel tab, then use Left or Right to switch. The down arrow lists panels. The MiB readout estimates decoded pixels and counts shared images once.
+5. Use **File → Save As** to keep an editable copy and **File → Export As** for delivery. Set a local autosave interval in **Preferences**. Open **Recovery Center** from the welcome screen, recover a copy and save it under a new name. Clearing browser storage can erase recovery copies.
+
+[Keys](SHORTCUTS.md) · [Project format](FILE_FORMAT.md)
 
 ## 049 · Composite Studio
 

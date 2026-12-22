@@ -79,9 +79,25 @@
 .pane-tabs {
   overflow-x: auto;
   scrollbar-width: none;
+  overscroll-behavior-x: contain;
   flex: 1;
   height: 100%;
   position: relative;
+}
+.pane-tabs.more-after {
+  mask-image: linear-gradient(to left, transparent, black 12px);
+}
+.pane-tabs.more-before {
+  mask-image: linear-gradient(to right, transparent, black 12px);
+}
+.pane-tabs.more-before.more-after {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 12px,
+    black calc(100% - 12px),
+    transparent
+  );
 }
 .pane-tabs button {
   font-size: 11px;

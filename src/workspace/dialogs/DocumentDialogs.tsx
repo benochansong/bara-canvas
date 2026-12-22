@@ -10,7 +10,8 @@ import {
   type Background,
   type RasterDocument,
 } from '../../core/document/model'
-import { presets, type PresetKey } from '../../core/document/presets'
+import { factor, type Unit } from '../../engines/image/units'
+import { presets, presetResolution, type PresetKey } from '../../core/document/presets'
 import { sideLimit } from '../../engines/file/registry'
 
 interface Props {
@@ -23,16 +24,32 @@ export function NewDocument({ preset, dismiss }: Props & { preset: PresetKey }) 
   const [name, setName] = useState(t.untitled + '-' + counter)
   const [selection, select] = useState(preset)
   const initial = presets.find((p) => p.key === preset) ?? presets[0]
-  const [width, setWidth] = useState<number>(initial.width)
-  const [height, setHeight] = useState<number>(initial.height)
+  const [horizontal, setWidth] = useState<number>(initial.width)
+  const [vertical, setHeight] = useState<number>(initial.height)
+  const [unit, setUnit] = useState<Unit>('px')
+  const [resolution, setResolution] = useState(presetResolution(preset))
+  const ppiOK = resolution >= 1 && resolution <= 100000
+  const conversion = factor(unit, ppiOK ? resolution : 72, 1)
+  const width = Math.round(horizontal * conversion),
+    height = Math.round(vertical * conversion)
+  function convert(next: Unit) {
+    if (!ppiOK) return
+    const scale = factor(next, resolution, 1)
+    const display = (value: number) => Number((value / scale).toFixed(next === 'px' ? 0 : 6))
+    setWidth(display(width))
+    setHeight(display(height))
+    setUnit(next)
+  }
   const [background, setBackground] = useState<Background>('transparent')
   const [color, setColor] = useState('#2364ff')
-  const valid = validSize({ width, height }, sideLimit())
+  const valid = ppiOK && validSize({ width, height }, sideLimit())
   const memory = estimatedMiB({ width, height })
   function choose(key: PresetKey) {
     const size = presets.find((p) => p.key === key)
     select(key)
     if (size) {
+      setUnit('px')
+      setResolution(presetResolution(key))
       setWidth(size.width)
       setHeight(size.height)
     }
@@ -50,7 +67,7 @@ export function NewDocument({ preset, dismiss }: Props & { preset: PresetKey }) 
                 height,
                 background,
                 color,
-                resolution: selection === 'a4' ? 300 : 72,
+                resolution,
               }),
             )
             counter++
@@ -78,10 +95,11 @@ export function NewDocument({ preset, dismiss }: Props & { preset: PresetKey }) 
             {t.width}
             <input
               type="number"
-              min="1"
-              max={sideLimit()}
+              min={unit === 'px' ? 1 : 0}
+              step={unit === 'px' ? 1 : 'any'}
+              max={unit === 'px' ? sideLimit() : undefined}
               required
-              value={width || ''}
+              value={horizontal || ''}
               onChange={(e) => {
                 setWidth(Number(e.target.value))
                 select('custom')
@@ -90,10 +108,11 @@ export function NewDocument({ preset, dismiss }: Props & { preset: PresetKey }) 
           </label>
           <button
             type="button"
-            aria-label={t.portrait}
+            aria-label={t.swapDimensions}
+            title={t.swapDimensions}
             onClick={() => {
-              setHeight(width)
-              setWidth(height)
+              setHeight(horizontal)
+              setWidth(vertical)
               select('custom')
             }}
           >
@@ -103,10 +122,11 @@ export function NewDocument({ preset, dismiss }: Props & { preset: PresetKey }) 
             {t.height}
             <input
               type="number"
-              min="1"
-              max={sideLimit()}
+              min={unit === 'px' ? 1 : 0}
+              step={unit === 'px' ? 1 : 'any'}
+              max={unit === 'px' ? sideLimit() : undefined}
               required
-              value={height || ''}
+              value={vertical || ''}
               onChange={(e) => {
                 setHeight(Number(e.target.value))
                 select('custom')
@@ -115,12 +135,35 @@ export function NewDocument({ preset, dismiss }: Props & { preset: PresetKey }) 
           </label>
           <label>
             {t.unit}
-            <select disabled>
-              <option>{t.pixels}</option>
+            <select
+              value={unit}
+              disabled={!ppiOK}
+              onChange={(e) => convert(e.target.value as Unit)}
+            >
+              {(['px', 'inches', 'mm', 'cm', 'points'] as const).map((k) => (
+                <option key={k} value={k}>
+                  {k === 'px' ? t.pixels : t[k]}
+                </option>
+              ))}
             </select>
           </label>
         </div>
         <div className="fields">
+          <label>
+            {t.resolution} (PPI)
+            <input
+              type="number"
+              required
+              min="1"
+              max="100000"
+              step="any"
+              value={resolution || ''}
+              onChange={(e) => {
+                setResolution(Number(e.target.value))
+                select('custom')
+              }}
+            />
+          </label>
           <label>
             {t.mode}
             <select disabled>
@@ -149,6 +192,11 @@ export function NewDocument({ preset, dismiss }: Props & { preset: PresetKey }) 
             />
           )}
         </div>
+        {valid && (
+          <p className="new-summary">
+            {width} × {height} px · {resolution} PPI · {memory} MiB
+          </p>
+        )}
         {!valid ? (
           <p className="warning">
             {t.invalidSize} {sideLimit()} px

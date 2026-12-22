@@ -230,6 +230,30 @@ test('Integration · six synthetic cutout workflows from rendered RGB to decoded
       ref.output({ target: i === 2 ? 'smNew' : 'smNewMask' })
       await ref.apply()
       if (get() || t().doc.layers.length !== 3) throw Error(mode + ' output ' + get()?.error)
+      if (i === 4) {
+        const { targetId, switchPalette, choose } = await load('stores/brush')
+        const { modify } = await load('stores/drawing'),
+          { begin } = await load('services/brush'),
+          { point } = await load('engines/brush/path')
+        const current = () => t().doc.layers.at(-1)
+        const source = current().resourceId,
+          prev = current().pasteMask.pixels.sum
+        w.selectTool('brush')
+        switchPalette(targetId(t()))
+        modify({ size: 20, flow: 100, opacity: 100, hardness: 100, smoothing: 0 })
+        choose('foreground', { hex: '#000000', alpha: 100 })
+        const op = begin(t())
+        op.engine.path.add(point({ x: x + 58, y }))
+        op.engine.path.finish()
+        while (!op.flush(12)) continue
+        if (
+          !op.commit() ||
+          source !== current().resourceId ||
+          prev === current().pasteMask.pixels.sum
+        )
+          throw Error('edge correction')
+        switchPalette('')
+      }
       const bg = [0, 3, 4].includes(i)
       const d = t().doc,
         layers = d.layers.slice()
@@ -255,6 +279,27 @@ test('Integration · six synthetic cutout workflows from rendered RGB to decoded
       if (!a.some((v, k) => k % 4 === 3 && v > 0 && a[k - 3] !== a[0]))
         throw Error(mode + ' empty subject')
       if (i === 2 && !a.some((v, k) => k % 4 === 3 && v > 0 && v < 255)) throw Error('partial')
+      if (i === 4) {
+        const { serialize, deserialize } = await load('engines/file/project/io'),
+          { releaseDoc } = await load('engines/file/importer')
+        const cutout = {
+          ...t().doc,
+          layers: t().doc.layers.map((l: { id: string }) =>
+            l.id === layers[1].id ? { ...l, visible: false } : l,
+          ),
+        }
+        const file = await output(cutout, reg.defaults('png'), sig)
+        const bitmap = await createImageBitmap(file.blob)
+        g.clearRect(0, 0, width, height)
+        g.drawImage(bitmap, 0, 0)
+        bitmap.close()
+        if (g.getImageData(0, 0, 1, 1).data[3] !== 0) throw Error('transparent export')
+        const project = await serialize(t().doc, t().view, sig),
+          back = await deserialize(project.file, sig)
+        if (back.doc.layers.at(-1).pasteMask.pixels.sum !== top.pasteMask.pixels.sum)
+          throw Error('mask archive')
+        releaseDoc(back.doc)
+      }
       rows.push(png.blob.size)
       g.canvas.width = 0
       w.close(t().doc.id)

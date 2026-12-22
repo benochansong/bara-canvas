@@ -241,10 +241,12 @@ export const miniatures = (image: Image, v: Settings) => {
 }
 export function preview(image: Image, v: Settings, space?: Mask, max = 840, exact = false) {
   const s = fit(image, max),
-    im = s.width === image.width ? image : resized(image, s)
+    im = s.width === image.width && s.height === image.height ? image : resized(image, s)
   const mini = im !== image
   const input = exact ? image : im
-  const q = exact ? v : scaled(v, im.width / image.width)
+  const q = exact
+    ? v
+    : scaled(v, Math.max(im.width, im.height) / Math.max(image.width, image.height))
   const lum = measure(input, q.method)
   const result = generate(input, q, space && mini && !exact ? mask(resized(space, s)) : space, lum)
   return {

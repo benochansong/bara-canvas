@@ -1,5 +1,12 @@
 # Changelog
 
+## 5.0.0-alpha · PHASE 050
+
+- Fixed stale dynamic masks after editing a source group's descendants and unbounded single-column luminosity previews. Discard stale dialogs and lazy-load both studios.
+- Preserved print resolution on orientation changes. Added physical dimensions, PPI, Quad HD, A3, 4096², welcome recovery access and a 15-minute interval.
+- Added selection-aware text, ellipse, rectangle and gradient insertion on new pixel layers. Improved panel focus, overflow feedback, disabled command hints and decoded image memory estimates.
+- Reduced identity resampling and per-pixel allocation overhead in image fusion. Added integration coverage and bilingual key auditing. Project format stays 1.0.0.
+
 ## 4.9.0-alpha
 
 - Added local feature registration, three projections, panorama cuts and multiband blending.

@@ -1,4 +1,5 @@
 import { VectorBar } from '../vector/Panel'
+import { resources } from '../../services/resources'
 import { useMasks } from '../../services/maskSession'
 import { MaskBar } from '../masks/Controls'
 import { useBrush, maskActive } from '../../stores/brush'
@@ -13,7 +14,7 @@ import { CloneOptions } from '../clone/Panel'
 import { useDrawing } from '../../stores/drawing'
 import { icons } from '../brush/Group'
 import { DropperOptions, BrushOptions } from '../brush/Controls'
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useMemo } from 'react'
 import { SelectionOptions } from '../selection/Options'
 import { SelectionStats } from '../selection/Overlay'
 import { MeasureOptions } from '../precision/Menus'
@@ -150,6 +151,8 @@ export function Status() {
   const target = useBrush((s) => s.mask)
   const state = useWorkspace()
   const tab = current(state)
+  const doc = tab?.doc
+  const footprint = useMemo(() => (doc ? (resources.bytes(doc) / 1048576).toFixed(1) : ''), [doc])
   const t = useText()
   const tool = state.temporaryHand ? 'hand' : state.tool
   const drawing = useDrawing((s) => s.tip ?? s.tool)
@@ -226,6 +229,11 @@ export function Status() {
         </small>
       )}
       <div className="spacer" />
+      {tab && (
+        <span title={t.layerFootprint} className="pixel-memory">
+          {footprint} MiB
+        </span>
+      )}
       BARA CANVAS v{VERSION}
     </footer>
   )

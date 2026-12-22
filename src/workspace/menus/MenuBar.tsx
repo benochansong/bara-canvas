@@ -197,7 +197,17 @@ export function MenuBar({ menus, preferences }: { menus: Menus; preferences: () 
                       menus[key]!.some((m) => m.section === item.key) ? 'true' : undefined
                     }
                     disabled={!item.run || item.disabled}
-                    title={item.hint && t[item.hint]}
+                    title={
+                      item.hint
+                        ? t[item.hint]
+                        : !item.run
+                          ? t.unavailable
+                          : item.disabled
+                            ? doc
+                              ? t.commandContext
+                              : t.noDoc
+                            : undefined
+                    }
                     className={item.divider ? 'divider' : ''}
                     onClick={(e) => {
                       if (!menus[key]!.some((m) => m.section === item.key)) {

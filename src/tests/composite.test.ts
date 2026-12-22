@@ -45,6 +45,18 @@ const v = defaults(),
   s = chart(257, 191),
   f = item(s, 'A'),
   g = item(s, 'B')
+it('identity sampling matches the general path including latent RGB, manual mask and opacity', () => {
+  const im = pixels(9, 7, (x, y) => [x + 50, y + 30, 200, x * 30])
+  const a = { ...item(im, 'sample'), mask: solid(im, 97) }
+  a.s.opacity = 0.43
+  const p = projector(im, v),
+    b = { width: 9, height: 7, x: 0, y: 0 }
+  expect(p.unchanged).toBe(true)
+  const fast = resample(a, p, b, b)
+  expect(fast).toEqual(resample(a, { ...p, unchanged: false }, b, b))
+  expect(im.data[0]).toBe(50)
+  expect(fast.image.data.buffer).not.toBe(im.data.buffer)
+})
 const white = pixels(63, 45, () => gray(255)),
   black = pixels(63, 45, () => gray(0)),
   flat = pixels(63, 45, () => gray(96))

@@ -1,5 +1,13 @@
 # Architecture
 
+## 050 · Data flow and ownership
+
+- App routes a document session to the editor. Stores own the active layer, immutable command history, saved state ID and viewport. Dialog drafts carry a session and state ID. Luminosity and Composite Studio are loaded on demand. Changing the active session invalidates the draft. Workers use request identifiers, AbortSignal and validation before publishing.
+- Raster and smart sources use shared resource IDs. Brush history keeps changed tiles. Retained resources are held by open tabs, history, snapshots or in-flight pins. The status estimate counts distinct layer pixels at four bytes per pixel. It excludes browser, GPU, caches, history and temporary buffers.
+- The postorder layer list feeds the tree and clipping chain. Raster content passes through local effects and filter masks, mapping to document space, raster and vector coverage, fill, styles and blend conditions. Layer opacity acts on the combined contribution. Filters mix input with output through their own masks. Adjustments sample the accumulated backdrop. Isolated groups composite their children on a separate surface. Pass Through interpolates the change to the existing backdrop. Clipped colors share the base silhouette. See [coverage](CLIPPING_COMPOSITION.md) and [mask tests](../e2e/clipping-pixels.spec.ts).
+- Live mask inputs are limited by dependency order. An unchanged root group can have changed children, so the contiguous descendant range is compared as well. Source snapshots in Composite Studio are explicit inputs. Projection sampling uses premultiplied interpolation, with an independent output copy on the untransformed path.
+- Project workers validate the archive before storage. IndexedDB writes replace a session atomically. Conditional deletion checks the state ID. Normal exports and Texture Lab data PNGs have separate handling for hidden RGB. See [project details](FILE_FORMAT.md).
+
 ## Boundaries
 
 React renders the shell and dialogs in app, components and workspace. Hooks bridge DOM events and layout. Zustand owns a list of independent tabs, the active ID, viewport size and tool selection. The i18n store reads a local language preference. The domain under core has no React or DOM dependency.

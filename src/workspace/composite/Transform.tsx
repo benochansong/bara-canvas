@@ -80,7 +80,7 @@ export function Transform({
           on={(x) => modify(scale(x / a))}
         />
         <Num
-          label="Scale X"
+          label={l('Scale X', '가로 배율')}
           n={+a.toFixed(4)}
           step={0.01}
           min={0.01}
@@ -88,7 +88,7 @@ export function Transform({
           on={(x) => local(scale(x / a, 1))}
         />
         <Num
-          label="Scale Y"
+          label={l('Scale Y', '세로 배율')}
           n={+b.toFixed(4)}
           step={0.01}
           min={0.01}

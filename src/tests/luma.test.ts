@@ -38,6 +38,19 @@ import { at } from '../engines/selection/mask'
 import { solid } from '../engines/channels/model'
 const v = defaults(),
   ex = baseline()
+it('bounds preview height even when rounded width stays one pixel', () => {
+  const a = { width: 1, height: 2048, data: new Uint8Array(8192).fill(255) }
+  for (const exact of [false, true]) {
+    const p = preview(a, v, solid(a, 255), 256, exact)
+    expect([p.image.width, p.image.height, p.pixels.height, p.sampled]).toEqual([
+      1,
+      256,
+      256,
+      !exact,
+    ])
+    expect(at(p.pixels, 0, 255)).toBe(255)
+  }
+})
 const im = (...pixels: number[][]) => ({
   width: pixels.length,
   height: 1,

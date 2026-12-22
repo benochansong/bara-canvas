@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-export const intervals = [0, 30, 60, 180, 300, 600]
+export const intervals = [0, 30, 60, 180, 300, 600, 900]
 interface Settings {
   seconds: number
   recovery: boolean

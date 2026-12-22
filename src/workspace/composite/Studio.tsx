@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { create } from 'zustand'
-import { current, useWorkspace, type Tab } from '../../stores/workspace'
+import type { Start } from './Launch'
+import { useWorkspace } from '../../stores/workspace'
 import { useText } from '../../i18n'
 import { Dialog } from '../../components/Dialog'
 import { Source, Num, Toggle, Picture, useLang, useTask, download } from '../channels/ui'
@@ -40,60 +40,10 @@ import { mask, resized, fit } from '../../engines/channels/pixels'
 import { ink, stroke, type Point as Pen } from '../../engines/channels/edit'
 import { job } from '../../engines/channels/jobs'
 import { check, MAX_DECODED } from '../../engines/file/project/limits'
-import { errorMessage, notice } from '../../services/lifecycle'
-import {
-  capture,
-  files,
-  initial,
-  read,
-  session,
-  commitComposite,
-  pin,
-  type Output,
-} from '../../services/composite'
+import { errorMessage } from '../../services/lifecycle'
+import { capture, files, commitComposite, pin, type Output } from '../../services/composite'
 import { key } from '../../services/channels'
 import './style.css'
-type Action = 'cpStudio' | 'cpAlign' | 'cpBlend'
-type Start = { tab: Tab; draft: Draft; action: Action; edit: boolean }
-const useStudio = create<{ start?: Start }>(() => ({}))
-const close = () => useStudio.setState({ start: undefined })
-function open(t: Tab, action: Action) {
-  try {
-    const old = session(t.doc)
-    let draft: Draft | undefined
-    if (old)
-      try {
-        draft = read(t.doc, old)
-      } catch {
-        notice(errorMessage(Error('cpMissing'), 'chMissing'))
-      }
-    useStudio.setState({
-      start: { tab: t, draft: draft ?? initial(t, action === 'cpAlign'), action, edit: !!draft },
-    })
-  } catch (e) {
-    notice(errorMessage(e, 'chError'))
-  }
-}
-export function compositeMenu(t: Tab | undefined, edit: boolean) {
-  const keys: Action[] = edit ? ['cpAlign', 'cpBlend'] : ['cpStudio']
-  return keys.map((key, i) => ({
-    key,
-    divider: !i,
-    disabled: !t || !!t.pending || !!t.solo,
-    run: () => t && open(t, key),
-  }))
-}
-export function CompositeDialogs() {
-  const start = useStudio((s) => s.start),
-    now = useWorkspace(current)
-  const stale =
-    !!start && (!now || now.session !== start.tab.session || now.stateId !== start.tab.stateId)
-  useEffect(() => {
-    if (stale) close()
-  }, [stale])
-  if (!start || stale) return null
-  return <Studio {...start} />
-}
 function Thumb({ a }: { a: Input }) {
   const p = useMemo(() => resized(a.image, fit(a.image, 80)), [a.image])
   const alpha = useMemo(() => {
@@ -122,7 +72,13 @@ function Thumb({ a }: { a: Input }) {
     </>
   )
 }
-function Studio({ tab: t, draft, action, edit }: Start) {
+export default function Studio({
+  tab: t,
+  draft,
+  action,
+  edit,
+  close,
+}: Start & { close: () => void }) {
   const l = useLang(),
     tr = useText(),
     task = useTask(t, close),

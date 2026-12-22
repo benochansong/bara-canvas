@@ -1,3 +1,4 @@
+import { applyStack } from '../filters/cache'
 import { drawAdjustment } from '../adjust/render'
 import { applyVector } from '../vector/raster'
 import { FilterField } from '../local/filter'
@@ -266,7 +267,25 @@ export function composite(
             l.composition === 'passThrough' || sampling || l.blendView
               ? undefined
               : doc.id + stamp(l, children) + contextKey
-          groupBlocks(out, doc, l, key, (g) => drawList(g, list))
+          if (l.filterStack?.enabled) {
+            const full = surface(doc.width, doc.height)
+            try {
+              sampling++
+              try {
+                drawList(full, list)
+              } finally {
+                sampling--
+              }
+              applyStack(
+                full,
+                'group/' + doc.id + '/' + list.map((c) => stamp(c, children)).join(','),
+                l.filterStack,
+              )
+              groupBlocks(out, doc, l, key, (g) => g.drawImage(full.canvas, 0, 0))
+            } finally {
+              full.canvas.width = 0
+            }
+          } else groupBlocks(out, doc, l, key, (g) => drawList(g, list))
           return
         }
         const transform = out.getTransform()

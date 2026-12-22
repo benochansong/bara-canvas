@@ -1,3 +1,4 @@
+import { FilterRows } from '../../filters/Layers'
 import { SymbolIcon } from '../../adjust/chooser'
 import { showPanel } from '../../layout/store'
 import { VectorThumb, vectorDrop } from '../../vector/Thumb'
@@ -292,7 +293,10 @@ export function LayerList({ tab, menu, screen }: Props) {
     fxIndex = rows.findIndex(
       (l) =>
         l.id === expanded &&
-        (!!l.effects?.length || !!l.style?.effects.length || !!l.smart?.filters.length) &&
+        (!!l.effects?.length ||
+          !!l.style?.effects.length ||
+          !!l.smart?.filters.length ||
+          !!l.filterStack) &&
         selected.length === 1 &&
         selected[0] === l.id,
     )
@@ -717,19 +721,22 @@ export function LayerList({ tab, menu, screen }: Props) {
                 </button>
                 {(!!l.effects?.length ||
                   !!l.style?.effects.length ||
-                  !!l.smart?.filters.length) && (
+                  !!l.smart?.filters.length ||
+                  !!l.filterStack) && (
                   <button
                     className="fx-badge"
                     title={
-                      l.style
-                        ? t.layerStyle
-                        : t.effects +
-                          ' · ' +
-                          l.effects?.filter((e) => e.enabled).length +
-                          '/' +
-                          l.effects?.length
+                      l.filterStack
+                        ? t.sfStack
+                        : l.style
+                          ? t.layerStyle
+                          : t.effects +
+                            ' · ' +
+                            l.effects?.filter((e) => e.enabled).length +
+                            '/' +
+                            l.effects?.length
                     }
-                    aria-label={t.effects}
+                    aria-label={l.filterStack ? t.sfStack : t.effects}
                     aria-expanded={expandedHere}
                     onClick={() => {
                       select(id)
@@ -785,6 +792,7 @@ export function LayerList({ tab, menu, screen }: Props) {
               </div>
               {expandedHere && (
                 <div style={{ height: extra }} className="fx-drawer">
+                  {l.filterStack && <FilterRows tab={tab} l={l} />}
                   {!!l.smart?.filters.length && (
                     <div className="so-filters">
                       {t.smartFilters}

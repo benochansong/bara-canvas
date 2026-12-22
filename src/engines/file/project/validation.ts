@@ -1,3 +1,4 @@
+import { stackSchema as filterStackSchema, recover } from '../../filters/model'
 import { vectorSchema, vectorsSchema, validateVectors } from '../../vector/model'
 import { layerSettings } from '../../local/model'
 import { schema as adjustmentSchema } from '../../adjust/model'
@@ -109,6 +110,7 @@ const base = {
   effects: stackSchema.optional(),
   vectorMask: vectorSchema.optional(),
   pasteMask: maskSchema.optional(),
+  filterStack: filterStackSchema.optional(),
   localFilter: layerSettings.optional(),
   retouch: retouchLayer.optional(),
   clip: clipSchema.optional(),
@@ -269,6 +271,8 @@ export async function validate(files: Entries, limit: number, opening = false) {
     catalog.set(key, asset)
     return { ...s, asset }
   })
+  if (opening && Array.isArray(records))
+    for (const l of records) if (l?.filterStack) l.filterStack = recover(l.filterStack)
   const layers = layersSchema(smart).parse(records)
   const hierarchy = manifest.requiredFeatures.includes('layerTree')
   const repairs = opening ? restoreGroups(layers, manifest.requiredFeatures, data.comps ?? []) : 0

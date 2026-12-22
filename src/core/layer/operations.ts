@@ -1,3 +1,4 @@
+import { copyStack } from '../../engines/filters/model'
 import { duplicateVector } from '../../engines/vector/model'
 import { messages } from '../../i18n'
 import { copyStyle } from '../../engines/styles/model'
@@ -208,6 +209,7 @@ export function plan(
       for (const item of tree.branch(l))
         block.push({
           ...item,
+          ...(item.filterStack ? { filterStack: copyStack(item.filterStack) } : {}),
           ...(item.type === 'adjustment' ? { adjustment: structuredClone(item.adjustment) } : {}),
           ...(item.smart
             ? {

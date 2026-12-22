@@ -1,3 +1,4 @@
+import { stackSchema as filterSchema, usable } from '../../engines/filters/model'
 import { schema as adjustmentSchema } from '../../engines/adjust/model'
 import { styleSchema } from '../../engines/styles/model'
 import { active, blendingSchema } from '../../engines/blend/settings'
@@ -40,6 +41,8 @@ function register(
           !l.compare,
         'unsupportedFeature',
       )
+    if (l.filterStack)
+      requireLayer(usable(l) && filterSchema.safeParse(l.filterStack).success, 'unsupportedFeature')
     if (l.style) requireLayer(styleSchema.safeParse(l.style).success, 'unsupportedFeature')
     if (l.effects) requireLayer(stackSchema.safeParse(l.effects).success, 'unsupportedFeature')
     if (l.composition === 'passThrough')

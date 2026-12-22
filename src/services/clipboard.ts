@@ -315,7 +315,7 @@ async function regularLayers(doc: RasterDocument, keep: Set<string>, ids: string
         )
       if (!baked.has(key)) {
         const bitmap = await createImageBitmap(
-          painted(resources.get(id), { ...l, effects: undefined }),
+          painted(resources.get(id), { ...l, effects: undefined, filterStack: undefined }),
         )
         const rid = resources.add(bitmap)
         ids.push(rid)

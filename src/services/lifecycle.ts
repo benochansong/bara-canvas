@@ -340,6 +340,8 @@ export function openSources(sources: Source[], insert = false, settings = false,
                   owner: { ...owner, source: asset.content },
                 }))
             }
+            if (doc.layers.some((l) => l.filterStack?.unavailable?.length))
+              notice(messages().sfUnavailable)
             if (repairs) notice(messages().cxRecovery + ' (' + repairs + ')')
             else if (!backup && native) await remember(doc, preview, file.size, source.name, handle)
             if (!native && !backup && !repairs)

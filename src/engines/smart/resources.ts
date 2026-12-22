@@ -1,3 +1,4 @@
+import { mapStack } from '../filters/model'
 import { createDocument, type RasterDocument } from '../../core/document/model'
 import type { Layer } from '../../core/layer/model'
 import {
@@ -153,6 +154,9 @@ export function replaceFrame(
   const next = positioned(l, destination, w, h)
   return {
     ...next,
+    ...(l.filterStack && (w !== l.width || h !== l.height)
+      ? { filterStack: mapStack(l.filterStack, scale(w / l.width, h / l.height)) }
+      : {}),
     resourceId: id,
     type: 'image',
     pivot: l.pivot,

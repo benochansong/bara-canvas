@@ -24,6 +24,7 @@ export const locks = [
 export type Lock = (typeof locks)[number]
 export const MAX_NODES = 1024
 interface LayerBase extends Bounds {
+  filterStack?: import('../../engines/filters/model').Stack
   localFilter?: import('../../engines/local/model').FilterLayer
   retouch?: import('../../engines/retouch/model').RetouchLayer
   vectorMask?: import('../../engines/vector/model').Vector

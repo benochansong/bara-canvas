@@ -1,4 +1,11 @@
-# BARA CANVAS 4.5.0-alpha · Known limitations
+# BARA CANVAS 4.6.0-alpha · Known limitations
+
+## 4.6.0-alpha · Smart Filters
+
+- Use one editable image, raster, Smart Object or isolated group. Choose isolation deliberately for a Pass Through group because it changes backdrop blending. Independent text, shape and vector source layers are unavailable.
+- The gallery previews the selected input before layer effects and document compositing. Fit view scales the input. Inspect at 100% for noise, edges and focus. Masks for individual subjects are manual.
+- Processing uses 8-bit sRGB. Lens blur, smart sharpening and oil painting use sampled or local approximations. Settings and pixels may differ from other editors.
+- Up to 64 filters per stack. Large radial blurs and broad kernels can need full frames. Cold composites, group updates and exports may block while rebuilding results. Documents remain limited to 8192 px per side.
 
 ## 4.5.0-alpha · Adjustment layers
 

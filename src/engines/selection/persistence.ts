@@ -131,8 +131,19 @@ export function reader(files: Entries) {
         for (const saved of v.saved) saved.mask = read(saved.mask)
       }
       if (Array.isArray(layers))
-        for (const l of layers)
+        for (const l of layers) {
           if (l?.pasteMask?.pixels !== undefined) l.pasteMask.pixels = read(l.pasteMask.pixels)
+          const s = l?.filterStack
+          if (s && Array.isArray(s.filters) && s.filters.length <= 64)
+            for (const m of [
+              s.mask,
+              ...s.filters.flatMap((f: { mask?: unknown; depthMap?: unknown }) => [
+                f?.mask,
+                f?.depthMap,
+              ]),
+            ])
+              if (m?.pixels !== undefined) m.pixels = read(m.pixels)
+        }
     },
   }
 }

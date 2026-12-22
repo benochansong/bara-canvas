@@ -1,3 +1,5 @@
+import { FilterProperties } from '../filters/Layers'
+import { useFilterUI } from '../filters/state'
 import { AdjustmentProperties } from '../adjust/Properties'
 import { Adjustments } from '../adjust/chooser'
 import { PenTool } from 'lucide-react'
@@ -224,6 +226,7 @@ export function Colors({ swatches = false }: { swatches?: boolean }) {
 }
 export type PanelProps = { tab?: Tab; screen?: RasterDocument; menu: MenuItem[] }
 function Properties({ tab, menu }: PanelProps) {
+  const filterId = useFilterUI((s) => s.selected)
   const vector = useVector((s) => tab && vectorActive(tab, s))
   const mask = useBrush((s) => tab && maskActive(tab, s.mask))
   const painting = useWorkspace(
@@ -238,6 +241,8 @@ function Properties({ tab, menu }: PanelProps) {
   if (mask) return <MaskProperties tab={tab} />
   const { doc } = tab,
     l = doc.layers.find((l) => l.id === doc.activeLayerId)!
+  if (l.filterStack?.filters.some((f) => f.id === filterId))
+    return <FilterProperties tab={tab} l={l} key={filterId} />
   if (l.type === 'adjustment')
     return <AdjustmentProperties key={l.id} l={l} tab={tab} menu={menu} />
   return (

@@ -1,4 +1,10 @@
-# BARA CANVAS 4.5.0-alpha · Getting started
+# BARA CANVAS 4.6.0-alpha · Getting started
+
+## Filter part of an image
+
+Select an image and open **Filter → Filter Gallery**. Pick a filter or apply a preset. An existing selection limits a new filter. For a local correction, use **Hide all**, choose **Paint mask**, then paint white on the preview. Gray gives a weaker effect. Choose the stack mask to affect the whole sequence.
+
+Drag the comparison divider and check detail at 100%. Apply commits the session in one undo step. Cancel discards it. In Layers, open the Filter Stack badge. Drag a row to reorder it, Alt-drag to duplicate it or double-click to edit. Use Filter to copy the stack and paste it onto another selected layer. Save a .bcanvas copy for future editing. Export an image to share the composite.
 
 ## Adjust a photograph
 

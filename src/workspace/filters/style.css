@@ -1,0 +1,348 @@
+.sf {
+  font-size: 11px;
+  color: #d3dce8;
+  accent-color: #59d2fc;
+  min-width: 0;
+}
+dialog.sf-gallery[open] {
+  width: min(1420px, 97vw);
+  height: min(930px, 96vh);
+  max-width: none;
+  max-height: none;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  background: #161b22;
+  border: 1px solid #404c5c;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 18px 80px #000b;
+}
+.sf-gallery > header,
+.sf-gallery > footer {
+  padding: 8px 13px;
+  background: #202733;
+  flex: none;
+}
+.sf-gallery > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #323d4a;
+}
+.sf-gallery h2 {
+  font-size: 13px;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sf h3 {
+  margin: 6px 0;
+  font-size: 15px;
+  color: #f3f6ff;
+}
+.sf h4 {
+  margin: 7px 0;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: #95bcd6;
+}
+.sf p {
+  color: #95a8bf;
+  line-height: 1.5;
+  margin: 6px 0;
+}
+.sf-columns {
+  display: grid;
+  grid-template-columns: clamp(200px, 19vw, 266px) minmax(0, 1fr) clamp(254px, 24vw, 328px);
+  flex: 1;
+  min-height: 0;
+}
+.sf-columns aside,
+.sf-props {
+  padding: 10px;
+  min-width: 0;
+  overflow: auto;
+  background: #1b222c;
+  scrollbar-width: thin;
+}
+.sf-props {
+  height: 100%;
+}
+.sf-columns aside.sf-library {
+  border-right: 1px solid #333f4f;
+}
+.sf-columns aside.sf-side {
+  border-left: 1px solid #333f4f;
+}
+.sf input,
+.sf select,
+.sf button {
+  font: inherit;
+  color: inherit;
+  min-width: 0;
+  max-width: 100%;
+}
+.sf input:not([type='checkbox'], [type='range']),
+.sf select,
+.sf button {
+  background: #293340;
+  border: 1px solid #3d4b5c;
+  padding: 5px 7px;
+  border-radius: 4px;
+  line-height: 1.25;
+}
+.sf input:not([type='checkbox'], [type='color']),
+.sf select {
+  width: 100%;
+}
+.sf select {
+  flex: 1;
+}
+.sf input[type='number'] {
+  appearance: textfield;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.sf input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.sf input:focus,
+.sf select:focus {
+  outline: 1px solid #43bce7;
+}
+.sf input[type='range'] {
+  margin: 0;
+}
+.sf button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  min-height: 24px;
+}
+.sf button:hover:not(:disabled),
+.sf button[aria-pressed='true'] {
+  background: #1c445b;
+  border-color: #5ed2fe;
+  color: #ecfbff;
+}
+.sf button.sf-apply {
+  background: #0578b3;
+  color: white;
+  border-color: #29b8ff;
+  min-width: 94px;
+}
+.sf button:disabled {
+  opacity: 0.46;
+  cursor: default;
+}
+.sf-row,
+.sf-tools,
+.sf-timeline,
+.sf-chain,
+.sf label,
+.sf-status {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.sf section {
+  border-top: 1px solid #354050;
+  margin: 9px 0;
+  padding-top: 4px;
+}
+.sf section:first-child {
+  border: 0;
+  margin-top: 0;
+  padding-top: 0;
+}
+.sf label {
+  margin: 4px 0;
+}
+.sf summary {
+  color: #a8c6e3;
+  padding: 6px;
+  cursor: pointer;
+}
+.sf .sf-num {
+  display: grid;
+  grid-template-columns: minmax(64px, 32%) 1fr 66px;
+  align-items: center;
+  gap: 5px;
+  margin: 6px 0;
+}
+.sf .sf-num span {
+  overflow-wrap: anywhere;
+}
+.sf-grid,
+.sf-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  margin: 7px 0;
+}
+.sf-library > input {
+  margin-bottom: 7px;
+}
+.sf-cards > div {
+  position: relative;
+}
+.sf-cards button:first-child {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 3px 3px 5px;
+  justify-content: flex-start;
+  height: 100%;
+  font-size: 10.5px;
+}
+.sf-cards button:first-child span {
+  width: 100%;
+  aspect-ratio: 1.85;
+  border-radius: 3px;
+  background-size: cover;
+}
+.sf-cards button + button {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  background: #101522bb;
+  padding: 3px;
+  min-height: 18px;
+  border: 0;
+}
+.sf-cards button[aria-pressed='true'] svg {
+  fill: #f4c66a;
+  color: #f4c66a;
+}
+.sf-main {
+  display: flex;
+  flex-direction: column;
+  padding: 9px;
+  min-width: 0;
+  min-height: 0;
+}
+.sf-tools {
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.sf-screen {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #10141a;
+  touch-action: none;
+  user-select: none;
+}
+.sf-paper {
+  position: relative;
+  flex-shrink: 0;
+  box-shadow: 0 4px 18px #0006;
+  background: repeating-conic-gradient(#36404c 0% 25%, #46515e 0% 50%) 0 0 / 18px 18px;
+}
+.sf-paper > canvas,
+.sf-paper > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.sf-center {
+  position: absolute;
+  font-size: 28px;
+  color: #aceeff;
+  transform: translate(-50%, -50%);
+  text-shadow: 0 0 3px black;
+}
+.sf-status {
+  min-height: 24px;
+  justify-content: space-between;
+  color: #88a5bc;
+}
+.sf-gallery > footer {
+  border-top: 1px solid #343f4b;
+}
+.sf-chain {
+  flex: 1;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding: 4px;
+  min-height: 40px;
+}
+.sf-timeline {
+  margin-bottom: 6px;
+}
+.sf-chain button {
+  white-space: nowrap;
+  flex: none;
+}
+.sf-dial {
+  margin: auto;
+  position: relative;
+  border: 1px solid #559aba;
+  background: radial-gradient(#58c4f9 5%, #223344 6%, #10171f);
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  touch-action: none;
+  cursor: crosshair;
+}
+.sf-dial i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 49%;
+  height: 2px;
+  background: #6ee0ff;
+  transform-origin: 0 50%;
+}
+.sf-item {
+  padding: 2px 0;
+  cursor: grab;
+}
+.sf-list .sf-row button {
+  padding: 2px 4px;
+  min-height: 20px;
+}
+.sf-list button.sf-name {
+  flex: 1;
+  justify-content: flex-start;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sf [role='alert'] {
+  color: #ffac96;
+}
+.sf-cut {
+  z-index: 1;
+}
+.sf [hidden] {
+  display: none;
+}
+.fx-drawer .sf-list canvas {
+  position: static;
+  inset: auto;
+  display: block;
+  width: 22px;
+  height: 16px;
+  max-width: 100%;
+  pointer-events: none;
+}
+.sf-list .sf-item > button:not(.sf-name) {
+  flex: none;
+}
+.sf-list .sf-row {
+  max-width: 100%;
+}
+.sf-list .sf-row button {
+  position: relative;
+  overflow: hidden;
+}

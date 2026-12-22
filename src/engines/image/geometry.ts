@@ -1,3 +1,4 @@
+import { mapStack } from '../filters/model'
 import { mapVector, mapPath } from '../vector/model'
 import { reframeSelection } from '../selection/filters'
 import { mapMask } from '../clipboard/mask'
@@ -38,7 +39,13 @@ export function reframe(
   const layers = doc.layers
     .map((l) =>
       l.type === 'group' || l.type === 'adjustment'
-        ? { ...l, width, height, pasteMask: l.pasteMask && mapMask(l.pasteMask, m) }
+        ? {
+            ...l,
+            width,
+            height,
+            ...(l.filterStack ? { filterStack: mapStack(l.filterStack, m) } : {}),
+            pasteMask: l.pasteMask && mapMask(l.pasteMask, m),
+          }
         : same && l.type !== 'background'
           ? l
           : l.pasteMask && !l.pasteMask.linked

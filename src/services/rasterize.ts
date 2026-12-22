@@ -95,6 +95,7 @@ export async function rasterize(tab: Tab, op: RasterAction, documentBounds = fal
       label: l.label,
       metadata: { ...l.metadata },
       smart: undefined,
+      filterStack: undefined,
       effects: undefined,
       style: fx || transform ? l.style : undefined,
       x,

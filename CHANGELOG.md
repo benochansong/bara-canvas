@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.6.0-alpha · Phase 046
+
+- Added 22 editable Smart Filters, a searchable Filter Gallery with split previews, and 30 built-in presets.
+- Added individual and stack masks, stack vector paths, depth inputs, layer controls and per-instance Smart Object settings.
+- Added versioned .bcanvas persistence, worker cancellation, strip rendering, prefix caching, and regression tests.
+
 ## 4.5.0-alpha · Phase 045
 
 - Add 15 adjustment types, input sampling, weighted histograms and six automatic adjustments.

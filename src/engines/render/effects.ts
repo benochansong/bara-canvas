@@ -1,3 +1,4 @@
+import { applyStack, sourceKey, identity, clearFilters } from '../filters/cache'
 import { filterSurface } from '../smart/filters'
 import { activeEffects, compileEffects, type Effect } from '../../core/layer/effects'
 import type { Layer } from '../../core/layer/model'
@@ -11,6 +12,7 @@ type Item = {
 const cache = new Set<Item>()
 export const effectStats = { bytes: 0, hits: 0, renders: 0, lastMs: 0, peak: 0 }
 export function releaseEffects(source?: ImageBitmap | HTMLCanvasElement) {
+  if (!source) clearFilters()
   for (const item of cache) if (!source || item.source === source) evict(item)
 }
 function evict(item: Item) {
@@ -44,12 +46,14 @@ export function painted(source: ImageBitmap | HTMLCanvasElement, l: Layer, stabi
   if (
     !stack.length &&
     !filters?.length &&
+    !l.filterStack?.enabled &&
     (!stabilize || source.width * source.height > 24 * 1024 ** 2)
   )
     return source
   const key = [
     stabilize,
     JSON.stringify(filters),
+    identity(l.filterStack),
     l.contentRevision,
     ...stack.map((e) => e.type + e.amount),
   ].join('/')
@@ -96,6 +100,7 @@ export function painted(source: ImageBitmap | HTMLCanvasElement, l: Layer, stabi
       }
     } else ctx.drawImage(source, 0, 0)
     if (filters?.length) filterSurface(ctx, filters)
+    applyStack(ctx, sourceKey(l), l.filterStack)
     applySurface(ctx, stack)
     if (ctx.isContextLost?.()) throw Error('canvasError')
     cache.add({ source, canvas, size, key })

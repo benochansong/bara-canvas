@@ -191,6 +191,7 @@ async function writeLayers(
     doc.layers.some(
       (l) =>
         l.type === 'adjustment' ||
+        !!l.filterStack ||
         !!l.pasteMask ||
         !!l.smart ||
         !!l.style ||

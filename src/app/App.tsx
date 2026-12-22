@@ -1,3 +1,6 @@
+import { filterMenu } from '../workspace/filters/Layers'
+import { FilterGallery } from '../workspace/filters/Gallery'
+import { useFilterUI } from '../workspace/filters/state'
 import { adjustmentMenu } from '../workspace/adjust/chooser'
 import { VectorStage } from '../workspace/vector/Stage'
 import { VectorDialogs } from '../workspace/vector/Panel'
@@ -150,6 +153,8 @@ export function App() {
   const state = useWorkspace()
   const { zoom, dock, tabs } = state
   const tab = current(state)
+  useFilterUI((s) => s.one)
+  useFilterUI((s) => s.stack)
   const doc = tab?.doc
   const masking = useBrush((s) => !!tab && maskActive(tab, s.mask))
   useVector((s) => s.clip)
@@ -376,7 +381,7 @@ export function App() {
       ...layers.select,
       ...clip.select.filter((v) => v.key !== 'clipDeselect'),
     ],
-    filter: [{ key: 'gaussian' }],
+    filter: filterMenu(busy || maskEdit ? undefined : tab),
     view: [
       {
         key: 'zoomIn',
@@ -754,6 +759,7 @@ export function App() {
         </Suspense>
       )}
       <ImportDialog />
+      <FilterGallery />
       <Suspense>
         {tab &&
           modal &&

@@ -55,6 +55,7 @@ function samePaint(a: Layer, b: Layer) {
       a.fillOpacity === b.fillOpacity &&
       a.composition === b.composition &&
       a.smart === b.smart &&
+      a.filterStack === b.filterStack &&
       (a.type !== 'adjustment' ||
         (b.type === 'adjustment' && a.adjustment === b.adjustment && a.compare === b.compare)) &&
       a.localFilter === b.localFilter &&

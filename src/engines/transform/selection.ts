@@ -1,3 +1,4 @@
+import { mapStack } from '../filters/model'
 import { pointWeight } from '../vector/raster'
 import { mapVector } from '../vector/model'
 import { mapMask, coverage, inDocument } from '../clipboard/mask'
@@ -148,13 +149,14 @@ export function applyMatrix(
       .filter(
         (l) =>
           (l.type === 'group' || l.type === 'adjustment') &&
-          (l.pasteMask?.linked || l.vectorMask?.linked),
+          (l.pasteMask?.linked || l.vectorMask?.linked || !!l.filterStack),
       ),
   )
   const layers = state.doc.layers.map((l) => {
     if (groups.has(l))
       return {
         ...l,
+        ...(l.filterStack ? { filterStack: mapStack(l.filterStack, m) } : {}),
         pasteMask: l.pasteMask?.linked ? mapMask(l.pasteMask, m) : l.pasteMask,
         vectorMask: l.vectorMask?.linked ? mapVector(l.vectorMask, m) : l.vectorMask,
         thumbnailRevision: l.thumbnailRevision + 1,

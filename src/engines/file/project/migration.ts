@@ -15,6 +15,7 @@ const supported = [
   'layerRelationsV1',
   'groupCompositingV1',
   'adjustmentsV1',
+  'smartStackV1',
   'advancedBlendV1',
   'layerStyleV1',
   'smartObjectV1',
@@ -82,6 +83,7 @@ export function requiredFeatures(
   vectors = false,
 ) {
   const features = [...REQUIRED]
+  if (layers.some((l) => l.filterStack)) features.push('smartStackV1')
   if (
     layers.some((l) => l.type === 'adjustment') ||
     versions?.some((c) => Object.values(c.states).some((s) => s.type === 'adjustment'))

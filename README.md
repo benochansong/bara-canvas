@@ -2,7 +2,11 @@
 
 **DIGITAL IMAGE STUDIO** · Imagine. Create. Transform.
 
-Desktop browser raster editor · 4.5.0-alpha · Alpha channel. The app processes images locally.
+Desktop browser raster editor · 4.6.0-alpha · Alpha channel. The app processes images locally.
+
+## PHASE 046
+
+Choose an image layer and open Filter → Filter Gallery. Combine 22 editable filters, paint a mask, and compare the result before applying. [Smart Filter tests and measurements](docs/PHASE_046_REPORT.md)
 
 ## PHASE 045
 

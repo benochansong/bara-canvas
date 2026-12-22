@@ -1,4 +1,8 @@
-# BARA CANVAS · Digital Image Studio · 4.5.0-alpha
+# BARA CANVAS · Digital Image Studio · 4.6.0-alpha
+
+## 4.6.0-alpha · Smart Filters
+
+Build a stack with Filter → Filter Gallery. Compare, reorder and tune each effect without changing the source. The gallery supports pixel masks, vector paths, 30 starting looks and reusable custom presets. Save a separate .bcanvas to retain editable settings. Earlier builds do not understand the new stack feature. [Implementation and checks](PHASE_046_REPORT.md)
 
 ## 4.5.0-alpha · Editable adjustments
 

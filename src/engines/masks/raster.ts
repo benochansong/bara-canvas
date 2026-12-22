@@ -121,6 +121,14 @@ export function maskBytes(
     selection?.previous,
     ...(selection?.saved.map((s) => s.mask) ?? []),
     ...layers.map((l) => l.pasteMask?.pixels),
+    ...layers.flatMap((l) =>
+      l.filterStack
+        ? [
+            l.filterStack.mask?.pixels,
+            ...l.filterStack.filters.flatMap((f) => [f.mask?.pixels, f.depthMap?.pixels]),
+          ]
+        : [],
+    ),
   ])
   return [...masks].reduce((n, m) => n + (m?.bytes ?? 0), 0)
 }

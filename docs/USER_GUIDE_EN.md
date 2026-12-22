@@ -1,4 +1,17 @@
-# BARA CANVAS 4.6.0-alpha · Getting started
+# BARA CANVAS 4.7.0-alpha · Getting started
+
+## Make a mask from a color channel
+
+1. Open **Image → Channels**. Click Red, Green or Blue to compare edge contrast. The eye buttons change visibility. **Restore RGB** returns to the composite.
+2. Choose **Duplicate Channel**. Open **Paint channel**, use Levels or the curve midpoint, and paint white to select or black to remove. Each stroke creates an undo step. Select an editable raster layer for direct RGB painting. Check the target name and enabled components in the editor.
+3. Use **Load Channel as Selection** or Ctrl/⌘-click the thumbnail. Choose **Create mask from channel** for a layer or filter stack. Use **New Channel** to sample a mask or store a selection.
+4. **Channel Calculations** combines two inputs, including other open documents. **Apply Image** writes to a chosen editable target. Review the destination and transparency setting before applying.
+
+## Pack a game texture
+
+Open **Image → Texture Lab**. Choose ORM. Drop the AO, roughness and metallic PNGs onto R, G and B. Each drop starts with the red component of that file. Pick the input channel explicitly for packed sources. For **Unpack**, switch it on before importing the combined PNG on the left. Choose the desired output planes, then **Extract channels**.
+
+Check the size policy and each filter. Choose nearest for hard masks. Inspect RGB or a single plane, then try **3D** and vary lighting. Connect base color and normal maps on the left. Set the normal convention to match the final green direction. **Export Texture** writes raw PNG or a material ZIP with its proposed manifest. Use this path for hidden RGB. **Apply settings** saves the mapping and assets to the document. Use **File → Save As** for a reusable .bcanvas.
 
 ## Filter part of an image
 

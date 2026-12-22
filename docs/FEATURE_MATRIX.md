@@ -1,4 +1,11 @@
-# BARA CANVAS 기능 검증표 · 4.6.0-alpha
+# BARA CANVAS 기능 검증표 · 4.7.0-alpha
+
+## 047 · [채널 및 텍스처 패킹](PHASE_047_REPORT.md)
+
+- COMPLETE · RGB 및 독립 채널 편집, 선택·마스크 변환, 채널 연산, 이미지 적용, 8비트 데이터 PNG 왕복, 24개 프리셋, 프로젝트 재편집.
+- COMPLETE · ORM·ARM·RMA·MRA·Mask Map·사용자 정의 RGBA, 노멀맵 변환, WebGL 2 모델과 조명 각각 5종, 재질 ZIP 및 제안 명세서 출력.
+- PARTIAL · 큰 파일은 메모리 예산을 적용한다. 일반 이미지 경로에서는 투명 픽셀의 RGB가 달라질 수 있다. 브러시와 연산은 별도 편집 창에서 실행한다.
+- BLOCKED · 10,000px 문서와 고정밀 데이터 출력. NOT RUN · BARA ENGINE 로더 실행.
 
 ## 046 · [스마트 필터](PHASE_046_REPORT.md)
 

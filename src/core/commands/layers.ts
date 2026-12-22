@@ -1,3 +1,5 @@
+import { maskBytes } from '../../engines/masks/raster'
+import { extraBytes, streams } from '../../engines/channels/model'
 import { cost as selectionCost } from '../../engines/selection/mask'
 import { Chains, clipImpact } from '../layer/clipping'
 import { linkIndex } from '../layer/links'
@@ -295,6 +297,14 @@ export type Action =
   | 'smartRotation'
   | 'smartPerspective'
   | 'smartSize'
+  | 'chEdit'
+  | 'chCalc'
+  | 'chPaint'
+  | 'chLab'
+  | 'chMask'
+  | 'chApply'
+  | 'chSplit'
+  | 'chMerge'
   | 'smartFilters'
   | 'smartRename'
   | 'smartRaster'
@@ -710,6 +720,14 @@ export const registry = {
   smartRotation: 'smartRotation',
   smartPerspective: 'smartPerspective',
   smartSize: 'smartSize',
+  chEdit: 'chEdit',
+  chCalc: 'chCalc',
+  chPaint: 'chPaint',
+  chLab: 'chLab',
+  chMask: 'chMask',
+  chApply: 'chApply',
+  chSplit: 'chSplit',
+  chMerge: 'chMerge',
   smartFilters: 'smartFilters',
   smartRename: 'smartRename',
   smartRaster: 'smartRaster',
@@ -850,6 +868,7 @@ function contents({ doc, selected }: EditState) {
   return {
     marquee: doc.marquee,
     vectors: doc.vectors,
+    channels: doc.channels,
     precision: doc.precision,
     globalLight: doc.globalLight,
     links: doc.links,
@@ -956,6 +975,7 @@ export class Command implements Reversible<EditState> {
         state.doc.layers === this.before.layers &&
         state.doc.marquee === this.before.marquee &&
         state.doc.vectors === this.before.vectors &&
+        state.doc.channels === this.before.channels &&
         state.doc.precision === this.before.precision &&
         state.doc.globalLight === this.before.globalLight &&
         state.doc.links === this.before.links &&
@@ -965,6 +985,14 @@ export class Command implements Reversible<EditState> {
         state.doc.resolution === this.before.resolution,
       'historyError',
     )
+    const { channels, marquee, layers } = this.after
+    if (channels) {
+      const bytes = maskBytes(layers, {
+        ...marquee,
+        saved: [...(marquee?.saved ?? []), ...streams(channels).map((mask) => ({ mask }))],
+      })
+      requireLayer(bytes <= 192 * 1024 ** 2, 'tooLarge')
+    }
     const tree = new LayerTree(this.after.layers)
     linkIndex(this.after.links, tree)
     new Chains(tree)
@@ -1039,6 +1067,7 @@ export class Command implements Reversible<EditState> {
             : 0),
         0,
       ) +
+      extraBytes(this.before.channels, this.after.channels) +
       selectionCost(this.before.marquee, this.after.marquee) +
       this.after.layers.reduce((sum, l) => {
         const next = l.pasteMask?.pixels

@@ -1,3 +1,5 @@
+import { ChannelPanel } from '../channels/Panel'
+import { useCh } from '../channels/ui'
 import { FilterProperties } from '../filters/Layers'
 import { useFilterUI } from '../filters/state'
 import { AdjustmentProperties } from '../adjust/Properties'
@@ -226,6 +228,7 @@ export function Colors({ swatches = false }: { swatches?: boolean }) {
 }
 export type PanelProps = { tab?: Tab; screen?: RasterDocument; menu: MenuItem[] }
 function Properties({ tab, menu }: PanelProps) {
+  const channel = useCh((s) => s.session === tab?.session && s.properties)
   const filterId = useFilterUI((s) => s.selected)
   const vector = useVector((s) => tab && vectorActive(tab, s))
   const mask = useBrush((s) => tab && maskActive(tab, s.mask))
@@ -237,6 +240,7 @@ function Properties({ tab, menu }: PanelProps) {
   const crop = useImage((s) => s.crop)
   const t = useText()
   if (!tab) return <div className="empty">{t.noDoc}</div>
+  if (channel && !mask && !vector) return <ChannelPanel tab={tab} properties />
   if (vector && !mask) return <VectorPanel tab={tab} properties />
   if (mask) return <MaskProperties tab={tab} />
   const { doc } = tab,
@@ -310,6 +314,10 @@ function Properties({ tab, menu }: PanelProps) {
   )
 }
 const panels = {
+  channels: [
+    SlidersHorizontal,
+    ({ tab }: PanelProps) => (tab ? <ChannelPanel key={tab.session} tab={tab} /> : null),
+  ],
   ajPanel: [SlidersHorizontal, ({ tab }: PanelProps) => <Adjustments tab={tab} />],
   fbPanel: [Droplet, ({ tab }: PanelProps) => <FilterPanel tab={tab} />],
   rtPanel: [SunMedium, ({ tab }: PanelProps) => <RetouchPanel tab={tab} />],

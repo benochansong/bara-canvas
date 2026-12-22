@@ -1,3 +1,5 @@
+import { ChannelDialogs } from '../workspace/channels/Editor'
+import { menu as channelMenu } from '../workspace/channels/ui'
 import { filterMenu } from '../workspace/filters/Layers'
 import { FilterGallery } from '../workspace/filters/Gallery'
 import { useFilterUI } from '../workspace/filters/state'
@@ -349,6 +351,7 @@ export function App() {
         run: openFill,
       },
       ...imageMenus(tab),
+      ...channelMenu(busy || maskEdit ? undefined : tab),
     ],
     alObject: alignment.items,
     layer: [
@@ -760,6 +763,7 @@ export function App() {
       )}
       <ImportDialog />
       <FilterGallery />
+      <ChannelDialogs />
       <Suspense>
         {tab &&
           modal &&

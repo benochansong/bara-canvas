@@ -1,3 +1,4 @@
+import { channelSchema } from '../../channels/model'
 import { stackSchema as filterStackSchema, recover } from '../../filters/model'
 import { vectorSchema, vectorsSchema, validateVectors } from '../../vector/model'
 import { layerSettings } from '../../local/model'
@@ -82,6 +83,7 @@ const documentSchema = z.strictObject({
   links: linksSchema.optional(),
   comps: z.array(compSchema).min(1).max(100).optional(),
   globalLight: lightSchema.optional(),
+  channels: channelSchema.optional(),
   vectors: vectorsSchema.optional(),
   precision: precisionSchema.optional(),
   marquee: selectionSchema.optional(),
@@ -213,6 +215,9 @@ export async function validate(files: Entries, limit: number, opening = false) {
   const { hydrate, masks } = reader(files)
   hydrate(plain, records)
   const data = documentSchema.parse(plain)
+  if (data.channels)
+    for (const a of data.channels.items)
+      check(a.pixels.width === data.width && a.pixels.height === data.height)
   if (data.marquee)
     for (const m of [
       data.marquee.active,
@@ -344,6 +349,7 @@ export async function validate(files: Entries, limit: number, opening = false) {
       !!data.marquee?.alphaSource || data.marquee?.saved.some((s) => !!s.alphaSource),
       !!data.marquee?.previousAlphaSource,
       !!data.vectors,
+      !!data.channels,
     ).every((feature) => manifest.requiredFeatures.includes(feature)),
   )
   const view = workspaceSchema.parse(read(files, 'workspace.json'))

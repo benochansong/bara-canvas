@@ -16,6 +16,7 @@ const supported = [
   'groupCompositingV1',
   'adjustmentsV1',
   'smartStackV1',
+  'channelsV1',
   'advancedBlendV1',
   'layerStyleV1',
   'smartObjectV1',
@@ -81,8 +82,10 @@ export function requiredFeatures(
   alphaSource = false,
   previousAlpha = false,
   vectors = false,
+  channels = false,
 ) {
   const features = [...REQUIRED]
+  if (channels) features.push('channelsV1')
   if (layers.some((l) => l.filterStack)) features.push('smartStackV1')
   if (
     layers.some((l) => l.type === 'adjustment') ||

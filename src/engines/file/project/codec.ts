@@ -40,6 +40,7 @@ export async function encode(snapshot: Snapshot) {
     !!doc.marquee?.alphaSource || doc.marquee?.saved.some((s) => !!s.alphaSource),
     !!doc.marquee?.previousAlphaSource,
     !!doc.vectors,
+    !!doc.channels,
   )
   const binary: Entries = {},
     persist = writer(binary)

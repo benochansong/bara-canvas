@@ -122,6 +122,21 @@ export function reader(files: Entries) {
   return {
     masks,
     hydrate(data: unknown, layers: unknown) {
+      if (data && typeof data === 'object' && 'channels' in data) {
+        const c = data.channels as { items: { pixels: unknown }[]; assets: { planes: unknown[] }[] }
+        check(
+          c &&
+            Array.isArray(c.items) &&
+            c.items.length <= 64 &&
+            Array.isArray(c.assets) &&
+            c.assets.length <= 24,
+        )
+        for (const a of c.items) a.pixels = read(a.pixels)
+        for (const a of c.assets) {
+          check(Array.isArray(a.planes) && a.planes.length === 4)
+          a.planes = a.planes.map(read)
+        }
+      }
       if (data && typeof data === 'object' && 'marquee' in data) {
         const v = data.marquee as { active?: Mask; previous?: Mask; saved: { mask?: Mask }[] }
         check(v && Array.isArray(v.saved) && v.saved.length <= 64)

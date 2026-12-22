@@ -1,4 +1,12 @@
-# BARA CANVAS 4.6.0-alpha · Known limitations
+# BARA CANVAS 4.7.0-alpha · Known limitations
+
+## 4.7.0-alpha · Channel and texture limits
+
+- Use **Texture Lab → Import data PNG** and direct PNG or ZIP export for straight 8-bit data. The decoder accepts non-interlaced 8-bit PNG. Normal image import, raw layer editing, document snapshots and layer output can round semi-transparent colors or lose hidden RGB. The document treats A as transparency.
+- Each side is limited to 8192 px. Documents allow 64 independent channels and 24 imported maps. Shared project masks and planes have a 192 MiB data budget. The 320 MiB archive and 198-entry limits still apply. Large multimap packages can exceed the worker budget. Export maps individually or reduce the output dimensions. Export is buffered.
+- The 640 px preview is sampled. WebGL 2 uses approximate studio lighting and falls back to 2D on initialization failure. The material manifest is a proposal. Loading the bundle in BARA ENGINE has not been verified.
+- **Apply settings** keeps imported assets and the mapping in the project. Export alone leaves unsaved settings in the dialog. Document-specific preset references may need reassignment in a new file. Save a copy before opening a channelsV1 file in older software.
+- A brush stroke commits on release in the channel editor. Closing the editor keeps committed edits. Use Undo to revert. Vector and individual filter masks can be sampled. Mask output targets a layer or a filter stack.
 
 ## 4.6.0-alpha · Smart Filters
 

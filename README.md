@@ -2,7 +2,13 @@
 
 **DIGITAL IMAGE STUDIO** · Imagine. Create. Transform.
 
-Desktop browser raster editor · 4.6.0-alpha · Alpha channel. The app processes images locally.
+Desktop browser raster editor · 4.7.0-alpha · Alpha channel. The app processes images locally.
+
+## PHASE 047
+
+Open **Image → Channels** to compare a color plane, save it as an independent channel and paint a mask. **Image → Texture Lab** packs 8-bit data maps, previews a material and exports a PNG or ZIP. Use the lab’s PNG importer for textures with meaningful RGB under transparent pixels.
+
+[Channel and texture report](docs/PHASE_047_REPORT.md) · [English guide](docs/USER_GUIDE_EN.md) · [한국어 안내](docs/USER_GUIDE_KO.md)
 
 ## PHASE 046
 

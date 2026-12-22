@@ -1,3 +1,4 @@
+import { reframeChannels } from '../channels/model'
 import { mapStack } from '../filters/model'
 import { mapVector, mapPath } from '../vector/model'
 import { reframeSelection } from '../selection/filters'
@@ -72,6 +73,7 @@ export function reframe(
     width,
     height,
     layers,
+    ...(doc.channels ? { channels: reframeChannels(doc.channels, target, m) } : {}),
     ...(doc.marquee ? { marquee: reframeSelection(doc.marquee, target, m) } : {}),
     metadata: { ...doc.metadata, ...meta, geometryVersion: '1', lastMapping: JSON.stringify(m) },
   }

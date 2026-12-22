@@ -12,6 +12,7 @@ export interface DocumentSpec extends Size {
 }
 export const FORMAT = '1.0.0' as const
 export interface RasterDocument extends Size {
+  channels?: import('../../engines/channels/model').Channels
   marquee?: import('../../engines/selection/mask').Selection
   vectors?: import('../../engines/vector/model').Vectors
   precision?: import('../../engines/precision/model').Precision

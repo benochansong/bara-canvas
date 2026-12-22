@@ -107,7 +107,7 @@ export function dockAt(p: PanelId, side: Side, whole = false) {
 if (typeof window !== 'undefined')
   useHistoryUI.subscribe((s, old) => {
     if (s.active !== old.active || (s.active === 'history' && s.request === old.request)) {
-      if (s.active !== 'channels') showPanel(s.active)
+      showPanel(s.active)
     }
   })
 export async function screenMode(mode: ScreenMode) {

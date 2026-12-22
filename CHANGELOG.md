@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.7.0-alpha · Phase 047
+
+- Added Channels, independent tiled planes, RGB painting, selection and mask conversion, Calculations and Apply Image.
+- Added Texture Lab with 24 presets, normal map tools, a WebGL 2 preview, 8-bit PNG data I/O and material bundles.
+- Added optional channelsV1 project data, history accounting, worker cancellation and pixel-level regression tests.
+
 ## 4.6.0-alpha · Phase 046
 
 - Added 22 editable Smart Filters, a searchable Filter Gallery with split previews, and 30 built-in presets.

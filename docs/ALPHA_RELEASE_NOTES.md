@@ -1,4 +1,8 @@
-# BARA CANVAS · Digital Image Studio · 4.6.0-alpha
+# BARA CANVAS · Digital Image Studio · 4.7.0-alpha
+
+## 4.7.0-alpha · Channels and Texture Lab
+
+Paint one RGB component or use a duplicate as a mask. Mix sources from open documents, extract packed maps and inspect a material on five shapes. Save a separate .bcanvas with **Apply settings** to keep the inputs and mapping. Use **Import data PNG** for raw game textures. Material ZIP includes a proposed BARA_CANVAS_MATERIAL v1 manifest. Engine integration remains unverified. [Results and limits](PHASE_047_REPORT.md)
 
 ## 4.6.0-alpha · Smart Filters
 

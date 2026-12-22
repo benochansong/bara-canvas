@@ -49,6 +49,8 @@ export function errorMessage(error: unknown, fallback: TextKey) {
   const t = messages()
   const code = error instanceof Error ? error.message : ''
   const known: TextKey[] = [
+    'cpMissing',
+    'cpConvergence',
     'alGroupNeeded',
     'alNeedMore',
     'alSelectKey',

@@ -2,7 +2,11 @@
 
 **DIGITAL IMAGE STUDIO** · Imagine. Create. Transform.
 
-Desktop browser raster editor · 4.8.0-alpha · Alpha channel. The app processes images locally.
+Desktop browser raster editor · 4.9.0-alpha · Alpha channel. The app processes images locally.
+
+## PHASE 049
+
+**Image → Composite Studio** combines 2–20 local inputs. **Edit → Auto-Align Layers** and **Auto-Blend Layers** open the same session for registration and mixing. Keep the editable group to revisit inputs. [Measurements and limitations](docs/PHASE_049_REPORT.md)
 
 ## PHASE 048
 

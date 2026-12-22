@@ -1,4 +1,10 @@
-# BARA CANVAS 4.8.0-alpha · Getting started
+# BARA CANVAS 4.9.0-alpha · Getting started
+
+## 049 · Composite Studio
+
+1. Select the source layers, or open **Image → Composite Studio** and add files or open documents. Select the row to edit. The radio sets the reference. Try **Auto-Align Layers** on overlapping images. Check the error and the Difference view. For four-corner placement, select a numbered corner in Transform, then click its destination.
+2. Select Panorama, Focus Stacking, Exposure Fusion, Manual or Seamless Cloning. Set the projection before cropping. Use Prefer source or Exclude source to paint corrections. Green prefers, red excludes and mid gray restores automatic weights. Manual mode places other images over the reference. A black depth value is near by default.
+3. Select **Editable group** and apply. Reopen from the group or a member. Replace a source to retain its four corners. **New layer** and PNG flatten the result. Smart Object placement uses only the planar transform. Cancel discards the draft. The local Undo and Redo controls act on the draft.
 
 ## 048 · Select by brightness
 

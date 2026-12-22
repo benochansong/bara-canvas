@@ -1,4 +1,10 @@
-# BARA CANVAS 4.8.0-alpha · Known limitations
+# BARA CANVAS 4.9.0-alpha · Known limitations
+
+## 049 · Composite Studio
+
+- Low-confidence registration retains the prior position. Repeated patterns, parallax, textureless images and very wide angles need manual review. Pairwise seams and motion masks are estimates. Output is 8-bit SDR.
+- Snapshot and project budgets apply. The processing estimate is limited to 2 GiB, with up to 384 MiB of source data and 8192 pixels per output side. A preview may fit while full output exceeds the budget. Choose an explicit output scale or crop. Large projects can require a new document or PNG.
+- Saved groups use hidden source snapshots and a composite layer. Keep those members intact. Reopen the group to recalculate. Same-document output is fitted to the canvas if necessary. Use PNG or New document for the complete pixel dimensions. Matching operates in working RGB, depth and light are 2D approximations.
 
 ## 048 · Luminosity Studio
 

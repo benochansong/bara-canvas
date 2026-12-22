@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.9.0-alpha
+
+- Added local feature registration, three projections, panorama cuts and multiband blending.
+- Added focus stacking, exposure fusion, reference protection and gradient-domain cloning.
+- Added corner placement, matching, silhouette effects, depth, atmosphere, 30 presets and editable groups.
+
 ## 4.8.0-alpha
 
 - Added 18 tonal masks, zones 0–X, tone curves, source sampling, color and spatial constraints, and 36 presets.

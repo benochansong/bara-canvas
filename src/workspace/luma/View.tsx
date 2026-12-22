@@ -12,6 +12,7 @@ export function View({
   draw,
   brush = 0,
   marks = [],
+  overlay,
 }: {
   image?: Image
   size: Size
@@ -21,6 +22,7 @@ export function View({
   draw?: (points: Point[]) => void
   brush?: number
   marks?: Point[][]
+  overlay?: React.ReactNode
 }) {
   const [zoom, set] = useState(0),
     l = useLang()
@@ -101,6 +103,7 @@ export function View({
             >
               <Picture image={image} />
               <svg viewBox={'0 0 ' + size.width + ' ' + size.height}>
+                {overlay}
                 {draw &&
                   [...marks, path].map((a, i) =>
                     a.length ? (

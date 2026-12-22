@@ -1,0 +1,84 @@
+.cp .cp-bar label,
+.ch.cp footer label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  margin: 0;
+}
+.cp .cp-bar select,
+.cp footer select {
+  width: auto;
+  max-width: 160px;
+}
+.cp .cp-bar .ch-num {
+  max-width: 60px;
+}
+.cp .ch-center:focus {
+  outline: 1px solid #48b6ee;
+  outline-offset: -3px;
+}
+.cp-empty {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  color: #acbdd2;
+  background: #0d131b;
+  border: 1px dashed #33445a;
+  border-radius: 6px;
+}
+.cp progress {
+  height: 3px;
+  width: 100%;
+}
+.cp code {
+  display: block;
+  overflow-wrap: anywhere;
+  background: #11161d;
+  padding: 6px;
+  color: #8cc5db;
+}
+.cp .ch-item input[type='radio'] {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.cp .cp-sources {
+  max-height: 35vh;
+  overflow: auto;
+  margin: 9px 0;
+}
+.cp .ch-name canvas {
+  flex: none;
+  background: repeating-conic-gradient(#424953 0 25%, #2a303a 0 50%) 0 / 10px 10px;
+}
+.cp .ch-name small {
+  font-size: 9px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cp .ch-item[data-current='true'] {
+  border-color: #4bcffc;
+}
+.cp .ch-item button.ch-name {
+  padding: 5px 3px;
+}
+.cp .ch-columns aside > details {
+  padding-bottom: 3px;
+}
+.cp details[open] > summary {
+  color: white;
+  font-weight: 600;
+}
+.cp .ch-center .ch-row {
+  gap: 6px;
+}
+.cp footer span[role='alert'] {
+  max-width: 260px;
+}
+.cp .ch-center label {
+  margin: 0;
+}
+.cp .ch-paper canvas {
+  image-rendering: auto;
+}

@@ -304,6 +304,9 @@ export type Action =
   | 'luMask'
   | 'luStudio'
   | 'luExposure'
+  | 'cpStudio'
+  | 'cpAlign'
+  | 'cpBlend'
   | 'luFreeze'
   | 'chLab'
   | 'chMask'
@@ -731,6 +734,9 @@ export const registry = {
   luMask: 'luMask',
   luStudio: 'luStudio',
   luExposure: 'luExposure',
+  cpAlign: 'cpAlign',
+  cpStudio: 'cpStudio',
+  cpBlend: 'cpBlend',
   luFreeze: 'luFreeze',
   chLab: 'chLab',
   chMask: 'chMask',

@@ -18,6 +18,7 @@ const supported = [
   'smartStackV1',
   'channelsV1',
   'luminosityV1',
+  'compositeV1',
   'advancedBlendV1',
   'layerStyleV1',
   'smartObjectV1',
@@ -87,6 +88,7 @@ export function requiredFeatures(
 ) {
   const features = [...REQUIRED]
   if (channels) features.push('channelsV1')
+  if (layers.some((l) => l.compositeSession)) features.push('compositeV1')
   if (
     layers.some(
       (l) =>

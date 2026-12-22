@@ -1,4 +1,5 @@
 import { stack as exposureSchema } from '../../luma/exposure'
+import { schema as compositeSchema } from '../../composite/model'
 import { checkGraph } from '../../luma/dependencies'
 import { channelSchema } from '../../channels/model'
 import { stackSchema as filterStackSchema, recover } from '../../filters/model'
@@ -115,6 +116,7 @@ const base = {
   vectorMask: vectorSchema.optional(),
   pasteMask: maskSchema.optional(),
   exposureBlend: exposureSchema.optional(),
+  compositeSession: compositeSchema.optional(),
   filterStack: filterStackSchema.optional(),
   localFilter: layerSettings.optional(),
   retouch: retouchLayer.optional(),
@@ -332,6 +334,7 @@ export async function validate(files: Entries, limit: number, opening = false) {
   validateVectors(layers, data.vectors)
   checkGraph(layers)
   for (const l of layers) if (l.exposureBlend) check(l.type === 'group')
+  for (const l of layers) if (l.compositeSession) check(l.type === 'group' && !l.exposureBlend)
   check(
     requiredFeatures(
       layers,

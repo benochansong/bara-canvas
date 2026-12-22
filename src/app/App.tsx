@@ -1,4 +1,5 @@
 import { LuminosityDialogs, lumaMenu } from '../workspace/luma/Launch'
+import { CompositeDialogs, compositeMenu } from '../workspace/composite/Studio'
 import { ChannelDialogs } from '../workspace/channels/Editor'
 import { menu as channelMenu } from '../workspace/channels/ui'
 import { filterMenu } from '../workspace/filters/Layers'
@@ -332,6 +333,7 @@ export function App() {
         divider: true,
       },
       ...moveMenus(tab),
+      ...compositeMenu(busy || maskEdit ? undefined : tab, true),
       { key: 'libDefine', divider: true, run: () => openLibrary('create'), disabled: busy },
       { key: 'libPattern', run: () => openLibrary('pattern'), disabled: busy },
       { key: 'shortcutEditor', run: () => dialog('shortcutEditor'), divider: true },
@@ -354,6 +356,7 @@ export function App() {
       ...imageMenus(tab),
       ...channelMenu(busy || maskEdit ? undefined : tab),
       ...lumaMenu(busy || maskEdit ? undefined : tab),
+      ...compositeMenu(busy || maskEdit ? undefined : tab, false),
     ],
     alObject: alignment.items,
     layer: [
@@ -767,6 +770,7 @@ export function App() {
       <FilterGallery />
       <ChannelDialogs />
       <LuminosityDialogs />
+      <CompositeDialogs />
       <Suspense>
         {tab &&
           modal &&

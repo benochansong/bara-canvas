@@ -1,4 +1,9 @@
-# BARA CANVAS 기능 검증표 · 4.8.0-alpha
+# BARA CANVAS 기능 검증표 · 4.9.0-alpha
+
+## 049 · Composite Studio
+
+- COMPLETE · Local session editing, original snapshots, masks, native restore, six modes, three projections, alignment controls, editable group or flattened output and 30 presets.
+- PARTIAL · Feature registration, pairwise seams, depth, texture and motion estimation have scene and memory limits. [Tests and status](PHASE_049_REPORT.md)
 
 ## 048 · Luminosity and exposure
 

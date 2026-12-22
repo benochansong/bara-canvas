@@ -1,4 +1,8 @@
-# BARA CANVAS · Digital Image Studio · 4.8.0-alpha
+# BARA CANVAS · Digital Image Studio · 4.9.0-alpha
+
+## 4.9.0-alpha · Composite Studio
+
+Use overlapping images, set a reference and inspect the alignment before exporting. Keep an editable group in your project, or create a new document to use the entire panorama. [Measurements](PHASE_049_REPORT.md)
 
 ## 4.8.0-alpha · Luminosity Studio
 

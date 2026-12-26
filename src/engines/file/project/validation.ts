@@ -1,3 +1,4 @@
+import { profileSchema } from '../../../core/chroma/profile'
 import { stack as exposureSchema } from '../../luma/exposure'
 import { schema as compositeSchema } from '../../composite/model'
 import { checkGraph } from '../../luma/dependencies'
@@ -86,6 +87,7 @@ const documentSchema = z.strictObject({
   links: linksSchema.optional(),
   comps: z.array(compSchema).min(1).max(100).optional(),
   globalLight: lightSchema.optional(),
+  chroma: profileSchema.optional(),
   channels: channelSchema.optional(),
   vectors: vectorsSchema.optional(),
   precision: precisionSchema.optional(),
@@ -358,6 +360,7 @@ export async function validate(files: Entries, limit: number, opening = false) {
       !!data.marquee?.previousAlphaSource,
       !!data.vectors,
       !!data.channels,
+      !!data.chroma,
     ).every((feature) => manifest.requiredFeatures.includes(feature)),
   )
   const view = workspaceSchema.parse(read(files, 'workspace.json'))

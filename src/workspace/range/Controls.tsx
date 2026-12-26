@@ -195,6 +195,7 @@ export function BandEditor({ name, k }: { name: TextKey; k: 'sat' | 'tone' | 'al
   )
 }
 export function Settings() {
+  const radii = useRef<Partial<Record<Options['space'], number>>>({})
   const t = useText(),
     { options: o, samples, radius } = useRange(),
     m = o.mode
@@ -213,7 +214,20 @@ export function Settings() {
   const sample = (
     <>
       {param('crFuzz', 'fuzz', 200)}
-      <Choice label="crSpace" keys={spaces} value={o.space} on={(space) => change({ space })} />
+      <Choice
+        label="crSpace"
+        keys={spaces}
+        value={o.space}
+        on={(space) => {
+          radii.current[o.space] = o.fuzz
+          change({
+            space,
+            fuzz:
+              radii.current[space] ??
+              (space === 'cw00' ? 28 : space === 'cwOK' ? 16 : space === 'cw76' ? 30 : 40),
+          })
+        }}
+      />
       {(o.space === 'crWeighted' || o.space === 'crLab') &&
         o.weights.map((v, i) => (
           <Slider

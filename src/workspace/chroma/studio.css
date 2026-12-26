@@ -1,0 +1,456 @@
+dialog.bc header,
+dialog.bc footer,
+dialog.bc label:not(.language) {
+  margin: 0;
+  flex-direction: row;
+}
+dialog.bc label:not(.language) {
+  gap: 4px;
+}
+dialog.bc label input[type='checkbox'] {
+  width: 16px;
+}
+dialog.bc .bc-columns {
+  align-items: start;
+}
+dialog.bc .bc-columns > section {
+  flex-shrink: 0;
+}
+.bc-plane .bc-field {
+  min-width: 0;
+}
+.bc .bc-line .bc-num input {
+  max-width: 70px;
+}
+.bc .bc-flags label {
+  font-size: 11px;
+}
+.bc .bc-code input {
+  font-family: monospace;
+  font-size: 13px;
+}
+.bc {
+  --bc: #60dbef;
+  --ctrl: 27px;
+  color: #edf1f7;
+  background: #1c2029;
+  border: 1px solid #414757;
+  border-radius: 11px;
+  box-shadow: 0 24px 75px #0008;
+  font: 12px/1.45 var(--font);
+  padding: 0;
+  font-variant-numeric: tabular-nums;
+}
+dialog.bc[open] {
+  display: flex;
+  flex-direction: column;
+  width: min(852px, 95vw);
+  max-width: 95vw;
+  max-height: 94dvh;
+  margin: auto;
+  overflow: hidden;
+}
+.bc::backdrop {
+  background: #04091288;
+}
+.bc header,
+.bc footer,
+.bc-line,
+.bc-info,
+.bc-row,
+.bc-num,
+.bc-code,
+.bc-prefs label,
+.bc-read > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.bc header,
+.bc footer {
+  padding: 11px 16px;
+  flex-shrink: 0;
+  background: #20242e;
+}
+.bc header {
+  border-bottom: 1px solid #343a46;
+}
+.bc header b {
+  letter-spacing: 0.08em;
+  font: 700 15px var(--brand);
+}
+.bc header em {
+  font-style: normal;
+  color: var(--bc);
+  letter-spacing: 0.1em;
+}
+.bc header span {
+  padding-left: 12px;
+  border-left: 1px solid #404755;
+  margin-left: 7px;
+  color: #c4cbdb;
+}
+.bc header span,
+.bc footer span {
+  flex: 1;
+}
+.bc footer {
+  border-top: 1px solid #343a46;
+}
+.bc button {
+  font-size: 12px;
+  border-radius: 5px;
+  padding: 0 8px;
+  gap: 5px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bc button:not(.primary) {
+  background-color: #2b303d;
+}
+.bc button[aria-pressed='true'] {
+  color: var(--bc);
+  background-color: #243e4a;
+  border: 1px solid #356171;
+}
+.bc button:hover:enabled {
+  border-color: #73b7eb;
+}
+.bc .primary {
+  min-width: 84px;
+}
+.bc input:not([type='range'], [type='checkbox']),
+.bc select {
+  padding: 0 6px;
+  height: 28px;
+  width: 100%;
+  border-radius: 5px;
+  font-size: 12px;
+}
+.bc .bc-line input[type='range'] {
+  flex: 1;
+  min-width: 0;
+}
+.bc input[aria-invalid='true'] {
+  border-color: #ff796b;
+}
+.bc small {
+  color: #afb8cc;
+  display: block;
+  line-height: 1.45;
+  font-size: 11.5px;
+}
+.bc [role='alert'],
+.bc .bc-warn {
+  color: #ffc990;
+}
+.bc small svg {
+  vertical-align: middle;
+  margin-right: 4px;
+}
+.bc-columns {
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  overflow: auto;
+}
+.bc section {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 16px;
+  min-width: 0;
+}
+.bc section + section {
+  border-left: 1px solid #333946;
+}
+.bc-plane {
+  display: flex;
+  gap: 13px;
+  position: relative;
+}
+.bc-field {
+  position: relative;
+  aspect-ratio: 1;
+  flex: 1;
+  cursor: crosshair;
+  touch-action: none;
+  outline-offset: 3px;
+}
+.bc-field canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 5px;
+}
+.bc-field i {
+  position: absolute;
+  display: block;
+  transform: translate(-50%, -50%);
+  width: 15px;
+  height: 15px;
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px #0009,
+    inset 0 0 0 1px #0009;
+  pointer-events: none;
+}
+.bc input.bc-hue {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  appearance: none;
+  width: 18px;
+  height: auto;
+  align-self: stretch;
+  border-radius: 4px;
+  background: linear-gradient(to top, red, #ff0, lime, cyan, blue, #f0f, red);
+}
+.bc input.bc-hue.lab {
+  background: linear-gradient(to top, #000, #fff);
+}
+.bc input.bc-hue.rgb {
+  background: linear-gradient(to top, #000, red);
+}
+.bc-hue::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 7px;
+  border-radius: 3px;
+  border: 2px solid white;
+  box-shadow: 0 0 2px 1px #0008;
+}
+.bc-hue::-moz-range-thumb {
+  width: 23px;
+  height: 6px;
+  border: 2px solid #fff;
+  background: transparent;
+}
+.bc-compare {
+  display: flex;
+  gap: 4px;
+}
+.bc .bc-compare button {
+  display: block;
+  flex: 1;
+  padding: 0;
+  min-height: 68px;
+}
+.bc-compare i {
+  display: block;
+  height: 45px;
+}
+.bc-compare span {
+  display: block;
+  padding: 4px;
+  font-size: 11px;
+}
+.bc-line select {
+  flex: 1;
+  min-width: 58px;
+}
+.bc-line.wrap {
+  flex-wrap: wrap;
+}
+.bc-line.wrap select {
+  min-width: 90px;
+}
+.bc-info {
+  justify-content: space-between;
+  color: #b3bccc;
+}
+.bc-info b {
+  font-family: monospace;
+  color: #fff;
+}
+.bc-num,
+.bc-code {
+  white-space: nowrap;
+  flex: 1;
+  gap: 4px;
+  color: #c4cee2;
+}
+.bc-code {
+  flex: 1.45;
+}
+.bc .bc-code input {
+  width: 0;
+  flex: 1;
+}
+.bc-num span {
+  cursor: ew-resize;
+  touch-action: none;
+  min-width: 21px;
+  text-align: center;
+}
+.bc .bc-num input {
+  text-align: right;
+}
+.bc .bc-row button {
+  width: 60px;
+  font-size: 11px;
+  padding: 0;
+}
+.bc .bc-row {
+  gap: 5px;
+}
+.bc .bc-line .bc-num {
+  flex: 0 0 100px;
+}
+.bc .bc-lib {
+  border: 0;
+  border-top: 1px solid #3a404c;
+  padding: 10px 0 0;
+  gap: 6px;
+}
+.bc-lib .bc-line {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.bc-lib .bc-line button {
+  max-width: 138px;
+}
+.bc-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-height: 86px;
+  overflow: auto;
+}
+.bc .bc-grid button {
+  width: 25px;
+  height: 25px;
+  min-height: 25px;
+  border-color: #ffffff26;
+}
+.bc .bc-grid button[aria-pressed='true'] {
+  box-shadow:
+    inset 0 0 0 2px #fff,
+    inset 0 0 0 3px #000;
+}
+.bc .bc-transfer input {
+  flex: 1.7;
+  font-family: monospace;
+}
+.bc-inspector {
+  position: fixed;
+  top: 112px;
+  right: 20px;
+  width: 316px;
+  max-height: calc(100dvh - 128px);
+  display: flex;
+  flex-direction: column;
+  z-index: 55;
+  overflow: hidden;
+}
+.bc-inspector section {
+  overflow: auto;
+  padding: 12px;
+}
+.bc-inspector header {
+  cursor: move;
+  touch-action: none;
+}
+.bc-inspector button {
+  min-width: 28px;
+}
+.bc-read > div {
+  justify-content: space-between;
+  line-height: 1.85;
+  color: #c2ccdb;
+}
+.bc-read b {
+  color: #fff;
+  font-family: monospace;
+}
+.bc-flags label {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-right: 6px;
+}
+.bc input[type='checkbox'] {
+  height: 15px;
+}
+.bc-point {
+  border-top: 1px solid #3a4050;
+  padding: 6px 0;
+}
+.bc-point span {
+  flex: 1;
+}
+.bc-point .bc-line button:first-child {
+  max-width: 82px;
+}
+.bc-mark {
+  pointer-events: none;
+  position: absolute;
+  z-index: 10;
+  border-radius: 50%;
+  font: bold 11px/18px var(--font);
+  width: 20px;
+  text-align: center;
+  transform: translate(-50%, -50%);
+  color: white;
+  background: #122034cc;
+  border: 1px solid #fff;
+  box-shadow: 0 0 0 1px #0d121a;
+}
+.bc-prompt {
+  position: fixed;
+  top: 100px;
+  left: 50%;
+  transform: translate(-50%);
+  z-index: 100;
+  color: #fff;
+  background: #141923;
+  border: 1px solid #58acff;
+  border-radius: 6px;
+  padding: 10px;
+  pointer-events: none;
+}
+.bc-prefs label {
+  justify-content: space-between;
+}
+.bc-prefs label select,
+.bc-prefs label input[type='number'] {
+  max-width: 49%;
+}
+.bc-proof canvas {
+  position: static;
+  inset: auto;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 146px;
+  pointer-events: none;
+}
+.bc-proof {
+  height: 148px;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+.ink .bc-link {
+  width: 100%;
+  font: 600 11px var(--brand);
+  color: #9fd8ff;
+}
+@media (max-height: 760px) {
+  .bc section {
+    padding: 12px;
+    gap: 6px;
+  }
+  .bc .bc-lib {
+    padding: 7px 0 0;
+  }
+  .bc-grid {
+    max-height: 55px;
+  }
+  .bc header,
+  .bc footer {
+    padding: 8px 14px;
+  }
+}

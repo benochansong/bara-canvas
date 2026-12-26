@@ -1,3 +1,7 @@
+import { library } from '../../stores/chroma'
+import { hex, fromHex } from '../../core/chroma/text'
+import { mix } from '../../core/chroma/mix'
+import { useLocale } from '../../i18n'
 import { useEffect, useRef, useState } from 'react'
 import { Dialog } from '../../components/Dialog'
 import { at } from '../../engines/selection/mask'
@@ -24,6 +28,7 @@ type Paint = {
   size: number
   angle: number
   round: boolean
+  stroke: number
   bold: boolean
 }
 
@@ -47,6 +52,13 @@ function draw(c: HTMLCanvasElement, t: Tab, p: Paint, small: boolean) {
       ? g.createRadialGradient(cx, cy, 0, cx, cy, Math.hypot(width, height) / 2)
       : g.createLinearGradient(cx - dx, cy - dy, cx + dx, cy + dy)
     gradient.addColorStop(0, p.primary)
+    const { gradient: mode, mapping } = library().prefs
+    if (mode !== 'rgb') {
+      const a = fromHex(p.primary),
+        b = fromHex(p.secondary)
+      for (let i = 1; i < 256; i++)
+        gradient.addColorStop(i / 256, hex(mix(a, b, i / 256, mode, 'shorter', true, mapping)))
+    }
     gradient.addColorStop(1, p.secondary)
     g.fillStyle = gradient
     g.fillRect(0, 0, width, height)
@@ -57,7 +69,16 @@ function draw(c: HTMLCanvasElement, t: Tab, p: Paint, small: boolean) {
       g.beginPath()
       g.ellipse(cx, cy, a, b, 0, 0, Math.PI * 2)
       g.fill()
-    } else g.fillRect(cx - a, cy - b, 2 * a, 2 * b)
+    } else {
+      g.beginPath()
+      g.rect(cx - a, cy - b, 2 * a, 2 * b)
+      g.fill()
+    }
+    if (p.stroke) {
+      g.strokeStyle = p.secondary
+      g.lineWidth = p.stroke
+      g.stroke()
+    }
   } else {
     g.font = (p.bold ? '700 ' : '400 ') + p.size + 'px "Segoe UI", "Malgun Gothic", sans-serif'
     g.textAlign = 'center'
@@ -93,6 +114,7 @@ export default function Artwork({
   kind: ArtworkKind
   close: () => void
 }) {
+  const ko = useLocale((s) => s.language) === 'ko'
   const t = useText(),
     preview = useRef<HTMLCanvasElement>(null)
   const [p, set] = useState<Paint>(() => ({
@@ -106,6 +128,7 @@ export default function Artwork({
     size: Math.max(1, Math.round(Math.min(tab.doc.width, tab.doc.height) / 8)),
     angle: 0,
     round: false,
+    stroke: 0,
     bold: true,
     text: '',
   }))
@@ -121,7 +144,7 @@ export default function Artwork({
       }
   }, [tab, p])
   const range = (
-    key: 'x' | 'y' | 'w' | 'h' | 'angle' | 'size',
+    key: 'x' | 'y' | 'w' | 'h' | 'angle' | 'size' | 'stroke',
     label: string,
     max = 100,
     min = 0,
@@ -213,16 +236,17 @@ export default function Artwork({
             </>
           ) : (
             <>
-              {kind === 'gradient' && (
+              {kind === 'shape' && range('stroke', ko ? '획 (px)' : 'Stroke (px)', 8192)}
+              {
                 <label>
-                  {t.artEnd}
+                  {kind === 'gradient' ? t.artEnd : ko ? '획 색상' : 'Stroke color'}
                   <input
                     type="color"
                     value={p.secondary}
                     onChange={(e) => set({ ...p, secondary: e.target.value })}
                   />
                 </label>
-              )}
+              }
               <label>
                 {kind === 'shape' ? t.artEllipse : t.radial}
                 <input

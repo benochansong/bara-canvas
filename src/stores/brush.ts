@@ -1,3 +1,6 @@
+import { remember } from './chroma'
+import { fromHex } from '../core/chroma/text'
+import type { Color } from '../core/chroma/math'
 import { create } from 'zustand'
 import { z } from 'zod'
 import {
@@ -100,9 +103,10 @@ export const ink = (slot: Slot = 'foreground'): Ink => ({
   hex: useInk.getState()[slot],
   alpha: state()[slot],
 })
-export function choose(slot: Slot, v: Ink) {
+export function choose(slot: Slot, v: Ink, original?: Color) {
   if (!color.safeParse(v.hex).success || !alpha.safeParse(v.alpha).success) return
   if (savedInk) v = { hex: grayHex(gray(v.hex)), alpha: 100 }
+  if (!savedInk) remember(original ?? fromHex(v.hex, v.alpha / 100))
   useInk.setState({ [slot]: v.hex })
   update({
     [slot]: v.alpha,

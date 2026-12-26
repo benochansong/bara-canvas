@@ -102,6 +102,7 @@ export function documentDamage(
 ): Damage | null {
   if (
     !previous ||
+    previous.chroma !== doc.chroma ||
     previous.globalLight !== doc.globalLight ||
     previous.id !== doc.id ||
     previous.width !== doc.width ||

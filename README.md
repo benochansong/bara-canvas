@@ -2,7 +2,11 @@
 
 **DIGITAL IMAGE STUDIO** · Imagine. Create. Transform.
 
-Desktop browser raster editor · 5.0.0-alpha · Alpha channel. The app processes images locally.
+Desktop browser raster editor · 5.1.0-alpha · Alpha channel. The app processes images locally.
+
+## PHASE 051 · BARA CHROMA
+
+Use **Window → Color Studio** for precise color editing and **Window → Color Inspector** for live measurements. See [Color management](docs/COLOR_MANAGEMENT.md), [Accuracy](docs/COLOR_ACCURACY_REPORT.md) and the [051 results](docs/PHASE_051_REPORT.md).
 
 ## PHASE 050 · Integrated desktop web alpha
 

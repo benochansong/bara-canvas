@@ -124,12 +124,10 @@ export type Result = {
   bytes: number
 }
 export const clamp = (v: number) => Math.max(0, Math.min(1, v))
-export const linear = Float32Array.from({ length: 256 }, (_, i) =>
-  i <= 10 ? i / 3294.6 : ((i / 255 + 0.055) / 1.055) ** 2.4,
-)
-export const encode = (v: number) =>
-  255 * (v <= 0.0031308 ? 12.92 * clamp(v) : 1.055 * clamp(v) ** (1 / 2.4) - 0.055)
-export const luminance = (r: number, g: number, b: number) => 0.2126 * r + 0.7152 * g + 0.0722 * b
+import { encode as transfer, lut, luma } from '../../core/chroma/transfer'
+export const linear = Float32Array.from(lut)
+export const encode = (v: number) => 255 * transfer(clamp(v))
+export const luminance = luma
 export function index(p: Bounds, x: number, y: number) {
   x -= p.x
   y -= p.y

@@ -10,7 +10,7 @@ import { defaults as refinement } from '../refine/model'
 import { contrast, light } from './weights'
 import type { Options } from './model'
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
-const luma = (r: number, g: number, b: number) => 0.2126 * r + 0.7152 * g + 0.0722 * b
+import { luma } from '../../core/chroma/transfer'
 export function statistics(im: Image, manual?: Uint8Array, other?: Image) {
   const mean = [0, 0, 0, 0],
     sum = [0, 0, 0, 0],

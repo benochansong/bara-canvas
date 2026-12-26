@@ -1,3 +1,4 @@
+import { Markers } from '../chroma/Inspector'
 import { ChannelOverlay } from '../channels/Panel'
 import { previewDoc, useAdjust } from '../adjust/session'
 import { Overlay } from '../adjust/Overlay'
@@ -211,6 +212,7 @@ export function Canvas({ session, doc: base, view, layer, navigatorView, live }:
           drag.current = null
         }}
       />
+      {view && live && <Markers tab={live} view={view} area={area} />}
       {view && live && !adjustments && <ChannelOverlay tab={live} view={view} area={area} />}
       {view && live && adjustments && !temporaryHand && (
         <Overlay tab={live} area={area} view={view} />

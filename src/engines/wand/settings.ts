@@ -34,6 +34,7 @@ export const schema = z
     tolerance: byte,
     de76: byte,
     de00: byte,
+    ok: byte.default(8),
     contiguous: z.boolean(),
     diagonal: z.boolean(),
     aa: z.boolean(),
@@ -73,6 +74,7 @@ export const defaults: Settings = {
   tolerance: 32,
   de76: 15,
   de00: 10,
+  ok: 8,
   contiguous: true,
   diagonal: false,
   aa: true,
@@ -123,6 +125,7 @@ export const presets: Partial<Settings>[] = [
   { metric: 'cw00', de00: 3, alpha: 'cwInclude', alphaTolerance: 6 },
 ]
 export function channel(m: Metric) {
+  if (m === 'cwOK') return 'ok'
   return m === 'cw76'
     ? 'de76'
     : m === 'cw00'

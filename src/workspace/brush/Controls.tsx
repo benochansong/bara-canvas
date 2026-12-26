@@ -1,3 +1,5 @@
+import { Samples } from '../chroma/Inspector'
+import { ui as chroma } from '../../stores/chroma'
 import { useClone, change as changeClone } from '../../stores/clone'
 import { modes as cloneModes, type Mode as CloneMode } from '../../engines/clone/mapping'
 import { Drawer } from '../library/Library'
@@ -130,32 +132,7 @@ export function Presets() {
   )
 }
 function SampleControls() {
-  const t = useText()
-  const all = useBrush((s) => s.all),
-    sample = useBrush((s) => s.sample)
-  return (
-    <>
-      {' '}
-      <label>
-        {t.brSample}
-        <select value={+all} onChange={(e) => update({ all: e.target.value === '1' })}>
-          <option value="1">{t.brAll}</option>
-          <option value="0">{t.brLayer}</option>
-        </select>
-      </label>
-      <select
-        aria-label={t.brPoint}
-        value={sample}
-        onChange={(e) => update({ sample: Number(e.target.value) as 1 | 3 | 5 | 11 })}
-      >
-        {[1, 3, 5, 11].map((n) => (
-          <option key={n} value={n}>
-            {n === 1 ? t.brPoint : n + ' × ' + n}
-          </option>
-        ))}
-      </select>
-    </>
-  )
+  return <Samples />
 }
 export function DropperOptions() {
   const t = useText(),
@@ -168,6 +145,7 @@ export function DropperOptions() {
           {t.eyedropper}
         </span>
         <SampleControls />
+        <button onClick={() => chroma({ inspector: true })}>{t.chromaInspect}</button>
         <output>{color.toUpperCase()}</output>
         <span>{t.dropperHint}</span>
       </div>

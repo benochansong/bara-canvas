@@ -1,11 +1,13 @@
 import { luminance } from '../magnetic/edges'
 export type Lab = [number, number, number]
 export type RGBA = [number, number, number, number]
-export function linear(v: number) {
-  const x = v / 255
-  return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4
-}
-const lut = Float64Array.from({ length: 256 }, (_, i) => linear(i))
+import { decode, lut } from '../../core/chroma/transfer'
+import { toOK } from '../../core/chroma/math'
+export const linear = (v: number) => decode(v / 255)
+const ok = (r: number, g: number, b: number) =>
+  toOK([lut[r] ?? linear(r), lut[g] ?? linear(g), lut[b] ?? linear(b)])
+export const okDistance = (p: RGBA, r: number, g: number, b: number) =>
+  100 * de76(ok(p[0], p[1], p[2]), ok(r, g, b))
 export function xyz(r: number, g: number, b: number): Lab {
   r = lut[r] ?? linear(r)
   g = lut[g] ?? linear(g)
@@ -79,6 +81,7 @@ export const metrics = [
   'cwNormalized',
   'cw76',
   'cw00',
+  'cwOK',
   'mgLight',
   'cwAlpha',
 ] as const
@@ -91,6 +94,7 @@ export function difference(a: Sample, b: Sample, m: Metric) {
   return rgbDistance(a.rgba, b.rgba[0], b.rgba[1], b.rgba[2], m)
 }
 export function rgbDistance(p: RGBA, r: number, g: number, b: number, m: Metric) {
+  if (m === 'cwOK') return okDistance(p, r, g, b)
   const x = Math.abs(p[0] - r),
     y = Math.abs(p[1] - g),
     z = Math.abs(p[2] - b)

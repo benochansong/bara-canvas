@@ -1,3 +1,4 @@
+import { exponent, processRGB } from '../../core/chroma/profile'
 import { applyStack } from '../filters/cache'
 import { drawAdjustment } from '../adjust/render'
 import { applyVector } from '../vector/raster'
@@ -36,6 +37,29 @@ export function composite(
   single?: Layer,
   region?: Bounds,
 ) {
+  const power = exponent(doc.chroma)
+  if (power) {
+    const { width, height } = ctx.canvas
+    const g = surface(width, height)
+    ctx.save()
+    try {
+      g.setTransform(ctx.getTransform())
+      g.imageSmoothingEnabled = ctx.imageSmoothingEnabled
+      composite(g, { ...doc, chroma: undefined }, single, region)
+      for (let y = 0; y < height; y += 128) {
+        const pixels = g.getImageData(0, y, width, Math.min(128, height - y))
+        processRGB(pixels.data, power)
+        g.putImageData(pixels, 0, y)
+      }
+      if (g.isContextLost?.()) throw Error('canvasError')
+      ctx.resetTransform()
+      ctx.drawImage(g.canvas, 0, 0)
+    } finally {
+      ctx.restore()
+      g.canvas.width = 0
+    }
+    return
+  }
   const children =
     !single || single.type === 'group'
       ? siblingIndex(doc.layers)

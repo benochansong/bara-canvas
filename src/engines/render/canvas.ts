@@ -170,6 +170,7 @@ export class Canvas2DRenderer implements Renderer {
       this.damage.kind === 'viewport' &&
       old &&
       old.session === f.session &&
+      old.doc.chroma === f.doc.chroma &&
       old.doc.layers === f.doc.layers &&
       old.settings === f.settings &&
       old.dpr === f.dpr &&

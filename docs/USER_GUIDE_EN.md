@@ -1,4 +1,12 @@
-# BARA CANVAS 5.0.0-alpha · Getting started
+# BARA CANVAS 5.1.0-alpha · Getting started
+
+## 051 · BARA CHROMA
+
+- Open Window → Color Studio or click a foreground or background chip. Right-click a native color input in a dialog for the precision editor. X swaps the chips and D restores black and white.
+- Pick a field at the left. Switch numeric models beside HEX. Drag a channel label, use the arrow keys with optional Shift or enter a value. Check the mapped sRGB result before pressing OK. Cancel leaves the current target unchanged.
+- Select a format and use the clipboard icon. You can also paste text into the value field and press Paste. Use + to add a swatch, then select a chip to manage it.
+- In Window → Color Inspector choose a source, size and average. Click Freeze, click the image and set a reference. Resume to compare. Enable Color Sampler and click repeatedly, then press Esc. Use Move and click the new location. Points are part of the saved project.
+- Edit → Preferences → Color Management controls the working composite. Assign keeps the numbers. Convert keeps the displayed color. Use a separate .bcanvas copy. For packed bytes and hidden RGB use Texture Lab data PNG.
 
 ## 050 · Start, edit and recover
 

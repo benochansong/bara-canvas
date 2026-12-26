@@ -3,7 +3,8 @@ import { falloff, band } from '../range/membership'
 import { interpolate } from '../adjust/curves'
 import type { Shape, Settings, Op } from './model'
 export const clamp = (v: number) => Math.max(0, Math.min(1, v))
-export const transfer = (x: number) => (x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055)
+import { encode as transfer, luma, lightness } from '../../core/chroma/transfer'
+export { transfer }
 export function luminance(
   r: number,
   g: number,
@@ -23,11 +24,11 @@ export function luminance(
     case 'relative':
       return relative(r, g, b)
     case 'lightness':
-      return (Math.max(r, g, b) + Math.min(r, g, b)) / 510
+      return lightness(r, g, b) / 255
     case 'average':
       return (r + g + b) / 765
     case 'luma':
-      return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255
+      return luma(r, g, b) / 255
     default:
       return r === g && g === b ? r / 255 : clamp(transfer(relative(r, g, b)))
   }

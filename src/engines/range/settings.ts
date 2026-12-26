@@ -33,6 +33,7 @@ export const spaces = [
   'crWeighted',
   'cw76',
   'cw00',
+  'cwOK',
   'crLab',
   'crHSV',
   'crHSL',

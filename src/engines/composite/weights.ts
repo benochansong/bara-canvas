@@ -1,3 +1,4 @@
+import { luma as weighted } from '../../core/chroma/transfer'
 import type { Image } from '../channels/png'
 import type { Surface } from './geometry'
 import type { Options } from './model'
@@ -34,7 +35,7 @@ export function light(im: Image) {
   const d = im.data
   const result = new Float32Array(d.length / 4)
   for (let i = 0, j = 0; i < result.length; i++, j += 4)
-    result[i] = (0.2126 * d[j]! + 0.7152 * d[j + 1]! + 0.0722 * d[j + 2]!) / 255
+    result[i] = weighted(d[j]!, d[j + 1]!, d[j + 2]!) / 255
   return result
 }
 export function contrast(im: Image, l: Float32Array) {

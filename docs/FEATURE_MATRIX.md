@@ -1,4 +1,8 @@
-# BARA CANVAS 기능 검증표 · 5.0.0-alpha
+# BARA CANVAS 기능 검증표 · 5.1.0-alpha
+
+## 051 · BARA CHROMA
+
+[기능 및 검증](PHASE_051_REPORT.md) · [수학적 정확도](COLOR_ACCURACY_REPORT.md) · [구조](CHROMA_ARCHITECTURE.md) · [사용 범위](COLOR_MANAGEMENT.md)
 
 ## 050 · 현재 판정
 

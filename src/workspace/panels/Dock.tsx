@@ -1,3 +1,4 @@
+import { ui as chroma } from '../../stores/chroma'
 import { LuminosityPanel } from '../luma/Launch'
 import { ChannelPanel } from '../channels/Panel'
 import { useCh } from '../channels/ui'
@@ -153,6 +154,9 @@ export function Colors({ swatches = false }: { swatches?: boolean }) {
   const set = (key: 'foreground' | 'background', v: string) => choose(key, { hex: v, alpha: 100 })
   return (
     <div className="ink">
+      <button className="bc-link" onClick={() => chroma({ studio: true })}>
+        BARA CHROMA · {t.chromaStudio}
+      </button>
       <div>
         {(['foreground', 'background'] as const).map((k) => (
           <label key={k}>

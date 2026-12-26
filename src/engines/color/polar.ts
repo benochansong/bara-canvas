@@ -1,4 +1,4 @@
-import { linear, type RGBA } from './space'
+import { type RGBA } from './space'
 export const wrap = (h: number) => ((h % 360) + 360) % 360
 export const arc = (a: number, b: number) => Math.abs(wrap(a - b + 180) - 180)
 export type Polar = { h: number | null; s: number; v: number; l: number; sl: number }
@@ -32,6 +32,4 @@ export function rgb(h: number | null, s: number, value: number, hsl = false): RG
               : [c, 0, x]
   return [Math.round((r! + m) * 255), Math.round((g! + m) * 255), Math.round((b! + m) * 255), 255]
 }
-const table = Float64Array.from({ length: 256 }, (_, i) => linear(i))
-export const relative = (r: number, g: number, b: number) =>
-  0.2126 * table[r]! + 0.7152 * table[g]! + 0.0722 * table[b]!
+export { relative } from '../../core/chroma/transfer'

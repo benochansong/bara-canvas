@@ -1,3 +1,4 @@
+import { ui as chroma } from '../../stores/chroma'
 import { dialogFor } from '../../stores/alignment'
 import { useEffect, useState } from 'react'
 import { FileBox, FolderOpen, X } from 'lucide-react'
@@ -209,6 +210,14 @@ export function Preferences({ dismiss, manage }: Props & { manage: () => void })
   }, [recovery, recent])
   return (
     <Dialog title={t.preferences} dismiss={dismiss}>
+      <button
+        onClick={() => {
+          dismiss()
+          chroma({ preferences: true })
+        }}
+      >
+        {t.chromaSettings}
+      </button>
       <div className="setting">
         {t.language}
         <Language />

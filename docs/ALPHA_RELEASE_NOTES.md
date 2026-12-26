@@ -1,4 +1,8 @@
-# BARA CANVAS · Digital Image Studio · 5.0.0-alpha
+# BARA CANVAS · Digital Image Studio · 5.1.0-alpha
+
+## 051 · BARA CHROMA
+
+Open Window → Color Studio or Color Inspector. Foreground and background chips open the same editor. Edit → Preferences → Color Management controls the RGB coordinates, sampling, gamut mapping and gradient interpolation. New document color operations and sampler points require the chromaV1 reader. Save a separate project copy when working with older versions. See [051](PHASE_051_REPORT.md).
 
 ## 050 · Integrated web alpha
 

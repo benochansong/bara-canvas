@@ -1,3 +1,6 @@
+import { measure } from '../../core/chroma/sample'
+import { library } from '../../stores/chroma'
+import { hex as colorHex } from '../../core/chroma/text'
 import {
   filtering,
   direction as fbDirection,
@@ -357,21 +360,15 @@ function connect(cursor: HTMLDivElement) {
             draw()
             return
           }
-          const { all, sample: size } = state()
-          const rgba = sampleColor(
-            sample(
-              t.doc,
-              { ...initial, source: all ? 'mgAll' : 'mgRendered', effects: true },
-              sampleBox(t.doc, p, size),
-              1,
-            ),
-            'cwWeighted',
-          )
-          if (rgba[3])
-            choose(picking && alt ? 'background' : 'foreground', {
-              hex: hex(rgba.slice(0, 3)),
-              alpha: 100,
-            })
+          const options = library().prefs.sample
+          const value = measure(t.doc, p, options)
+          if (value)
+            choose(
+              picking && alt ? 'background' : 'foreground',
+              { hex: colorHex(value), alpha: options.alpha ? value.a * 100 : 100 },
+              { ...value, a: options.alpha ? value.a : 1 },
+            )
+          else warn(Error('chromaEmpty'))
           draw()
           return
         }

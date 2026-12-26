@@ -80,7 +80,14 @@ export function light(c: Color, o: Options) {
   }
 }
 export const maximum = (o: Options) =>
-  o.fuzz * (o.space === 'cw76' || o.space === 'crLab' ? 0.5 : o.space === 'cw00' ? 0.35 : 1.275)
+  o.fuzz *
+  (o.space === 'cwOK'
+    ? 0.5
+    : o.space === 'cw76' || o.space === 'crLab'
+      ? 0.5
+      : o.space === 'cw00'
+        ? 0.35
+        : 1.275)
 export function distance(c: Color, p: Color, o: Options) {
   const [r, g, b] = c.rgba,
     [x, y, z] = o.weights

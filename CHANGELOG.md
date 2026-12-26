@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.1.0-alpha · PHASE 051
+
+- Add BARA CHROMA conversion, gamut mapping, hue interpolation, comparison, sampling, history and swatches.
+- Add non-destructive sRGB and linear composite assignment and conversion, sampler points, and a cancellable histogram. Preserve earlier selection Lab and rendering paths.
+- Add OKLab distance, gradient interpolation options and raster shape strokes. Keep Texture Lab data independent.
+
 ## 5.0.0-alpha · PHASE 050
 
 - Fixed stale dynamic masks after editing a source group's descendants and unbounded single-column luminosity previews. Discard stale dialogs and lazy-load both studios.

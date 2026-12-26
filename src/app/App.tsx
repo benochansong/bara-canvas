@@ -1,3 +1,4 @@
+import { ui as chroma } from '../stores/chroma'
 import { LuminosityDialogs, lumaMenu } from '../workspace/luma/Launch'
 import { CompositeDialogs, compositeMenu } from '../workspace/composite/Launch'
 import { ChannelDialogs } from '../workspace/channels/Editor'
@@ -446,6 +447,8 @@ export function App() {
       ...layout.view,
     ],
     window: [
+      { key: 'chromaStudio', run: () => chroma({ studio: true }) },
+      { key: 'chromaInspect', run: () => chroma({ inspector: true }), disabled: !tab },
       { key: 'libWindow', run: () => openLibrary() },
       { key: 'dynWindow', run: () => tabletPage('dynamics') },
       smart.item,

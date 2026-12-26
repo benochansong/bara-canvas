@@ -1,3 +1,4 @@
+import { library as chroma } from '../../stores/chroma'
 import { surface, toBlob } from './surface'
 import { create } from 'zustand'
 import { createDocument, estimatedMiB, type RasterDocument } from '../../core/document/model'
@@ -192,6 +193,7 @@ export async function importImage(
     }
     if (
       settings ||
+      (h.profile && chroma().prefs.profile === 'ask') ||
       report ||
       h.mismatch ||
       ['svg', 'ico'].includes(h.format) ||

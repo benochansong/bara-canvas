@@ -45,6 +45,7 @@ export async function encode(snapshot: Snapshot) {
     !!doc.harmony,
     !!doc.palettes,
     !!doc.gradients,
+    !!doc.themeBook,
   )
   const binary: Entries = {},
     persist = writer(binary)

@@ -1,4 +1,10 @@
-# BARA CANVAS 기능 검증표 · 5.5.0-alpha
+# BARA CANVAS 기능 검증표 · 5.6.0-alpha
+
+## 056 · Theme Studio
+
+- COMPLETE · 연결과 해제, 별칭과 파생색, 75개 테마, 비파괴 색상 교체, 문서 저장 및 이력.
+- PARTIAL · 개체별 지원, 외부 파일, 전용 템플릿, 대규모 미리보기와 현지화.
+- FOUNDATION ONLY · 아트보드별 범위. [검사 결과](PHASE_056_REPORT.md) 참조.
 
 ## 055 · Gradient Editor
 

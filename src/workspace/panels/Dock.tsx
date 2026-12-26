@@ -1,3 +1,4 @@
+import { ThemeDock } from '../theme/Dock'
 import { ui as chroma } from '../../stores/chroma'
 import { LuminosityPanel } from '../luma/Launch'
 import { ChannelPanel } from '../channels/Panel'
@@ -365,7 +366,15 @@ const panels = {
       <Navigator tab={tab && screen ? { ...tab, doc: screen } : tab} />
     ),
   ],
-  color: [Palette, () => <Colors />],
+  color: [
+    Palette,
+    () => (
+      <>
+        <ThemeDock />
+        <Colors />
+      </>
+    ),
+  ],
   swatches: [SwatchBook, () => <Colors swatches />],
   layers: [
     Layers,

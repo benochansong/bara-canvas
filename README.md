@@ -2,7 +2,7 @@
 
 **DIGITAL IMAGE STUDIO** · Imagine. Create. Transform.
 
-Desktop browser raster editor · 5.5.0-alpha · Alpha channel. The app processes images locally.
+Desktop browser raster editor · 5.6.0-alpha · Alpha channel. The app processes images locally.
 
 ## PHASE 055 · Gradient Editor
 

@@ -1,3 +1,4 @@
+import { hex, fromHex } from '../../core/chroma/text'
 import { useState } from 'react'
 import { defaults, type Adjustment } from '../../engines/adjust/model'
 import { compile, gradient, membership } from '../../engines/adjust/color'
@@ -275,6 +276,22 @@ export function Editor({
         </>
       )
     }
+    case 'colorReplace':
+      return (
+        <>
+          <p>
+            {t.ajTipcolorReplace} · {a.criteria}
+          </p>
+          {a.pairs.map((p) => (
+            <div key={p.id} className="aj-row">
+              {swatch(hex(p.from), (v) => (p.from = fromHex(v)))} →{' '}
+              {swatch(hex(p.to), (v) => (p.to = fromHex(v)))}
+            </div>
+          ))}
+          {num(a, 'tolerance', 'colorTolerance', 0, 500)}
+          {num(a, 'softness', 'ajSoftness', 0, 1, 0.01)}
+        </>
+      )
     case 'gradientMap': {
       if (a.chromaGradient)
         return (

@@ -1,3 +1,4 @@
+import { openTheme, useTheme } from '../services/themes'
 import { openGradient, useGradient } from '../services/gradients'
 import { ui as chroma, useChroma } from '../stores/chroma'
 import { LuminosityDialogs, lumaMenu } from '../workspace/luma/Launch'
@@ -146,9 +147,11 @@ type Modal =
   | { type: 'rename'; id: string }
 const Palettes = lazy(() => import('../workspace/palette/Studio'))
 const Harmony = lazy(() => import('../workspace/harmony/Studio'))
+const ThemeStudio = lazy(() => import('../workspace/theme/Studio'))
 const Gradient = lazy(() => import('../workspace/gradient/Studio'))
 const Analyzer = lazy(() => import('../workspace/extract/Studio'))
 export function App() {
+  const themes = useTheme((s) => s.open)
   const gradient = useGradient((s) => s.open)
   const analyzer = useChroma((s) => s.analyzer)
   const harmony = useChroma((s) => s.harmony)
@@ -456,6 +459,7 @@ export function App() {
       ...layout.view,
     ],
     window: [
+      { key: 'themeStudio', run: () => openTheme(), disabled: !tab || !!tab.solo || !!tab.pending },
       {
         key: 'gradientEdit',
         run: () => openGradient(),
@@ -774,6 +778,11 @@ export function App() {
       {modal?.type === 'recovery' && <RecoveryCenter dismiss={dismiss} />}
       {modal?.type === 'info' && tab && <Information tab={tab} dismiss={dismiss} />}
       <Picker />
+      {themes && tab && (
+        <Suspense>
+          <ThemeStudio key={tab.session} tab={tab} />
+        </Suspense>
+      )}
       {gradient && tab && (
         <Suspense>
           <Gradient tab={tab} />

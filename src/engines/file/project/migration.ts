@@ -19,6 +19,7 @@ const supported = [
   'chromaV1',
   'harmonyV1',
   'gradientsV1',
+  'themesV1',
   'palettesV1',
   'channelsV1',
   'luminosityV1',
@@ -93,8 +94,11 @@ export function requiredFeatures(
   harmony = false,
   palettes = false,
   gradients = false,
+  themes = false,
 ) {
   const features = [...REQUIRED]
+  if (themes || layers.some((l) => l.type === 'adjustment' && l.adjustment.kind === 'colorReplace'))
+    features.push('themesV1')
   if (
     gradients ||
     layers.some(

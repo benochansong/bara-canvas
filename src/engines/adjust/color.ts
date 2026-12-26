@@ -1,3 +1,4 @@
+import { compile as replacement } from '../../core/chroma/theme/replace'
 import { mapPixel } from '../../core/chroma/gradient/curve'
 import { jitter } from '../../core/chroma/gradient/render'
 import { noise, setLum, lum, unit, type RGB } from '../blend/math'
@@ -105,6 +106,8 @@ export function compile(a: Adjustment): Transform {
         const v = luma(r, g, b) >= a.cut ? 255 : 0
         return [v, v, v]
       }
+    case 'colorReplace':
+      return replacement(a)
     case 'gradientMap': {
       if (a.chromaGradient) {
         const g = a.chromaGradient,

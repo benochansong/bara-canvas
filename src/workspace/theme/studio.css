@@ -1,0 +1,376 @@
+dialog.ts[open] {
+  display: flex;
+  flex-direction: column;
+  width: min(1620px, 98vw);
+  height: min(1100px, 96vh);
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  margin: auto;
+  background: #15181f;
+  color: #edf2fb;
+  border: 1px solid #475261;
+  border-radius: 12px;
+  font:
+    12px/1.45 Inter,
+    'Segoe UI',
+    sans-serif;
+  box-shadow: 0 16px 80px #000b;
+  overflow: hidden;
+}
+.ts::backdrop {
+  background: #03050abc;
+}
+.ts * {
+  box-sizing: border-box;
+}
+.ts :is(header, nav, footer, .ts-row, .ts-tools) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.ts :is(header, footer) {
+  padding: 10px 15px;
+  background: #222630;
+  flex: none;
+  gap: 10px;
+}
+.ts header b,
+.ts em,
+.ts header svg {
+  color: #67d9ff;
+  font-style: normal;
+  letter-spacing: 0.06em;
+}
+.ts header strong {
+  border-left: 1px solid #48505e;
+  padding-left: 12px;
+  font-size: 14px;
+}
+.ts nav {
+  padding: 7px 12px;
+  gap: 3px;
+  background: #1b1e26;
+  border-block: 1px solid #303643;
+}
+.ts button,
+.ts input,
+.ts select {
+  color: inherit;
+  min-height: 26px;
+  background: #303642;
+  border: 1px solid #414959;
+  border-radius: 5px;
+  font: inherit;
+  padding: 4px 7px;
+  max-width: 100%;
+  min-width: 0;
+}
+.ts button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: normal;
+  overflow: hidden;
+}
+.ts nav button {
+  background: none;
+  border-color: transparent;
+  color: #b2bdce;
+  font-size: 11px;
+  flex: auto;
+}
+.ts button:disabled,
+.ts fieldset:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.ts button:hover:enabled,
+.ts button[aria-pressed='true'] {
+  background: #253e56;
+  border-color: #427799;
+  color: #8ee4ff;
+}
+.ts button.ts-primary {
+  background: #1670df;
+  color: white;
+  border-color: #358afd;
+  font-weight: 600;
+  padding-inline: 18px;
+}
+.ts :focus-visible {
+  outline: 2px solid #70dcff;
+  outline-offset: -2px;
+}
+.ts main {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: clamp(242px, 20vw, 316px) minmax(0, 1fr) clamp(310px, 24vw, 380px);
+  flex: 1;
+}
+.ts :is(aside, fieldset, .ts-view) {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  border: 0;
+  padding: 13px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+}
+.ts aside {
+  background: #20242d;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.ts aside > *,
+.ts fieldset > * {
+  flex-shrink: 0;
+}
+.ts fieldset {
+  padding: 0;
+}
+.ts :is(small, summary, output) {
+  font-size: 11px;
+  color: #abb8cc;
+  overflow-wrap: anywhere;
+}
+.ts summary {
+  cursor: pointer;
+  padding: 5px 0;
+  color: #bad9f4;
+}
+.ts details[open] {
+  display: flex;
+  flex-direction: column;
+}
+.ts details[open] > * {
+  margin-block: 4px;
+}
+.ts label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #ccd3de;
+  min-width: 0;
+}
+.ts :is(input, select) {
+  background: #171b22;
+  flex: 1;
+  width: 100px;
+  accent-color: #38baf8;
+}
+.ts input[type='checkbox'] {
+  flex: none;
+  width: 14px;
+  margin: 0;
+}
+.ts input[type='range'] {
+  padding: 0;
+}
+.ts output {
+  min-width: 28px;
+}
+.ts .ts-chip {
+  display: inline-block;
+  width: 17px;
+  height: 17px;
+  border: 1px solid #ffffff22;
+  border-radius: 4px;
+  vertical-align: middle;
+  flex: none;
+}
+.ts .ts-line {
+  width: 100%;
+  justify-content: flex-start;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 5px;
+  height: 30px;
+  border-color: transparent;
+  background: #191d26;
+  padding: 3px 6px;
+}
+.ts .ts-line span,
+.ts .ts-themes span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+.ts .ts-themes,
+.ts .ts-scroll {
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.ts .ts-themes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  max-height: 185px;
+}
+.ts .ts-themes button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.ts .ts-themes i {
+  width: 14%;
+  border-radius: 1px;
+}
+.ts .ts-dots {
+  display: flex;
+  flex-wrap: wrap;
+}
+.ts .ts-dots button {
+  padding: 2px;
+}
+.ts .ts-tools label {
+  flex: auto;
+}
+.ts .ts-tools select {
+  width: 75px;
+}
+.ts .ts-frames {
+  display: grid;
+  position: relative;
+  flex: 1;
+  min-height: 100px;
+  gap: 7px;
+  overflow: auto;
+  background-color: #101319;
+  background-image: radial-gradient(#262e38 1px, transparent 1px);
+  background-size: 14px 14px;
+  border: 1px solid #303744;
+  border-radius: 6px;
+}
+.ts .ts-frames.compare {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(140px, 1fr);
+}
+.ts .ts-frames.split figure {
+  position: absolute;
+  inset: 0;
+  background: #101319;
+}
+.ts figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: 14px;
+  gap: 8px;
+}
+.ts figcaption {
+  color: #9facbf;
+  font-size: 11px;
+}
+.ts canvas {
+  max-width: 100%;
+  max-height: calc(100% - 28px);
+  object-fit: contain;
+  border-radius: 2px;
+}
+.ts .ts-scene {
+  padding: 4%;
+  border-radius: 8px;
+  width: 100%;
+  font-size: clamp(9px, 0.78vw, 14px);
+  overflow: auto;
+  max-height: 100%;
+}
+.ts .ts-scene svg {
+  width: 100%;
+  height: auto;
+  margin: 3% 0;
+}
+.ts .ts-elements {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(79px, 1fr));
+  gap: 4px;
+}
+.ts .ts-elements > div {
+  padding: 5px;
+  border: 1px solid;
+  border-radius: 4px;
+}
+.ts .ts-access {
+  overflow: auto;
+  max-height: 160px;
+}
+.ts .ts-grow,
+.ts footer div {
+  flex: 1;
+}
+.ts footer div {
+  overflow-wrap: anywhere;
+  color: #c8d2e6;
+}
+@media (max-width: 1390px) {
+  .ts nav button {
+    font-size: 10.5px;
+    padding-inline: 4px;
+  }
+  .ts :is(aside, .ts-view) {
+    padding: 9px;
+  }
+  .ts main {
+    grid-template-columns: 240px minmax(0, 1fr) 309px;
+  }
+}
+@media (max-width: 970px) {
+  .ts main {
+    overflow: auto;
+    grid-template-columns: 221px minmax(365px, 1fr) 281px;
+  }
+}
+dialog.ts label:not(.language) {
+  margin: 0;
+  flex-direction: row;
+  align-items: center;
+  color: #c8d1de;
+  font-weight: 400;
+  font-size: 12px;
+}
+dialog.ts header,
+dialog.ts footer {
+  margin: 0;
+}
+.ts .ts-tools select {
+  width: 105px;
+}
+.ts .ts-tools label {
+  max-width: 260px;
+}
+.ts .ts-row input[type='search'] {
+  width: 90px;
+}
+.ts .ts-row label:has(select) {
+  max-width: 100%;
+}
+.ts .ts-row .ts-line {
+  min-width: 0;
+}
+.ts .ts-line span {
+  line-height: 20px;
+}
+.ts .ts-tools {
+  min-height: 28px;
+}
+.ts .ts-themes .ts-chip {
+  height: 13px;
+}
+.ts .ts-scene {
+  scrollbar-width: thin;
+}
+.ts .ts-line > .ts-chip {
+  flex-shrink: 0;
+}

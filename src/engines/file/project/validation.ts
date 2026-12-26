@@ -1,3 +1,4 @@
+import { bookSchema as themes } from '../../../core/chroma/theme/graph'
 import { projectSchema } from '../../../core/chroma/palette/model'
 import { harmonySchema } from '../../../core/chroma/harmony/model'
 import { profileSchema } from '../../../core/chroma/profile'
@@ -95,6 +96,7 @@ const documentSchema = z.strictObject({
   globalLight: lightSchema.optional(),
   chroma: profileSchema.optional(),
   harmony: harmonySchema.optional(),
+  themeBook: themes.optional(),
   gradients: gradientBook.optional(),
   palettes: projectSchema.optional(),
   channels: channelSchema.optional(),
@@ -388,6 +390,7 @@ export async function validate(files: Entries, limit: number, opening = false) {
       !!data.harmony,
       !!data.palettes,
       !!data.gradients,
+      !!data.themeBook,
     ).every((feature) => manifest.requiredFeatures.includes(feature)),
   )
   const view = workspaceSchema.parse(read(files, 'workspace.json'))

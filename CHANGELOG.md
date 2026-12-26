@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.6.0-alpha · PHASE 056
+
+- Added Theme Studio, 75 presets, reference-based color editing, shared gradients and document/group themes.
+- Added reversible raster color replacement, optional palette snapshots and native theme and token exchange.
+- Preserved legacy projects without automatic color linking. See [the verification report](docs/PHASE_056_REPORT.md).
+
 ## 5.5.0-alpha · PHASE 055
 
 - Added the Gradient Editor (G), independent color and opacity curves, nine color spaces, Bézier easing, seeded noise, freeform fields and curved Coons meshes.

@@ -1,4 +1,8 @@
-# BARA CANVAS 5.5.0-alpha · Known limitations
+# BARA CANVAS 5.6.0-alpha · Known limitations
+
+## 056 · Theme Studio
+
+편집 가능한 텍스트 런, 독립 벡터 채우기와 아트보드는 없다. 테마 외부에서 레이어 구조를 바꾸면 일부 연결에 재지정이 필요하다. 그라디언트 비교는 축소 표본을 사용한다. 복잡한 합성과 대규모 문서의 프레임 속도는 보장하지 않는다. 외부 파일은 [검증 범위](THEME_FILE_FORMATS.md)를 확인한다.
 
 ## 055 · Gradient Editor
 

@@ -1,3 +1,4 @@
+import { openGrade, useGrade } from '../services/grading'
 import { openTheme, useTheme } from '../services/themes'
 import { openGradient, useGradient } from '../services/gradients'
 import { ui as chroma, useChroma } from '../stores/chroma'
@@ -147,10 +148,12 @@ type Modal =
   | { type: 'rename'; id: string }
 const Palettes = lazy(() => import('../workspace/palette/Studio'))
 const Harmony = lazy(() => import('../workspace/harmony/Studio'))
+const ColorStudio = lazy(() => import('../workspace/grade/Studio'))
 const ThemeStudio = lazy(() => import('../workspace/theme/Studio'))
 const Gradient = lazy(() => import('../workspace/gradient/Studio'))
 const Analyzer = lazy(() => import('../workspace/extract/Studio'))
 export function App() {
+  const grading = useGrade((s) => s.open)
   const themes = useTheme((s) => s.open)
   const gradient = useGradient((s) => s.open)
   const analyzer = useChroma((s) => s.analyzer)
@@ -469,6 +472,7 @@ export function App() {
       { key: 'paletteStudio', run: () => chroma({ palettes: {} }) },
       { key: 'harmonyStudio', run: () => chroma({ harmony: true }) },
       { key: 'chromaStudio', run: () => chroma({ studio: true }) },
+      { key: 'gradeStudio', run: () => openGrade(), disabled: !tab || !!tab.solo || !!tab.pending },
       { key: 'chromaInspect', run: () => chroma({ inspector: true }), disabled: !tab },
       { key: 'libWindow', run: () => openLibrary() },
       { key: 'dynWindow', run: () => tabletPage('dynamics') },
@@ -778,6 +782,11 @@ export function App() {
       {modal?.type === 'recovery' && <RecoveryCenter dismiss={dismiss} />}
       {modal?.type === 'info' && tab && <Information tab={tab} dismiss={dismiss} />}
       <Picker />
+      {grading && tab && (
+        <Suspense>
+          <ColorStudio key={tab.session} tab={tab} />
+        </Suspense>
+      )}
       {themes && tab && (
         <Suspense>
           <ThemeStudio key={tab.session} tab={tab} />

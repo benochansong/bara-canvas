@@ -1,3 +1,4 @@
+import { openGrade } from '../../services/grading'
 import { current, useWorkspace } from '../../stores/workspace'
 import { openTheme } from '../../services/themes'
 import { useText } from '../../i18n'
@@ -15,6 +16,9 @@ export function ThemeDock() {
     <div style={{ padding: 6, display: 'flex', gap: 4, flexWrap: 'wrap', alignItems: 'center' }}>
       <button disabled={!tab || !!tab.pending || !!tab.solo} onClick={() => openTheme()}>
         <Link2 size={13} /> {t.themeStudio}
+      </button>
+      <button disabled={!tab || !!tab.pending || !!tab.solo} onClick={() => openGrade()}>
+        {t.gradeStudio}
       </button>
       <select
         style={{ maxWidth: '100%' }}

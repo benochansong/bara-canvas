@@ -32,6 +32,7 @@ const icons = {
   blackWhite: CircleDashed,
   photoFilter: Camera,
   channelMixer: Shuffle,
+  grade: Aperture,
   colorReplace: SwatchBook,
   gradientMap: Blend,
   selectiveColor: SwatchBook,
@@ -66,7 +67,15 @@ const sections: { ajTone: Kind[]; ajColor: Kind[]; ajCreative: Kind[] } = {
     'channelMixer',
     'selectiveColor',
   ],
-  ajCreative: ['blackWhite', 'gradientMap', 'colorReplace', 'invert', 'posterize', 'threshold'],
+  ajCreative: [
+    'blackWhite',
+    'grade',
+    'gradientMap',
+    'colorReplace',
+    'invert',
+    'posterize',
+    'threshold',
+  ],
 }
 export function Adjustments({ tab }: { tab?: Tab }) {
   const t = useText()

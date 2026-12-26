@@ -374,3 +374,11 @@ dialog.ts footer {
 .ts .ts-line > .ts-chip {
   flex-shrink: 0;
 }
+.ts figure canvas {
+  position: static;
+  inset: auto;
+  height: auto;
+  width: auto;
+  max-width: 100%;
+  max-height: calc(100% - 28px);
+}

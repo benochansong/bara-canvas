@@ -1,5 +1,9 @@
 # BARA CHROMA · 051 구조
 
+## 057 · Color Studio
+
+색보정의 순수 함수와 버전 계약은 src/core/chroma/grade에 있다. 조정 레이어에서 512픽셀 타일을 처리하고 Studio는 취소 가능한 작업자에서 축소 합성을 계산한다. UI와 파일 저장은 색상 계산과 분리된다. [처리 순서](COLOR_GRADING_PIPELINE.md)와 [LUT 분리 기준](PHASE_058_PREPARATION.md)을 참조한다.
+
 ## 056 · Theme Studio
 
 문서의 themeBook은 토큰, 테마, 공유 그라디언트와 참조를 저장한다. Resolver와 Index가 계산한 결과를 기존 레이어 필드에 반영하고 실제 그라디언트 채우기가 변경되면 작업자에서 비트맵을 재생성한다. 미리보기 임시 리소스는 종료 시 해제한다. 구조와 한계는 [글로벌 색상](GLOBAL_COLOR.md), [그래프](TOKEN_DEPENDENCY_GRAPH.md), [상속](THEME_INHERITANCE.md)에 정리했다.

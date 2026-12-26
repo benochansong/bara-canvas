@@ -1,3 +1,4 @@
+import { openGrade } from '../../services/grading'
 import { hex, fromHex } from '../../core/chroma/text'
 import { useState } from 'react'
 import { defaults, type Adjustment } from '../../engines/adjust/model'
@@ -276,6 +277,12 @@ export function Editor({
         </>
       )
     }
+    case 'grade':
+      return (
+        <button onClick={() => openGrade()}>
+          {t.gradeStudio} · {a.name}
+        </button>
+      )
     case 'colorReplace':
       return (
         <>

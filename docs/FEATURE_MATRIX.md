@@ -1,4 +1,9 @@
-# BARA CANVAS 기능 검증표 · 5.6.0-alpha
+# BARA CANVAS 기능 검증표 · 5.7.0-alpha
+
+## 057 · Color Studio
+
+- COMPLETE · 기본 보정, 휠 8개, RGB 및 지각적 곡선, 마스크 기반 부분 보정, 스택과 버전, 83개 룩 및 전용 파일.
+- PARTIAL · 정밀도, 매칭 입력, 매트·공간 효과, 대형 미리보기 목표, 세부 조작 및 번역. [057 보고서](PHASE_057_REPORT.md)에 검증한 범위를 기록했다.
 
 ## 056 · Theme Studio
 

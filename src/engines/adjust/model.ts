@@ -1,3 +1,4 @@
+import { gradeSchema, grade } from '../../core/chroma/grade/model'
 import { replacement, start } from '../../core/chroma/theme/replace'
 import { schema as gradientDefinition } from '../../core/chroma/gradient/model'
 import { z } from 'zod'
@@ -91,6 +92,7 @@ export const schema = z.discriminatedUnion('kind', [
   }),
   z.strictObject({ kind: z.literal('invert') }),
   z.strictObject({ kind: z.literal('posterize'), steps: z.int().min(2).max(256) }),
+  gradeSchema,
   replacement,
   z.strictObject({ kind: z.literal('threshold'), cut: z.int().min(0).max(255) }),
 ])
@@ -160,6 +162,8 @@ export function defaults(kind: Kind): Adjustment {
         })),
         mono: false,
       }
+    case 'grade':
+      return grade()
     case 'colorReplace':
       return start()
     case 'gradientMap':

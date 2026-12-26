@@ -1,3 +1,4 @@
+import { colorTransform, exposureTable } from '../../core/chroma/grade/pipeline'
 import { compile as replacement } from '../../core/chroma/theme/replace'
 import { mapPixel } from '../../core/chroma/gradient/curve'
 import { jitter } from '../../core/chroma/gradient/render'
@@ -60,6 +61,10 @@ function lut(key: string, create: () => Curve) {
 export function lookup(a: Adjustment) {
   let fn: Curve
   switch (a.kind) {
+    case 'grade': {
+      const lut = exposureTable(a)
+      return lut ? [lut, lut, lut] : undefined
+    }
     case 'levels':
       return a.channels
         .slice(1)
@@ -106,6 +111,10 @@ export function compile(a: Adjustment): Transform {
         const v = luma(r, g, b) >= a.cut ? 255 : 0
         return [v, v, v]
       }
+    case 'grade': {
+      const fn = colorTransform(a)
+      return (r, g, b) => fn([r / 255, g / 255, b / 255]).map((n) => 255 * n) as RGB
+    }
     case 'colorReplace':
       return replacement(a)
     case 'gradientMap': {

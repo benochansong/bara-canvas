@@ -1,4 +1,8 @@
-# BARA CANVAS 5.6.0-alpha · Known limitations
+# BARA CANVAS 5.7.0-alpha · Known limitations
+
+## 057 · Color Studio
+
+정지 이미지와 가져온 단일 프레임 전용이다. 기존 8비트 문서의 합성 입력과 별도 레이어 출력에서 양자화된다. 최종 혼합·그룹 격리 결과는 문서에서 확인한다. 복잡한 보정의 실시간 프레임 목표와 장기 메모리 검증이 남았다. 참고 갤러리는 세션 한정이며 매칭 통계만 저장된다. [세부 한계](PHASE_057_REPORT.md)를 참조한다.
 
 ## 056 · Theme Studio
 

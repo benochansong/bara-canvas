@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.7.0-alpha · PHASE 057
+
+- Added a cinematic grading workspace with primary and secondary corrections, eight wheels, curves, local masks, reference matching and film effects.
+- Added 83 original looks, editable grading stacks, version snapshots and portable grade files.
+- Kept the existing color picker entry and isolated the Theme Studio comparison canvases from workspace positioning. See [verification](docs/PHASE_057_REPORT.md).
+
 ## 5.6.0-alpha · PHASE 056
 
 - Added Theme Studio, 75 presets, reference-based color editing, shared gradients and document/group themes.

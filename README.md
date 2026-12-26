@@ -2,7 +2,11 @@
 
 **DIGITAL IMAGE STUDIO** · Imagine. Create. Transform.
 
-Desktop browser raster editor · 5.2.0-alpha · Alpha channel. The app processes images locally.
+Desktop browser raster editor · 5.3.0-alpha · Alpha channel. The app processes images locally.
+
+## PHASE 053 · Color Library
+
+Open **Window → Color Library** for 116 palettes, nested groups, search, comparison, preview and local exchange. See [Using the library](docs/COLOR_LIBRARY.md), [File support](docs/COLOR_FILE_FORMATS.md) and [053 results](docs/PHASE_053_REPORT.md).
 
 ## PHASE 052 · Harmony Studio
 

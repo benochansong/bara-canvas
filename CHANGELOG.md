@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.3.0-alpha · PHASE 053
+
+- Add Color Library with 116 curated palettes, nested groups, search by color, virtualized swatches, brand and project scopes, role previews and local interchange.
+- Keep user undo separate from project commands. Add versioned palette files, prior snapshot recovery and project library validation.
+
 ## 5.2.0-alpha · PHASE 052
 
 - Add Harmony Studio, 48 built-in palettes, 12 live design previews, color difference analysis, contrast suggestions, simulated vision and palette export.

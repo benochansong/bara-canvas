@@ -105,6 +105,16 @@ export const useChroma = create(() => ({
   preferences: false,
   studio: false,
   harmony: false,
+  harmonySeed: undefined as import('../core/chroma/harmony/model').Harmony | undefined,
+  palettes: undefined as
+    | {
+        color?: Color
+        pick?: (c: Color) => void
+        harmony?: import('../core/chroma/harmony/model').Harmony
+        base?: (c: Color) => void
+        items?: import('../core/chroma/palette/model').Palette[]
+      }
+    | undefined,
   storageError: false,
   target: undefined as HTMLInputElement | undefined,
 }))

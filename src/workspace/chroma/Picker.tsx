@@ -401,6 +401,11 @@ export function Editor({
               {txt.chromaInspect}
             </button>
           )}
+          {!useChroma.getState().palettes && (
+            <button onClick={() => ui({ palettes: { color: c, pick } })}>
+              {txt.paletteStudio}
+            </button>
+          )}
           <button onClick={() => pick(old)}>{t('Reset', '초기화')}</button>
           <span />
           <button onClick={close}>{txt.cancel}</button>

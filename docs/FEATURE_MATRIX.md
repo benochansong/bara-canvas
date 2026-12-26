@@ -1,4 +1,13 @@
-# BARA CANVAS 기능 검증표 · 5.2.0-alpha
+# BARA CANVAS 기능 검증표 · 5.3.0-alpha
+
+## 053 · Palette & Library
+
+| Feature                                      | Status   | Scope                                                                                      |
+| -------------------------------------------- | -------- | ------------------------------------------------------------------------------------------ |
+| Color Library, collection search and preview | COMPLETE | 116 palettes and 784 swatches. Indexed search, comparison, nested groups and virtual views |
+| Persistence                                  | COMPLETE | User IndexedDB with undo, independent project copies and palettesV1                        |
+| Format exchange                              | PARTIAL  | Native, CSS, GPL, CSV, cards and developer outputs. ASE RGB output and subset import       |
+| Dock and editing targets                     | PARTIAL  | Resizable studio and dock entry. Existing solid stroke and overlay styles                  |
 
 ## 052 · Harmony Studio
 

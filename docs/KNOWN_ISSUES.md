@@ -1,4 +1,10 @@
-# BARA CANVAS 5.2.0-alpha · Known limitations
+# BARA CANVAS 5.3.0-alpha · Known limitations
+
+## 053 · Color Library
+
+- Full library editing uses a resizable modal launched from Window or the existing dock. Persistent layout of an independent library dock, drag between OS windows and direct editable vector/text fills are unavailable.
+- User storage is local to the browser origin. Concurrent edits can require reload. Save a native backup. Extremely large libraries can stall during first indexing, validation and storage. Duplicate inspection shows the first 100 matches for the current color.
+- ASE is partial. External Adobe, Unity, Unreal and Three.js application tests were not run. Card text may be small with many colors or long names. See [exchange limits](COLOR_FILE_FORMATS.md).
 
 ## 052 · Harmony Studio
 

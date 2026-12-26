@@ -18,6 +18,7 @@ const supported = [
   'smartStackV1',
   'chromaV1',
   'harmonyV1',
+  'palettesV1',
   'channelsV1',
   'luminosityV1',
   'compositeV1',
@@ -89,8 +90,10 @@ export function requiredFeatures(
   channels = false,
   chroma = false,
   harmony = false,
+  palettes = false,
 ) {
   const features = [...REQUIRED]
+  if (palettes) features.push('palettesV1')
   if (harmony) features.push('harmonyV1')
   if (chroma) features.push('chromaV1')
   if (channels) features.push('channelsV1')

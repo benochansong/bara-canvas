@@ -1,3 +1,4 @@
+import { projectSchema } from '../../../core/chroma/palette/model'
 import { harmonySchema } from '../../../core/chroma/harmony/model'
 import { profileSchema } from '../../../core/chroma/profile'
 import { stack as exposureSchema } from '../../luma/exposure'
@@ -90,6 +91,7 @@ const documentSchema = z.strictObject({
   globalLight: lightSchema.optional(),
   chroma: profileSchema.optional(),
   harmony: harmonySchema.optional(),
+  palettes: projectSchema.optional(),
   channels: channelSchema.optional(),
   vectors: vectorsSchema.optional(),
   precision: precisionSchema.optional(),
@@ -223,6 +225,17 @@ export async function validate(files: Entries, limit: number, opening = false) {
     records = read(files, 'layers.json')
   const { hydrate, masks } = reader(files)
   hydrate(plain, records)
+  let paletteRepair = 0
+  if (
+    opening &&
+    plain &&
+    typeof plain === 'object' &&
+    'palettes' in plain &&
+    !projectSchema.safeParse(plain.palettes).success
+  ) {
+    Reflect.deleteProperty(plain, 'palettes')
+    paletteRepair = 1
+  }
   const data = documentSchema.parse(plain)
   if (data.channels)
     for (const a of data.channels.items)
@@ -289,7 +302,9 @@ export async function validate(files: Entries, limit: number, opening = false) {
     for (const l of records) if (l?.filterStack) l.filterStack = recover(l.filterStack)
   const layers = layersSchema(smart).parse(records)
   const hierarchy = manifest.requiredFeatures.includes('layerTree')
-  const repairs = opening ? restoreGroups(layers, manifest.requiredFeatures, data.comps ?? []) : 0
+  const repairs = opening
+    ? paletteRepair + restoreGroups(layers, manifest.requiredFeatures, data.comps ?? [])
+    : 0
   const tree = new LayerTree(layers)
   new Dependencies(tree, data.links)
   const comps = data.comps ?? []
@@ -364,6 +379,7 @@ export async function validate(files: Entries, limit: number, opening = false) {
       !!data.channels,
       !!data.chroma,
       !!data.harmony,
+      !!data.palettes,
     ).every((feature) => manifest.requiredFeatures.includes(feature)),
   )
   const view = workspaceSchema.parse(read(files, 'workspace.json'))

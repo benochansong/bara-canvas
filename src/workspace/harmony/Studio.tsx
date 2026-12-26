@@ -5,7 +5,7 @@ import { library, save, ui, useChroma } from '../../stores/chroma'
 import { setLanguage, useLocale, useText } from '../../i18n'
 import { publish } from '../../services/smart'
 import { active, key, scenes, update, visions } from '../../core/chroma/harmony/model'
-import { createHarmony, output } from '../../core/chroma/harmony/rules'
+import { createHarmony, output, setColor } from '../../core/chroma/harmony/rules'
 import { edit, timeline } from '../../core/chroma/harmony/history'
 import { recolor, type Links } from '../../core/chroma/harmony/recolor'
 import { restore, persist, storePreset, type Shelf } from '../../core/chroma/harmony/presets'
@@ -26,12 +26,14 @@ import './harmony.css'
 const left = ['rules', 'presets', 'recent'] as const,
   right = ['edit', 'analyze', 'generate', 'recolor', 'export'] as const,
   sizes = ['standard', 'expanded', 'floating', 'compact'] as const
-const close = () => ui({ harmony: false })
+const close = () => ui({ harmony: false, harmonySeed: undefined })
 export default function Studio() {
   const live = useWorkspace(current),
     [tab] = useState(live),
     [data, libraryState] = useState(() => restore())
-  const [initial] = useState(() => tab?.doc.harmony ?? createHarmony())
+  const [initial] = useState(
+    () => useChroma.getState().harmonySeed ?? tab?.doc.harmony ?? createHarmony(),
+  )
   const [history, send] = useReducer(edit, initial, timeline),
     s = history.now
   const t = useT(),
@@ -290,6 +292,13 @@ export default function Studio() {
       <div className="hm-bar">
         <button onClick={saveHarmony}>{t('Save Harmony', '배색 저장')}</button>
         <button onClick={swatches}>{t('Add to Swatches', '견본에 추가')}</button>
+        <button
+          onClick={() =>
+            ui({ palettes: { harmony: s, base: (c) => send(setColor(s, s.base, c)) } })
+          }
+        >
+          {txt.paletteStudio}
+        </button>
         <button
           onClick={() =>
             void navigator.clipboard.writeText(exportText(s, 'HEX')).then(

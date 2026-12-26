@@ -1,5 +1,9 @@
 # BARA CHROMA · 051 구조
 
+## 053 · Color Library
+
+The [palette engine](../src/core/chroma/palette) keeps floating-point color identity, nested groups and stable IDs separate from views. User snapshots use revision-checked IndexedDB transactions. Project palettes go through the existing document command and native codec. Read-only collections and role-based scene rendering share the 051 and 052 math. Comparisons move to a cancellable worker above 299 candidates. The grid renders visible rows and overscan. [Storage and workflow](COLOR_LIBRARY.md) describes the persistence boundaries.
+
 ## PHASE 052 · Harmony
 
 [src/core/chroma/harmony](../src/core/chroma/harmony) owns versioned settings, geometry, protected channel edits, the local timeline, contrast and vision simulation, deterministic suggestions, presets, exports and immutable recoloring. [Harmony Studio](../src/workspace/harmony/Studio.tsx) uses the existing Chroma editor and library. A dedicated worker generates fixed wheel rasters with a bounded gamut table. SVG and DOM controls render independently. Only explicit application creates a document command. The optional harmonyV1 feature carries raw values and IDs. See [Color Harmony](COLOR_HARMONY.md).

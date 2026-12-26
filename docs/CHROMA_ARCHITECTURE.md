@@ -1,5 +1,9 @@
 # BARA CHROMA · 051 구조
 
+## PHASE 052 · Harmony
+
+[src/core/chroma/harmony](../src/core/chroma/harmony) owns versioned settings, geometry, protected channel edits, the local timeline, contrast and vision simulation, deterministic suggestions, presets, exports and immutable recoloring. [Harmony Studio](../src/workspace/harmony/Studio.tsx) uses the existing Chroma editor and library. A dedicated worker generates fixed wheel rasters with a bounded gamut table. SVG and DOM controls render independently. Only explicit application creates a document command. The optional harmonyV1 feature carries raw values and IDs. See [Color Harmony](COLOR_HARMONY.md).
+
 BARA CANVAS의 색상 연산은 src/core/chroma에 두고 React 입력은 src/workspace/chroma로 분리한다. TypeScript, Zustand, Vite, Canvas 2D, Worker, Vitest, Playwright를 사용한다. 이 경로에서 GPU나 새 외부 의존성을 요구하지 않는다.
 
 | 모듈                 | 역할                                                                             |

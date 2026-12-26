@@ -298,6 +298,7 @@ export type Action =
   | 'smartRotation'
   | 'smartPerspective'
   | 'smartSize'
+  | 'harmonyApply'
   | 'chromaAssign'
   | 'chromaConvert'
   | 'chromaPoints'
@@ -731,6 +732,7 @@ export const registry = {
   smartRotation: 'smartRotation',
   smartPerspective: 'smartPerspective',
   smartSize: 'smartSize',
+  harmonyApply: 'harmonyApply',
   chromaAssign: 'chromaAssign',
   chromaConvert: 'chromaConvert',
   chromaPoints: 'chromaPoints',
@@ -889,6 +891,7 @@ function contents({ doc, selected }: EditState) {
   return {
     marquee: doc.marquee,
     vectors: doc.vectors,
+    harmony: doc.harmony,
     chroma: doc.chroma,
     channels: doc.channels,
     precision: doc.precision,
@@ -998,6 +1001,7 @@ export class Command implements Reversible<EditState> {
         state.doc.layers === this.before.layers &&
         state.doc.marquee === this.before.marquee &&
         state.doc.vectors === this.before.vectors &&
+        state.doc.harmony === this.before.harmony &&
         state.doc.chroma === this.before.chroma &&
         state.doc.channels === this.before.channels &&
         state.doc.precision === this.before.precision &&

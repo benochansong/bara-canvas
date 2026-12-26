@@ -1,4 +1,11 @@
-# BARA CANVAS 5.1.0-alpha · Known limitations
+# BARA CANVAS 5.2.0-alpha · Known limitations
+
+## 052 · Harmony Studio
+
+- The compact panel is a modal workspace. Floating resize uses the browser's resize handle. Independent persistent docking and a separate OS window are unavailable.
+- Recolor maps supported editable RGB fields, including stored gradient stops, while preserving opacity. Rasterized text and shapes do not expose independent paint attributes. The document thumbnail is a scaled sample and heavy layer effects may pause it.
+- OKLCH boundaries can target Display P3 numerically. The preview and output are sRGB. Contrast suggestions sample a finite lightness grid. The reported maximum is limited to the search. Simulated vision cannot reproduce individual perception.
+- Explicit preset and swatch saves survive Cancel. User storage follows browser origin and quota. Keep exported backups. External application compatibility is unverified.
 
 ## 051 · Color management
 

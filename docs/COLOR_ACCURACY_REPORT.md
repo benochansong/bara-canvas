@@ -1,5 +1,11 @@
 # CHROMA 051 · 색상 정확도 및 성능
 
+## 052 · Color Wheel & Harmony
+
+- Geometry covers 0/360°, negative angles, center retention, reversed rotation and linked wraparound. The 360 integer RYB angle samples invert to nine decimal places. Reference HSV output checks all six vertices. The wheel background samples at pixel centers, with 0.25° steps for the RYB and OKLCH display tables.
+- Boundary tests use 12 directions at L=0.64 with offsets −0.000001 and +0.00001. The selected OKLCH value is preserved beyond the sRGB boundary. The test also distinguishes P3 and sRGB limits. Exact PNG bytes are checked independently.
+- Contrast tests cover 1, 21, below-threshold rounding, alpha composition, restricted suggestions and actual RGB8 results. Simulated linear red is checked against a Machado coefficient. These checks are software tests. See [Harmony](COLOR_HARMONY.md) for sources and interpretation.
+
 ## 계산 기준
 
 [CSS Color 4 변환 예제와 정의](https://www.w3.org/TR/css-color-4/#color-conversion-code)를 기준으로 D65 원색 행렬과 Bradford 원추 응답을 사용한다. 행렬은 행 단위로 저장하고 열벡터에 곱한다. 역행렬은 같은 상수에서 한 번 계산한다. D65는 xy=(0.3127,0.3290), D50은 (0.3457,0.3585)다. CIE Lab은 216/24389 경계의 구간별 함수다. OKLab은 선형 RGB에서 LMS로 변환 후 부호 보존 세제곱근을 쓴다.

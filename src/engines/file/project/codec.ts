@@ -42,6 +42,7 @@ export async function encode(snapshot: Snapshot) {
     !!doc.vectors,
     !!doc.channels,
     !!doc.chroma,
+    !!doc.harmony,
   )
   const binary: Entries = {},
     persist = writer(binary)

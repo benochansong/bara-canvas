@@ -1,3 +1,4 @@
+import { harmonySchema } from '../../../core/chroma/harmony/model'
 import { profileSchema } from '../../../core/chroma/profile'
 import { stack as exposureSchema } from '../../luma/exposure'
 import { schema as compositeSchema } from '../../composite/model'
@@ -88,6 +89,7 @@ const documentSchema = z.strictObject({
   comps: z.array(compSchema).min(1).max(100).optional(),
   globalLight: lightSchema.optional(),
   chroma: profileSchema.optional(),
+  harmony: harmonySchema.optional(),
   channels: channelSchema.optional(),
   vectors: vectorsSchema.optional(),
   precision: precisionSchema.optional(),
@@ -361,6 +363,7 @@ export async function validate(files: Entries, limit: number, opening = false) {
       !!data.vectors,
       !!data.channels,
       !!data.chroma,
+      !!data.harmony,
     ).every((feature) => manifest.requiredFeatures.includes(feature)),
   )
   const view = workspaceSchema.parse(read(files, 'workspace.json'))

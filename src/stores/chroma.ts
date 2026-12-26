@@ -81,14 +81,12 @@ export function restore(raw: string | null): Library {
     history: [],
     groups: seeds.map(([name], i) => ({ id: 'g' + i, name })),
     swatches: seeds.flatMap(([, codes], i) =>
-      codes
-        .split(' ')
-        .map((s, j) => ({
-          id: i + '-' + j,
-          group: 'g' + i,
-          name: '#' + s,
-          color: fromHex('#' + s),
-        })),
+      codes.split(' ').map((s, j) => ({
+        id: i + '-' + j,
+        group: 'g' + i,
+        name: '#' + s,
+        color: fromHex('#' + s),
+      })),
     ),
   }
 }
@@ -106,6 +104,7 @@ export const useChroma = create(() => ({
   placing: false,
   preferences: false,
   studio: false,
+  harmony: false,
   storageError: false,
   target: undefined as HTMLInputElement | undefined,
 }))

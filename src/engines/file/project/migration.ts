@@ -17,6 +17,7 @@ const supported = [
   'adjustmentsV1',
   'smartStackV1',
   'chromaV1',
+  'harmonyV1',
   'channelsV1',
   'luminosityV1',
   'compositeV1',
@@ -87,8 +88,10 @@ export function requiredFeatures(
   vectors = false,
   channels = false,
   chroma = false,
+  harmony = false,
 ) {
   const features = [...REQUIRED]
+  if (harmony) features.push('harmonyV1')
   if (chroma) features.push('chromaV1')
   if (channels) features.push('channelsV1')
   if (layers.some((l) => l.compositeSession)) features.push('compositeV1')

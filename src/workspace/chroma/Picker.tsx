@@ -52,7 +52,11 @@ export function Editor({
   slot,
   target,
   studio,
+  seed,
+  onChoose,
 }: {
+  seed?: Color
+  onChoose?: (c?: Color) => void
   slot: Slot
   target?: HTMLInputElement
   studio: boolean
@@ -60,8 +64,8 @@ export function Editor({
   const t = useT(),
     txt = useText(),
     ref = useRef<HTMLDialogElement>(null)
-  const [old] = useState(() =>
-    fromHex(target?.value ?? ink(slot).hex, target ? 1 : ink(slot).alpha / 100),
+  const [old] = useState(
+    () => seed ?? fromHex(target?.value ?? ink(slot).hex, target ? 1 : ink(slot).alpha / 100),
   )
   const [c, set] = useState(old),
     [h, retain] = useState(() => coords(old, 'hsv')[0]),
@@ -75,6 +79,7 @@ export function Editor({
   const active = useWorkspace((s) => current(s)?.session),
     [session] = useState(active)
   const close = () => {
+    if (onChoose) return onChoose()
     update({ picker: undefined })
     ui({ studio: false, target: undefined })
   }
@@ -132,6 +137,7 @@ export function Editor({
     display = hex(result, p.alpha || c.a !== 1)
   const apply = () => {
     if (invalid || bad) return
+    if (onChoose) return onChoose(c)
     if (target) {
       if (target.isConnected) {
         const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set
@@ -383,7 +389,7 @@ export function Editor({
             <Pipette />
             {txt.eyedropper}
           </button>
-          {!target && (
+          {!target && !onChoose && (
             <button
               disabled={!active}
               onClick={() => {

@@ -157,6 +157,9 @@ export function Colors({ swatches = false }: { swatches?: boolean }) {
       <button className="bc-link" onClick={() => chroma({ studio: true })}>
         BARA CHROMA · {t.chromaStudio}
       </button>
+      <button className="bc-link" onClick={() => chroma({ harmony: true })}>
+        {t.harmonyStudio}
+      </button>
       <div>
         {(['foreground', 'background'] as const).map((k) => (
           <label key={k}>

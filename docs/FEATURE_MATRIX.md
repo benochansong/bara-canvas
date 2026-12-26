@@ -1,4 +1,14 @@
-# BARA CANVAS 기능 검증표 · 5.1.0-alpha
+# BARA CANVAS 기능 검증표 · 5.2.0-alpha
+
+## 052 · Harmony Studio
+
+| Feature                                                        | Status          | Coverage                                                                                                              |
+| -------------------------------------------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Interactive wheel, constraints, roles, rules, presets, exports | COMPLETE        | 5 models, 13 rule entries, 48 defaults, 2–16 handles                                                                  |
+| Analysis and simulation                                        | COMPLETE        | sRGB8 contrast, alternate candidates, six preview modes                                                               |
+| Document recolor                                               | PARTIAL         | Selected style colors, background, supported adjustments, masked gradient map. No editable glyph or shape paint model |
+| Workspace                                                      | PARTIAL         | Responsive modal, compact, resizable and expanded views. No persistent dock placement                                 |
+| External interchange                                           | FOUNDATION ONLY | Versioned JSON proposal                                                                                               |
 
 ## 051 · BARA CHROMA
 

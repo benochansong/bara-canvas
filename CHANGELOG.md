@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.2.0-alpha · PHASE 052
+
+- Add Harmony Studio, 48 built-in palettes, 12 live design previews, color difference analysis, contrast suggestions, simulated vision and palette export.
+- Save versioned harmonies in projects. Preview style color mapping and masked gradient maps before a single history commit.
+
 ## 5.1.0-alpha · PHASE 051
 
 - Add BARA CHROMA conversion, gamut mapping, hue interpolation, comparison, sampling, history and swatches.

@@ -2,7 +2,11 @@
 
 **DIGITAL IMAGE STUDIO** · Imagine. Create. Transform.
 
-Desktop browser raster editor · 5.1.0-alpha · Alpha channel. The app processes images locally.
+Desktop browser raster editor · 5.2.0-alpha · Alpha channel. The app processes images locally.
+
+## PHASE 052 · Harmony Studio
+
+Open **Window → Harmony Studio** for interactive RGB, RYB, HSL, HSV and OKLCH wheels, role-based previews, contrast suggestions, presets and selected layer recoloring. See [Harmony Studio](docs/COLOR_HARMONY.md) and [052 results](docs/PHASE_052_REPORT.md).
 
 ## PHASE 051 · BARA CHROMA
 

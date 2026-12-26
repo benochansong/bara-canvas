@@ -1,4 +1,4 @@
-import { ui as chroma } from '../stores/chroma'
+import { ui as chroma, useChroma } from '../stores/chroma'
 import { LuminosityDialogs, lumaMenu } from '../workspace/luma/Launch'
 import { CompositeDialogs, compositeMenu } from '../workspace/composite/Launch'
 import { ChannelDialogs } from '../workspace/channels/Editor'
@@ -143,7 +143,9 @@ type Modal =
         | 'recovery'
     }
   | { type: 'rename'; id: string }
+const Harmony = lazy(() => import('../workspace/harmony/Studio'))
 export function App() {
+  const harmony = useChroma((s) => s.harmony)
   const t = useText()
   const { language } = useLocale()
   useEffect(() => {
@@ -447,6 +449,7 @@ export function App() {
       ...layout.view,
     ],
     window: [
+      { key: 'harmonyStudio', run: () => chroma({ harmony: true }) },
       { key: 'chromaStudio', run: () => chroma({ studio: true }) },
       { key: 'chromaInspect', run: () => chroma({ inspector: true }), disabled: !tab },
       { key: 'libWindow', run: () => openLibrary() },
@@ -751,6 +754,11 @@ export function App() {
       {modal?.type === 'recovery' && <RecoveryCenter dismiss={dismiss} />}
       {modal?.type === 'info' && tab && <Information tab={tab} dismiss={dismiss} />}
       <Picker />
+      {harmony && (
+        <Suspense>
+          <Harmony />
+        </Suspense>
+      )}
       {modal?.type === 'newDoc' && <NewDocument preset={modal.preset} dismiss={dismiss} />}
       <PatchGuard />
       {filling && (

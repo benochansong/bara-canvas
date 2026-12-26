@@ -1,3 +1,5 @@
+import { openGradient } from '../../services/gradients'
+import { fromRows } from '../../core/chroma/gradient/bridge'
 import { useState } from 'react'
 import { choose, maskActive } from '../../stores/brush'
 import { ui, swatch } from '../../stores/chroma'
@@ -112,6 +114,17 @@ export function Library({
         </strong>
         <small>{t('Whole / filtered', '전체 / 필터')}</small>
       </div>
+      <button
+        disabled={!tab || !list.length}
+        onClick={() =>
+          guard(() => {
+            openGradient('', fromRows(name, p().swatches, 'Weight'))
+            ui({ analyzer: false })
+          })
+        }
+      >
+        {t('Create gradient', '그라디언트 생성')}
+      </button>
       <div className="ea-colors">
         {list.map((v, i) => (
           <button

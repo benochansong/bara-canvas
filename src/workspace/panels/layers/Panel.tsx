@@ -1,3 +1,4 @@
+import { openGradient, definition } from '../../../services/gradients'
 import { FilterRows } from '../../filters/Layers'
 import { SymbolIcon } from '../../adjust/chooser'
 import { showPanel } from '../../layout/store'
@@ -676,15 +677,17 @@ export function LayerList({ tab, menu, screen }: Props) {
                     }
                   }}
                   onDoubleClick={(e) =>
-                    l.type === 'adjustment' && (e.target as HTMLElement).closest('.thumbnail')
-                      ? showPanel('properties')
-                      : action(
-                          (e.target as HTMLElement).closest('.layer-title')
-                            ? 'rename'
-                            : l.smart && (e.target as HTMLElement).closest('.thumbnail')
-                              ? 'smartEdit'
-                              : 'layerStyle',
-                        )?.run?.()
+                    definition(l) && (e.target as HTMLElement).closest('.thumbnail')
+                      ? openGradient(l.id)
+                      : l.type === 'adjustment' && (e.target as HTMLElement).closest('.thumbnail')
+                        ? showPanel('properties')
+                        : action(
+                            (e.target as HTMLElement).closest('.layer-title')
+                              ? 'rename'
+                              : l.smart && (e.target as HTMLElement).closest('.thumbnail')
+                                ? 'smartEdit'
+                                : 'layerStyle',
+                          )?.run?.()
                   }
                 >
                   {group && <Folder />}

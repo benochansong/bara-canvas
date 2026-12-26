@@ -2,7 +2,11 @@
 
 **DIGITAL IMAGE STUDIO** · Imagine. Create. Transform.
 
-Desktop browser raster editor · 5.4.0-alpha · Alpha channel. The app processes images locally.
+Desktop browser raster editor · 5.5.0-alpha · Alpha channel. The app processes images locally.
+
+## PHASE 055 · Gradient Editor
+
+With a document open, press **G** or use **Window → Gradient Editor**. Drag an axis, edit colors and opacity independently, or select Freeform or Mesh. Apply a Fill and double-click its layer thumbnail to reopen the definition. See the [editor guide](docs/GRADIENT_EDITOR.md), [exchange formats](docs/GRADIENT_FILE_FORMATS.md) and [055 results](docs/PHASE_055_REPORT.md).
 
 ## PHASE 054 · Image Color Analyzer
 

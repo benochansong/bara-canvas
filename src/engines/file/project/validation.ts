@@ -5,6 +5,10 @@ import { stack as exposureSchema } from '../../luma/exposure'
 import { schema as compositeSchema } from '../../composite/model'
 import { checkGraph } from '../../luma/dependencies'
 import { channelSchema } from '../../channels/model'
+import {
+  schema as gradientDefinition,
+  book as gradientBook,
+} from '../../../core/chroma/gradient/model'
 import { stackSchema as filterStackSchema, recover } from '../../filters/model'
 import { vectorSchema, vectorsSchema, validateVectors } from '../../vector/model'
 import { layerSettings } from '../../local/model'
@@ -91,6 +95,7 @@ const documentSchema = z.strictObject({
   globalLight: lightSchema.optional(),
   chroma: profileSchema.optional(),
   harmony: harmonySchema.optional(),
+  gradients: gradientBook.optional(),
   palettes: projectSchema.optional(),
   channels: channelSchema.optional(),
   vectors: vectorsSchema.optional(),
@@ -123,6 +128,7 @@ const base = {
   pasteMask: maskSchema.optional(),
   exposureBlend: exposureSchema.optional(),
   compositeSession: compositeSchema.optional(),
+  gradientFill: gradientDefinition.optional(),
   filterStack: filterStackSchema.optional(),
   localFilter: layerSettings.optional(),
   retouch: retouchLayer.optional(),
@@ -341,6 +347,7 @@ export async function validate(files: Entries, limit: number, opening = false) {
     }
   }
   for (const l of layers) {
+    if (l.gradientFill) check(l.type === 'raster' && !!l.resourceId && !l.retouch && !l.localFilter)
     if (l.localFilter) check(l.type === 'raster' && !l.resourceId && !l.retouch)
     if (l.retouch)
       check(
@@ -380,6 +387,7 @@ export async function validate(files: Entries, limit: number, opening = false) {
       !!data.chroma,
       !!data.harmony,
       !!data.palettes,
+      !!data.gradients,
     ).every((feature) => manifest.requiredFeatures.includes(feature)),
   )
   const view = workspaceSchema.parse(read(files, 'workspace.json'))

@@ -1,4 +1,12 @@
-# BARA CANVAS 5.4.0-alpha · Known limitations
+# BARA CANVAS 5.5.0-alpha · Known limitations
+
+## 055 · Gradient Editor
+
+- The editor uses a dedicated canvas with its own zoom. It does not overlay the main viewport. Some specialist labels remain in English.
+- Fills store editable definitions plus pixel caches. Document anchoring controls sampling within the transformed extent. Pixel edits use Rasterize. Arbitrary transforms and resize can resample an existing cache.
+- Mesh editing uses numerical fold detection. Final rendering is CPU based. The preview can differ at fine edges. Freeform paths have two color endpoints. Path stroke uses a snapshot of the first vector mask subpath.
+- RGB8 output, 8192 px canvas side limit. Larger measurements exercise the streaming renderer. Error diffusion requires sequential rows. Blue noise is approximated.
+- CSS, SVG and GGR exchange subsets are documented in [formats](GRADIENT_FILE_FORMATS.md). GRD remains unsupported. For exact edits use the native files.
 
 ## 054 · Image Color Analyzer
 

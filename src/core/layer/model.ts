@@ -24,6 +24,7 @@ export const locks = [
 export type Lock = (typeof locks)[number]
 export const MAX_NODES = 1024
 interface LayerBase extends Bounds {
+  gradientFill?: import('../chroma/gradient/model').Definition
   exposureBlend?: import('../../engines/luma/exposure').Stack
   compositeSession?: import('../../engines/composite/model').Session
   filterStack?: import('../../engines/filters/model').Stack

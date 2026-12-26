@@ -1,8 +1,8 @@
 import type { Point } from '../../core/types/geometry'
 import { pt, add, sub, length, bounds, project, type Matrix } from '../transform/matrix'
-import { dist } from '../lasso/path'
 import { anchor, xy, type Part, type Anchor } from './model'
 export type Cubic = [Point, Point, Point, Point]
+const dist = (a: Point, b: Point) => length(sub(a, b))
 export const times = (p: Point, s: number) => pt(p.x * s, p.y * s)
 const clamp = (t: number) => Math.max(0, Math.min(1, t))
 export const mix = (a: Point, b: Point, t: number) => add(a, times(sub(b, a), t))

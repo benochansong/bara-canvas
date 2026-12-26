@@ -357,6 +357,20 @@ export function composite(
             }
           }
       } else {
+        if (l.resourceId && l.gradientFill?.anchor === 'Document') {
+          out.beginPath()
+          for (const p of corners(l)) out.lineTo(p.x, p.y)
+          out.closePath()
+          out.clip()
+          out.drawImage(
+            painted(resources.get(l.resourceId, true), l, stabilize),
+            0,
+            0,
+            doc.width,
+            doc.height,
+          )
+          return
+        }
         if (l.resourceId && (precise || l.projection || l.interpolation === 'bilinear')) {
           drawMapped(out, l, painted(resources.get(l.resourceId, true), l))
           return

@@ -58,7 +58,26 @@ function Params({
       <Blend value={e.blendMode} set={(blendMode) => patch({ blendMode })} />
       <Num label={t.opacity} v={e.opacity} set={(opacity) => patch({ opacity })} />
       {e.type === 'colorOverlay' && <Color value={e.color} set={(color) => patch({ color })} />}
-      {e.type === 'gradientOverlay' && (
+      {e.type === 'gradientOverlay' && e.chromaGradient && (
+        <>
+          <p>
+            {t.gradientEdit} · {e.chromaGradient.name}
+          </p>
+          <label>
+            <input
+              type="checkbox"
+              checked={e.chromaGradient.reverse}
+              onChange={() =>
+                patch({
+                  chromaGradient: { ...e.chromaGradient, reverse: !e.chromaGradient!.reverse },
+                })
+              }
+            />
+            {t.styleReverse}
+          </label>
+        </>
+      )}
+      {e.type === 'gradientOverlay' && !e.chromaGradient && (
         <>
           <GradientEdit g={e.gradient} set={(gradient) => patch({ gradient })} />
           <label>
@@ -94,7 +113,7 @@ function Params({
       {e.type === 'patternOverlay' && (
         <Patterns tab={tab} l={l} value={e.pattern} set={(pattern) => patch({ pattern })} />
       )}
-      {(e.type === 'gradientOverlay' || e.type === 'patternOverlay') && (
+      {((e.type === 'gradientOverlay' && !e.chromaGradient) || e.type === 'patternOverlay') && (
         <>
           <Num
             label={t.styleAngle}

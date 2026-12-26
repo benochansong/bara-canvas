@@ -1,3 +1,6 @@
+import { shader, jitter } from '../../core/chroma/gradient/render'
+import { lookup, spread } from '../../core/chroma/gradient/curve'
+import { pathDistance } from '../../core/chroma/gradient/field'
 import type { Fx, Gradient, Pattern } from './model'
 import { noise, unit, type RGB } from '../blend/math'
 import type { Bounds } from '../../core/types/geometry'
@@ -145,6 +148,7 @@ export function gradientSampler(
 ): Sample {
   const frame = e.linked ? box : page,
     lookup = gradientAt(e.gradient)
+  if (e.chromaGradient) return advanced(e, frame)
   const r = (e.angle * Math.PI) / 180,
     c = Math.cos(r),
     s = Math.sin(r)
@@ -184,5 +188,20 @@ export function paint(e: Fx, space: Space): Sample {
     out[1] = c[1]
     out[2] = c[2]
     return 1
+  }
+}
+function advanced(e: Extract<Fx, { kind: string }>, frame: Bounds): Sample {
+  const g = e.chromaGradient!,
+    get = shader(g, frame),
+    curve = lookup(g)
+  const path =
+    e.gradientAxis === 'Path' && e.gradientPath ? pathDistance(e.gradientPath) : undefined
+  return (x, y, out) => {
+    const t = path ? path({ x, y }).t : e.gradientAxis === 'Across' ? x : null
+    const v = t === null ? null : spread(t, g)
+    const c = t === null ? get(x - frame.x, y - frame.y) : v === null ? undefined : curve(v)
+    if (!c) return 0
+    for (let i = 0; i < 3; i++) out[i] = unit(c.v[i]! + jitter(g, x, y, i) / 255)
+    return c.a
   }
 }

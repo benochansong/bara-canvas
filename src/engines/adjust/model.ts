@@ -1,3 +1,4 @@
+import { schema as gradientDefinition } from '../../core/chroma/gradient/model'
 import { z } from 'zod'
 
 const n = (a: number, b: number) => z.number().min(a).max(b)
@@ -72,6 +73,7 @@ export const schema = z.discriminatedUnion('kind', [
   }),
   z.strictObject({
     kind: z.literal('gradientMap'),
+    chromaGradient: gradientDefinition.optional(),
     stops: z
       .array(stop)
       .min(2)

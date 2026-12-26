@@ -1,5 +1,12 @@
 # Changelog
 
+## 5.5.0-alpha · PHASE 055
+
+- Added the Gradient Editor (G), independent color and opacity curves, nine color spaces, Bézier easing, seeded noise, freeform fields and curved Coons meshes.
+- Connected editable fills, raster painting, masks, map adjustments, overlays and strokes to history and project storage.
+- Added 171 gradients, project and local libraries, palette and image sampling, native gradients and packs, PNG and bounded CSS, SVG and GGR exchange.
+- See the [055 report](docs/PHASE_055_REPORT.md) for measured limits.
+
 ## 5.4.0-alpha · PHASE 054
 
 - Window → Image Color Analyzer adds local extraction, weighted statistics, preview maps, image comparison and batch analysis.

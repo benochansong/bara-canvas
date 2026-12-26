@@ -45,8 +45,8 @@ export function mix(
   const i = m === 'lch' || m === 'oklch' ? 2 : m === 'hsv' || m === 'hsl' ? 0 : -1
   const v = x.map((n, j) => n + (y[j]! - n) * k) as V
   if (i === 0 || i === 2) {
-    const h = x[1] ? x[i] : y[i],
-      end = y[1] ? y[i] : h
+    const h = x[1] > 1e-6 ? x[i] : y[i],
+      end = y[1] > 1e-6 ? y[i] : h
     v[i] = hue(h + arc(h, end, route) * k)
   }
   const c = alpha || !premult ? read(m, v, alpha, space) : color([0, 0, 0], 0)

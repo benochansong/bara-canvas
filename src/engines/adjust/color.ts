@@ -1,3 +1,5 @@
+import { mapPixel } from '../../core/chroma/gradient/curve'
+import { jitter } from '../../core/chroma/gradient/render'
 import { noise, setLum, lum, unit, type RGB } from '../blend/math'
 import { polar, arc, rgb, wrap } from '../color/polar'
 import { linear, fromHex } from '../color/space'
@@ -104,6 +106,12 @@ export function compile(a: Adjustment): Transform {
         return [v, v, v]
       }
     case 'gradientMap': {
+      if (a.chromaGradient) {
+        const g = a.chromaGradient,
+          f = mapPixel(g)
+        return (r, gc, b, x, y) =>
+          f([r / 255, gc / 255, b / 255]).map((v, i) => clamp(255 * v + jitter(g, x, y, i))) as RGB
+      }
       const map = gradient(a.stops, a.linear)
       return (r, g, b, x, y) => {
         const value = luma(r, g, b) / 255

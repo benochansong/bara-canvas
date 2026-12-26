@@ -222,6 +222,17 @@ export function shade(p: Plane, stages: Stage[], fill: number, f: Field) {
     const size = e.size * z
     if (e.type === 'stroke') {
       const pass: Pass = { ...stage, mask: (i) => threshold(strokeDistance(at(d, i), e, z), e.aa) }
+      if (e.chromaGradient && e.gradientAxis === 'Across') {
+        let progress = 0
+        pass.mask = (i) => {
+          const distance = at(d, i)
+          progress =
+            distance / Math.max(size, 1e-7) +
+            (e.position === 'inside' ? 1 : e.position === 'center' ? 0.5 : 0)
+          return threshold(strokeDistance(distance, e, z), e.aa)
+        }
+        pass.sample = (_, y, out) => stage.sample(progress, y, out)
+      }
       if (e.position === 'inside') inside.push(pass)
       else over.push(pass)
       continue

@@ -1,3 +1,4 @@
+import { openGradient, useGradient } from '../services/gradients'
 import { ui as chroma, useChroma } from '../stores/chroma'
 import { LuminosityDialogs, lumaMenu } from '../workspace/luma/Launch'
 import { CompositeDialogs, compositeMenu } from '../workspace/composite/Launch'
@@ -145,8 +146,10 @@ type Modal =
   | { type: 'rename'; id: string }
 const Palettes = lazy(() => import('../workspace/palette/Studio'))
 const Harmony = lazy(() => import('../workspace/harmony/Studio'))
+const Gradient = lazy(() => import('../workspace/gradient/Studio'))
 const Analyzer = lazy(() => import('../workspace/extract/Studio'))
 export function App() {
+  const gradient = useGradient((s) => s.open)
   const analyzer = useChroma((s) => s.analyzer)
   const harmony = useChroma((s) => s.harmony)
   const palettes = useChroma((s) => s.palettes)
@@ -453,6 +456,11 @@ export function App() {
       ...layout.view,
     ],
     window: [
+      {
+        key: 'gradientEdit',
+        run: () => openGradient(),
+        disabled: !tab || !!tab.solo || !!tab.pending,
+      },
       { key: 'imageAnalyzer', run: () => chroma({ analyzer: true }) },
       { key: 'paletteStudio', run: () => chroma({ palettes: {} }) },
       { key: 'harmonyStudio', run: () => chroma({ harmony: true }) },
@@ -486,6 +494,12 @@ export function App() {
   const registered = {
     ...menus,
     tools: [
+      {
+        key: 'gradient' as const,
+        shortcut: 'G',
+        disabled: !!busy || !tab || !!tab.pending || !!tab.solo,
+        run: () => openGradient(),
+      },
       {
         key: 'wand' as const,
         shortcut: 'W',
@@ -760,6 +774,11 @@ export function App() {
       {modal?.type === 'recovery' && <RecoveryCenter dismiss={dismiss} />}
       {modal?.type === 'info' && tab && <Information tab={tab} dismiss={dismiss} />}
       <Picker />
+      {gradient && tab && (
+        <Suspense>
+          <Gradient tab={tab} />
+        </Suspense>
+      )}
       {analyzer && (
         <Suspense>
           <Analyzer />

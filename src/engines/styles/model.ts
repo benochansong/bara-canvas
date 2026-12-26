@@ -1,3 +1,4 @@
+import { schema as gradientDefinition } from '../../core/chroma/gradient/model'
 import { z } from 'zod'
 import { modes } from '../../core/layer/blend'
 const pct = z.number().min(0).max(100),
@@ -83,6 +84,13 @@ const common = {
 const layout = { x: offset, y: offset, angle, scale, linked: flag }
 const gradient = {
   ...layout,
+  chromaGradient: gradientDefinition.optional(),
+  gradientAxis: z.enum(['Object', 'Document', 'Across', 'Path']).optional(),
+  gradientPath: z
+    .array(z.strictObject({ x: z.number(), y: z.number() }))
+    .min(2)
+    .max(2048)
+    .optional(),
   gradient: gradientSchema,
   kind: z.enum(['linear', 'radial', 'angular', 'reflected', 'diamond']),
   reverse: flag,

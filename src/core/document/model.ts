@@ -12,6 +12,7 @@ export interface DocumentSpec extends Size {
 }
 export const FORMAT = '1.0.0' as const
 export interface RasterDocument extends Size {
+  gradients?: import('../chroma/gradient/model').Definition[]
   palettes?: import('../chroma/palette/model').Palette[]
   harmony?: import('../chroma/harmony/model').Harmony
   chroma?: import('../chroma/profile').Profile

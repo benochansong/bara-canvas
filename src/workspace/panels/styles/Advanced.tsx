@@ -257,7 +257,12 @@ export function Advanced({
       {'color' in e && (!('fill' in e) || e.fill === 'solid') && (
         <Color value={e.color} set={(color) => patch({ color })} />
       )}
-      {'fill' in e && e.fill === 'gradient' && (
+      {e.type === 'stroke' && e.fill === 'gradient' && e.chromaGradient && (
+        <p>
+          {t.gradientEdit} · {e.chromaGradient.name}
+        </p>
+      )}
+      {'fill' in e && e.fill === 'gradient' && !(e.type === 'stroke' && e.chromaGradient) && (
         <GradientEdit g={e.gradient} set={(gradient) => patch({ gradient })} />
       )}
       {'global' in e && check('global', t.stLight, e.global)}
@@ -325,7 +330,10 @@ export function Advanced({
       {((e.type === 'bevel' && e.texture) || (e.type === 'stroke' && e.fill === 'pattern')) && (
         <Patterns tab={tab} l={l} value={e.pattern} set={(pattern) => patch({ pattern })} />
       )}
-      {((e.type === 'bevel' && e.texture) || (e.type === 'stroke' && e.fill !== 'solid')) && (
+      {((e.type === 'bevel' && e.texture) ||
+        (e.type === 'stroke' &&
+          e.fill !== 'solid' &&
+          !(e.fill === 'gradient' && e.chromaGradient))) && (
         <>
           {e.type === 'stroke' && num('angle', t.styleAngle, e.angle, 360, '°')}
           {num('scale', t.styleScale, e.scale, 1000, '%', 1)}

@@ -276,6 +276,16 @@ export function Editor({
       )
     }
     case 'gradientMap': {
+      if (a.chromaGradient)
+        return (
+          <>
+            <p>
+              {t.gradientEdit} · {a.chromaGradient.name}
+            </p>
+            {flag(a.chromaGradient, 'reverse', 'ajReverse')}
+            {num(a.chromaGradient.map, 'strength', 'opacity', 0, 1, 0.01)}
+          </>
+        )
       const stops = a.stops,
         i = Math.min(position, stops.length - 1),
         p = stops[i]!,

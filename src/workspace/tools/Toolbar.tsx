@@ -1,3 +1,4 @@
+import { openGradient } from '../../services/gradients'
 import { chooseTool } from '../../services/vectorEditor'
 import { lazy, Suspense, useState, useEffect } from 'react'
 import type { ArtworkKind } from './Artwork'
@@ -117,7 +118,20 @@ export function Toolbar() {
         {order.map((group, i) => (
           <div key={i}>
             {group.map(([key, Icon]) => {
-              if (key === 'type' || key === 'shape' || key === 'gradient')
+              if (key === 'gradient')
+                return (
+                  <button
+                    key={key}
+                    title={t[key] + ' · ' + (bindings.gradient ?? 'G')}
+                    aria-label={t[key]}
+                    disabled={!tab || !!tab.solo}
+                    onClick={() => requestEdit(() => openGradient())}
+                  >
+                    <Icon />
+                    <span className="tip">{t[key]}</span>
+                  </button>
+                )
+              if (key === 'type' || key === 'shape')
                 return (
                   <button
                     key={key}

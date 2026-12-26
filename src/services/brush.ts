@@ -67,6 +67,7 @@ export function reason(t: Tab, mask = onMask(t)) {
       l.type === 'background')
   )
     return 'brRaster'
+  if (!mask && l.gradientFill) return 'brRaster'
   if (!tree.allowed(l, 'pixels')) return 'brLocked'
   if (!mask && eraseTool(activeTool()) && !tree.allowed(l, 'alpha')) return 'drLocked'
   if (mask && !l.pasteMask && (profile().target !== 'drCreate' || profile().restore))

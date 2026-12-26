@@ -18,6 +18,7 @@ const supported = [
   'smartStackV1',
   'chromaV1',
   'harmonyV1',
+  'gradientsV1',
   'palettesV1',
   'channelsV1',
   'luminosityV1',
@@ -91,8 +92,21 @@ export function requiredFeatures(
   chroma = false,
   harmony = false,
   palettes = false,
+  gradients = false,
 ) {
   const features = [...REQUIRED]
+  if (
+    gradients ||
+    layers.some(
+      (l) =>
+        l.gradientFill ||
+        (l.type === 'adjustment' &&
+          l.adjustment.kind === 'gradientMap' &&
+          l.adjustment.chromaGradient) ||
+        l.style?.effects.some((e) => 'chromaGradient' in e && e.chromaGradient),
+    )
+  )
+    features.push('gradientsV1')
   if (palettes) features.push('palettesV1')
   if (harmony) features.push('harmonyV1')
   if (chroma) features.push('chromaV1')

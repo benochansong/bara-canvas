@@ -15,6 +15,7 @@ import { Qualifiers } from './Secondary'
 import { Looks, Film, Files, Stack, MatchPanel } from './Tools'
 import { sample, Compare, Monitor } from './Monitor'
 import './style.css'
+import { Live } from '../scopes/Live'
 export default function ColorStudio({ tab: sourceTab }: { tab: Tab }) {
   const t = useT(),
     tr = useLabel(),
@@ -23,7 +24,10 @@ export default function ColorStudio({ tab: sourceTab }: { tab: Tab }) {
     [{ id, page }] = useState(useGrade.getState),
     [initial] = useState(() => {
       const l = target(tab, id)
-      return l?.type === 'adjustment' && l.adjustment.kind === 'grade' ? l.adjustment : grade()
+      return (
+        useGrade.getState().candidate ??
+        (l?.type === 'adjustment' && l.adjustment.kind === 'grade' ? l.adjustment : grade())
+      )
     })
   const [g, set] = useState(initial),
     [buffer, copy] = useState<Curve>(),
@@ -339,7 +343,9 @@ export default function ColorStudio({ tab: sourceTab }: { tab: Tab }) {
         </aside>
         <section className="cg-center">
           <Monitor x={x} busy={busy} matte={matte} />
-          <Wheels x={x} />
+          <Live image={image} out={u.bypass ? image : out} stage="Grade">
+            <Wheels x={x} />
+          </Live>
         </section>
         <aside>
           <input

@@ -16,9 +16,10 @@ export const useGrade = create(() => ({
   id: '',
   page: 0,
   buffer: undefined as Grade | undefined,
+  candidate: undefined as Grade | undefined,
 }))
-export function openGrade(id = '', page = 0) {
-  useGrade.setState({ open: true, id, page })
+export function openGrade(id = '', page = 0, candidate?: Grade) {
+  useGrade.setState({ open: true, id, page, candidate })
 }
 export function closeGrade() {
   useGrade.setState({ open: false })

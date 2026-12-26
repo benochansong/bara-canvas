@@ -53,12 +53,12 @@ export const straight = ({ v, a }: Color) =>
     a,
   )
 export const luminance = ({ v: [r, g, b] }: Color) => luma(decode(r), decode(g), decode(b))
-type Matrix = [V, V, V]
+export type Matrix = [V, V, V]
 export function mul(m: Matrix, [r, g, b]: V): V {
   const row = ([x, y, z]: V) => r * x + g * y + b * z
   return [row(m[0]), row(m[1]), row(m[2])]
 }
-function inverse([[a, b, c], [d, e, f], [g, h, i]]: Matrix): Matrix {
+export function inverse([[a, b, c], [d, e, f], [g, h, i]]: Matrix): Matrix {
   const det = a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g)
   const row = (x: number, y: number, z: number): V => [x / det, y / det, z / det]
   return [
@@ -91,6 +91,7 @@ const brad: Matrix = [
   ],
   back = inverse(brad)
 const cone = { D50: mul(brad, whites.D50), D65: mul(brad, whites.D65) }
+export { s as srgbXYZ, brad as bradford }
 export function adapt(v: V, from: White, to: White) {
   if (!Object.hasOwn(cone, from) || !Object.hasOwn(cone, to)) throw Error('chromaWhite')
   if (from === to) return v

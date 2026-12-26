@@ -1,4 +1,8 @@
-# BARA CANVAS 5.8.0-alpha · Known limitations
+# BARA CANVAS 5.9.0-alpha · Known limitations
+
+## 059 · Scope Studio
+
+SDR 8비트 합성 결과를 사용한다. 축소 분석은 극값을 놓칠 수 있다. 중요한 임계값은 Full로 재확인한다. 대형 문서 전체 검사에는 시간이 걸린다. Inspector의 샘플과 색차는 미리보기 해상도다. 스냅샷은 세션 내 보관한다. [검증](SCOPE_VALIDATION.md)을 참조한다.
 
 ## 058 · LUT Studio
 

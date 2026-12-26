@@ -1,5 +1,9 @@
 # BARA CHROMA · 051 구조
 
+## 059 · Scope Studio
+
+문서 읽기 및 ROI는 services/scopes와 extract/source가 맡는다. core/chroma/scopes는 신호 변환, 가중 집계와 워커, workspace/scopes는 모니터·내보내기를 담당한다. 자세한 내용은 [입력 계약](SCOPE_SIGNAL_PROCESSING.md)을 참조한다.
+
 ## 058 · LUT Studio
 
 src/core/chroma/lut의 표 정의와 CPU 표본기는 UI 및 파일 표현과 분리된다. 네이티브와 프로젝트에는 Float32 리틀엔디언으로 저장하고 공통 조정 레이어 경로가 마스크와 혼합을 담당한다. WebGL2, WebGPU는 가능한 경우 축소 미리보기에 사용한다. 057 색상 함수는 [변환 규칙](LUT_BAKING.md)을 거쳐 표로 변환한다. [059 준비](PHASE_059_PREPARATION.md)는 표본의 신호 단계를 정의한다.

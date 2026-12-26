@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.9.0-alpha · PHASE 059
+
+- Added Scope Studio and live paired monitors for grades and LUTs. Linked signal ranges to coverage-aware selections and masks.
+- Added local layouts, test patterns and SDR analysis reports. See the [validation notes](docs/SCOPE_VALIDATION.md).
+
 ## 5.8.0-alpha · PHASE 058
 
 - Added LUT Studio, editable 1D and 3D tables, grade baking, 138 creative looks, portable stacks and embedded project resources.

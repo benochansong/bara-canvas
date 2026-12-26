@@ -11,7 +11,7 @@ interface BufferHandle {
 interface Pipeline {
   getBindGroupLayout(index: number): unknown
 }
-interface ComputeDevice {
+export interface ComputeDevice {
   queue: {
     writeBuffer: (
       b: BufferHandle,

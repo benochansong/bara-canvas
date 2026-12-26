@@ -1,4 +1,5 @@
 import { useMemo, useRef, useEffect, useState } from 'react'
+import { Live } from '../scopes/Live'
 import { type X, type Choice, Select } from './ui'
 import { Num } from '../grade/ui'
 import { useT } from '../chroma/controls'
@@ -253,6 +254,7 @@ export function Monitor({
         {hex({ v: x.sample, a: 1 })} · {tr('Click to sample', '클릭하여 표본 추출')} ·{' '}
         {tr('sRGB preview', 'sRGB 미리보기')}
       </small>
+      <Live image={image} out={out} stage="LUT" />
     </>
   )
 }

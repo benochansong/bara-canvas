@@ -1,4 +1,5 @@
 import { openLut, useLut } from '../services/luts'
+import { openScope, useScope } from '../services/scopes'
 import { openGrade, useGrade } from '../services/grading'
 import { openTheme, useTheme } from '../services/themes'
 import { openGradient, useGradient } from '../services/gradients'
@@ -150,12 +151,14 @@ type Modal =
 const Palettes = lazy(() => import('../workspace/palette/Studio'))
 const Harmony = lazy(() => import('../workspace/harmony/Studio'))
 const LutStudio = lazy(() => import('../workspace/lut/Studio'))
+const ScopeStudio = lazy(() => import('../workspace/scopes/Studio'))
 const ColorStudio = lazy(() => import('../workspace/grade/Studio'))
 const ThemeStudio = lazy(() => import('../workspace/theme/Studio'))
 const Gradient = lazy(() => import('../workspace/gradient/Studio'))
 const Analyzer = lazy(() => import('../workspace/extract/Studio'))
 export function App() {
   const lut = useLut((s) => s.open)
+  const scopes = useScope((s) => s.open)
   const grading = useGrade((s) => s.open)
   const themes = useTheme((s) => s.open)
   const gradient = useGradient((s) => s.open)
@@ -476,6 +479,7 @@ export function App() {
       { key: 'harmonyStudio', run: () => chroma({ harmony: true }) },
       { key: 'chromaStudio', run: () => chroma({ studio: true }) },
       { key: 'lutStudio', run: () => openLut(), disabled: !tab || !!tab.solo || !!tab.pending },
+      { key: 'scopeStudio', run: openScope, disabled: !tab || !!tab.solo || !!tab.pending },
       { key: 'gradeStudio', run: () => openGrade(), disabled: !tab || !!tab.solo || !!tab.pending },
       { key: 'chromaInspect', run: () => chroma({ inspector: true }), disabled: !tab },
       { key: 'libWindow', run: () => openLibrary() },
@@ -786,6 +790,11 @@ export function App() {
       {modal?.type === 'recovery' && <RecoveryCenter dismiss={dismiss} />}
       {modal?.type === 'info' && tab && <Information tab={tab} dismiss={dismiss} />}
       <Picker />
+      {scopes && tab && (
+        <Suspense>
+          <ScopeStudio key={tab.session} tab={tab} />
+        </Suspense>
+      )}
       {lut && tab && (
         <Suspense>
           <LutStudio key={tab.session} tab={tab} />

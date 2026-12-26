@@ -1,4 +1,9 @@
-# BARA CANVAS 기능 검증표 · 5.8.0-alpha
+# BARA CANVAS 기능 검증표 · 5.9.0-alpha
+
+## 059 · Scope Studio
+
+- COMPLETE · SDR 신호 계산과 Scope Studio, 데이터 기반 파형·색차·히스토그램·색도, 선택·마스크 연결과 보고서.
+- PARTIAL · 실시간 성능, GPU 범위, 원본 단계 및 일부 전문 용어 번역. HDR은 FOUNDATION ONLY다. [059 보고서](PHASE_059_REPORT.md) 참고.
 
 ## 058 · LUT Studio
 

@@ -1,5 +1,12 @@
 # BARA CHROMA · 051 구조
 
+## 054 · Image Color Analyzer
+
+- source는 문서 렌더러와 기존 파일 검사·디코더를 사용한다. runner는 작업별 워커를 생성해 새로 할당한 최대 128행의 복사본을 보내고 응답 후 다음 띠를 읽는다. 중단·오류·성공 시 워커를 종료하고 소유한 비트맵을 닫는다.
+- settings, sampling, engine, cluster는 051 계산을 공유한다. map은 Color Range의 경계 함수를 쓰며 축소 미리보기와 문서 좌표 계산을 구분한다. interpret와 report는 배색·팔레트와 보고서로 연결한다.
+- 캐시는 버전, 입력 ID와 수정 상태, 레이어 집합, 영역·마스크와 설정을 키로 최대 5건을 보관한다. 문서 상태 변경 또는 모달 종료 시 비운다. 비동기 요청은 작업 순번과 워커 ID로 구별한다. 원본을 제외한 기록은 별도 키 bara.analysis.1에 둔다. 053의 팔레트 및 프로젝트 스키마는 그대로 사용한다.
+- [사용](IMAGE_COLOR_ANALYSIS.md) · [추출](COLOR_EXTRACTION.md) · [군집](COLOR_CLUSTERING.md) · [특성](COLOR_FINGERPRINT.md) · [측정](COLOR_ANALYSIS_PERFORMANCE.md)
+
 ## 053 · Color Library
 
 The [palette engine](../src/core/chroma/palette) keeps floating-point color identity, nested groups and stable IDs separate from views. User snapshots use revision-checked IndexedDB transactions. Project palettes go through the existing document command and native codec. Read-only collections and role-based scene rendering share the 051 and 052 math. Comparisons move to a cancellable worker above 299 candidates. The grid renders visible rows and overscan. [Storage and workflow](COLOR_LIBRARY.md) describes the persistence boundaries.

@@ -100,6 +100,7 @@ function start() {
 export const useLibrary = create<Library>(() => start())
 export const library = useLibrary.getState
 export const useChroma = create(() => ({
+  analyzer: false,
   inspector: false,
   placing: false,
   preferences: false,

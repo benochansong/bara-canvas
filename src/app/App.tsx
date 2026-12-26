@@ -145,7 +145,9 @@ type Modal =
   | { type: 'rename'; id: string }
 const Palettes = lazy(() => import('../workspace/palette/Studio'))
 const Harmony = lazy(() => import('../workspace/harmony/Studio'))
+const Analyzer = lazy(() => import('../workspace/extract/Studio'))
 export function App() {
+  const analyzer = useChroma((s) => s.analyzer)
   const harmony = useChroma((s) => s.harmony)
   const palettes = useChroma((s) => s.palettes)
   const t = useText()
@@ -451,6 +453,7 @@ export function App() {
       ...layout.view,
     ],
     window: [
+      { key: 'imageAnalyzer', run: () => chroma({ analyzer: true }) },
       { key: 'paletteStudio', run: () => chroma({ palettes: {} }) },
       { key: 'harmonyStudio', run: () => chroma({ harmony: true }) },
       { key: 'chromaStudio', run: () => chroma({ studio: true }) },
@@ -757,6 +760,11 @@ export function App() {
       {modal?.type === 'recovery' && <RecoveryCenter dismiss={dismiss} />}
       {modal?.type === 'info' && tab && <Information tab={tab} dismiss={dismiss} />}
       <Picker />
+      {analyzer && (
+        <Suspense>
+          <Analyzer />
+        </Suspense>
+      )}
       {palettes && (
         <Suspense>
           <Palettes request={palettes} />

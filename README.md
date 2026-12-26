@@ -2,7 +2,11 @@
 
 **DIGITAL IMAGE STUDIO** · Imagine. Create. Transform.
 
-Desktop browser raster editor · 5.3.0-alpha · Alpha channel. The app processes images locally.
+Desktop browser raster editor · 5.4.0-alpha · Alpha channel. The app processes images locally.
+
+## PHASE 054 · Image Color Analyzer
+
+Open **Window → Image Color Analyzer** to extract a weighted palette, inspect maps and statistics, compare references or save a report. See [Using the analyzer](docs/IMAGE_COLOR_ANALYSIS.md), [performance](docs/COLOR_ANALYSIS_PERFORMANCE.md) and [054 results](docs/PHASE_054_REPORT.md).
 
 ## PHASE 053 · Color Library
 

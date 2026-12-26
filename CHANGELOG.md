@@ -1,5 +1,12 @@
 # Changelog
 
+## 5.4.0-alpha · PHASE 054
+
+- Window → Image Color Analyzer adds local extraction, weighted statistics, preview maps, image comparison and batch analysis.
+- Create selections, masks and 053 palettes. Send colors to Harmony Studio or export reports and data.
+- Added worker cancellation, bounded caching, local analysis summaries and regression fixtures. Existing project and palette formats remain unchanged.
+- [Report](docs/PHASE_054_REPORT.md) · [Usage](docs/IMAGE_COLOR_ANALYSIS.md)
+
 ## 5.3.0-alpha · PHASE 053
 
 - Add Color Library with 116 curated palettes, nested groups, search by color, virtualized swatches, brand and project scopes, role previews and local interchange.

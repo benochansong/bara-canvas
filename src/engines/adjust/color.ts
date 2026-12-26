@@ -1,3 +1,4 @@
+import { transform as lutTransform } from '../../core/chroma/lut/sample'
 import { colorTransform, exposureTable } from '../../core/chroma/grade/pipeline'
 import { compile as replacement } from '../../core/chroma/theme/replace'
 import { mapPixel } from '../../core/chroma/gradient/curve'
@@ -111,6 +112,10 @@ export function compile(a: Adjustment): Transform {
         const v = luma(r, g, b) >= a.cut ? 255 : 0
         return [v, v, v]
       }
+    case 'lut': {
+      const fn = lutTransform(a)
+      return (r, g, b) => fn([r / 255, g / 255, b / 255]).map((x) => x * 255) as RGB
+    }
     case 'grade': {
       const fn = colorTransform(a)
       return (r, g, b) => fn([r / 255, g / 255, b / 255]).map((n) => 255 * n) as RGB

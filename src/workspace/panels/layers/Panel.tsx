@@ -1,3 +1,4 @@
+import { openLut } from '../../../services/luts'
 import { openGrade } from '../../../services/grading'
 import { openGradient, definition } from '../../../services/gradients'
 import { FilterRows } from '../../filters/Layers'
@@ -666,7 +667,8 @@ export function LayerList({ tab, menu, screen }: Props) {
                       leave()
                       paintTarget(tab, false)
                       select(id, false, false)
-                      if (l.adjustment.kind !== 'grade') showPanel('properties')
+                      if (l.adjustment.kind !== 'grade' && l.adjustment.kind !== 'lut')
+                        showPanel('properties')
                       return
                     }
                     if ((e.ctrlKey || e.metaKey) && (e.target as HTMLElement).closest('.thumbnail'))
@@ -680,17 +682,20 @@ export function LayerList({ tab, menu, screen }: Props) {
                   onDoubleClick={(e) =>
                     l.type === 'adjustment' && l.adjustment.kind === 'grade'
                       ? openGrade(l.id)
-                      : definition(l) && (e.target as HTMLElement).closest('.thumbnail')
-                        ? openGradient(l.id)
-                        : l.type === 'adjustment' && (e.target as HTMLElement).closest('.thumbnail')
-                          ? showPanel('properties')
-                          : action(
-                              (e.target as HTMLElement).closest('.layer-title')
-                                ? 'rename'
-                                : l.smart && (e.target as HTMLElement).closest('.thumbnail')
-                                  ? 'smartEdit'
-                                  : 'layerStyle',
-                            )?.run?.()
+                      : l.type === 'adjustment' && l.adjustment.kind === 'lut'
+                        ? openLut(l.id)
+                        : definition(l) && (e.target as HTMLElement).closest('.thumbnail')
+                          ? openGradient(l.id)
+                          : l.type === 'adjustment' &&
+                              (e.target as HTMLElement).closest('.thumbnail')
+                            ? showPanel('properties')
+                            : action(
+                                (e.target as HTMLElement).closest('.layer-title')
+                                  ? 'rename'
+                                  : l.smart && (e.target as HTMLElement).closest('.thumbnail')
+                                    ? 'smartEdit'
+                                    : 'layerStyle',
+                              )?.run?.()
                   }
                 >
                   {group && <Folder />}

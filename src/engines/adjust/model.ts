@@ -1,3 +1,4 @@
+import { lutSchema, identity } from '../../core/chroma/lut/model'
 import { gradeSchema, grade } from '../../core/chroma/grade/model'
 import { replacement, start } from '../../core/chroma/theme/replace'
 import { schema as gradientDefinition } from '../../core/chroma/gradient/model'
@@ -93,6 +94,7 @@ export const schema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('invert') }),
   z.strictObject({ kind: z.literal('posterize'), steps: z.int().min(2).max(256) }),
   gradeSchema,
+  lutSchema,
   replacement,
   z.strictObject({ kind: z.literal('threshold'), cut: z.int().min(0).max(255) }),
 ])
@@ -164,6 +166,8 @@ export function defaults(kind: Kind): Adjustment {
       }
     case 'grade':
       return grade()
+    case 'lut':
+      return identity()
     case 'colorReplace':
       return start()
     case 'gradientMap':

@@ -1,3 +1,4 @@
+import { projectTables } from '../../core/chroma/lut/project'
 import { archive } from '../modify/settings'
 import { recipe } from '../color/recipe'
 import { storedPaths, sanitize } from '../lasso/persistence'
@@ -92,10 +93,12 @@ export function unpackMask(bytes: Uint8Array, id: string) {
   return { ...build({ width, height }, base, (i) => tiles[i]), id }
 }
 export function writer(files: Entries) {
-  const seen = new Map<string, Mask>()
+  const seen = new Map<string, Mask>(),
+    tables = projectTables(files)
   return (v: unknown) =>
     new TextEncoder().encode(
       JSON.stringify(v, (_key, value) => {
+        if (_key === 'data' && value instanceof ArrayBuffer) return tables.save(value)
         if (!value?.tiles || !value?.box || !value?.id || value.base === undefined) return value
         const m = value as Mask
         const old = seen.get(m.id)

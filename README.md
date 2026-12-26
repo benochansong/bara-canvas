@@ -2,7 +2,9 @@
 
 **DIGITAL IMAGE STUDIO** · Imagine. Create. Transform.
 
-Desktop browser raster editor · 5.7.0-alpha · Alpha channel. The app processes images locally.
+Desktop browser raster editor · 5.8.0-alpha · Alpha channel. The app processes images locally.
+
+Open a document and choose Window → LUT Studio to preview a look, bake a color grade, edit a color cube or save a reusable stack. See [LUT Studio](docs/LUT_ENGINE.md) and [Phase 058](docs/PHASE_058_REPORT.md).
 
 ## PHASE 055 · Gradient Editor
 

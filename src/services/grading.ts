@@ -25,11 +25,11 @@ export function closeGrade() {
 }
 export const target = (t: Tab, id: string) =>
   t.doc.layers.find((l) => l.id === (id || t.doc.activeLayerId))
-export function source(t: Tab, id: string, edge: number) {
+export function source(t: Tab, id: string, edge: number, kind: 'grade' | 'lut' = 'grade') {
   const d = t.doc,
     layer = target(t, id)!,
     layers = d.layers
-  const edit = layer.type === 'adjustment' && layer.adjustment.kind === 'grade'
+  const edit = layer.type === 'adjustment' && layer.adjustment.kind === kind
   const stop = edit
     ? layers.indexOf(layer)
     : layers.indexOf(new Chains(new LayerTree(layers)).chain(layer).at(-1)!) + 1

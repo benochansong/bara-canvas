@@ -3,6 +3,7 @@ import {
   ChartColumn,
   ChartSpline,
   Aperture,
+  Boxes,
   Flower2,
   Rainbow,
   Scale,
@@ -33,6 +34,7 @@ const icons = {
   photoFilter: Camera,
   channelMixer: Shuffle,
   grade: Aperture,
+  lut: Boxes,
   colorReplace: SwatchBook,
   gradientMap: Blend,
   selectiveColor: SwatchBook,
@@ -70,6 +72,7 @@ const sections: { ajTone: Kind[]; ajColor: Kind[]; ajCreative: Kind[] } = {
   ajCreative: [
     'blackWhite',
     'grade',
+    'lut',
     'gradientMap',
     'colorReplace',
     'invert',

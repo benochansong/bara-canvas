@@ -1,3 +1,4 @@
+import { openLut } from '../../services/luts'
 import { openGrade } from '../../services/grading'
 import { hex, fromHex } from '../../core/chroma/text'
 import { useState } from 'react'
@@ -277,6 +278,12 @@ export function Editor({
         </>
       )
     }
+    case 'lut':
+      return (
+        <button onClick={() => openLut()}>
+          {t.lutStudio} · {a.stack[0]!.table.name}
+        </button>
+      )
     case 'grade':
       return (
         <button onClick={() => openGrade()}>

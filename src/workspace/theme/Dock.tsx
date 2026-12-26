@@ -1,3 +1,4 @@
+import { openLut } from '../../services/luts'
 import { openGrade } from '../../services/grading'
 import { current, useWorkspace } from '../../stores/workspace'
 import { openTheme } from '../../services/themes'
@@ -19,6 +20,9 @@ export function ThemeDock() {
       </button>
       <button disabled={!tab || !!tab.pending || !!tab.solo} onClick={() => openGrade()}>
         {t.gradeStudio}
+      </button>
+      <button disabled={!tab || !!tab.pending || !!tab.solo} onClick={() => openLut()}>
+        {t.lutStudio}
       </button>
       <select
         style={{ maxWidth: '100%' }}

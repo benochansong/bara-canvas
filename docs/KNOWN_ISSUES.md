@@ -1,4 +1,8 @@
-# BARA CANVAS 5.7.0-alpha · Known limitations
+# BARA CANVAS 5.8.0-alpha · Known limitations
+
+## 058 · LUT Studio
+
+문서 합성은 RGBA8이고 HALD PNG도 8비트로 제한된다. GPU 미리보기는 일반 혼합과 Clamp를 사용한 셰이퍼 없는 단일 3D sRGB 단계에 적용한다. 스택의 마스크는 조정 레이어에 적용한다. 일부 전문 용어와 효과명은 영문이며 외부 형식마다 지원하는 변형이 다르다. 3DL 로더가 격자 간격을 거부하면 정수 등간격 출력을 사용한다. [파일 호환성](LUT_COMPATIBILITY.md)과 [058 보고서](PHASE_058_REPORT.md)를 참조한다.
 
 ## 057 · Color Studio
 

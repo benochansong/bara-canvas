@@ -1,5 +1,9 @@
 # BARA CHROMA · 051 구조
 
+## 058 · LUT Studio
+
+src/core/chroma/lut의 표 정의와 CPU 표본기는 UI 및 파일 표현과 분리된다. 네이티브와 프로젝트에는 Float32 리틀엔디언으로 저장하고 공통 조정 레이어 경로가 마스크와 혼합을 담당한다. WebGL2, WebGPU는 가능한 경우 축소 미리보기에 사용한다. 057 색상 함수는 [변환 규칙](LUT_BAKING.md)을 거쳐 표로 변환한다. [059 준비](PHASE_059_PREPARATION.md)는 표본의 신호 단계를 정의한다.
+
 ## 057 · Color Studio
 
 색보정의 순수 함수와 버전 계약은 src/core/chroma/grade에 있다. 조정 레이어에서 512픽셀 타일을 처리하고 Studio는 취소 가능한 작업자에서 축소 합성을 계산한다. UI와 파일 저장은 색상 계산과 분리된다. [처리 순서](COLOR_GRADING_PIPELINE.md)와 [LUT 분리 기준](PHASE_058_PREPARATION.md)을 참조한다.

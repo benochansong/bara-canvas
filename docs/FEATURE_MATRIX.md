@@ -1,4 +1,9 @@
-# BARA CANVAS 기능 검증표 · 5.7.0-alpha
+# BARA CANVAS 기능 검증표 · 5.8.0-alpha
+
+## 058 · LUT Studio
+
+- COMPLETE · CPU 기반 표본기, 최근접·삼선형·사면체 보간, 강도, 셰이퍼, 스택, 비교, 네이티브 파일과 프로젝트 재편집, 138개 창작용 LUT.
+- PARTIAL · 외부 형식 하위 집합, 기술 변환 공간, GPU 적용 범위, 추정과 광색역 정밀도, 일부 화면 번역. [058 보고서](PHASE_058_REPORT.md) 참고.
 
 ## 057 · Color Studio
 

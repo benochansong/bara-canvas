@@ -15,6 +15,7 @@ import { vectorSchema, vectorsSchema, validateVectors } from '../../vector/model
 import { layerSettings } from '../../local/model'
 import { schema as adjustmentSchema } from '../../adjust/model'
 import { retouchLayer } from '../../retouch/model'
+import { projectTables } from '../../../core/chroma/lut/project'
 import { reader, selectionSchema } from '../../selection/persistence'
 import { precisionSchema } from '../../precision/model'
 import { migrateMask } from '../../masks/raster'
@@ -233,6 +234,7 @@ export async function validate(files: Entries, limit: number, opening = false) {
     records = read(files, 'layers.json')
   const { hydrate, masks } = reader(files)
   hydrate(plain, records)
+  const tableCount = projectTables(files).restore(records)
   let paletteRepair = 0
   if (
     opening &&
@@ -434,7 +436,7 @@ export async function validate(files: Entries, limit: number, opening = false) {
   check(
     layerIds.has(data.activeLayerId) &&
       assets.size === manifest.assetCount &&
-      Object.keys(files).length === 6 + assets.size + smartFiles.size + masks.size,
+      Object.keys(files).length === 6 + assets.size + smartFiles.size + masks.size + tableCount,
   )
   const preview = png(files['preview.png'], 512)
   const scale = Math.min(1, 512 / data.width, 512 / data.height)

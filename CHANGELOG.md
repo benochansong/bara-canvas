@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.8.0-alpha · PHASE 058
+
+- Added LUT Studio, editable 1D and 3D tables, grade baking, 138 creative looks, portable stacks and embedded project resources.
+- Added CPU, WebGL2 and WebGPU preview paths, HALD PNG, CUBE, SPI and a limited 3DL interchange workflow. See [interoperability notes](docs/LUT_COMPATIBILITY.md).
+
 ## 5.7.0-alpha · PHASE 057
 
 - Added a cinematic grading workspace with primary and secondary corrections, eight wheels, curves, local masks, reference matching and film effects.
